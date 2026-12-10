@@ -964,7 +964,7 @@ CONTAINER_MARK = {"coffin": "coffin", "sarcophag": "coffin", "tomb": "coffin", "
 NAMED = {"Chapel": "chapel", "Temple": "temple", "Shrine": "chapel", "Forge": "smithy", "Smithy": "smithy",
          "Barracks": "barracks", "Hall": "hall", "Tavern": "tavern", "Stable": "stable", "Mill": "mill",
          "Tower": "tower", "Keep": "keep", "Warehouse": "warehouse", "Manor": "manor"}   # a word in its name, over its type
-WALL = ("palisade", "fence", "hedge", "drystone", "ruined")   # a word in the Block's wall, else a curtain
+WALL = ("palisade", "fence", "hedge", "drystone", "ruined", "cavern")   # a word in the Block's wall, else a curtain
 POSTERN = 10                    # feet: a Gate narrower than this is a postern, else a gatehouse
 VOID_GROUND = "yard"            # the area a Void is drawn as: open ground, with nothing standing on it
 WILD_PLACE = {"Gardens": ("area", "garden"), "Shore": ("water", "lake")}   # a word in a WILD name, over its type
@@ -1062,13 +1062,15 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     lo = [math.floor(v / step) * step for v in lo]
     cols, rows = (math.ceil((hi[i] - lo[i]) / step) for i in (0, 1))
     cell = lambda x, y: (round((way[0] + x - lo[0]) / step, 1), round((way[1] + y - lo[1]) / step, 1))
-    wall_kind = next((k for k in WALL if k in str(block.props.get("wall", ""))), "curtain")
+    seed = region.seed("Seed")
+    underground = "underground" in str(seed.props.get("terrain", "")) if seed else False
+    wall_kind = "cavern" if underground else next((k for k in WALL if k in str(block.props.get("wall", ""))), "curtain")
     towers = next((t for t in ("round", "square") if t in str(block.props.get("towers", ""))), None)
     corners = [cell(box[0], box[1]), cell(box[2], box[1]), cell(box[2], box[3]), cell(box[0], box[3])]
     wall = {"kind": wall_kind, "points": [v for p in corners for v in p], "closed": True, "origin": "tables",
             **({"towers": {"shape": towers}} if towers else {}),
             "gates": [{"at": list(cell(*at[c])), "kind": "postern" if min(size[c]) < POSTERN else "gatehouse"} for c in gates]}
-    walled = region.rating.upper() != "WILD" or "wall" in block.props   # a WILD place is walled only where it says
+    walled = underground or region.rating.upper() != "WILD" or "wall" in block.props   # a WILD place is walled only where it says, or underground
     m = {"id": f"{code}-{bid.split('.')[-1]}", "version": 1, "kind": "castle", "seed": 1, "cols": cols, "rows": rows,
          "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": 2, "sub": False},
          "scale": {"perCell": step, "unit": "ft"}, "numbers": False, "scaleBar": True, "compass": True,
@@ -1562,8 +1564,7 @@ def fitted(file: Path, fit: str, tmp: str) -> Path:
     if (m.get("furniture") or {}).get("place") != "outside" or "cols" not in m:
         return file
     w, h = (float(v) for v in re.findall(r"[\d.]+", fit)[:2])
-    beside = m["cols"] / m["rows"] < w / h and fit.endswith("px")   # a band beside a map in mm draws no map (artgen 0.14)
-    m["furniture"]["side"] = "right" if beside else "bottom"
+    m["furniture"]["side"] = "right" if m["cols"] / m["rows"] < w / h else "bottom"
     (out := Path(tmp) / "fitted" / file.name).parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(m))
     return out

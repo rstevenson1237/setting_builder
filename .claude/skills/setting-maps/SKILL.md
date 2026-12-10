@@ -32,7 +32,8 @@ step that fixes them.
 - What a file can say: artgen's `dungeon-map`, `dungeon-design`, `settlement-map` and `terrain-map` skills, and
   `schema <kind> --keys` for how each key behaves (`schema dungeon --checks` for the ids `check` gives).
 - To read a map without drawing it: `dungeon facts`, `map facts --at x,y`, `check`, each with
-  `--json`. To look at one: `render --file F --format png --out <scratch dir>`, then view the PNG.
+  `--json`. To look at one: `render --file F --format png --out <scratch dir>`, then view the PNG; a settlement renders
+  only as SVG (its PNG fails `unreachable`), so screenshot that.
 
 ## What the framework writes, and why
 
@@ -63,8 +64,8 @@ the tables' ways. The location cuts are `render --room CODE --margin N`.
 the engine's; each location as a `buildings[]`, `areas[]`, `water[]` or `roads[]` entry by its type and the words of its
 name, a Gate as the wall's gate; the home sheet's terrain map as the `underlay`, and the region's ground as the
 settlement's. With an approved design (`maps.design_layout`): its streets as its seed laid them, and each `Fabric`
-line's unkeyed buildings along them (`maps.fabric`), laid by the framework because the engine fills round no
-building already placed (image_tools#67). A block of another region that stands through the region's ground (`maps.breaking`), as
+line's unkeyed buildings along them (`maps.fabric`), laid by the framework rather than by the engine's street `fill`,
+whose layout does not know a breaking block's ground. A block of another region that stands through the region's ground (`maps.breaking`), as
 the pyramid's tip through the sand, is an open `square` with its code, which the design's streets and fabric keep off.
 
 A sheet with a `ground` is painted that terrain, then each region's ground over its area, with no generated river.
@@ -73,7 +74,7 @@ land half a square in from the coast shared among them by nearness for their siz
 ground asked for over its share, which is its outline; a terrain asked for over the sea would raise land there.
 A region's `river` line is a stream required through the named locations' marks, bent between them
 (`maps.meander`) and carried into the sea past the last.
-An underground region's edge is not drawn: the engine has no cavern wall (image_tools#66).
+A region whose Seed's terrain is `underground` has a `cavern` wall round each block, with solid rock beyond it.
 
 ## When artgen is wrong
 
