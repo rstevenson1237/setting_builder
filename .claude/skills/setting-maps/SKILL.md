@@ -32,8 +32,8 @@ step that fixes them.
 - What a file can say: artgen's `dungeon-map`, `dungeon-design`, `settlement-map` and `terrain-map` skills, and
   `schema <kind> --keys` for how each key behaves (`schema dungeon --checks` for the ids `check` gives).
 - To read a map without drawing it: `dungeon facts`, `map facts --at x,y`, `check`, each with
-  `--json`. To look at one: `render --file F --format png --out <scratch dir>`, then view the PNG; a settlement renders
-  only as SVG (its PNG fails `unreachable`), so screenshot that.
+  `--json`. To look at one: `render --file F --format png --out <scratch dir>`, then view the PNG; a settlement with an
+  underlay renders only as SVG (its PNG fails `unreachable`, image_tools#88), so screenshot that.
 
 ## What the framework writes, and why
 
