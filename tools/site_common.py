@@ -620,11 +620,10 @@ def _figure(svg: str | None, caption: str, key: MapKey | None = None) -> str:
 
 
 def sheets_html(fit: str, key: MapKey | None = None) -> str:
-    """Every terrain sheet whole but those drawn under a settlement: the play map, its labels
-    linked where a link target is given."""
+    """Every terrain sheet whole: the play map, its labels linked where a link target is given."""
     import maps
     return "".join(_figure(maps.sheet_svg(f.stem, fit), f"{f.stem}, drawn from the setting's tables", key)
-                   for f in sorted(SETTING.glob("*.json")) if f.stem not in maps.underlaid())
+                   for f in sorted(SETTING.glob("*.json")))
 
 
 def section_html() -> str:
@@ -654,12 +653,11 @@ def drawn_html(code: str, fit: str, key: MapKey | None = None) -> str:
 
 
 def map_labels() -> list[str]:
-    """The label of each map a build must show: the section, every sheet not under a settlement,
-    and every drawn block."""
+    """The label of each map a build must show: the section, every sheet and every drawn block."""
     import maps
     world = maps.world_for(SETTING)
     out = ["Section"] if section_html() else []
-    out += [f"Sheet {f.stem}" for f in sorted(SETTING.glob("*.json")) if f.stem not in maps.underlaid()]
+    out += [f"Sheet {f.stem}" for f in sorted(SETTING.glob("*.json"))]
     for r in world.regions.values():
         out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if maps.built(r.code, bid)[0]]
     return out
