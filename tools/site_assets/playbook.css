@@ -1,0 +1,105 @@
+/* A class playbook (class/*.md, set by tools/playbooks.py) as the printed booklet: half-letter sheets set in EB Garamond,
+   sized and spaced in points as its Google Docs source sets them. */
+
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 800; font-display: block;
+             src: url("fonts/EBGaramond.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 800; font-display: block;
+             src: url("fonts/EBGaramond-Italic.woff2") format("woff2"); }
+
+.playbook { counter-reset: sheet; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+
+.sheet {
+  counter-increment: sheet;
+  position: relative;
+  width: 396pt; height: 612pt; padding: 21.6pt; overflow: hidden; flex: none;
+  background: #fff; color: #000; box-shadow: 0 1px 6px rgba(0, 0, 0, .25);
+  font: 10pt/1.305 "EB Garamond", serif; text-align: justify;
+  tab-size: 36pt;
+}
+.sheet::after { content: counter(sheet); position: absolute; right: 21.6pt; bottom: 21.6pt; font-size: 9pt; }
+.sheet * { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; letter-spacing: normal; text-transform: none; }
+.sheet .tab { white-space: pre; }
+
+.sheet h1 { font-size: 24pt; font-weight: 600; }
+.sheet h2 { font-size: 14pt; font-weight: 500; margin-top: 10pt; }
+.sheet h2.light { font-weight: 400; color: #434343; }
+.sheet h3 { font-size: 12pt; font-weight: 400; margin-top: 10pt; }
+.sheet b { font-weight: 700; }
+.sheet em { font-style: italic; }
+.sheet :is(p, h3):empty::before { content: "\200b"; }   /* an empty paragraph is a blank line, */
+.sheet h3:empty { font-size: 14pt; }                    /* an empty heading a heading's height */
+.sheet .lead { margin-top: 10pt; }
+.sheet .indent { margin-left: 18pt; }
+.sheet .small { font-size: 9.5pt; }
+
+/* The space a blank line leaves, by the kind of text it parts. */
+.sheet .intro .next { margin-top: 1.305em; }
+.sheet .spaced .next, .sheet .spaced + h3 { margin-top: 12pt; }
+.sheet .small .next { margin-top: 10pt; }
+.sheet .advancement > :is(ul, table) { margin-top: 4pt; }
+
+.sheet .columns { display: grid; grid-template-columns: 172.8pt 172.8pt; column-gap: 7.2pt; margin-top: 10pt; }
+
+/* Nothing is spaced from the top of a sheet or a column. */
+.sheet > :first-child, .sheet .columns > div > :first-child, .sheet .flush { margin-top: 0; }
+
+/* Lists: a marker in an 18pt gutter. A tabbed list keeps its tab stops on the margin, as the
+   source does, so its items start at the margin and indent their first line instead. */
+.sheet ul, .sheet ol { list-style: none; }
+.sheet li { position: relative; padding-left: 18pt; }
+.sheet li::before { position: absolute; left: 0; text-indent: 0; }
+.sheet ul.dash li::before { content: "–"; }
+.sheet ul.tabbed li { padding-left: 0; text-indent: 18pt; }
+.sheet ol { counter-reset: item; }
+.sheet ol li { counter-increment: item; }
+.sheet ol li::before { content: counter(item) "."; }
+.sheet ul.check li { margin-top: 1.25pt; }
+.sheet ul.check li::before {
+  content: ""; left: 1.9pt; top: 1.6pt; width: 9.6pt; height: 9.6pt; box-sizing: border-box;
+  border: 1.1pt solid #616161; border-radius: 1.6pt;
+}
+
+/* Fill-in lines, and the tabs between a record's tick-boxes, set a size up as the source sets them. */
+.sheet .big { font-size: 12pt; }
+.sheet.notes p { font-size: 14pt; }
+
+/* ① to ⑨ and Ⓛ Ⓗ Ⓢ: tick-boxes, drawn so they look alike in every browser. */
+.sheet .pip {
+  display: inline-block; box-sizing: border-box; width: 11.88pt; height: 11.88pt; overflow: hidden;
+  margin: 1.5pt .56pt .4pt; vertical-align: -1.7pt; border: .4pt solid #000; border-radius: 50%;
+  font-size: 11pt; line-height: 10.6pt; font-variant-numeric: lining-nums; text-align: center; text-indent: 0;
+}
+
+.sheet table { border-collapse: collapse; table-layout: fixed; }
+.sheet td, .sheet th { text-align: left; vertical-align: top; }
+.sheet .advancement table { width: 158.7pt; }
+.sheet .advancement th:first-child { width: 39.1pt; }
+.sheet .advancement th { padding: 5pt; height: 25.8pt; box-sizing: border-box; font-weight: 700; }
+.sheet .advancement td { padding: .7pt; }
+.sheet table.equipment { width: 100%; margin-top: 10pt; }
+.sheet table.equipment td, .sheet table.equipment th { border: 1pt solid #000; padding: 5pt; height: 24.37pt; box-sizing: border-box; }
+.sheet table.equipment tr:first-child > :nth-child(odd) { width: 36pt; }
+.sheet table.equipment th { background: #000; color: #efefef; font-weight: 600; }
+
+.sheet .box { margin-top: 12pt; padding: 5pt; border: 1.5pt solid #000; background: #efefef; }
+.sheet .box .caption { text-align: center; font-weight: 700; font-style: italic; }
+.sheet .box li { padding-left: 16.7pt; }
+.sheet .box ul.check li::before { left: 0; }
+
+.sheet.cover h1, .sheet.cover p { position: absolute; right: 21.6pt; text-align: right; }
+.sheet.cover h1 { top: 522.7pt; font-weight: 700; }
+.sheet.cover p { top: 554pt; font-size: 14pt; font-weight: 500; font-style: italic; }
+.sheet.cover::after { content: none; }
+.sheet.title h2 { margin-top: 201pt; text-align: center; }
+.sheet .closing { position: absolute; left: 21.6pt; right: 21.6pt; bottom: 41.25pt; }
+.sheet .closing hr { margin: 0 3.3pt 3.9pt; border-top: 1pt solid #7f7f7f; }
+
+@media (max-width: 600px) { .playbook { zoom: .66; } }
+
+@media print {
+  @page { size: 5.5in 8.5in; margin: 0; }
+  .site-header, .site-nav, .site-footer, .skip-link { display: none !important; }
+  .site-body, .playbook-page { margin: 0; padding: 0; max-width: none; }
+  .playbook { display: block; zoom: 1; }
+  .sheet { box-shadow: none; break-after: page; }
+}

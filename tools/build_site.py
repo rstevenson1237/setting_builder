@@ -20,6 +20,7 @@ from pathlib import Path
 
 import campaign
 import kdl
+import playbooks
 import schema_graph
 import site_common as sc
 import templates as tp
@@ -42,6 +43,11 @@ def campaign_pages() -> list[tuple[str, str, list[tuple[campaign.Line, str]]]]:
     if not campaign.NOTES.exists():
         return []
     return [(f"campaign/{sc.slugify(name)}.html", name, lines) for name, lines in campaign.chapters()]
+
+
+def playbook_pages() -> list[tuple[str, str, Path]]:
+    """A page for each class playbook: its path, class name and source file."""
+    return [(f"class/{sc.slugify(path.stem)}.html", name, path) for path, name in playbooks.playbooks()]
 
 
 def nav_links(setting: sc.Setting) -> list[tuple[str, str]]:
@@ -152,6 +158,10 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
         entries.append(nav_group("Campaign", "".join(
             f'<li><a href="{rel_asset(current_page, href)}"{active(href == current_page)}>{html.escape(name)}</a></li>'
             for href, name, _ in chapters), current_page.startswith("campaign/")))
+    if classes := playbook_pages():
+        entries.append(nav_group("Classes", "".join(
+            f'<li><a href="{rel_asset(current_page, href)}"{active(href == current_page)}>{html.escape(name)}</a></li>'
+            for href, name, _ in classes), current_page.startswith("class/")))
     for code in setting.region_order:
         region = setting.regions[code]
         locations = "".join(
@@ -191,7 +201,7 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
 
 
 def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, description: str = "",
-               extra_scripts: list[str] | None = None, footer_note: str = "", main_class: str = "page") -> str:
+               extra_scripts: list[str] | None = None, extra_styles: list[str] | None = None, footer_note: str = "", main_class: str = "page") -> str:
     css_rel = rel_asset(current_page, "assets/style.css")
     js_rel = rel_asset(current_page, "assets/app.js")
     shim_rel = rel_asset(current_page, "assets/cannon-shim.js")
@@ -199,6 +209,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
         shim_rel = "./" + shim_rel  # import-map addresses must be ./, ../ or absolute
     full_title = f"{title} — {setting.name}" if title != setting.name else title
     desc = html.escape(description or setting.outline[:200])
+    style_tags = "".join(f'<link rel="stylesheet" href="{rel_asset(current_page, s)}">' for s in (extra_styles or []))
     extra_tags = "".join(f'<script src="{rel_asset(current_page, s)}"></script>' for s in (extra_scripts or []))
     footer = footer_note or f"{html.escape(setting.name)} — generated from <code>setting/</code> by <code>tools/build_site.py</code>."
     return f"""<!doctype html>
@@ -208,7 +219,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{desc}">
-<link rel="stylesheet" href="{css_rel}">
+<link rel="stylesheet" href="{css_rel}">{style_tags}
 <script type="importmap">{{"imports": {{"three": "{THREE_URL}", "cannon": "{shim_rel}"}}}}</script>
 </head>
 <body data-cites="{rel_asset(current_page, 'cites.json')}">
@@ -332,6 +343,14 @@ def build_campaign(setting: sc.Setting, out: Path) -> None:
     """campaign/: the rules the setting is written against, a page a chapter."""
     for page, name, lines in campaign_pages():
         write_page(out, page, page_shell(setting, page, name, f"<h1>{html.escape(name)}</h1>{campaign_html(lines)}"))
+
+
+def build_playbooks(setting: sc.Setting, out: Path) -> None:
+    """class/: each class playbook as its printed sheets."""
+    for page, name, path in playbook_pages():
+        body = f'<div class="playbook">{playbooks.render(path)}</div>'
+        write_page(out, page, page_shell(setting, page, name, body, extra_styles=["assets/playbook.css"],
+                                         main_class="page playbook-page"))
 
 
 def render_static_inline(text: str) -> str:
@@ -547,6 +566,7 @@ def build_search_index(setting: sc.Setting, out: Path) -> None:
         entries.append({"title": name, "url": href, "type": "Campaign"})
         entries += [{"title": rule, "url": f"{href}#{campaign.anchor(rule)}", "type": name}
                     for _, rule in lines if rule]
+    entries += [{"title": name, "url": href, "type": "Class"} for href, name, _ in playbook_pages()]
 
     (out / "search-index.json").write_text(json.dumps(entries), encoding="utf-8")
 
@@ -576,6 +596,7 @@ def build(out_dir: Path) -> sc.Setting:
     build_index(setting, out_dir)
     build_tables(setting, out_dir)
     build_campaign(setting, out_dir)
+    build_playbooks(setting, out_dir)
     build_lookup(setting, out_dir)
     build_checklists(setting, out_dir)
     build_patterns(setting, out_dir)
@@ -615,6 +636,8 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
     templates = len(tp.load_all())
     if templates != len(graph.defs) - len(drawn):
         problems.append(f"patterns.html: {templates} templates, {len(graph.defs) - len(drawn)} in the explorer")
+    problems += [f"{path.relative_to(ROOT)}: no page {page}" for page, _, path in playbook_pages()
+                 if not (out_dir / page).exists()]
     cites = json.loads((out_dir / "cites.json").read_text(encoding="utf-8"))
     for t in setting.tables:
         held = cites["roll" if t.kind == "roll" else "entry"].get(t.name, {})
