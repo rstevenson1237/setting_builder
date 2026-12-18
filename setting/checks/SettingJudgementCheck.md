@@ -1,75 +1,123 @@
-# Setting Judgement Check - 2026-11-22, the island build after #127, run before the step 4 loop exited
+# Setting Judgement Check - 2026-12-17, the island build after #128
 
-Run early, at the user's request: `--pending` shows 77 write-ups owed to 4b and 7 briefs owed to 4e. The findings below are on the content as it stands, and some stale write-ups may already be fixed when 4b is rerun.
+A full read of every setting-level file, region brief and write-up, for contradictions and
+for wording a referee cannot run. Region tables were read only where a write-up raised a doubt.
 
-Confirmed on every item: none in full. I read C, E, G and J by brief and a sample of write-ups, and recorded no finding of their own.
+Confirmed on every item: none in full. Every region has at least one finding.
 
 ## Setting-level
-- The brief was delivered: the step 4 loop has not exited. 77 write-ups are stale against their seeds (A, B, C, D, E, F, G, HA, HB and I.2) and 7 briefs are stale. Source: generator; the seeds changed in #127 and 4b and 4e were never rerun.
-- The brief was delivered: `BRIEF.md` says dinosaurs are "met as a hazard to avoid as often as a fight", but every dinosaur is written as an Encounter, 7 of D's 9 reactions are Hostile, and no Hazard or Mystery involves a dinosaur. Source: brief line → `templates/region/Tables.md` (a beast offers no way to be written as a hazard).
-- The brief was delivered: Rumours were asked to point at each faction. None points at the cult or at the bound men in the councils, which is the pressure's biggest secret; rumour 12 (the sinkhole) answers something nobody asked for. Source: generator at 4d.
-- Genre held across levels: the Lethality answer (poison is save or die) holds. The Reference answer (an island explored a day's march at a time) is undercut because the WILD routes' Stops all sit within the first 2 miles of routes 8 to 24 miles long (B.1, D.1). Source: template (see TemplateJudgementCheck).
-- Every secret has its answer: The Lost Hunters (Quest, obstacle `misdescribed`; Rumour 5) has no fact the referee holds about what took the hunters. D.10 holds only centipedes, and J.5's captives are cave men. Source: schema (Quests has no truth field) and generator.
-- Nothing contradicts: the gate and its ridge. D.12 is "a high cleared ridge above the great wall" that "drops to the great gate", and Kunotewa "comes down the Wall Ridge at dusk" to A.1, yet `space.py` puts D.12 13 miles north of A.1 (Way A.1 → D.12, 13 miles). A's brief also says the gate stands "half a mile north" of the village, where A.2 → A.1 is 2.5 miles. Source: `tools/maps.py place` placed D.12 at D's way in, and the generator wrote the adjacency.
-- Nothing contradicts: the serpent crown. HC's seed has the god sleeping "on a heap of old bones and the serpent crown", but Quests, Unique Treasures and HC.7 put the crown on the emperor's skull behind the locked bier gate, away from the god. Source: seed (3c) not brought in line at 4a.
-- Nothing contradicts: the galleon's lock. The Captain's Key is "turning the lock on the bilge strongroom's hatch", while the Lock is on the wooden door I.4 → I.7. I.7 then also has a bolted iron hatch "opened from the hold above". That reads as two locks, or as one lock in two places. Source: schema (a Key opens a Connection, a hoard sits in a container) and generator.
-- Nothing contradicts: HB.5's keepers are "three bound men ... (Bestiary : Snake Man)". Bound men are tribesmen everywhere else (HA.10, HB.2). Source: generator at 4b.
-- Nothing contradicts: E.9's watch is "two snake men ... bound men beside them", where E's and HA's seeds say "two bound men and a snake man". Source: generator.
-- Nothing contradicts: the shaft. HA's and HB's seeds say "no stair" and then "a party turned back is chased up the stair"; HB.1 has a chain where HA.10 has a rope. Source: template (mirrored Entry) and generator.
-- Every faction can be dealt with: Tuuzesh's members in the councils (A.10, F.9) can be met, but nothing a party can do reveals one. The pass-phrase in the faction's Identity is never placed, and the scale-mark is shown only where it is already obvious (HA.10, HB.5, F.10). Source: template (Location.md, member Features).
-- Vocabulary is precise: the misuse is "Bestiary : Snake Man" for bound men (HB.5). The 13 glosses `metrics --tells` lists (A.10 "The hearth -> a great flat hearthstone", D.3 "The bone heaps -> the bones of other dinosaurs", B.8, E.9 and the rest) restate their Feature names. Source: generator.
-- Coinage: Kunotewa (the tyrant at the gate) and Kunotiwa (the A.10 elder) are one vowel apart, and a referee will swap them at the table. Source: generator at 4a; `setting/Language.md` records both.
+- Nothing contradicts: the treasure hunters' map. `BRIEF.md` and their Want give them "a map of their own". Their Resources give them "a half-copy of the party's map", and their Knowledge "a copy of the route". Source: generator at 4a (Factions).
+- Nothing contradicts: the Crown-pearl of the mer lords (Magic 12) is worth 6000 cn, more than the Serpent Crown (5000 cn), which is the setting's one Unique Treasure. Nothing else names any mer lords. It also calls the tongue "the Mer Speech", which no write-up uses. Source: generator at 4a (Magic); `GENRE.md` Magic level ("anything greater is rare and remembered").
+- Nothing contradicts: the egg-stone's altar. History and B.5 have the tribes take the stone from the lizard men's altar, which still stands empty at B.5. A.12 sets it in "a niche cut in a snake emperor's altar", which makes a second altar that nothing explains. Source: generator at 4b.
+- Nothing contradicts: Rank the Crested "gives back a captive or its loot" for iron (Named Creatures), but at J.7 "sells a captive's ransom for 50 cn, each". Thazsheek "offers a vial of the sleeper's venom" for a captive, but at HB.11 sells it "for 300 cn, three vials". Neither page says what the venom does. Source: generator at 4b.
+- Genre held across levels: the treasure hunters live on "tinned stores" (Bestiary, Factions, C.3, Treasure IV 12), and the galleon's gun deck has "cannon rusted fast" (I.3). Nothing else in the setting has canning or gunpowder: the pirates fight with cutlasses and the hunters with crossbows. Source: generator; `GENRE.md` names no technology level.
+- Every secret has its answer: The Lost Hunters still has no truth. The validator warns about it, D.10 holds only centipedes and a snapped bow, and J.5's captives are cave men. Source: schema (Quests has no truth field) and generator at 4d. This was carried from the last pass.
+- Every secret has its answer: the F region's "southern token" (F's brief, Law, Events, F.4, F.5, F.9, F's seed) is refused, noted and punished, but nothing says what one is. A referee cannot tell whether a party carries one. Source: seed at 3c.
+- Every secret has its answer: the HA.8 altar gives "a vision" when a name is spoken over it, but nothing says what is seen. HC.8's "offerings are dropped here for the god", but the god lies in HC.6 and nothing says where the pit leads. Source: generator at 4b.
+- Vocabulary is precise, misuses: "Bestiary : Snake Man" is cited for mixed groups of bound men and snake men at E.5 (8), E.9 (3), HA.2 (4), HA.6 (6), HB.3 (6) and HB.7 (8), so the bound men in those counts get a snake man's AD and poison bite. Last pass fixed HB.5 alone. Source: schema (a group cites one Bestiary entry) and generator.
+- Vocabulary is precise, more misuses: a giant leech is "a black, ribbed slug" (Bestiary, B.2), a giant centipede is "a many-legged worm" (Bestiary, D.10, E.3, J.8), and "prize crew" is used for plunder (Factions, C.2). Also "cooperage" for barrels (HB.10) and "gold leaf" for heaped gold plates (HC.2). Source: generator.
+- Vocabulary is precise, a repeated gloss: one frame says that dressing "is a sign of" something. HA.5 and HA.7 say "a sign of the shrine", HB.6 and HB.10 "a sign of the pens' purpose", HC.4 "signs of the god" and J.6 "a sign of the band's raids". Each restates what the Feature already shows. `metrics --tells` lists 13 more glosses (A.10, A.11, A.6, A.9, B.7, B.8, C.6, D.3, E.9, F.10, F.3). Source: template (Location.md's italic line).
+- Said once: every Bestiary Description restates its Sight, Range and Disposition nearly word for word, each opening "... reach(es) a party first". Source: schema (Bestiary Description).
+- Distinct: Kunotewa and the D.3 tyrannosaur share the same opening line ("a forty-foot reptile on two legs ... a head as long as a man") and live a few miles apart. Nothing says whether they are one beast or two, and Rumour 7 ("the great reptile of the clearings") reads either way. Source: generator.
+- Coinage: none untracked.
 
 ## Region A
-- Locations reinforce their region: A.a's map has no lagoon or beach, so A.2 "the beach" is drawn as a gatehouse in the stockade (see MapJudgementCheck). Source: tools/maps.py.
-- Said once: the challenge-and-answer at A.1 ("Who keeps the wall?") is the only pass-phrase in the setting, while Tuuzesh's own is never used. Source: generator.
-- Prices fit the list: the chiefs' word for 50 cn (A.10) and the council's seal for 30 cn (F.9) are near each other, and neither room says why. Source: generator.
+- Nothing contradicts: A's Places line for A.10 has "three council speakers", but the write-up has one speaker (Hatokali), a senior chief and an elder. Source: generator at 4e.
+- Nothing contradicts: the View shows three villages curving along the shore from the beach 300 yards off, but the Plan puts Naloni two miles south "on the lagoon" and Tiwani on the east coast. "Two miles south" of a south-shore village is out to sea. Source: generator at 4e (Plan) and 3e (design).
+- Nothing contradicts: the niche lies "behind" the hearth (A.10 italic, A.12, the Plan), but A.10's hearthstone "opens a way down" and A.12's way out "lifts from below". Source: generator at 4b.
+- Nothing contradicts: A.3 keeps "two watch canoes ... by day and one by night", but its watch is "paddlers and spearmen of four canoes ... slung beside the tower". That counts four canoes and has the people slung. Source: generator at 4b.
+- Tests: A's Event 4, "the chiefs stop the hiring of guides until it is answered", does not say what has to be answered or by whom. Source: generator at 4e.
+- Tests: Passing the Great Gate's COMPLICATION has the warden keep "one item as a gift for the visitor's bowls", so an item goes to Kunotewa's bowls. Its FAILURE, "turns the party back; it stays outside", only reads right for a party coming in. Source: generator at 4a (Local Procedures).
 
 ## Region B
-- Locations reinforce their region: B.9's captive "a woman with a scale-mark under her shirt" is bound while held for sale to the cult that binds people. Nothing says why. Source: generator; keep it if it is meant, and give it its answer.
-- Entries match: B.1's Stops are out of order (0.8, 0.3, "at the way in", 1, 1.4). Source: template.
+- Tests: B's Approach, "two watch canoes ... take slipping by or passing", is the seed's `takes` field pasted in, not a sentence. B.1's channel mouth begins "by the wall's end" and then "runs on by water to the wall's end tower, A.3", which loops back to where it started. Source: template (Region.md Approach from Entry) and generator.
+- Nothing contradicts: at B.8, the lizard men's lookout and the giant python are in the same tree. Source: generator at 4b.
+- Nothing contradicts: B's Approach from the hill jungle is "a watch of wading under the lookout's eye", but its landing point, B.8, is "the last dry rise". Source: generator.
+- One room: B.3's "nest mounds ... each guarded" names no guard beyond the three crocodiles on the bank. Source: generator.
+- Carried from the last pass: B.9's captive "with a scale-mark under her shirt" has no answer. Bound men are made by the cult, but she is held for sale to the cult. Source: generator.
+
+## Region C
+- Every way can be walked: C.1 names C.2, C.4, C.5, C.6, C.7 and C.9 nowhere along its stops. "The pirates' cove C.2 lies beyond the dunes" does not say how far or by which path, and C.9, the only way into I, has no way to it from the shore. Source: template (Route Stops) and generator.
+- Nothing contradicts: C.8's italic says "the arch is on the way along the shore path", but C.1 says "a path leads to C.8". Source: generator.
+- Nothing contradicts: C.10 says "the pirates and the treasure hunters both watch from here", but holds only "a pirate", counted as 2. Source: generator.
+- Nothing contradicts: C.7's weed "belt" is "woven into a collar" in its own Feature. Source: generator.
+- Tests: C.9 has "one refused the gap is holed", which leaves unclear what is refused, and the mer people want "a pilot's token" that no page defines or places. Source: generator.
 
 ## Region D
-- Distinct: D.12 and A.1 both open "a forty-foot reptile"; D.3 opens the same way. Source: generator.
+- Every way can be walked: D.12, where the trail from the gate comes up, has its only exit back to A.1. D.2's is back to C.10. Neither joins D.1, so a party leaving A by the gate reaches no named way north. Source: template (WILD Ways) and generator; see the walk check.
+- Tests: D.1's italic "The crossing is two days" sits on a 5.5-mile route at 2 miles a watch, and does not say what crossing it means. D's Encounter 4 says the triceratops "charge if their young are nearer", without saying nearer than what. D.9's rotting logs are "home to what lives in rot", which names nothing. Source: generator.
+- Said once: a snapped bow appears three times, at D.1's cairn, in D.10's opening and at D.10's ash ring. Source: generator.
+
+## Region E
+- Tests: E's Approach, "crossing takes going unguided", is the seed's field pasted in. Its Overview's "or is driven here" names no one who drives. Its Landmark E.4, "a faint hissing in the air whispers in the head", is garbled. Source: template and generator at 4e.
+- Nothing contradicts: E.6's bound men are "locked from outside", but E.6 never says who locks them in or why. Source: generator.
 
 ## Region F
-- Distinct: F.9 Vakomano copies A.10 Hatokali's lines (council's speaker, shirt laced to the throat, "knows what each ... fears"). Source: template.
+- Nothing contradicts: F.8's boatwright "knows the coast's landings east to the headland", but G lies south-west of F and F.2's track "runs west ... to the headlands". Source: generator at 4b.
+- Nothing contradicts: F's Places line for F.9 has "a speaker keeps the shirt laced to the throat", but the F.9 write-up gives Vakomano the pass-phrase instead and no shirt. Source: generator at 4e.
+- Nothing contradicts: F's Approach puts "two fishers and a horn" at the beach, but F.3 has one, Lemuhuna. F.3's tag "drum-watched" names a drum that the write-up does not have. Source: generator.
+- Vocabulary is precise: the fishers and gutters at F.4 (6) and F.5 (30) cite Bestiary : Hill Hunter, whose Sight and Range are bowmen with dogs at the hunters' camp. Lemunita has no other Field. Source: `BRIEF.md` and schema (one Field per faction).
+- Distinct: Vakomano "knows what each elder fears", and A.10's Hatokali "knows what each chief fears". This was carried from the last pass. Source: template.
+- Tests: the Plan's "on the nearer bank" does not say nearer to what. F.2's "the treasure hunters' landing country" is not a place. Source: generator at 4e.
+
+## Region G
+- Every way can be walked: G.6, the crater floor, has no way down from G.3's rim. Source: generator.
+- Discrete and discoverable: G.8, the Hidden cave, holds a dry ledge "where a hunter could sleep" and nothing else. Source: generator at 4b.
+- Tests: G.7's "a gale takes a step off it" and G's Landmark G.7 ("the gale takes a step off the edge") read as the gale taking the step. G's Approach names "the crater landing", which is G.2, "the hunters' landing", everywhere else. Source: generator.
+
+## Region HA
+- The brief was delivered: `BRIEF.md` gives HA "a shaft and a stair" leading down. There is only the shaft. Source: generator (last pass's shaft fix dropped the stair from the seed).
+- Nothing contradicts: the Overview gives the pyramid "a stair on each face", but only the south stair exists. HA.2, "the Great Stair", climbs "the pyramid's face" with wind carrying voices down it, yet is entered through "a worn opening ... into the pyramid's face". It is unclear whether it is inside or out. Source: generator.
+- Nothing contradicts: HA.6's watch draws lots, but its opening has "a dice game on a table". HA.8 is "a roofless shrine" and also "the first emperor's throne room". Source: generator.
+- One room: a captive's path is not clear. Captives are "first laid on the block" at HA.5, then "lowered here at dusk" at HA.10, held at HB.6 and killed at HC.2. Nothing says whether the HA.5 block kills them or only bleeds them. Source: generator.
 
 ## Region HB
-- Entries match: HB.5's keepers carry the wrong Bestiary (see above). HB.8's Scale Seal lock is right, but the registry row reads "Opens HB.8". Source: schema.
+- Nothing contradicts: the shaft still has both a rope and a chain. HA.10 says "the winch rope is the only way down" and HB.1 says "the winch rope beside the chain". There are also two winch crews, one at the top (HA.10) and one at the foot (HB.2), for one shaft. This was carried from the last pass. Source: generator.
+- Nothing contradicts: Thazsheek offers "the watch's rota" as a reward, but HB.11's italic has it "written on the desk". Source: generator.
+- Tests: HB.12 is tagged "locked" and its Feature reads "the locked racks: a single shelf with an iron lid". HB.9's italic restates HB.8's locked door and Scale Seal. Source: generator.
 
 ## Region HC
-- Regions reinforce the setting: the seed puts the crown with the god (see above).
+- Tests: HC.7's crown calls for a Test of Sanity, 3d, for lifting it, and nothing says why lifting it is a test of the mind. HC.5's box "brings a test" and "wards its lid" (Danger 4) without saying what is seen or felt. Source: generator.
 
 ## Region I
-- One room: I.4 says "the tide floods it" and I's seed says the hold "floods to the second deck", but every deck sits at one height (z 0 to 8), so no deck stands above another. Source: tools/design.py and plan.py lay a ship out flat.
+- Nothing contradicts: I.1's companionway is "a steep wooden stair down to the cabin below", but its exit is "a wooden door". I.4 is "a vast echoing hold" of 30 by 30 feet. I.2 is tagged "locked" with nothing locked in it. Source: generator.
+- Nothing contradicts: the Captain's Log says "the captain's chest holds the silver", and I.2 has a sea-chest and mer people "stripping the cabin's silver". The silver bars are in I.7's strongbox, and the sea-chest has no Feature. Source: generator.
+- Tests: I.2's cabin door costs a Test of Constitution, 2d, Suffocation, when it only "lets water seep in". I.5's mer people "want the passages and tides known to them", which is garbled. Source: generator.
+- Carried from the last pass: the tide floods "to the second deck", but every deck lies at one height. Source: tools/design.py and plan.py.
+
+## Region J
+- Nothing contradicts: J.4's cook pits are "smoking", but "lighting a flame in the foul air here sickens". J's Prizes and Danger 3 repeat the rule. Source: generator.
+- Tests: J.2's italic "A band's snares." and J.5's "clink of chains" in a pit barred with lashed logs. Source: generator.
 
 ## Room to Grow
-- Truth 1 (the two shores will not carry a stranger's word) - only A.4 and F.4 carry it; a Rung at A or F where carried word is refused would deliver it.
-- The bound men in the councils (the pressure line) - only A.10 and F.9. A rumour, and a place where the pass-phrase can be overheard (F.10, the cellar where they meet), would make it discoverable.
-- Named Creatures Nealvaol (I.4), Rank the Crested (J.7), Thazsheek (HB.11) and Zuuthtuuz (HC.6), and each Lore entry, each appear in one place. Thazsheek "knows which of the bound men sit in the councils", which is the natural hook to place him in a rumour.
-- The lost hunters - J.5 or J.6 could hold the hunters' net-patterned gear, which would answer the quest and tie D.10 to J.
-- Coinage untracked: none found beyond the Kunotewa/Kunotiwa collision.
+- The Lost Hunters (Quests, F.7, D.10) - write what took them. The likeliest answer is J's troglodytes, which would also give J.5 a reason to hold their gear beside the cave men.
+- The southern token (F) - say what it is. For example, the white clay stripes of the Pulunita identity would tie it to A.
+- The pilot's token (C.9) - say who gives it, Loalvae at C.4 or the reef pilot of the Procedures' hire list, and place it.
+- Rumour 12, the sinkhole and the cistern - J.7 and J.8's "faint draught" and HB.14's "steps down" are the only hints. A Mystery Feature at either end would make it discoverable.
+- The bound men in the councils - F.9 now murmurs the pass-phrase, which is the first place it can be overheard. A.10's Hatokali has no tell beyond the laced shirt.
 
 ## Open Items
-- Finish the loop: rerun 4b on the 77 stale write-ups and 4e on the 7 stale briefs, then rerun 4c - generator.
-- Settle the Wall Ridge: either move D.12 to within sight of A.1 (a `place` line or design for D.12 in `BRIEF.md`), or rewrite D.12, A.1 and Kunotewa as 13 miles apart; fix A's brief "half a mile" - brief, generator.
-- Write the lost hunters' truth (what took them, and where their remains or survivors are) and place it at a location - schema, generator.
-- Bring HC's seed in line with the crown at HC.7 - generator (3c).
-- Make the galleon's lock one lock: the key opens the I.4 → I.7 door or the strongroom hatch, not both - generator, schema.
-- HB.5 keepers: cite Tribesman, not Snake Man - generator.
-- E.9 watch: two bound men and a snake man, as the seed says - generator.
-- HA/HB shaft Entry: drop "up the stair" from `refused`; make the chain or the rope one thing - generator.
-- Rename one of Kunotewa / Kunotiwa and record it in Language.md - generator.
-- Add a rumour that points at the cult or the bound men, and place Tuuzesh's pass-phrase where a party can hear it - generator (4d), template.
+- None.
 
 ## Owed to a tool
-- Two location codes joined by a Way whose distance contradicts a "drops to" or "above" in either write-up - tools/space.py
-- A Bestiary cite whose entry differs from the faction's first Field for a `member` (bound men as Snake Man) - tools/validate_setting.py
-- Two coined names within one letter of each other - tools/validate_setting.py
-- A Named Creature, Lore or Unique Treasure whose location's seed places it elsewhere - tools/validate_setting.py
-- A Key whose Feature names a container in a location other than its Lock's `to` - tools/validate_setting.py
+- A Feature naming two creature kinds ("snake man", "bound men") with one Bestiary cite - tools/validate_setting.py
+- A location's tag word ("locked", "drum-watched") with nothing in its write-up that matches - tools/metrics.py
+- A region brief's Places line whose people or counts differ from the location's write-up - tools/validate_setting.py
+- A seed field (`takes`, `refused`) copied into the brief as a clause that is not a sentence - tools/metrics.py --tells
+- A location in a WILD region that no Stop, Exit or Way reaches - tools/space.py
+- A Magic or Treasure value above the setting's Unique Treasure - tools/validate_setting.py
+- An italic line of the shape "X is a sign of Y" - tools/metrics.py --tells
 
 ## Resolved since
-- Dinosaurs stay Encounters: a hazard is triggered by an action, and a dinosaur's numbers make it one to avoid.
-- The step 4 loop exited (Checked: trailers on the unchanged write-ups and briefs); the Wall Ridge text, the crown, the galleon's lock, HB.5, E.9, the shaft and the Kunotiwa name are fixed.
+- A faction's members are one Feature for each kind among them (templates/region/Location.md); Tuuzesh's Fields add Tribesman and Lemunita's add Tribesman; `check_member_cites` warns on a Bestiary cite no entry places. E.5, E.9, HA.2, HA.6, HB.3 and HB.7 split; F.4 and F.5's fishers cite Tribesman.
+- The italic line never says what its contents are a sign of (Location.md), and `metrics --tells` counts "is a sign of" as a conclusion. HA.5, HA.7, HB.6, HB.10, HC.4 and J.6 reworded.
+- The treasure hunters hold half of their own map; the Crown-pearl is the Black pearl of the reef at 2500 cn; tinned stores are casks of salt meat, and the galleon's gun deck is the Lower Deck with oar-ports.
+- The Lost Hunters' truth: the troglodytes took them, and their bow-case lies at J.6. The southern token is defined in F's Law; Loalvae gives the pilot's token at C.4.
+- The shaft has one rope and one winch at HA.10; HB.2 is the Loading Room, which signals it by a cord.
+- A's View, A.10's Places line, the hearth (under, not behind), A.3's canoes, Event 4 and the gate procedure's results; F.8's west, F.9's Places line, F's boat watch and F.3's tag.
+- Garbled lines: B's and E's Approach, B.1's channel mouth, C.9, E.4, G.7, G's landing, I.5, J.7's ransom, HB.11's venom and rota; the HA.8 vision, the HC.8 pit and the crown's Sanity Test.
+- Misused words: leech, centipede, prize crew, cooperage, gold leaf. J.4 lights no fire; I.1's door, I.4's size, and the HB.12 and I.2 tags.
+- Correction: A's Plan putting Naloni two miles south is not out to sea, since the peninsula runs south from Puluni at the lagoon's head; only the View was wrong.
+- The second pass, on every remaining finding: Kunotewa is the notch-tailed bone-maker, older and larger than the clearings' tyrants, and D.3 says they are two. The 13 glosses rewritten. B.8's python in a fig below the lookout's tree; B.3's nests; B.9's bound woman answered in its notes. C.8's path, C.10's two pirates with the hunters' old coat, C.7's collar. D.1's two days, D's Encounter 4, D.9, and one snapped bow. E's seed "follows a patrol's captives"; E.5's snake man keeps E.6's key. F.3's second fisher; Vakomano's line; F's Plan and F.2. G.3's scree slope to G.6; G.8 a hidden camp. HA a stair up the south face, HA.2 inside it, HA.8 the empire's high altar, HA.5's captives bled and lowered. HB.9, HC.5, I.2's door and sea-chest, the Captain's Log on the strongbox, I's flood waist-deep in three rooms, J.2 and J.5. templates/region/Brief.md: a seed's fields in sentences, never set down as they stand.
+- Corrections: Bestiary Descriptions restate their fields by design (the schema writes Description from them, and the site shows it in their place). D.12, D.2 and G.6 were never cut off: a WILD region's landmarks are reached across the region itself, and the validator refuses an edge between them.
+- HA's stair: `BRIEF.md`'s HA outline now asks for the shaft alone, as the seed and the tables have it.

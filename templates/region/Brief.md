@@ -29,7 +29,7 @@ field "Tables" from="Encounter.doing, Encounter.reaction, Hazard, Rung"
 
 ## Instructions
 Write every field of the rating's `brief`, in its order, from the seed and the tables
-alone. The seed's fields are its nodes as prose, each member once. A list field holds an
+alone. The seed's fields are its nodes as prose, each member once, in sentences - never a field's words set down as they stand. A list field holds an
 item for each location its `holds=` gives it, in code order, as `--skeleton 4e [Region
 Code]` lists them; one that holds none is left out. What `drawn` names - the Conditions
 among it - is never written here.

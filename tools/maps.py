@@ -1607,16 +1607,6 @@ def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
     return out
 
 
-def underlaid(setting: Path = tables.SETTING) -> set[str]:
-    """The sheets drawn under a settlement, and so not drawn alone."""
-    out = set()
-    for code, region in world_for(setting).regions.items():
-        for bid in drawn_blocks(region) if ENGINE.get(region.rating.upper()) == "settlement" else ():
-            if (f := built(code, bid, setting)[0]) and (under := json.loads(f.read_text()).get("underlay")):
-                out.add(Path(under["map"]).stem)
-    return out
-
-
 def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
     file = setting / f"{name}.json"
     return render("map", file, fit, label=f"Sheet {name}") if file.exists() else None
@@ -1677,8 +1667,7 @@ def draw(brief_path: Path, setting: Path, out: Path | None, fit: str | None) -> 
         out.mkdir(parents=True, exist_ok=True)
         put = lambda name, svg: svg and (out / name).write_text(svg)
         for f in sorted(setting.glob("*.json")):
-            if f.stem not in underlaid(setting):
-                put(f"{f.stem}.svg", sheet_svg(f.stem, fit or SITE_FIT, setting))
+            put(f"{f.stem}.svg", sheet_svg(f.stem, fit or SITE_FIT, setting))
         for code, region in world.regions.items():
             for bid in drawn_blocks(region):
                 put(f"{bid}.svg", block_svg(code, bid, fit or BLOCK_FIT, setting))

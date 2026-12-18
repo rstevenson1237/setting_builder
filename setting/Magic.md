@@ -13,4 +13,4 @@ Magic Table
 | 9 | Waterskin that fills | Fills with clean water once a day, enough for one person. | lasting | A skin always faintly damp and cool, whatever the heat. | 2200 | 1 |
 | 10 | Ring of warding | The wearer's first failed Test of Constitution each day is rolled again. | lasting | A plain band, cold even in a closed fist. | 3000 | 0 |
 | 11 | Cloak of the leaf | Advantage on Track or Evade when hiding in jungle or marsh. | lasting | Cloth that takes the colour of whatever it lies against. | 1800 | 1 |
-| 12 | Crown-pearl of the mer lords | The holder breathes water and speaks the Mer Speech while it is held; a mer person who sees it is Friendly. | lasting | A black pearl the size of a hen's egg, singing faintly under the water. | 6000 | 0 |
+| 12 | Black pearl of the reef | The holder breathes water and speaks the Mer Speech while it is held; a mer person who sees it is Friendly. | lasting | A black pearl the size of a hen's egg, singing faintly under the water. | 2500 | 0 |

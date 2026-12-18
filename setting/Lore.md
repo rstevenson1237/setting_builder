@@ -19,7 +19,7 @@ Form: written
 Found at: I.2
 Voice: The galleon's captain, who blames the reef and the lights ashore for the wreck and says nothing of whose silver the ship carried.
 Does: hook, dating
-Text: A water-stained log in the common tongue: "Struck on the reef in the dark, a light ashore at the western cove showing where no light should be. Lost twelve men to the sea-folk's nets by dawn. The captain's chest holds the silver we were to deliver, and it will not be given up." A later entry in another hand breaks off mid-line.
+Text: A water-stained log in the common tongue: "Struck on the reef in the dark, a light ashore at the western cove showing where no light should be. Lost twelve men to the sea-folk's nets by dawn. The strongbox in the bilge holds the silver we were to deliver, behind my key, and it will not be given up." A later entry in another hand breaks off mid-line.
 
 ### The Gallery Reliefs
 Form: cut

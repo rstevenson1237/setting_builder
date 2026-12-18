@@ -10,7 +10,7 @@ Appears at: A.1, D.12
 Reacts: Comes down out of the hills at dusk by the trail from the Wall Ridge, eats what is in the bowls at the gate's foot, and is back on the ridge by dawn; it takes whatever stands between it and the bowls.
 Wants: The food the villages set out, and to be left to eat it.
 Knows: none
-Description: A forty-foot reptile on two legs with a notched tail and a head as long as a man, the southern villages' name for it is the bone-maker. Its three-toed prints cross the cleared ground below the wall every dawn.
+Description: Older and larger than the tyrants of the clearings, a reptile on two legs with a notched tail and a head as long as a man; the southern villages call it the bone-maker. Its three-toed prints cross the cleared ground below the wall every dawn.
 
 ### Thazsheek
 Form: tongue
@@ -21,7 +21,7 @@ MA: 3
 Appears at: HB.11
 Reacts: Parleys in a mocking hiss, offers its wares, and calls the hall's snake men the moment a blade is drawn.
 Wants: Captives enough to feed the Sleeper until it wakes.
-Asks: A living captive from outside the halls; it offers a vial of the sleeper's venom, and the watch's rota at the sanctum stair.
+Asks: A living captive from outside the halls, for which it gives the rota of the sanctum stair's watch; it sells vials of the Sleeper's venom, which make a blade's next hit Lethal Poison.
 Knows: The sanctum's every way, what the god eats, and which of the bound men sit in the villages' councils.
 Member: Tuuzesh
 Description: A man-high serpent with a bronze-crested hood and a priest's green sash, it reads at its lectern by lamplight with its coil laid across the floor. It speaks the common tongue badly and the serpent speech beautifully.
@@ -61,6 +61,6 @@ MA: 3
 Appears at: J.7
 Reacts: Parleys in grunts from its bone throne, trades captives for iron, and roars for the band if refused.
 Wants: Iron, and fresh captives for the pit.
-Asks: Iron blades or tools, for which it gives back a captive or its loot.
+Asks: Iron blades or tools, or 50 cn a head, for which it gives back a captive.
 Knows: The hill jungle's trails and what lies near the sinkhole.
 Description: A grey-skinned troglodyte half as large again as the rest, its back crest scarred and torn, a necklace of cave-men's teeth on its chest. It is the oldest of the band and the only one that bargains.

@@ -5,7 +5,7 @@ Overview: A sacrifice hall, a stair down to the god asleep on old bones, and pas
 Approach: The sanctum stair, from the halls above, is cut in the rock, lit by a bronze brazier and watched by two snake men; getting down means a fight on the stair or a way past the watch.
 
 Prizes:
-- HC.2 - Three to six snake men chant at a stained altar in a hall of gold leaf (Treasure III); a serpent ring lies at the altar's foot (Keys: The Serpent Ring).
+- HC.2 - Three to six snake men chant at a stained altar in a hall plated with gold (Treasure III); a serpent ring lies at the altar's foot (Keys: The Serpent Ring).
 - HC.6 - The god asleep over bones and old gold; the heap shifts underfoot, and a locked iron gate bars the bier (Named Creature: Zuuthtuuz).
 - HC.7 - The last emperor's skull wears the serpent crown; lifting it stirs the god (Unique Treasure: The Serpent Crown).
 
@@ -20,7 +20,7 @@ Tables:
 d6 Danger
 6. Slow breathing carries through the rock.
 5. Warm wind from the cavern; a faint chanting from the hall.
-4. The bone heap shifts, or a runed box wards its lid.
+4. The bone heap shifts, or a runed box hisses as its lid is touched.
 3. The captives in the gallery weep and beg.
 2. Priests turn from the altar and hiss at intruders.
 1. The god's breathing changes; its coils tighten over the heap.

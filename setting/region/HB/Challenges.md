@@ -1,7 +1,7 @@
 # Challenges of HB The Pyramid's Halls
 
 ```kdl
-Encounter HB.2 doing="turning the cranks in shifts" reaction="Hostile" answers="2 turns" far="gears grinding below" { Creature bestiary="Tribesman" count=4 }
+Encounter HB.2 doing="unhooking captives from the rope in shifts" reaction="Hostile" answers="2 turns" far="rope creaking below" { Creature bestiary="Tribesman" count=4 }
 Encounter HB.3 doing="drawing lots by the lamp" reaction="Hostile" answers="1 turn" far="spear-butts on stone" { Faction faction="Tuuzesh" present=6 members="two snake men and four bound men" }
 Encounter HB.4 doing="coiled in the vault above the hall" reaction="Hostile" far="sloughed skin on floor" { Creature bestiary="Giant Python" count=1 }
 Encounter HB.5 doing="crowded in the pens, chained" reaction="Fearful" want="rescue, or a quick death" know="who was taken from where" { Creature bestiary="Tribesman" count=8 }

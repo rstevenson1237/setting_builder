@@ -15,7 +15,7 @@ Every value is in cn, per `setting/Procedures.md`.
 | 9 | Flask of potent palm spirit, a lizard men's | 70 | 1 |
 | 10 | Roll of woven bark cloth, dyed in red and yellow bands | 150 | 3 |
 | 11 | Bundle of plumes, bright feathers in a hundred colours | 200 | 1 |
-| 12 | Crate of tinned beef and ship's biscuit | 40 | 6 |
+| 12 | Cask of salt beef and ship's biscuit | 40 | 6 |
 | 13 | Cask of rum, a pirate's, strong | 180 | 6 |
 | 14 | Bolt of silk, taken from a wreck, salt-stained | 500 | 4 |
 | 15 | Sack of nutmeg and cloves | 400 | 3 |

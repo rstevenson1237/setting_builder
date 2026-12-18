@@ -12,5 +12,5 @@ Dressing A.8 obvious="Racks of smoked fish under a low roof" condition="fly-ridd
 Dressing A.9 obvious="Smoke-dark hut of carved ancestor posts" condition="smoke-blackened" ambiance="low chant, ember glow" width=30 length=20 layout="one room, carved posts, fire pit, skull shelf" mark="Pulunita"
 Dressing A.10 obvious="Raised carved hall on posts, guard at stair" former="the rising's war lodge" condition="carved" ambiance="smoke, low voices, drums" width=50 length=40 height=20 layout="stair, council hall, hearth, sleeping lofts, store" mark="Pulunita, Tuuzesh"
 Dressing A.11 obvious="Stockaded guard house with a signal drum" condition="crowded" ambiance="drums, spear-butts, smoke" width=40 length=30 layout="stockade yard, guard room, cells, drum tower" mark="Pulunita, Theshik"
-Dressing A.12 obvious="Warm grey egg-stone in a stone niche" former="a snake emperor's altar" condition="guarded" ambiance="warm, faint hum, soot" width=15 length=15 layout="cell behind the hearth, niche, sleeping mat" left="The Tribes Rise"
+Dressing A.12 obvious="Warm grey egg-stone in a stone niche" former="a war-lodge store pit" condition="guarded" ambiance="warm, faint hum, soot" width=15 length=15 layout="cell under the hearth, niche, sleeping mat" left="The Tribes Rise"
 ```

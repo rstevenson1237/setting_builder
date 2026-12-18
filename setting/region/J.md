@@ -15,7 +15,7 @@ Places:
 - J.2 - A low cave strung with snares; a pit under the strewn leaves.
 - J.3 - A rank gallery; three troglodytes wait in the niches.
 - J.5 - A deep pit barred with logs; cave men captives huddle in it.
-- J.6 - Heaped bones and refuse; trinkets among them.
+- J.6 - Heaped bones and refuse; trinkets and a net-painted bow-case among them.
 - J.8 - A narrow hidden cave of stolen goods; four centipedes nest in the heaps.
 
 Tables:

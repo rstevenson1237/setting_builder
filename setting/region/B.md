@@ -2,7 +2,7 @@ B The Southern Swamps
 
 Overview: Black channels and hummocks under mangrove and drowned trees, reed beds loud with insects, and the lizard men's enclaves smoking on the higher mud. A party comes by canoe or on foot round the wall's end for captives, the egg-stone or a way north (Faction: Theshik). The war with the southern villages sends raiding canoes out each night, and the captives are sold on to the snake people. If a raid is beaten off at the wall, the next comes by another channel within the day; if the egg-stone is carried into an enclave, the elders come out and no raid leaves while it is held.
 
-Approach: By water from Puluni, two watch canoes at the wall's end by day and one by night take slipping by or passing; a canoe caught is turned back to the lagoon. From the hill jungle, a lizard men's lookout in a tree on the last dry rise by day and a canoe patrol by night; the way takes a watch of wading under the lookout's eye, and a party driven back is followed to the hill's foot.
+Approach: By water from Puluni, past the wall's-end watch canoes, two by day and one by night, on the chiefs' word or slipping by in the dark; a canoe caught is turned back. From the hill jungle, a lizard men's lookout on the last dry rise by day and a canoe patrol by night; a watch of wading in the shallows below the rise, under the lookout's eye, and a party driven back is followed to the hill's foot.
 
 Terrain: A swamp of mangrove, reed and mud. In the open channels a canoe covers 4 miles a watch, and a party without a paddler who knows them takes a Test of Fate for Lost. On the hummocks on foot each crossing is a watch of the worst ground, and every day a Test of Fate against swamp fever, Diseased on a failure. At night raiding canoes work the channels, and a lit lantern or fire is seen from every hummock for a mile.
 
@@ -16,7 +16,7 @@ Landmarks:
 - B.5 - A bare high hummock ringed with stakes, a serpent-carved altar empty at its centre, guarded by elders.
 - B.6 - Half-sunk dead trees hung with grey moss; bubbles round the trunks mark soft mud.
 - B.7 - Head-high reeds humming with insects; a party without a guide is easily Lost, and crabs lie in the mud.
-- B.8 - Tall trees on the last dry rise, an ochre handprint on the biggest; a python hangs in its branches and a trail climbs to D.1.
+- B.8 - Tall trees on the last dry rise, an ochre handprint on the biggest; a python hangs in a fig below it, and a trail climbs to D.1.
 
 Places:
 - B.9 - A reed-screened hummock where captives are held in staked pens for sale; reached by a path through the reeds from B.1.

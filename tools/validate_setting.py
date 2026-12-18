@@ -1025,6 +1025,31 @@ def check_numbers(diag: Diagnostics, setting, schema):
                           f"{want[0] if want[0] == want[1] else f'{want[0]}-{want[1]}'}")
 
 
+def check_member_cites(diag: Diagnostics, setting, schema):
+    """Each Bestiary cite in a write-up names a creature its location's entries place there: a
+    Creature's entry, or one of the Fields of a faction whose members or garrison are met there."""
+    fields = {t: [x.strip() for x in v.get("Fields", "").split(",")]
+              for t, _, v in tables.setting_entries(schema, "Factions") or []}
+    for code, region in setting.regions.items():
+        placed: dict[str, set[str]] = {}
+        for entries in region.files.values():
+            for top in entries:
+                loc = str(top.args[0]) if top.args else ""
+                for n in kdl.walk([top]):
+                    if n.name == "Creature":
+                        placed.setdefault(loc, set()).add(str(n.props.get("bestiary")))
+                    elif n.name in ("Faction", "Garrison"):
+                        placed.setdefault(loc, set()).update(fields.get(str(n.props.get("faction")), []))
+        for loc, names in placed.items():
+            path = region.dir / f"{loc.partition('.')[2]}.md"
+            if not loc.startswith(f"{code}.") or not path.exists():
+                continue
+            for m in sc.BESTIARY_CITE_RE.finditer(path.read_text()):
+                if (entry := m.group(2).strip()) not in names:
+                    diag.warn(path, f"cites Bestiary : {entry}, which no entry of {loc} places there - "
+                                    f"a faction's members cite each kind among them by its own Field; owed to step 4b")
+
+
 def check_lengths(diag: Diagnostics, schema):
     """Each setting entry's field against the length its template's `field` line states."""
     for path in sorted(TEMPLATES.glob("*/*.md")):
@@ -1732,6 +1757,7 @@ def main() -> int:
     check_listed_prices(diag, setting)
     check_outdoor_lore(diag, setting, schema)
     check_numbers(diag, setting, schema)
+    check_member_cites(diag, setting, schema)
     check_history_order(diag, schema)
     check_lengths(diag, schema)
     check_reversals(diag, setting)

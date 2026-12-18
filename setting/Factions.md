@@ -46,7 +46,7 @@ Relations:
 - Tuuzesh - Hatred (fear)
 - The Cove Pirates - Neutral
 - The Treasure Hunters - Neutral
-Fields: Hill Hunter
+Fields: Hill Hunter, Tribesman
 
 ### Theshik
 Form: tongue
@@ -106,14 +106,14 @@ Relations:
 - Nealeu - Hatred
 - The Cove Pirates - Tolerated
 - The Treasure Hunters - Hatred
-Fields: Snake Man
+Fields: Snake Man, Tribesman
 
 ### The Cove Pirates
 Form: common
 AD: 2d6
 Want: resource - the reef's gold and a buyer for every captive taken.
 Identity: A red sash and a black cloth tied on the left arm; the toast "Share and share", answered "And the cove keeps the rest."
-Resources: A ship at an anchorage in a western cove, a crew of a dozen, rum, a prize crew's loot and a boat for the reef.
+Resources: A ship at an anchorage in a western cove, a crew of a dozen, rum, a looted prize's cargo and a boat for the reef.
 Knowledge: The coast's landings, the reef's outer wrecks, and what the snake people pay a head.
 Tactics: Hails a party, bargains until the odds are bad, takes a prize by boarding at night, and sells prisoners on to the pyramid.
 Reactions: Noticed: hailed in the common tongue and offered a drink. Crossed: boarded at night. Injured: the ship hunts the party's boat.
@@ -132,8 +132,8 @@ Form: common
 AD: 2d6
 Want: route - a way to the pyramid's gold by a map of their own.
 Identity: Grey canvas coats with brass buttons; a copper compass on a chain at the neck.
-Resources: A beach camp and a second landing on the north shore, crossbows, a ship's boat, tinned stores and a half-copy of the party's map.
-Knowledge: A copy of the route to the pyramid, a surveyed stretch of the eastern jungle's edge, and the reef's anchorages.
+Resources: A beach camp and a second landing on the north shore, crossbows, a ship's boat, casked stores and half of their own map.
+Knowledge: Half the route to the pyramid, a surveyed stretch of the eastern jungle's edge, and the reef's anchorages.
 Tactics: Greets a party as a rival, trades news for news, follows the party's boat, and bargains with whoever holds a map.
 Reactions: Noticed: greeted and traded with. Crossed: followed and robbed in the jungle. Injured: the camp turns out with crossbows.
 Goals: Reach the pyramid first. Find the deserter who took half their map.
