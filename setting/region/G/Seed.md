@@ -7,6 +7,6 @@ Rung G if="the hunters learn a party holds a map" then="Their sentries follow th
 Entry G name="the crater trail" from="the hill jungle" stands="A treasure hunters' sentry at the crater's lip by day, none at night" takes="A day's climb to the crater rim in sight of the sentry" refused="A party turned back from the rim is followed down the trail"
 Entry G name="the shore track" from="the northern villages" stands="Fish-drying racks and a boat watch at each end of the track" takes="A day's walk along the north shore, below cliffs and above a surf-beaten beach" refused="A party turned back at the headland is not followed"
 Entry G name="the crater landing" from="the sea" stands="A treasure hunters' sentry on the cliff and a boat drawn up on the shingle" takes="A boat through the surf; in a storm none lands" refused="A boat refused the landing is followed along the coast"
-Ruling G on="cliff edge in wind" buys="A gale makes the edge a Test of Constitution each watch, a Wound of Crushing on a failure at the foot."
-Ruling G on="the crater rim" buys="The rim is open scrub, 2 miles a watch, with every fire and lantern seen from the sea."
+Ruling G on="cliff edge in wind" buys="A gale makes the edge a Test of Constitution each watch, Bloodied on a failure at the foot."
+Ruling G on="the crater rim" buys="The rim is open scrub, with every fire and lantern seen from the sea."
 ```

@@ -4,7 +4,7 @@ Overview: Black channels and hummocks under mangrove and drowned trees, reed bed
 
 Approach: By water from Puluni, past the wall's-end watch canoes, two by day and one by night, on the chiefs' word or slipping by in the dark; a canoe caught is turned back. From the hill jungle, a lizard men's lookout on the last dry rise by day and a canoe patrol by night; a watch of wading in the shallows below the rise, under the lookout's eye, and a party driven back is followed to the hill's foot.
 
-Terrain: A swamp of mangrove, reed and mud. In the open channels a canoe covers 4 miles a watch, and a party without a paddler who knows them takes a Test of Fate for Lost. On the hummocks on foot each crossing is a watch of the worst ground, and every day a Test of Fate against swamp fever, Diseased on a failure. At night raiding canoes work the channels, and a lit lantern or fire is seen from every hummock for a mile.
+Terrain: A swamp of mangrove, reed and mud. In the open channels a canoe covers 4 miles a watch, and a party without a paddler who knows them takes a Test of Fate for Lost. On the hummocks on foot each crossing takes a watch, and every day a Test of Fate against swamp fever, Diseased on a failure. At night raiding canoes work the channels, and a lit lantern or fire is seen from every hummock for a mile.
 
 Ways:
 - B.1 - The black channel runs from the wall's end A.3 to the hummocks, 2.3 miles end to end: the channel mouth, a lizard men's fish weir, a fork with a lookout's fire, and the hummock landing from which a path through the reeds leads to B.9. A log jammed across it holds nesting giant centipedes.

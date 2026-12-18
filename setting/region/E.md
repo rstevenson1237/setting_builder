@@ -4,7 +4,7 @@ Overview: Low jungle under a closed canopy, the vine-choked stone of the snake p
 
 Approach: By the serpent posts from the hill jungle, carved serpents at the jungle's edge and no guide past them; a party crosses without a guide, and a villager who crosses is cast out. By the pyramid's foot from the upper temple, two bound men and a snake man on the first terrace by day and a patrol by night; a hundred feet of open stair.
 
-Terrain: Low jungle under a closed canopy. On the serpent roads worn stone is a road, 4 miles a watch, and every patrol uses it. Under the canopy light is dim at noon and dark by the second watch, a fire is seen through the leaves, and a party off the roads is Lost on a failed Test of Fate. A raft goes down the slow river at 2 miles a watch, in sight of both banks and every crocodile.
+Terrain: Low jungle under a closed canopy. On the serpent roads worn stone is a road, and every patrol uses it. Under the canopy light is dim at noon and dark by the second watch, a fire is seen through the leaves, and a party off the roads is Lost on a failed Test of Fate. A raft goes down the slow river at 2 miles a watch, in sight of both banks and every crocodile.
 
 Ways:
 - E.1 - The serpent road runs east from the posts D.11 to the pyramid, 7 miles end to end: the posts at its start, patrol fires leading to E.5, the burned market E.3, the statue court E.4 and the pyramid's foot E.9.

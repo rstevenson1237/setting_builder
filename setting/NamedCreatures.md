@@ -16,7 +16,7 @@ Description: Older and larger than the tyrants of the clearings, a reptile on tw
 Form: tongue
 Type: Humanoid
 AD: 4d6+1
-Special: Its bite is Lethal Poison (Test of Constitution, 3d, Poison); its hissed word calls a Test of Sanity (Nuisance) from any who understand it.
+Special: Its bite is Lethal Poison (Test of Constitution, 3d, Poison); its hissed word frightens any who understand it (Test of Fate, Frightened).
 MA: 3
 Appears at: HB.11
 Reacts: Parleys in a mocking hiss, offers its wares, and calls the hall's snake men the moment a blade is drawn.

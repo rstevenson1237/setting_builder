@@ -4,7 +4,7 @@ Overview: Jungle-covered ridges and ravines, grassy clearings where dinosaurs gr
 
 Approach: By the great gate at Puluni: a warden, the chiefs' word, a search. By the hill-foot hummocks from the swamps: a lizard men's lookout by day, a canoe patrol by night. By the western ridge trail: red hand-prints at its head. By the serpent posts: no guide past them. By the river trail: a hunters' camp at the last bend. By the crater trail: a sentry at the lip. By the sinkhole: troglodyte lookouts at night.
 
-Terrain: Jungle hills and ravines. On a game trail a party covers 2 miles a watch and leaves a track a cave men's band can follow. In a clearing a party sees a dinosaur a bowshot off and is seen by it, and cannot hide. A ravine floods within a watch of rain, and a party in it takes a Test of Constitution against the water, a Wound of Suffocation on a failure.
+Terrain: Jungle hills and ravines. On a game trail a party leaves a track a cave men's band can follow. In a clearing a party sees a dinosaur a bowshot off and is seen by it, and cannot hide. A ravine floods within a watch of rain, and a party in it takes a Test of Constitution against the water, Exhausted on a failure.
 
 Ways:
 - D.1 - The hill trail climbs from the swamp's edge into the hills, 5.5 miles end to end: the trail head, a track to the waterhole D.7, the clearing's edge D.3 and a cairn leading to the lost hunters' camp D.10.

@@ -4,7 +4,7 @@ Overview: Beaches, sea cliffs and caves along a reef awash with broken hulls, a 
 
 Approach: By the great gate at Puluni, a warden and a watch, the chiefs' word and a search to pass. By the western ridge trail from the hill jungle, red hand-prints at its head and a cave men's watch on the ridge at dusk. By the reef gap from the drowned galleon, a mer guard in the water. By the surf landing from the sea, a pirate lookout on the cliff and a hunters' sentry on the beach.
 
-Terrain: Hard sand, scrub, sea cliffs and caves. On the beach at low tide a party walks 4 miles a watch on the hard sand; at high tide the beach is under water and the cliff path takes 2. Wading the reef at low water is the worst ground, with a Test of Constitution each watch against the coral's cuts, a Wound of Piercing on a failure. In a storm the surf breaks over the whole reef, no boat puts out and the wrecks are under water.
+Terrain: Hard sand, scrub, sea cliffs and caves. On the beach at low tide a party walks the hard sand; at high tide the beach is under water and the cliff path is the only way. Wading the reef at low water takes a watch, with a Test of Constitution each watch against the coral's cuts, Bloodied on a failure. In a storm the surf breaks over the whole reef, no boat puts out and the wrecks are under water.
 
 Ways:
 - C.1 - The shore path runs from the gate A.1, 3.6 miles end to end: the first hard sand, the wave-cut arch with a path to C.8, the hunters' beach track to C.3 and the lookout cliff path to C.10. The pirates' cove C.2 lies a mile on past the lookout cliff path, over the dunes; the mer caves C.4, the wrecks C.5 to C.7 and the reef gap C.9 are reached by boat.

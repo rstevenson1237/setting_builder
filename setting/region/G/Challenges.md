@@ -7,5 +7,5 @@ Encounter G.3 doing="watching the trail from the crater's lip" reaction="Neutral
 Encounter G.4 doing="roosting on the ledges, stooping at fires" reaction="Hostile" far="shrill cries, white streaks" { Creature bestiary="Pterodactyl" count=6 }
 Encounter G.5 doing="raiding the cliffs for eggs" reaction="Hostile" far="red hand-prints on rock" { Creature bestiary="Caveman" count=8 }
 Mystery G.6 type="Pool" effect="Warm sulphur water puts a swimmer to sleep" act="a party bathes" tell="steam over green water"
-Hazard G.7 type="Cliff/Climb" damage="Damaging" test="Constitution" wound="Crushing" sign="gale at cliff edge"
+Hazard G.7 type="Cliff/Climb" damage="Damaging" test="Constitution" condition="Bloodied" sign="gale at cliff edge"
 ```

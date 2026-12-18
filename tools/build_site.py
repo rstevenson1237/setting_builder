@@ -18,6 +18,7 @@ import re
 import shutil
 from pathlib import Path
 
+import campaign
 import kdl
 import schema_graph
 import site_common as sc
@@ -34,6 +35,13 @@ TAIL_LINKS = [
     ("checklists.html", "Review Checklists"),
     ("patterns.html", "Schema Reference"),
 ]
+
+
+def campaign_pages() -> list[tuple[str, str, list[tuple[campaign.Line, str]]]]:
+    """A page for each chapter of the campaign rules, in their order: its path, name and lines."""
+    if not campaign.NOTES.exists():
+        return []
+    return [(f"campaign/{sc.slugify(name)}.html", name, lines) for name, lines in campaign.chapters()]
 
 
 def nav_links(setting: sc.Setting) -> list[tuple[str, str]]:
@@ -82,6 +90,9 @@ class SiteLinkResolver(sc.LinkResolver):
         if kind == "table":
             (name,) = args
             return f"{sc.slugify(re.sub(r' [IVX]+$', '', name))}.html", sc.anchor_id(kind, name)
+        if kind == "rule":
+            chapter, anchor = campaign.rules()[args[0]]
+            return f"campaign/{sc.slugify(chapter)}.html", anchor
         raise ValueError(f"unknown link kind {kind!r}")
 
     def href(self, kind: str, *args) -> str | None:
@@ -137,6 +148,10 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
         for href, label in links[1:])
     entries = [f'<li><a href="{rel_asset(current_page, "index.html")}"{active(current_page == "index.html")}>Home</a></li>',
                nav_group("Setting", setting_items, any(h == current_page for h, _ in links[1:]))]
+    if chapters := campaign_pages():
+        entries.append(nav_group("Campaign", "".join(
+            f'<li><a href="{rel_asset(current_page, href)}"{active(href == current_page)}>{html.escape(name)}</a></li>'
+            for href, name, _ in chapters), current_page.startswith("campaign/")))
     for code in setting.region_order:
         region = setting.regions[code]
         locations = "".join(
@@ -285,6 +300,36 @@ def build_tables(setting: sc.Setting, out: Path) -> None:
         render = lambda text, page=page: render_inline(text, setting, page)
         body = f"<h1>{html.escape(p.title)}</h1>{sc.prose_html(p.text, render)}"
         write_page(out, page, page_shell(setting, page, p.title, body))
+
+
+def campaign_html(lines: list[tuple[campaign.Line, str]]) -> str:
+    """A chapter's lines: each heading one level down from the file's, anchored by the name a
+    `(Rule: Name)` citation gives it, and bullets nested by their tiers."""
+    out, depth = [], -1
+    for line, name in lines:
+        if line.kind == "bullet":
+            if line.level > depth:
+                out.append("<ul><li>" * (line.level - depth))
+            else:
+                out.append("</li></ul>" * (depth - line.level) + "</li><li>")
+            out.append(html.escape(line.text))
+            depth = line.level
+            continue
+        out.append("</li></ul>" * (depth + 1))
+        depth = -1
+        if line.kind == "heading":
+            n = line.level - 1
+            out.append(f'<h{n} id="{campaign.anchor(name)}">{html.escape(line.text)}</h{n}>')
+        else:
+            out.append(f"<p>{html.escape(line.text)}</p>")
+    out.append("</li></ul>" * (depth + 1))
+    return "".join(out)
+
+
+def build_campaign(setting: sc.Setting, out: Path) -> None:
+    """campaign/: the rules the setting is written against, a page a chapter."""
+    for page, name, lines in campaign_pages():
+        write_page(out, page, page_shell(setting, page, name, f"<h1>{html.escape(name)}</h1>{campaign_html(lines)}"))
 
 
 def render_static_inline(text: str) -> str:
@@ -496,6 +541,10 @@ def build_search_index(setting: sc.Setting, out: Path) -> None:
                             "type": t.name})
     for href, label in nav_links(setting):
         entries.append({"title": label, "url": href, "type": "Page"})
+    for href, name, lines in campaign_pages():
+        entries.append({"title": name, "url": href, "type": "Campaign"})
+        entries += [{"title": rule, "url": f"{href}#{campaign.anchor(rule)}", "type": name}
+                    for _, rule in lines if rule]
 
     (out / "search-index.json").write_text(json.dumps(entries), encoding="utf-8")
 
@@ -524,6 +573,7 @@ def build(out_dir: Path) -> sc.Setting:
 
     build_index(setting, out_dir)
     build_tables(setting, out_dir)
+    build_campaign(setting, out_dir)
     build_lookup(setting, out_dir)
     build_checklists(setting, out_dir)
     build_patterns(setting, out_dir)

@@ -8,7 +8,7 @@ Entry C name="the great gate" from="Puluni's wall, by the gate" stands="A gate-t
 Entry C name="the western ridge trail" from="the hill jungle" stands="Red hand-prints on the rocks at the trail's head, and a cave men's watch on the ridge at dusk" takes="A day's steep climb along a ridge in sight of the caves" refused="A party driven back down the ridge is hooted off it"
 Entry C name="the reef gap" from="the drowned galleon" stands="The galleon's stern wedged across the gap, and a mer people's guard in the water" takes="A boat with a pilot, or a swim through the surf at low water" refused="A boat refused the gap is holed on the reef"
 Entry C name="the surf landing" from="the sea" stands="A pirate lookout on the cliff above the cove, and a treasure hunters' sentry on the beach" takes="A boat through the reef's passages with a pilot; one without is holed" refused="A boat that fails the passages is wrecked on the reef"
-Ruling C on="beach at low tide" buys="A party walks 4 miles a watch on the hard sand; at high tide the beach is under water and the cliff path takes 2."
-Ruling C on="reef at low water" buys="Wading it is the worst ground, and a Test of Constitution each watch against the coral's cuts, a Wound of Piercing on a failure."
+Ruling C on="beach at low tide" buys="A party walks the hard sand; at high tide the beach is under water and the cliff path is the only way."
+Ruling C on="reef at low water" buys="Wading it takes a watch, and a Test of Constitution each watch against the coral's cuts, Bloodied on a failure."
 Ruling C on="storm" buys="The surf breaks over the whole reef, no boat puts out, and the wrecks are under water."
 ```

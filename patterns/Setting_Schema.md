@@ -189,14 +189,13 @@ table "Magical Tomes" entry file="setting/MagicalTomes.md" cite="Magical Tome" {
 
 // -- A procedure that belongs to a place: a table to roll (forage, hunt, a region's weather),
 //    a contest played out (a tavern game), or a rule a place adds to a standing move. It
-//    extends one move or procedure of the ruleset and is never a second way to do what
+//    extends one rule of campaign/ and is never a second way to do what that rule or
 //    Procedures.md already settles.
 enum Proc_Kind table contest variant
-enum Extends General Commerce Carousing "Gather Information" Recruitment Navigate Explore "Forage or Hunt" "Make Camp" "Track or Evade" Search Listen Rest "Opposed roll"
 enum Roll_Die Combat Skill Magic Difficulty d6   // an Action Die, the region's Difficulty die, or a d6
 table "Local Procedures" entry file="setting/LocalProcedures.md" cite="Local Procedure" {
   Kind Proc_Kind
-  Extends Extends
+  Extends rule
   "Found at" place from=Procedure
   Roll Roll_Die               // then whose it is, and what it decides
   Stakes text                 // what a party risks and what it can win, coin in cn

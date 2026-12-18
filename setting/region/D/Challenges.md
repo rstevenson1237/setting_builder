@@ -8,7 +8,7 @@ Encounter D.4 doing="hanging in the fig tree" reaction="Hostile" far="sloughed s
 Encounter D.5 doing="circling high over the rock" reaction="Hostile" far="a shrill cry above" { Creature bestiary="Pterodactyl" count=6 }
 Encounter D.6 doing="waiting on the rope-ladder lookout" reaction="Hostile" far="a rank, rotten smell" { Creature bestiary="Troglodyte" count=3 }
 Encounter D.7 doing="drinking at the water's edge" reaction="Neutral" far="three-toed tracks, torn ferns" { Creature bestiary="Triceratops" count=3 }
-Hazard D.8 type="Flood" damage="Damaging" test="Constitution" wound="Suffocation" sign="rising roar of falls"
+Hazard D.8 type="Flood" damage="Damaging" test="Constitution" condition="Exhausted" sign="rising roar of falls"
 Mystery D.9 type="Spring" effect="Water cures Diseased; dinosaurs come to drink" act="a party drinks" tell="steam, ferns, warm water"
 Encounter D.10 doing="nesting in the tattered tents" reaction="Hostile" far="dry rustle in litter" { Creature bestiary="Giant Centipede" count=4 }
 Mystery D.11 type="Standing Stone" effect="No guide passes; crossers are cast out" act="a guide reaches them" tell="carved coiled serpents"

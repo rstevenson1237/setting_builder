@@ -7,7 +7,7 @@ One location's write-up, `setting/region/[Region Code]/[Location Number].md`.
 ```kdl
 template scope="[Region Code]" writes="setting/region/[Region Code]/[Location Number].md"
 read "setting/Truths.md"
-read "setting/Procedures.md" part="Forced Dangers, Conditions, Time and Distance"
+read "setting/Procedures.md" part="House Rules, Conditions, Time and Distance"
 read "setting/Language.md" part="roots for a coined name, and the coinages recorded"
 read "setting/region/[Region Code]/Seed.md"
 run "--location [Location Code]"
@@ -20,9 +20,9 @@ format {
 }
 cite Bestiary form="([Demeanor], [Number appearing], Bestiary : [Entry Name])" example="(Wary, 6, Bestiary : Soldier)" note="Demeanor the item its reaction opens with; Number appearing its Creature count, or of a Faction's present the share of each kind its members name, citing that kind's Field"
 cite Roll form="([Table], d[N])" example="(Treasure I, d20)" note="Treasure I-V or Magic; N the table's rolls"
-cite "Test of Constitution" form="(Test of Constitution, [X]d, [Type])" example="(Test of Constitution, 2d, Fire)" note="on every hazard Feature, from its Hazard, and every Mystery that asks a Test; X is the count of Tests"
-cite "Test of Sanity" form="(Test of Sanity, [X]d)" example="(Test of Sanity, 1d)" note="only where setting/Procedures.md has a Madness table"
-cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, Exhausted)"
+cite "Test of Constitution" form="(Test of Constitution, [cost])" example="(Test of Constitution, 2d, Fire)" note="on every hazard Feature, from its Hazard, and every Mystery that asks a Test; the cost a Damaging Test's Condition, or a Lethal Test's [X]d and Wound Type, X its tests"
+cite "Test of Sanity" form="(Test of Sanity, [cost])" example="(Test of Sanity, 1d)" note="the cost a Damaging Test's Condition, or a Lethal Test's [X]d; Lethal only where setting/Procedures.md has a Madness table"
+cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, Exhausted)" note="a Nuisance Test's"
 ```
 
 ## Instructions

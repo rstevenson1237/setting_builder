@@ -28,6 +28,8 @@ class PdfLinkResolver(sc.LinkResolver):
 
     def href(self, kind: str, *args) -> str | None:
         *target_args, _current_page = args
+        if kind == "rule":                  # the campaign rules are the site's, not the PDF's
+            return None
         return f"#{sc.anchor_id(kind, *target_args)}"
 
 

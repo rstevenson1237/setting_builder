@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import campaign
 import kdl
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -576,8 +577,9 @@ def _opens_with(v: str, items) -> bool:
 def value_problems(m: Member, v: str, enums: dict, words: dict):
     """Yield what is wrong with one value of a type that needs no context: an enum, whose
     field opens with an item and may go on after ` - ` (a list enum lists items before any
-    ` - `), a number, a dice roll, a percentage, feet or a distance, or a word-limited line.
-    Both the setting's entries and the regions' tables are checked here."""
+    ` - `), a number, a dice roll, a percentage, feet or a distance, a rule of campaign/, or a
+    word-limited line. Both the setting's entries and the regions'
+    tables are checked here."""
     if m.type in enums:
         items = enums[m.type]
         if m.is_list:
@@ -624,6 +626,9 @@ def value_problems(m: Member, v: str, enums: dict, words: dict):
             yield f"{v!r} is not N cn, N-M cn or pennies"
         elif c and c.group(2) and int(c.group(1)) > int(c.group(2)):
             yield f"{v!r} runs high to low"
+    elif m.type == "rule":
+        if v not in campaign.rules():
+            yield f"{v!r} is no rule of campaign/; a rule is named as (Rule: Name) cites it"
     elif m.type == "price":
         if v != "listed" and not PERCENT_SUM_RE.fullmatch(v):
             yield from value_problems(Member(m.name, "coin"), v, enums, words)
