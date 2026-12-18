@@ -25,6 +25,9 @@ Read these rather than a description of them.
   suffix and are never renumbered without explicit user request - `templates/` cite step
   ids and `tools/validate_setting.py` resolves those citations against this file (including
   its compile-list regex), so a renumber means updating both alongside every prose citation.
+- `campaign/` - the rules the setting is written against, as their author wrote them: a setting
+  file names a rule or move there rather than restating it. Changed only by importing a new
+  export with `tools/campaign.py import`.
 - `setting/Procedures.md` - what the ruleset assumes a setting provides: how a hazard is stated, Wounds, Conditions, coin and prices, time and distance, weather, encounters. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry.
 - `CLAUDE.md` - always loaded as system context; the rules needing active re-checking on
   every request.
@@ -63,6 +66,7 @@ Read these rather than a description of them.
   its `intake.md`, `spec.md` and `implementation.md`. Read by no step.
 - `tools/` - exactly what content generation needs and nothing else. Stdlib-only Python, no
   package manager, no test framework beyond running these against the content.
+  - `campaign.py` - imports and checks `campaign/`, and reads it for the site.
   - `validate_setting.py` - structural linter, run in CI on every pull request.
   - `build_site.py` / `build_pdf.py` - render `setting/` into a website and a PDF, with no
     separate copy to keep in sync. Every setting table is read and drawn through

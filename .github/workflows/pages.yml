@@ -12,6 +12,8 @@ on:
       # patterns.html is generated from patterns/*_Schema.md, so a schema edit
       # has to redeploy the site or the published graph goes stale.
       - "patterns/**"
+      - "campaign/**"
+      - "tools/campaign.py"
       - "tools/build_site.py"
       - "tools/build_pdf.py"
       - "tools/site_common.py"
