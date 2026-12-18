@@ -20,7 +20,7 @@ format {
 }
 cite Bestiary form="([Demeanor], [Number appearing], Bestiary : [Entry Name])" example="(Wary, 6, Bestiary : Soldier)" note="Demeanor the item its reaction opens with; Number appearing its Creature count, or of a Faction's present the share of each kind its members name, citing that kind's Field"
 cite Roll form="([Table], d[N])" example="(Treasure I, d20)" note="Treasure I-V or Magic; N the table's rolls"
-cite "Test of Constitution" form="(Test of Constitution, [cost])" example="(Test of Constitution, 2d, Fire)" note="on every hazard Feature, from its Hazard, and every Mystery that asks a Test; the cost a Damaging Test's Condition, or a Lethal Test's [X]d and Wound Type, X its tests"
+cite "Test of Constitution" form="(Test of Constitution, [cost])" example="(Test of Constitution, 2d, Fire)" note="on every hazard Feature, from its Hazard, and every Mystery that asks a Test; the cost a Damaging Test's Condition, or a Lethal Test's [X]d and Wound Type, X its severity"
 cite "Test of Sanity" form="(Test of Sanity, [cost])" example="(Test of Sanity, 1d)" note="the cost a Damaging Test's Condition, or a Lethal Test's [X]d; Lethal only where setting/Procedures.md has a Madness table"
 cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, Exhausted)" note="a Nuisance Test's"
 ```

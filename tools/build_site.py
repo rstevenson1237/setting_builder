@@ -331,6 +331,8 @@ def campaign_html(lines: list[tuple[campaign.Line, str]]) -> str:
         if line.kind == "heading":
             n = line.level - 1
             out.append(f'<h{n} id="{campaign.anchor(name)}">{html.escape(line.text)}</h{n}>')
+        elif campaign.is_box(line):
+            out.append(f'<p class="readaloud referee-notes">{html.escape(line.text.strip("*"))}</p>')
         else:
             out.append(f"<p>{html.escape(line.text)}</p>")
     out.append("</li></ul>" * (depth + 1))

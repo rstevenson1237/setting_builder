@@ -57,7 +57,7 @@ enum Feature_Kind river creek road hill hollow crater lake lagoon reef cliff   /
 // does not reach; a lagoon shallow water with land near on seven sides of eight; a reef land of three squares or fewer apart
 // from the island; a cliff ground whose slope is a cliff, or steep beside the water
 enum Damage_Type Nuisance Damaging Lethal     // Nuisance a Test of Fate for a Condition; Damaging a Test of Constitution or
-                                              // Sanity for a Condition; Lethal 1-3 Tests of Constitution for a Wound or of Sanity for a Madness
+                                              // Sanity for a Condition; Lethal a Test of Constitution for a Wound or of Sanity for a Madness, severity 1-3
 enum Reaction Hostile Wary Fearful Neutral Friendly
 enum Test Constitution Fate Sanity
 enum Wound_Type Piercing Crushing Poison Fire Frost Blast Exposure Suffocation   // each BRIEF.md lists has a Wound table in Procedures.md;

@@ -27,7 +27,8 @@ Read these rather than a description of them.
   its compile-list regex), so a renumber means updating both alongside every prose citation.
 - `campaign/` - the rules the setting is written against, as their author wrote them: a setting
   file cites a rule there as `(Rule: Name)` rather than restating it, and the validator holds
-  each citation to a heading. Changed only by importing a new export with `tools/campaign.py import`.
+  each citation to a heading. The repository is its source; a change to it follows the
+  `campaign-rules` skill, which keeps everything that depends on it in step.
 - `class/` - the class playbooks: one Markdown file a class holding what only its booklet says,
   `Playbook.md` the sections every booklet shares and `Players_Handbook.md` the sheets every
   booklet ends with. The site sets each class as its printed booklet; `tools/playbooks.py` says
