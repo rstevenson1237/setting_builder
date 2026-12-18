@@ -24,7 +24,7 @@ format {
   section "Coin and Prices"
   section "Downtime and Upkeep" out="bullets" item="**[Name]** - [cost] (Rule: [Move])."
   section "Time and Distance" {
-    line tracker pattern="- **Tracker** - a DANGEROUS turn is [minutes] minutes, [turns] to an hour; a torch lasts [torch] turns and a lantern's oil [lantern]; Difficulty is rolled each turn on the region's die, and each FAILURE turns the Danger die one face toward 1 (Rule: Danger Table)."
+    line tracker pattern="- **Tracker** - a DANGEROUS turn is [minutes] minutes, [turns] to an hour; a torch lasts [torch] turns and a lantern's oil [lantern]; Difficulty is rolled each turn on the region's die, and each FAILURE advances the Danger die one face toward 1 (Rule: Danger Table)."
   }
   section Weather out="table" head="Weather"
   section Encounters out="table" head="Distance"
@@ -36,9 +36,9 @@ format {
 - **House Rules** - each rule the setting adds to the notes or changes in them, citing the
   rule it adjusts. The first is how a hazard's `Damage_Type` sets its Test and cost:
   Nuisance a Test of Fate for a Condition; Damaging a Test of Constitution or Sanity for a
-  Condition, with what each result costs; Lethal one to three Tests, its `tests`, of
-  Constitution for a Wound or of Sanity for a Madness. `GENRE.md`'s Lethality answer is a
-  house rule a hazard can cite: what one failed Test costs a first-level character.
+  Condition, with what each result costs; Lethal a Test of a severity of one to three, its `tests`,
+  of Constitution for a Wound or of Sanity for a Madness. `GENRE.md`'s Lethality answer is a
+  house rule a hazard can cite: what a failed Lethal Test costs a first-level character.
 - **Wounds** - a d6 table for each Type, the effect plain enough to apply without looking
   anything up.
 - **Madness** - a Test of Sanity is cited only where it exists.

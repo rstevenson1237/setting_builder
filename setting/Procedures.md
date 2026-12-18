@@ -1,8 +1,8 @@
 Campaign Playbook of The Isle of the Serpent Crown
 
 ## House Rules
-- **Forced Dangers** - a hazard's damage sets its Test and its cost. Nuisance is a Test of Fate for a Condition. Damaging is a Test of Constitution or Sanity for a Condition: on a SUCCESS the danger is held off, a COMPLICATION loses the die rolled, and a FAILURE suffers the Condition. Lethal is one to three Tests of Constitution for a Wound of a Type, or of Sanity for a Madness, the count the hazard states; it is passed only when every Test succeeds, and the first that does not costs its Wound or Madness and ends the Tests (Rule: Forced Danger).
-- **Lethality** - a first-level Maximum is low: one or two Wounds fell a first-level character. Poison is save or die at that level: a first-level character who fails any Test of a Lethal Poison dies, and takes no Wound (Rule: Wounds).
+- **Forced Dangers** - a hazard's damage sets its Test and its cost. Nuisance is a Test of Fate for a Condition. Damaging is a Test of Constitution or Sanity for a Condition: on a SUCCESS the danger is held off, a COMPLICATION loses the die rolled, and a FAILURE suffers the Condition. Lethal is a Test of Constitution for a Wound of a Type, or of Sanity for a Madness, of the severity the hazard states, one to three (Rule: Forced Danger).
+- **Lethality** - a first-level Maximum is low: one or two Wounds fell a first-level character. Poison is save or die at that level: a first-level character who runs out of dice on a Lethal Poison Test dies, and takes no Wound (Rule: Wounds).
 - **Madness** - a Test of Sanity is called for only by the snake people's pyramid, their priests and the god under it, never by an ordinary beast or a living man (Rule: Madness).
 - **Exposure and Suffocation** - two Wound Types beyond the rules' six. A party with no water for a day, or no food for three, takes a Wound of Exposure for each further day; a night in the open without shelter or a fire is a Test of Fate for Exposed. Drowning, smoke and foul air cost Wounds of Suffocation. Fever from swamp water, jungle water or a rotting wound is a Test of Fate for Diseased, which lasts until cured (Rule: Wounds).
 - **Guides and the reef** - a party crossing a WILD region without a guide takes a Test of Fate for Lost on each FAILURE of its Navigate, and a party that crosses the western reef without a pilot who knows its passages is wrecked (Rule: Navigate).
@@ -121,7 +121,7 @@ A Madness other than 4 lasts until a cleric lifts it.
 - **Lost** - the day's march ends where it began or at the wrong place; clears when a guide, a landmark or a surveyed route is found.
 
 ## Coin and Prices
-The common silver coin, cn, is the unit of every value (Rule: Value). A gold piece, the homeland's or the old pirates' hoards', is worth 10 cn and weighs as a silver coin does. Old and foreign coin is changed to cn for a 3% fee, and goods taken to resale fetch 80% of their value, a 20% fee. Villages trade in goods as readily as in coin, at the prices below. Each good's weight is its slots (Rule: Encumbrance).
+The common silver coin, cn, is the unit of every value (Rule: Value). A gold piece, the homeland's or the old pirates' hoards', is worth 10 cn and weighs as a silver coin does. Old and foreign coin is changed to cn for a 3% fee, and goods taken to resale fetch 80% of their value, a 20% fee. Villages trade in goods as readily as in coin, at the prices below. Each good's weight is in wt (Rule: Encumbrance).
 
 | Goods and services | Price | wt |
 |---|---|---|
@@ -176,7 +176,7 @@ A hireling is paid in advance, by the day or the task (Rule: Hirelings).
 - **SAFE regions** keep time in days, and roll their d6 Events on a party's arrival and each week it stays (Rule: Regional Modes of Play).
 - **WILD regions** keep time in watches, and a party travels at the Navigate pace, its ground told by the region's Difficulty die (Rule: Navigate).
 - **DANGEROUS regions** keep time in turns (Rule: Regional Modes of Play).
-- **Tracker** - a DANGEROUS turn is 10 minutes, 6 to an hour; a torch lasts 6 turns and a lantern's oil 24; Difficulty is rolled each turn on the region's die, and each FAILURE turns the Danger die one face toward 1 (Rule: Danger Table).
+- **Tracker** - a DANGEROUS turn is 10 minutes, 6 to an hour; a torch lasts 6 turns and a lantern's oil 24; Difficulty is rolled each turn on the region's die, and each FAILURE advances the Danger die one face toward 1 (Rule: Danger Table).
 
 ## Weather
 Each roll's weather lasts as many days as the roll (Rule: Weather Table).
@@ -204,7 +204,7 @@ Each FAILURE of a WILD region's Difficulty die rolls its d6 Encounter table, met
 | 5 | Heard or smelled, and not yet seen. |
 | 6 | Signs or tracks only. |
 
-A DANGEROUS region's Danger die starts at 6, turns toward 1 on each FAILURE, and goes back to 6 after a 1 and when the party leaves (Rule: Danger Table). Its Brief gives each band its own instance:
+A DANGEROUS region's Danger die starts at 6, advances toward 1 on each FAILURE, and resets to 6 when it advances past 1 and when the party leaves and re-enters (Rule: Danger Table). Its Brief gives each band its own instance:
 - **6** - warnings and atmosphere: a smell, a sound, scratches on stone.
 - **5** - ominous signs: fresh tracks, refuse, a light seen far off.
 - **4** - an environmental hazard that asks for a Test.

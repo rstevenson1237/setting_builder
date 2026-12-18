@@ -2,14 +2,14 @@
 """The campaign rules in campaign/: read, checked and imported.
 
 Usage:
-  python3 tools/campaign.py import <export.md>   rewrite campaign/Designer_Notes.md from a document export
+  python3 tools/campaign.py import <file.md>     rewrite campaign/Designer_Notes.md from a Markdown file
   python3 tools/campaign.py check                fail if a campaign file is not in its stored form
 
 A campaign file is headings, paragraphs and bullets tiered by two spaces a level; a paragraph
 in italics straight under a heading is that section's box text. It is stored
 in one form: `-` bullets, no Markdown escapes, no bold in headings, no trailing spaces, one blank
 line between blocks. `import` writes that form and refuses to if the words or the tiers of any
-line would change, so the stored text is always the text of the export.
+line would change, so the stored text is always the text imported.
 """
 from __future__ import annotations
 

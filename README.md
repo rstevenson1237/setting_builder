@@ -27,7 +27,8 @@ Read these rather than a description of them.
   its compile-list regex), so a renumber means updating both alongside every prose citation.
 - `campaign/` - the rules the setting is written against, as their author wrote them: a setting
   file cites a rule there as `(Rule: Name)` rather than restating it, and the validator holds
-  each citation to a heading. Changed only by importing a new export with `tools/campaign.py import`.
+  each citation to a heading. The repository is its source; a change to it follows the
+  `campaign-rules` skill, which keeps everything that depends on it in step.
 - `setting/Procedures.md` - the setting's Campaign Playbook: what the rules in `campaign/` leave to a setting, and its house rules, each citing the rule it fills or adjusts as `(Rule: Name)`. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry, which extends one rule.
 - `CLAUDE.md` - always loaded as system context; the rules needing active re-checking on
   every request.
