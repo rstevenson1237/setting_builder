@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import campaign  # noqa: E402
+import playbooks  # noqa: E402
 import kdl  # noqa: E402
 import site_common as sc  # noqa: E402  - the two generic readers live there
 import tables  # noqa: E402
@@ -1662,7 +1663,7 @@ def main() -> int:
     schema = tables.Schema()
     check_read_set(diag, schema)
     check_check_templates(diag)
-    for path, problem in campaign.check():
+    for path, problem in campaign.check() + playbooks.check():
         diag.error(path, problem)
     for path, problem in schema.problems:
         diag.error(path, problem)
