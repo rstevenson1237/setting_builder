@@ -1,8 +1,8 @@
 # Dressing of HB The Pyramid's Halls
 
 ```kdl
-Dressing HB.1 obvious="Cold stone chamber below the shaft's foot" condition="cold" ambiance="echoes, dripping, winch-creak" layout="shaft foot, winch chain, east door, bunk" mark="Tuuzesh" width=20 length=20 xyz="50,-70,0"
-Dressing HB.2 obvious="Geared winch room, bound men at the cranks" condition="geared" ambiance="grinding gears, chains" layout="gear frame, cranks, chain drum, side door" mark="Tuuzesh" width=30 length=20 xyz="35,-90,0"
+Dressing HB.1 obvious="Cold stone chamber below the shaft's foot" condition="cold" ambiance="echoes, dripping, rope-creak" layout="shaft foot, winch rope, east door, bunk" mark="Tuuzesh" width=20 length=20 xyz="50,-70,0"
+Dressing HB.2 obvious="Worn loading room, bound men at a bench" condition="worn" ambiance="rope-creak, a tapping cord" layout="loading bench, rope hooks, signal cord, side door" mark="Tuuzesh" width=30 length=20 xyz="35,-90,0"
 Dressing HB.3 obvious="Lamp-lit guard room, spears racked by the door" condition="armed" ambiance="hissing, spear-butts" layout="table, bunks, key board, bell rope" mark="Tuuzesh" width=30 length=20 xyz="-65,0,0"
 Dressing HB.4 obvious="Vaulted hall a hundred feet long, lamp-lit" condition="vaulted" ambiance="hissing, lamp-flutter, drips" layout="vaulted hall, lamp brackets, side doors, south arch" mark="Tuuzesh" left="The Snake People Raise the Pyramid" width=10 length=110 xyz="-45,-45,0" shape=hall
 Dressing HB.5 obvious="Barred pens packed with captives on straw" condition="fouled" ambiance="weeping, chains, flies" layout="iron-barred pens, straw, feed trough, keeper's bench" mark="Tuuzesh" width=40 length=40 xyz="-70,-50,0"

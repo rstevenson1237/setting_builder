@@ -16,11 +16,11 @@ Type: Men
 AD: 1d6
 Special: none
 Sight: Brown-skinned villagers in palm-fibre kilts, with shields of hide on wicker and spears tipped with stone or salvaged iron.
-Range: Stockaded villages on the south shore, where they fish, garden and keep the wall watched.
+Range: The villages of both shores, where they fish and garden, and in the south keep the wall watched.
 Numbers: 10
 Sign: a sound
 Disposition: Challenges a stranger at spear's length and trades with one who is willing to wait.
-Description: A challenge called across open ground reaches a party first. Brown-skinned villagers in palm-fibre kilts, with hide-on-wicker shields and spears tipped with stone or salvaged iron, they fish, garden and keep the wall watched. They hold a stranger at spear's length, and trade with one who is willing to wait.
+Description: A challenge called across open ground reaches a party first. Brown-skinned villagers in palm-fibre kilts, with hide-on-wicker shields and spears tipped with stone or salvaged iron, they fish and garden on both shores, and in the south keep the wall watched. They hold a stranger at spear's length, and trade with one who is willing to wait.
 
 ### Hill Hunter
 Type: Men
@@ -49,7 +49,7 @@ Type: Men
 AD: 1d6+2
 Special: none
 Sight: Grey-coated adventurers in canvas and brass buttons, with crossbows, climbing rope and a lantern on every belt.
-Range: A beach camp and its landing on the wreck coast, and the trails between the camp and the eastern jungle, living on tinned stores brought from home.
+Range: A beach camp and its landing on the wreck coast, and the trails between the camp and the eastern jungle, living on salt meat and biscuit brought from home.
 Numbers: 8
 Sign: a mark
 Disposition: Greets a party as a rival, offers a trade of news, and keeps a hand near a crossbow.
@@ -141,12 +141,12 @@ Description: A trail of claw-prints across wet sand reaches a party first. A cra
 Type: Beast
 AD: 1d6
 Special: It clings and bleeds a target: Bloodied each Round until pulled off, then a Test of Fate against Diseased.
-Sight: A black, ribbed slug as long as a man's arm.
+Sight: A black, ribbed bloodsucker as long as a man's arm.
 Range: Still swamp pools and mangrove water, where it drinks the blood of whatever wades.
 Numbers: 6
 Sign: a mark
 Disposition: Waits in still water and fastens on anything that wades through.
-Description: Welts and blood-streaked legs on something that has waded reach a party first. A black, ribbed slug as long as a man's arm, it drinks the blood of whatever wades through still swamp pools and mangrove water. It waits in still water and fastens on anything that comes through.
+Description: Welts and blood-streaked legs on something that has waded reach a party first. A black, ribbed bloodsucker as long as a man's arm, it drinks the blood of whatever wades through still swamp pools and mangrove water. It waits in still water and fastens on anything that comes through.
 
 ### Crocodile
 Type: Beast
@@ -176,12 +176,12 @@ Description: A sloughed skin as long as a boat on a trunk or a trail reaches a p
 Type: Beast
 AD: 1d6
 Special: Its bite is Poison (Test of Constitution, 1d, Poison).
-Sight: A reddish-brown many-legged worm as long as a man's leg.
+Sight: A reddish-brown, many-legged crawler as long as a man's leg.
 Range: Rotting logs, caves and vine-choked ruins, where it eats insects, rats and anything that sleeps.
 Numbers: 4
 Sign: a sound
 Disposition: Strikes whatever disturbs its hiding place, then backs into it.
-Description: A dry rustle in the leaf-litter reaches a party first. A reddish-brown many-legged worm as long as a man's leg, it eats insects, rats and anything that sleeps in rotting logs, caves and vine-choked ruins. It strikes whatever disturbs its hiding place, then backs into it.
+Description: A dry rustle in the leaf-litter reaches a party first. A reddish-brown, many-legged crawler as long as a man's leg, it eats insects, rats and anything that sleeps in rotting logs, caves and vine-choked ruins. It strikes whatever disturbs its hiding place, then backs into it.
 
 ### Troglodyte
 Type: Humanoid

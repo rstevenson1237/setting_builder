@@ -10,8 +10,8 @@ Prizes:
 - HB.9 - A locked strongroom of heaped gold and chests (Hoard: The Cult Treasury); the Scale Seal opens its door.
 
 Places:
-- HB.1 - The shaft's foot; a chain hangs down from the winch.
-- HB.2 - Four bound men turn the winch cranks in shifts.
+- HB.1 - The shaft's foot; the winch rope hangs down from the dark.
+- HB.2 - Four bound men unhook captives from the rope and signal the winch above.
 - HB.3 - A lamp-lit guard room; a bell rope rings through the halls, and the Scale Seal hangs on a hook.
 - HB.4 - A vaulted hall with carved serpents on its roof; a python coils above it.
 - HB.6 - A bare cell with a drain, a hook-ring and stains.

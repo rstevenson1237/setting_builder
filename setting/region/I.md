@@ -12,7 +12,7 @@ Prizes:
 - I.4 - A blind white eel as long as a longboat lies in the black water; a bilge door at its end takes the Captain's Key (Named Creature: Nealvaol).
 
 Places:
-- I.3 - A low gun deck of rotted planks that break underfoot.
+- I.3 - A low deck of oar-ports and rotted planks that break underfoot.
 - I.5 - Eight mer people load nets with cargo; bales of silk lie stacked.
 - I.6 - A blackened galley; a cold stove and shelves of dishes.
 - I.7 - A foul bilge; four crabs lie in the muck beside a sunk iron strongbox (Hoard: The Galleon's Strongbox).

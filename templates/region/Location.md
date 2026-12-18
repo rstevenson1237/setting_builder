@@ -14,11 +14,11 @@ run "--location [Location Code]"
 format {
   line header pattern="[Location Code] **[Location Name]** ([type]) - *[tags]*" hint="its three tags"
   line summary pattern="[Player Summary]" out="readaloud" hint="what a party sees on arriving, to be read aloud in the third person, with each Feature it names in **bold**"
-  line notes pattern="*[Referee Notes]*" hint="size, shape, and what the referee needs to run the location"
+  line notes pattern="*[Referee Notes]*" hint="size, shape, and what the referee needs to run the location - never what its contents are a sign of"
   line feature pattern="**[Feature Name]:** [feature]" count="many" hint="the feature, where it sits - where its entry states `at` or `against`, in the words `maps.place_said` gives them - and any act on it with its effect, never opening by repeating its name; a hidden exit is written here, in the Feature that hides it"
   line exits pattern="**Exits:** [exits]" count="optional" hint="each exit as \"[make and condition] -> [Location Code] [Location Name]\", where it leaves the room and how far it runs left to the map, which the site and PDF add; an exit off the map ends \"-> [where it leads]\" and comes last"
 }
-cite Bestiary form="([Demeanor], [Number appearing], Bestiary : [Entry Name])" example="(Wary, 6, Bestiary : Soldier)" note="Demeanor the item its reaction opens with; Number appearing its Creature count, or a Faction's present, citing the first of the faction's Fields"
+cite Bestiary form="([Demeanor], [Number appearing], Bestiary : [Entry Name])" example="(Wary, 6, Bestiary : Soldier)" note="Demeanor the item its reaction opens with; Number appearing its Creature count, or of a Faction's present the share of each kind its members name, citing that kind's Field"
 cite Roll form="([Table], d[N])" example="(Treasure I, d20)" note="Treasure I-V or Magic; N the table's rolls"
 cite "Test of Constitution" form="(Test of Constitution, [X]d, [Type])" example="(Test of Constitution, 2d, Fire)" note="on every hazard Feature, from its Hazard, and every Mystery that asks a Test; X is the count of Tests"
 cite "Test of Sanity" form="(Test of Sanity, [X]d)" example="(Test of Sanity, 1d)" note="only where setting/Procedures.md has a Madness table"
@@ -37,8 +37,8 @@ cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, E
   the same way, from its entry's Asks, Knows and Quest. A `member` is the
   referee's: the Feature shows one of the faction's Identity marks as a party could catch it - seen,
   overheard, given away - and nothing else of the faction. A
-  Garrison or a Faction's members are one Feature citing their Bestiary entry - the first of the
-  faction's Fields - never the faction; the faction shows in its Identity. A Purchase is written
+  Garrison or a Faction's members are one Feature for each kind among them, citing that kind's
+  Bestiary entry among the faction's Fields - never the faction; the faction shows in its Identity. A Purchase is written
   with its `price` and `per` in the Feature that sells it, a menu or sale as the goods, a service as
   the act.
 - A Stop is a Feature named for its `feature`, in the route's order, saying how far along the

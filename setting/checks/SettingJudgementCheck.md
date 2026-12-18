@@ -97,19 +97,17 @@ Confirmed on every item: none in full. Every region has at least one finding.
 - The bound men in the councils - F.9 now murmurs the pass-phrase, which is the first place it can be overheard. A.10's Hatokali has no tell beyond the laced shirt.
 
 ## Open Items
-- Give each mixed group of bound men and snake men two cites, or split each group into two Features (E.5, E.9, HA.2, HA.6, HB.3, HB.7) - generator, schema.
-- Make the treasure hunters' map one thing: their own half, or a copy of the party's - generator.
-- Re-value or rename the Crown-pearl (Magic 12) so the Serpent Crown remains the setting's greatest prize, and use one name for the mer tongue - generator.
-- Settle the tinned stores and the galleon's cannon against `GENRE.md`, or state the technology level there - user (`GENRE.md`), generator.
-- Write the Lost Hunters' truth, and define the southern token and the pilot's token - generator (4d), seed (3c).
-- Make the shaft use one rope or one chain and have one winch crew - generator.
-- Fix the A.10 and F.9 Places lines, F.8's "east", and A's Plan distances against the View - generator (4e).
-- Rewrite the garbled lines: B's and E's Approach fields, C.9, E.4, G.7, I.5, J.7's ransom, HB.11's venom price - template, generator.
-- Replace the misused words: slug, worm, prize crew, cooperage, gold leaf - generator.
-- Drop the "a sign of" italic frame from Location.md, or forbid it - template.
-- Say what the HA.8 vision shows, where the HC.8 pit goes, and why lifting the crown is a Sanity Test - generator.
-- Fix J.4's fire, I.1's door, I.4's size, and the HB.12 and I.2 tags - generator.
-- Settle the A.10 hearth: behind it or below it - generator.
+Findings above not yet acted on:
+- Bestiary Descriptions restate Sight, Range and Disposition; Kunotewa and the D.3 tyrannosaur share an opening; the 13 glosses `metrics --tells` lists - schema, generator.
+- B.8's lookout and python share a tree; B.3's guarded nests; B.9's bound woman has no answer - generator.
+- C.8 on or off the path; C.10's lookout count; C.7's belt or collar - generator.
+- D.12 and D.2 join no named way north; D.1's "two days", Encounter 4 and D.9's wording; the three snapped bows - template, generator.
+- E's "is driven here"; who locks E.6 - generator.
+- Vakomano and Hatokali's shared line; F's "nearer bank" and F.2's "landing country" - template, generator.
+- G.6 has no way down; G.8 holds nothing - generator.
+- HA's stair down that `BRIEF.md` asks for; "a stair on each face" and HA.2 inside or out; HA.8 as a throne room; a captive's path from HA.5 to HC.2 - brief, generator.
+- HB.9 restates HB.8; HC.5's box; I.2's cabin-door Test and the captain's chest; the galleon's decks at one height; J.2's fragment and J.5's chains - generator, tools/design.py.
+- The seed fields pasted into B's and E's Approach are fixed in the briefs, but templates/region/Brief.md still allows the shape - template.
 
 ## Owed to a tool
 - A Feature naming two creature kinds ("snake man", "bound men") with one Bestiary cite - tools/validate_setting.py
@@ -119,3 +117,14 @@ Confirmed on every item: none in full. Every region has at least one finding.
 - A location in a WILD region that no Stop, Exit or Way reaches - tools/space.py
 - A Magic or Treasure value above the setting's Unique Treasure - tools/validate_setting.py
 - An italic line of the shape "X is a sign of Y" - tools/metrics.py --tells
+
+## Resolved since
+- A faction's members are one Feature for each kind among them (templates/region/Location.md); Tuuzesh's Fields add Tribesman and Lemunita's add Tribesman; `check_member_cites` warns on a Bestiary cite no entry places. E.5, E.9, HA.2, HA.6, HB.3 and HB.7 split; F.4 and F.5's fishers cite Tribesman.
+- The italic line never says what its contents are a sign of (Location.md), and `metrics --tells` counts "is a sign of" as a conclusion. HA.5, HA.7, HB.6, HB.10, HC.4 and J.6 reworded.
+- The treasure hunters hold half of their own map; the Crown-pearl is the Black pearl of the reef at 2500 cn; tinned stores are casks of salt meat, and the galleon's gun deck is the Lower Deck with oar-ports.
+- The Lost Hunters' truth: the troglodytes took them, and their bow-case lies at J.6. The southern token is defined in F's Law; Loalvae gives the pilot's token at C.4.
+- The shaft has one rope and one winch at HA.10; HB.2 is the Loading Room, which signals it by a cord.
+- A's View, A.10's Places line, the hearth (under, not behind), A.3's canoes, Event 4 and the gate procedure's results; F.8's west, F.9's Places line, F's boat watch and F.3's tag.
+- Garbled lines: B's and E's Approach, B.1's channel mouth, C.9, E.4, G.7, G's landing, I.5, J.7's ransom, HB.11's venom and rota; the HA.8 vision, the HC.8 pit and the crown's Sanity Test.
+- Misused words: leech, centipede, prize crew, cooperage, gold leaf. J.4 lights no fire; I.1's door, I.4's size, and the HB.12 and I.2 tags.
+- Correction: A's Plan putting Naloni two miles south is not out to sea, since the peninsula runs south from Puluni at the lagoon's head; only the View was wrong.

@@ -7,8 +7,8 @@ Found at: A.1
 Roll: Difficulty - the warden's search of what a party carries through, on Puluni's d6
 Stakes: Pay 50 cn to the chiefs for the word at the Chiefs' House, then a party's goods are searched at the gate; contraband such as the egg-stone is taken and the party shut outside for the night, where Kunotewa comes.
 Results:
-- FAILURE: the search finds what a party hid, or the warden turns the party back; it stays outside until dawn.
-- COMPLICATION: the gate opens, but the warden keeps one item as a gift for the visitor's bowls until the party returns.
+- FAILURE: the search finds what a party hid, and the warden keeps it; a party coming in stays outside until dawn, and one going out waits for the next day.
+- COMPLICATION: the gate opens, but the warden keeps one item of the party's choosing until it comes back through.
 - SUCCESS: the gate opens for the party, its goods unsearched beyond a glance.
 Tell: The warden stands at the gate with a lamp and a list of every party that went out; a bowl of fish sits at the tower's foot.
 

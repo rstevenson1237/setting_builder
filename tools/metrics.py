@@ -119,6 +119,7 @@ CONCLUSION_RE = re.compile(
     r'unmistakab|obviously|clearly|evidently|meaning that|means that|'
     r'explains\b|suggest|implie|implying|'
     r'will (?:find|know|realise|realize|notice|understand|remember)|'
+    r'(?:is|are) (?:a )?signs? of|'
     r'enough to tell|tells anyone|anyone can tell|the clue that|'
     r'so that anyone|is how anyone)', re.I)
 

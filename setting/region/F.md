@@ -4,9 +4,9 @@ Overview: Two villages of stilt-houses and terraced gardens at a river's mouth o
 
 View: From the river's mouth, 200 yards off, two villages of stilt-houses stand on either bank with a hunters' camp on a bluff up the river: drying racks, nets hung on poles, hunters' dogs, and the hills dark behind the river's bend.
 
-Approach: The river trail, from the hill jungle, has a hunters' camp at the last bend, two bowmen and a dog; it takes a day's walk under their eye, and a party turned back is followed to the hills' edge. The shore track, from the northern headlands, has fish racks and a boat watch at each end; a party turned back is not followed. The river mouth beach, from the sea, has a boat watch of two fishers and a horn; a boat that dries its nets here is trading.
+Approach: The river trail, from the hill jungle, has a hunters' camp at the last bend, two bowmen and a dog; it takes a day's walk under their eye, and a party turned back is followed to the hills' edge. The shore track, from the northern headlands, has fish racks and a boat watch at each end; a party turned back is not followed. The river mouth beach, from the sea, has a boat watch, a fisher and a horn; a boat that dries its nets here is trading.
 
-Law: Bringing a southern token into a house withdraws the house's hospitality, and word goes round (the village elders). Taking a guide's pay and not going is exile from both villages and the pay repaid threefold (the hunters' leader).
+Law: Bringing a southern token - a thing worn, carved or bought in the south, white clay stripes or a guide's trail-stave - into a house withdraws the house's hospitality, and word goes round (the village elders). Taking a guide's pay and not going is exile from both villages and the pay repaid threefold (the hunters' leader).
 
 Arrival:
 - F.1 - Hill trail's end; two hunters and a dog watch every stranger, and the trail leads up the river toward the lost hunters' camp D.10.
@@ -21,7 +21,7 @@ Places:
 - F.6 - Rope, packs and cast nets; the net-maker wants iron needles.
 - F.7 - Hill guides at a southerner's surcharge, bows and arrows; the hunters' leader wants proof of the lost party (Quest: The Lost Hunters).
 - F.8 - Canoes, paddlers and a fishing boat with two fishers for the coast.
-- F.9 - The council sits behind a closed door; its seal on a guide's hire costs 30 cn, and a speaker keeps the shirt laced to the throat.
+- F.9 - The council sits behind a closed door; its seal on a guide's hire costs 30 cn, and its speaker murmurs words under the drum as a sitting closes.
 - F.10 - A scale carved and inked green on a post marks a bound men's cellar behind the nets.
 
 Tables:

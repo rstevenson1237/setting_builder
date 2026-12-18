@@ -2,7 +2,7 @@
 
 ```kdl
 Location HB.1 name="The Shaft Foot" tags="cold, echoing, dark" type="Low"
-Location HB.2 name="The Winch Room" tags="geared, dim, watched" type="Medium"
+Location HB.2 name="The Loading Room" tags="worn, dim, watched" type="Medium"
 Location HB.3 name="The Guard Room" tags="lamp-lit, armed, cramped" type="Medium"
 Location HB.4 name="The Long Hall" tags="vaulted, lamp-lit, hissing" type="Medium"
 Location HB.5 name="The Captives' Pens" tags="barred, fouled, crowded" type="High"
