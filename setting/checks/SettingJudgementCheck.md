@@ -97,7 +97,7 @@ Confirmed on every item: none in full. Every region has at least one finding.
 - The bound men in the councils - F.9 now murmurs the pass-phrase, which is the first place it can be overheard. A.10's Hatokali has no tell beyond the laced shirt.
 
 ## Open Items
-- HA has no stair down to the halls, which `BRIEF.md`'s HA outline asks for beside the shaft; its seed says "no stair". Either the brief drops the stair, or HA and HB are re-planned with one - user (`BRIEF.md`), then step 3e.
+- None.
 
 ## Owed to a tool
 - A Feature naming two creature kinds ("snake man", "bound men") with one Bestiary cite - tools/validate_setting.py
@@ -120,3 +120,4 @@ Confirmed on every item: none in full. Every region has at least one finding.
 - Correction: A's Plan putting Naloni two miles south is not out to sea, since the peninsula runs south from Puluni at the lagoon's head; only the View was wrong.
 - The second pass, on every remaining finding: Kunotewa is the notch-tailed bone-maker, older and larger than the clearings' tyrants, and D.3 says they are two. The 13 glosses rewritten. B.8's python in a fig below the lookout's tree; B.3's nests; B.9's bound woman answered in its notes. C.8's path, C.10's two pirates with the hunters' old coat, C.7's collar. D.1's two days, D's Encounter 4, D.9, and one snapped bow. E's seed "follows a patrol's captives"; E.5's snake man keeps E.6's key. F.3's second fisher; Vakomano's line; F's Plan and F.2. G.3's scree slope to G.6; G.8 a hidden camp. HA a stair up the south face, HA.2 inside it, HA.8 the empire's high altar, HA.5's captives bled and lowered. HB.9, HC.5, I.2's door and sea-chest, the Captain's Log on the strongbox, I's flood waist-deep in three rooms, J.2 and J.5. templates/region/Brief.md: a seed's fields in sentences, never set down as they stand.
 - Corrections: Bestiary Descriptions restate their fields by design (the schema writes Description from them, and the site shows it in their place). D.12, D.2 and G.6 were never cut off: a WILD region's landmarks are reached across the region itself, and the validator refuses an edge between them.
+- HA's stair: `BRIEF.md`'s HA outline now asks for the shaft alone, as the seed and the tables have it.

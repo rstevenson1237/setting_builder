@@ -199,7 +199,7 @@ region G rating=WILD die=d6 locations=8 {
 }
 
 region HA rating=DANGEROUS die=d10 locations=10 {
-  outline "The stepped pyramid, its upper temple: the terraces, the stair and the shrine on top, held by the cult's bound men and the first of the snake people. Its way in opens from the eastern jungle, and a shaft and a stair lead down."
+  outline "The stepped pyramid, its upper temple: the terraces, the stair and the shrine on top, held by the cult's bound men and the first of the snake people. Its way in opens from the eastern jungle, and a shaft leads down."
   design fill="25-45%" footprint="140 feet"
   target Location.type High=2 Medium=5 Low=3
   target Reward.contents Lore=1
