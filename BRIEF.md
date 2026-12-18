@@ -59,8 +59,8 @@ files {
   History events=4
   Truths count=5
   Language affixes="3-5" roots="15-20"               // per tongue
-  Procedures wounds="Piercing Crushing Poison Fire Exposure Suffocation" madness=6 exchange="3%" resale="20%" {   // a Wound table per Wound_Type listed; madness: 6 for a d6 Madness table, 0 for none
-    weather "1 storm, no boat puts out and travel inland is halved; 2 and 3 rain; 4 to 6 hot and still"
+  Procedures wounds="Piercing Crushing Poison Fire Frost Blast Exposure Suffocation" madness=6 exchange="3%" resale="20%" {   // a Wound table per Wound_Type listed; madness: 6 for a d6 Madness table, 0 for none
+    weather "1 storm, severe: no boat puts out and no travel; 2 and 3 rain, poor; 4 to 6 hot and still, calm"
     carousing "1 and 2 against the carouser; 3 and 4 nothing; 5 and 6 for them"
   }
 }

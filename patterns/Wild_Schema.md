@@ -101,17 +101,19 @@ node Hazard {              // ground or weather: it shows itself before it bites
   type Hazard_Type
   damage Damage_Type
   test Test
-  wound Wound_Type opt     // required for a Constitution Test: one of BRIEF.md's Procedures wounds
-  condition gloss opt      // required for a Fate Test: a name in Procedures.md's Conditions
+  wound Wound_Type opt     // a Lethal Test of Constitution's: one of BRIEF.md's Procedures wounds
+  condition gloss opt      // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
+  tests number range="1-3" opt   // a Lethal Test's count
   sign gloss
 }
 node Mystery {
   type Mystery_Type
   effect string
-  test Test opt            // where it asks one; then a Hazard's damage, wound and condition rules hold
+  test Test opt            // where it asks one; then a Hazard's damage, wound, condition and tests rules hold
   damage Damage_Type opt
   wound Wound_Type opt
   condition gloss opt
+  tests number range="1-3" opt
   act gloss                // what sets it off
   tell gloss
 }

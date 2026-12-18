@@ -33,6 +33,7 @@ value outline                 // "rect W L", "circle R" or "poly x,y x,y x,y ...
 value finds                   // finds split by "; ", each prose then "(N cn, N wt)"
 value coin                    // N cn or N-M cn, low to high; or pennies
 value price                   // a coin; N% of the sum; or listed, at Procedures.md's prices
+value rule                    // a heading of the rules in campaign/, named as (Rule: Name) cites it
 value time                    // N or N-M, then a Time_Unit: 2 turns, 1 watch
 value location                // a location code
 value region                  // a region code
@@ -55,11 +56,13 @@ enum Feature_Kind river creek road hill hollow crater lake lagoon reef cliff   /
 // river of four squares or less; a crater a hollow above a quarter of the sheet's highest ground; a lake water the sheet's edge
 // does not reach; a lagoon shallow water with land near on seven sides of eight; a reef land of three squares or fewer apart
 // from the island; a cliff ground whose slope is a cliff, or steep beside the water
-enum Damage_Type Nuisance Damaging Lethal     // the count of Tests a hazard asks: 1, 2 or 3
+enum Damage_Type Nuisance Damaging Lethal     // Nuisance a Test of Fate for a Condition; Damaging a Test of Constitution or
+                                              // Sanity for a Condition; Lethal 1-3 Tests of Constitution for a Wound or of Sanity for a Madness
 enum Reaction Hostile Wary Fearful Neutral Friendly
 enum Test Constitution Fate Sanity
 enum Wound_Type Piercing Crushing Poison Fire Frost Blast Exposure Suffocation   // each BRIEF.md lists has a Wound table in Procedures.md;
-                                                                              // Exposure: thirst, hunger, heat; Suffocation: drowning, smoke, foul air
+                                                                              // the rules' six, then two house rules: Exposure (thirst, hunger,
+                                                                              // heat) and Suffocation (drowning, smoke, foul air)
 
 // Names. A coined name is recorded in Language.md; only these fields coin. A location's name
 // carries no form: it may point at a coinage already recorded, and never coins one.

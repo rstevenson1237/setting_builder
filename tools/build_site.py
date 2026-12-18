@@ -37,7 +37,7 @@ TAIL_LINKS = [
 ]
 
 
-def campaign_pages() -> list[tuple[str, str, list[campaign.Line]]]:
+def campaign_pages() -> list[tuple[str, str, list[tuple[campaign.Line, str]]]]:
     """A page for each chapter of the campaign rules, in their order: its path, name and lines."""
     if not campaign.NOTES.exists():
         return []
@@ -90,6 +90,9 @@ class SiteLinkResolver(sc.LinkResolver):
         if kind == "table":
             (name,) = args
             return f"{sc.slugify(re.sub(r' [IVX]+$', '', name))}.html", sc.anchor_id(kind, name)
+        if kind == "rule":
+            chapter, anchor = campaign.rules()[args[0]]
+            return f"campaign/{sc.slugify(chapter)}.html", anchor
         raise ValueError(f"unknown link kind {kind!r}")
 
     def href(self, kind: str, *args) -> str | None:
@@ -299,11 +302,11 @@ def build_tables(setting: sc.Setting, out: Path) -> None:
         write_page(out, page, page_shell(setting, page, p.title, body))
 
 
-def campaign_html(lines: list[campaign.Line]) -> str:
-    """A chapter's lines: each heading one level down from the file's, with an anchor a citation
-    can name, and bullets nested by their tiers."""
+def campaign_html(lines: list[tuple[campaign.Line, str]]) -> str:
+    """A chapter's lines: each heading one level down from the file's, anchored by the name a
+    `(Rule: Name)` citation gives it, and bullets nested by their tiers."""
     out, depth = [], -1
-    for line in lines:
+    for line, name in lines:
         if line.kind == "bullet":
             if line.level > depth:
                 out.append("<ul><li>" * (line.level - depth))
@@ -316,7 +319,7 @@ def campaign_html(lines: list[campaign.Line]) -> str:
         depth = -1
         if line.kind == "heading":
             n = line.level - 1
-            out.append(f'<h{n} id="{sc.slugify(line.text)}">{html.escape(line.text)}</h{n}>')
+            out.append(f'<h{n} id="{campaign.anchor(name)}">{html.escape(line.text)}</h{n}>')
         else:
             out.append(f"<p>{html.escape(line.text)}</p>")
     out.append("</li></ul>" * (depth + 1))
@@ -540,8 +543,8 @@ def build_search_index(setting: sc.Setting, out: Path) -> None:
         entries.append({"title": label, "url": href, "type": "Page"})
     for href, name, lines in campaign_pages():
         entries.append({"title": name, "url": href, "type": "Campaign"})
-        entries += [{"title": l.text, "url": f"{href}#{sc.slugify(l.text)}", "type": name}
-                    for l in lines if l.kind == "heading"]
+        entries += [{"title": rule, "url": f"{href}#{campaign.anchor(rule)}", "type": name}
+                    for _, rule in lines if rule]
 
     (out / "search-index.json").write_text(json.dumps(entries), encoding="utf-8")
 

@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import campaign
 import kdl
 import tables as tb
 import templates as tp
@@ -1033,8 +1034,11 @@ def render_inline(text: str, setting: Setting, resolver: LinkResolver, current_p
                 cites[t.name[:-1].lower()] = t
 
         def cite_sub(m):
-            t = cites.get(m.group(1).strip().lower())
             title = m.group(2).strip()
+            if m.group(1) == "Rule":
+                href = resolver.href("rule", title, current_page) if title in campaign.rules() else None
+                return protect(f"(Rule: <a href=\"{href}\">{html.escape(title, quote=False)}</a>)") if href else m.group(0)
+            t = cites.get(m.group(1).strip().lower())
             if t and any(e.title == title for e in t.entries):
                 href = resolver.href("entry", t.name, title, current_page)
                 return protect(f"({html.escape(m.group(1), quote=False)}: <a href=\"{href}\"{cite_attrs('entry', t.name, title)}>"

@@ -104,7 +104,7 @@ Description: Thudding footfalls and a jungle gone silent reach a party first. A 
 ### Triceratops
 Type: Beast
 AD: 5d6
-Special: Its charge is Damaging (Test of Constitution, 2d, Piercing).
+Special: Its charge is Damaging (Test of Constitution, Bloodied).
 MA: 2
 Sight: A beaked reptile the size of a wagon, with three horns and a bony frill.
 Range: Clearings in the hill jungle, grazing in small herds on ferns and low palms.

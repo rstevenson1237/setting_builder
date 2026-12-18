@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 import sys
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,15 +83,44 @@ def check() -> list[tuple[Path, str]]:
     return problems
 
 
-def chapters(path: Path = NOTES) -> list[tuple[str, list[Line]]]:
-    """Each `##` chapter's heading and the lines under it."""
-    out: list[tuple[str, list[Line]]] = []
-    for line in parse(path.read_text(encoding="utf-8")):
+def named(path: Path = NOTES) -> list[tuple[Line, str]]:
+    """Each line with the name a citation `(Rule: Name)` gives it, empty for any but a heading
+    below a chapter. A heading's trailing colon is not part of its name, and a name two
+    headings share takes the first word of each one's parent: `Safe Rest`, `Wild Rest`."""
+    lines = parse(path.read_text(encoding="utf-8")) if path.exists() else []
+    out: list[tuple[Line, str]] = []
+    stack: list[Line] = []
+    for line in lines:
+        name = ""
+        if line.kind == "heading":
+            stack = [h for h in stack if h.level < line.level] + [line]
+            if line.level > 2:
+                name = line.text.rstrip(":")
+                if sum(1 for l in lines if l.kind == "heading" and l.text.rstrip(":") == name) > 1:
+                    name = f"{stack[-2].text.split()[0]} {name}"
+        out.append((line, name))
+    return out
+
+
+def chapters(path: Path = NOTES) -> list[tuple[str, list[tuple[Line, str]]]]:
+    """Each `##` chapter's heading and the named lines under it."""
+    out: list[tuple[str, list[tuple[Line, str]]]] = []
+    for line, name in named(path):
         if line.kind == "heading" and line.level == 2:
             out.append((line.text, []))
         elif out:
-            out[-1][1].append(line)
+            out[-1][1].append((line, name))
     return out
+
+
+@cache
+def rules(path: Path = NOTES) -> dict[str, tuple[str, str]]:
+    """Each rule a setting file can cite, to its chapter and its anchor on that chapter's page."""
+    return {name: (chapter, anchor(name)) for chapter, lines in chapters(path) for _, name in lines if name}
+
+
+def anchor(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("’", "").replace("'", "")).strip("-")
 
 
 def import_(source: Path) -> int:

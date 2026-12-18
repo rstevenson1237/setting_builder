@@ -26,9 +26,9 @@ Read these rather than a description of them.
   ids and `tools/validate_setting.py` resolves those citations against this file (including
   its compile-list regex), so a renumber means updating both alongside every prose citation.
 - `campaign/` - the rules the setting is written against, as their author wrote them: a setting
-  file names a rule or move there rather than restating it. Changed only by importing a new
-  export with `tools/campaign.py import`.
-- `setting/Procedures.md` - what the ruleset assumes a setting provides: how a hazard is stated, Wounds, Conditions, coin and prices, time and distance, weather, encounters. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry.
+  file cites a rule there as `(Rule: Name)` rather than restating it, and the validator holds
+  each citation to a heading. Changed only by importing a new export with `tools/campaign.py import`.
+- `setting/Procedures.md` - the setting's Campaign Playbook: what the rules in `campaign/` leave to a setting, and its house rules, each citing the rule it fills or adjusts as `(Rule: Name)`. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry, which extends one rule.
 - `CLAUDE.md` - always loaded as system context; the rules needing active re-checking on
   every request.
 

@@ -64,8 +64,26 @@ Three things in the notes would trip an API: `Rest` is a move in all three ratin
 
 ## Proposals
 
-- [ ] **P1. Procedures.md becomes the setting's Campaign Playbook.** The notes' OUTCOME step names a "Campaign Playbook" and Campaign World asks for "clarifications and adjustments". Procedures.md drops its Ruleset section and every line that restates the notes, and keeps only the slots the notes leave open: the Wound tables, the Madness table, the Conditions, the prices and wages, the Weather, Events, Encounter-distance and Danger rows, and the Carousing table.
+- [x] **P1. Procedures.md becomes the setting's Campaign Playbook.** The notes' OUTCOME step names a "Campaign Playbook" and Campaign World asks for "clarifications and adjustments". Procedures.md drops its Ruleset section and every line that restates the notes, and keeps only the slots the notes leave open: the Wound tables, the Madness table, the Conditions, the prices and wages, the Weather, Events, Encounter-distance and Danger rows, and the Carousing table.
 - [ ] **P2. House rules are marked.** Every rule the setting adds or changes sits in a `## House Rules` section, each naming the notes' heading it adjusts. The validator warns on a rule outside it that contradicts the notes.
-- [ ] **P3. Citations are checked against the notes.** A Local Procedure's `Extends` and any move a setting file names (Strike Blows, Chase or Flee, Search) must be a heading in `campaign/`; `Rest` is cited with its rating. Thirteen of the notes' moves are named in `setting/` today.
-- [ ] **P4. Reconcile the table above, notes first.** SAFE time back to days, WILD pace from 3 miles an hour, the notes' Test results, and the Weather and Danger-die rules, unless you keep a difference as a house rule under P2. Wages and Wound types are your call: the notes' wages are examples, and Frost and Blast may simply not suit a jungle.
-- [ ] **P5. Fill what the notes ask for and the setting lacks.** XP from coin spent on downtime, the downtime costs (Training, Research, Philanthropy), tithes and monthly upkeep, and the Encumbrance slots, each cited rather than restated.
+- [x] **P3. Citations are checked against the notes.** A Local Procedure's `Extends` and any move a setting file names (Strike Blows, Chase or Flee, Search) must be a heading in `campaign/`; `Rest` is cited with its rating. Thirteen of the notes' moves are named in `setting/` today.
+- [x] **P4. Reconcile the table above, notes first.** SAFE time back to days, WILD pace from 3 miles an hour, the notes' Test results, and the Weather and Danger-die rules, unless you keep a difference as a house rule under P2. Wages and Wound types are your call: the notes' wages are examples, and Frost and Blast may simply not suit a jungle.
+- [x] **P5. Fill what the notes ask for and the setting lacks.** XP from coin spent on downtime, the downtime costs (Training, Research, Philanthropy), tithes and monthly upkeep, and the Encumbrance slots, each cited rather than restated.
+
+## Decided
+
+P1, P3 and P5 approved as written. P2 is folded into P1: a setting-wide house rule sits in
+Procedures.md's `## House Rules`, citing the rule it adjusts; a Local Procedure stays a
+place's. P4, as decided:
+
+- SAFE time is days; only the weekly Events roll keeps it.
+- WILD pace is Navigate's 3 miles an hour; slower ground is the region's lower Difficulty die
+  and its FAILUREs and COMPLICATIONs, so the regions' per-terrain paces are gone. Boats keep
+  their own pace, a house rule.
+- Hireling wages are the notes', whose coinage runs about five times traditional D&D's.
+- Wound types: all six of the notes', and Exposure and Suffocation as house rules.
+- Test results follow the notes. A hazard's damage sets its Test: Nuisance a Test of Fate
+  for a Condition, Damaging a Test of Constitution or Sanity for a Condition, Lethal one or
+  more Tests of Constitution for a Wound or of Sanity for a Madness.
+- Weather follows the notes' bands and duration, with the setting's own rows.
+- The Danger die and the Encounter trigger follow the notes.

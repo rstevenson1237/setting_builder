@@ -884,13 +884,15 @@ def check_places(diag: Diagnostics, setting, brief):
 
 
 def check_hazards(diag: Diagnostics, setting, brief):
-    """A Hazard's cost follows its Test, and so does a Mystery's that asks one: Constitution a `wound`
-    the setting rolls, Fate a `condition` Procedures.md names, Sanity neither. Its write-up cites that
-    cost, and cites no Test that no Hazard or Mystery of its location asks."""
+    """A Hazard's Test and cost follow its damage, and so do a Mystery's that asks one: Nuisance a
+    Test of Fate, Damaging one of Constitution or Sanity, each for a `condition` Procedures.md
+    names; Lethal 1-3 `tests` of Constitution for a `wound` the setting rolls, or of Sanity for a
+    Madness. Its write-up cites that cost, and cites no Test that no Hazard or Mystery of its
+    location asks."""
     lever = brief.lever("Procedures")
     wounds = str(lever.props.get("wounds", "")).split() if lever else []
     conditions = procedures_conditions()
-    count = {"Nuisance": 1, "Damaging": 2, "Lethal": 3}
+    tests = {"Nuisance": ("Fate",), "Damaging": ("Constitution", "Sanity"), "Lethal": ("Constitution", "Sanity")}
     asked: dict[Path, set[str]] = {}
     for code, region in setting.regions.items():
         for stem, entries in region.files.items():
@@ -898,30 +900,33 @@ def check_hazards(diag: Diagnostics, setting, brief):
             for entry in entries:
                 for h in (n for n in kdl.walk([entry]) if n.name == "Hazard" or n.name == "Mystery" and "test" in n.props):
                     where, what = entry.args[0], h.name
-                    test, wound, cond = (h.props.get(k) for k in ("test", "wound", "condition"))
+                    test, damage, wound, cond, count = (h.props.get(k) for k in ("test", "damage", "wound", "condition", "tests"))
                     cite = None
-                    if test == "Constitution":
-                        if not wound:
-                            diag.error(path, f"{what} {where}: a Test of Constitution costs a wound")
+                    if test not in tests.get(damage, (test,)):
+                        diag.error(path, f"{what} {where}: a {damage} hazard asks a Test of {' or '.join(tests[damage])}, not {test}")
+                    elif damage == "Lethal":
+                        if cond:
+                            diag.error(path, f"{what} {where}: a Lethal Test costs a Wound or a Madness, not a condition")
+                        elif not count:
+                            diag.error(path, f"{what} {where}: a Lethal Test states its count, tests=1 to 3")
+                        elif test == "Sanity":
+                            if wound:
+                                diag.error(path, f"{what} {where}: a Test of Sanity costs a Madness, not a wound")
+                            cite = f"(Test of Sanity, {count}d)"
+                        elif not wound:
+                            diag.error(path, f"{what} {where}: a Lethal Test of Constitution costs a wound")
                         elif wound not in wounds:
                             diag.error(path, f"{what} {where}: wound {wound!r} is not among BRIEF.md's Procedures wounds, {' '.join(wounds)}")
-                        elif cond:
-                            diag.error(path, f"{what} {where}: a Test of Constitution costs a wound, not a condition")
                         else:
-                            cite = f"(Test of Constitution, {count.get(h.props.get('damage'), 0)}d, {wound})"
-                    elif test == "Fate":
-                        if not cond:
-                            diag.error(path, f"{what} {where}: a Test of Fate costs a condition")
-                        elif wound:
-                            diag.error(path, f"{what} {where}: a Test of Fate costs a condition, not a wound")
-                        else:
-                            if conditions is not None and cond not in conditions:
-                                diag.error(path, f"{what} {where}: condition {cond!r} is not named in Procedures.md's Conditions")
-                            cite = f"(Test of Fate, {cond})"
-                    elif test == "Sanity":
-                        if wound or cond:
-                            diag.error(path, f"{what} {where}: a Test of Sanity costs neither wound nor condition")
-                        cite = f"(Test of Sanity, {count.get(h.props.get('damage'), 0)}d)"
+                            cite = f"(Test of Constitution, {count}d, {wound})"
+                    elif wound or count:
+                        diag.error(path, f"{what} {where}: a {damage} Test costs one condition, with no wound or count")
+                    elif not cond:
+                        diag.error(path, f"{what} {where}: a {damage} Test costs a condition")
+                    elif conditions is not None and cond not in conditions:
+                        diag.error(path, f"{what} {where}: condition {cond!r} is not named in Procedures.md's Conditions")
+                    else:
+                        cite = f"(Test of {test}, {cond})"
                     writeup = region.dir / f"{entry.args[0].split('.')[1]}.md"
                     if cite:
                         asked.setdefault(writeup, set()).add(cite)
@@ -1291,7 +1296,7 @@ TREASURE_TELL_RE = re.compile(
     r"|\d+\s*cn\b)", re.I)
 
 
-# A hazard states what it forces in one of three expressions, per
+# A hazard states what it forces in one of the expressions, per
 # setting/Procedures.md and templates/region/Location.md's cite lines. The
 # grammar is fixed, so a malformed one is a format error like any other
 # citation. Which Conditions exist is content and varies per setting, so an
@@ -1323,6 +1328,7 @@ def procedures_conditions() -> set[str] | None:
 
 
 def check_forced_damage(diag: Diagnostics, path: Path, text: str, conditions):
+    """A Test cited as Location.md's forms give it: a Condition, or a Lethal count and its cost."""
     for raw in text.splitlines():
         for loose in ANY_TEST_CITE_RE.finditer(raw):
             cite = loose.group(0)
@@ -1334,33 +1340,20 @@ def check_forced_damage(diag: Diagnostics, path: Path, text: str, conditions):
                                              if str(n.args[0]).startswith("Test of")))
                 continue
             test, args = m.group(1), [a.strip() for a in m.group(2).split(",")]
-            if test == "Constitution":
-                if len(args) != 2:
-                    diag.error(path, f"{cite!r} - a Test of Constitution takes Xd and a damage Type")
-                    continue
-                xd, dtype = args
-                _check_xd(diag, path, cite, xd)
-                if dtype not in DAMAGE_TYPES:
-                    diag.error(path, f"{cite!r} - {dtype!r} is not a damage Type; "
-                                     f"setting/Procedures.md names {', '.join(DAMAGE_TYPES)}")
-            elif test == "Sanity":
-                if len(args) != 1:
-                    diag.error(path, f"{cite!r} - a Test of Sanity takes Xd and nothing else; "
-                                     f"a madness has no Type")
-                    continue
+            if XD_RE.match(args[0]):
                 _check_xd(diag, path, cite, args[0])
-            else:  # Fate
-                if len(args) != 1:
-                    diag.error(path, f"{cite!r} - a Test of Fate takes one Condition")
-                    continue
-                arg = args[0]
-                if XD_RE.match(arg):
-                    diag.error(path, f"{cite!r} - a Test of Fate forces no wound, so it takes "
-                                     f"no Xd; use a Condition")
-                elif conditions is not None and arg not in conditions:
-                    diag.warn(path, f"{cite!r} - {arg!r} is not a Condition named in "
-                                    f"setting/Procedures.md; add it there rather than "
-                                    f"describing it in place")
+                if test == "Fate":
+                    diag.error(path, f"{cite!r} - a Test of Fate is never Lethal, so it takes no Xd; use a Condition")
+                elif test == "Constitution" and (len(args) != 2 or args[1] not in DAMAGE_TYPES):
+                    diag.error(path, f"{cite!r} - a Lethal Test of Constitution takes Xd and a Wound Type, "
+                                     f"one of {', '.join(DAMAGE_TYPES)}")
+                elif test == "Sanity" and len(args) != 1:
+                    diag.error(path, f"{cite!r} - a Lethal Test of Sanity takes Xd and nothing else; a Madness has no Type")
+            elif len(args) != 1:
+                diag.error(path, f"{cite!r} - a Nuisance or Damaging Test takes one Condition")
+            elif conditions is not None and args[0] not in conditions:
+                diag.warn(path, f"{cite!r} - {args[0]!r} is not a Condition named in "
+                                f"setting/Procedures.md; add it there rather than describing it in place")
 
 
 def check_procedures(diag: Diagnostics, brief):
@@ -1395,6 +1388,21 @@ def check_formats(diag: Diagnostics, schema):
         elif want and not want <= set(loc.pattern(line).groupindex):
             diag.error(loc.path, f"its {line} pattern lacks {sorted(want - set(loc.pattern(line).groupindex))}")
     check_cites(diag, schema)
+    check_rule_cites(diag)
+
+
+RULE_CITE_RE = re.compile(r"\(Rule:\s*([^()]+)\)")
+
+
+def check_rule_cites(diag: Diagnostics):
+    """Each `(Rule: Name)` in a setting file names a heading of campaign/'s rules."""
+    rules = campaign.rules()
+    for path in sorted(SETTING.rglob("*.md")):
+        if "checks" in path.relative_to(SETTING).parts:
+            continue
+        for m in RULE_CITE_RE.finditer(path.read_text(encoding="utf-8")):
+            if m.group(1).strip() not in rules:
+                diag.error(path, f"{m.group(0)!r} names no rule of campaign/")
 
 
 def check_cites(diag: Diagnostics, schema):
@@ -1404,7 +1412,7 @@ def check_cites(diag: Diagnostics, schema):
         if label.lower() not in {name.lower(), name.lower().removesuffix("s")}:
             diag.error(PATTERNS / "Setting_Schema.md", f"{name} cite={label!r} - the site links a citation "
                                                         f"by the table's name, or that name less a final s")
-    readers = {"Bestiary": sc.BESTIARY_CITE_RE, "Roll": sc.ROLL_CITE_RE, "Test of Constitution": TEST_CITE_RE,
+    readers = {"Bestiary": sc.BESTIARY_CITE_RE, "Roll": sc.ROLL_CITE_RE, "Rule": RULE_CITE_RE, "Test of Constitution": TEST_CITE_RE,
                "Test of Sanity": TEST_CITE_RE, "Test of Fate": TEST_CITE_RE}
     for path in sorted(TEMPLATES.glob("*/*.md")):
         for n in (t.cites if (t := tp.load(path)) else []):
@@ -1423,8 +1431,7 @@ def _check_xd(diag: Diagnostics, path: Path, cite: str, xd: str):
         diag.error(path, f"{cite!r} - {xd!r} is not a count of Tests; write 1d, 2d or 3d")
         return
     if not 1 <= int(m.group(1)) <= 3:
-        diag.error(path, f"{cite!r} - {xd!r} is outside 1d-3d; per setting/Procedures.md "
-                         f"3d is already lethal to all but the strongest")
+        diag.error(path, f"{cite!r} - {xd!r} is outside 1d-3d, the counts a Lethal hazard's tests= allows")
 
 
 def check_treasure_citation_prose(diag: Diagnostics, path: Path, text: str):
