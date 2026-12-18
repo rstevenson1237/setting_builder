@@ -6,43 +6,58 @@
 - Rules-Light mentality with a simple universal resolution mechanic that allows compatibility between discrete procedures. Each game table can dial in the level of complexity by using only the core procedures in a simple game, or heavily house ruling more complex procedures for a more detail oriented game or any level in between.
 - Built to handle both story driven narrative and procedurally generated environments equally well
 - System mastery expected for players is minimal, with their main focus being making decisions towards an exciting narrative and rolling dice
-- Almost all dice rolls are Player facing, with the Referee only rolling for Opposed or Encounter rolls. When rolls are needed for Encounter, Events or Weather tables the Caller rolls and the Referee narrates the result
-- ‘Zine-based’ meaning rather than a single core rulebook there are series of ‘playbooks’ that detail additional character, setting, creature, treasure or play details. These playbooks can be edited with house rules and unique combinations will will create a consistent but unique campaign
+- Almost all dice rolls are Player facing, with the Referee only rolling for Opposed rolls, including the opposing side in Encounter Initiative. Every other roll, including the Encounter, Events and Weather tables, is made by the Caller when asked by the Referee and the Referee narrates the result
+- ‘Zine-based’ meaning rather than a single core rulebook there are series of ‘playbooks’ that detail additional character, setting, creature, treasure or play details. These playbooks can be edited with house rules and unique combinations will create a consistent but unique campaign
+
+### Literary References
+
+- Narrative is inspired by the works of these authors: de Camp & Pratt, R. E. Howard, Fritz Leiber, Jack Vance, H. P. Lovecraft, and A. Merritt
+- Intended to Emulate and be largely compatible with original TSR adventure modules such as B2 Keep on the Borderlands, B4 The Lost City, X1 Isle of Dread, S4 The Lost Caverns of Tsojcanth, U1 The Sinister Secret of Saltmarsh, I6 Ravenloft and S3 Expedition to the Barrier Peaks.
 
 ## Introduction
 
 ### Core Play Loop
 
+*The loop keeps every player involved in play. Players describe their actions in the narrative and the Referee translates them into the procedures. Players should not need to play against the system.*
+
 - SCENE: The Referee describes the obvious details of the current setting of the players.
 - NEGOTIATION: Players discuss with the Referee to clarify details from their senses and propose actions with an idea of what risk may be suffered. The Referee evaluates the complexity of the movement and determines when multiple rounds of action may be necessary for completion of the stated objectives.
-- DECLARATION: The CALLER makes a formal declaration of what action the party is attempting and what the goal of their action is
+- DECLARATION: The CALLER speaks for the party. After discussing with the entire team, the CALLER makes a formal declaration of what action the party is attempting and what the goal of their action is, then makes the roll
   - If the declaration is successful the CALLER remains for the next move, otherwise the role moves to the next at the table
 - OUTCOME: The Referee makes a ruling based on the Campaign Playbook, the current Scene and their own Judgement. While most procedures have a roll associated, the Referee is always able to simply declare the Outcome based on the information at hand and expectations of the narrative.
 - UPDATE: The Referee narrates the outcome of the players action and how their environment has changed. The loop returns to the players discussing their next course of action.
 
 ### Dice Resolution
 
+*A single resolution mechanic allows every procedure to be added, removed or house ruled without breaking another. Difficulty is adjusted with ADVANTAGE, DISADVANTAGE or multiple SUCCESSES rather than bonuses, except in Opposed rolls.*
+
 - GROUP INITIATIVE: During normal play the party resolves actions as a group, typically rolling a single die based on their current region's DIFFICULTY DIE.
-- INDIVIDUAL INITIATIVE: In tense moments or when players are pushing their abilities to the max, the narrative will zoom in and focus on a roll of that individual player’s ACTION DIE. These  moves exist within the regional move, however when the party narrative is relying on a singular narrative the referee may treat the action die roll as the difficulty die roll as well, especially when the party has spent the entire time period focused on the singular action.
-- ENCOUNTER INITIATIVE: When hostility or open combat is encountered, each participant decides which of their ACTION DICE they would like to DECLARE and then roll their simultaneously. Each player’s actions are resolved from the highest roll to the lowest.
+- INDIVIDUAL INITIATIVE: In tense moments or when players are pushing their abilities to the max, the narrative will zoom in and focus on a roll of that individual player’s ACTION DIE. These moves exist within the regional move, however when the party narrative is relying on a singular narrative the referee may treat the action die roll as the difficulty die roll as well, especially when the party has spent the entire time period focused on the singular action.
+- ENCOUNTER INITIATIVE: When hostility or open combat is encountered, each participant decides which of their ACTION DICE they would like to DECLARE and then roll them simultaneously. Each player’s actions are resolved from the highest roll to the lowest.
 - RESULTS: For most rolls, a 1 is considered a FAILURE, a 2 or 3 is considered a COMPLICATION and a 4 or greater is considered a SUCCESS.
 - MULTIPLE ROLLS: In order to adjudicate complex tasks or those that may require multiple rounds of effort to complete, instead of adjusting a difficulty level, the Referee should ask for multiple SUCCESSES for the task with a COMPLICATION losing the die but not progress and FAILURE requiring the entire process to be reattempted if possible.
-- OPPOSED ROLLS: When two actions conflict, both are rolled simultaneously and the higher roll will be  a SUCCESS, the lower a FAILURE and ties are a COMPLICATION.
+- OPPOSED ROLLS: When two actions conflict, both are rolled simultaneously and the higher roll will be a SUCCESS even if less than 4, the lower a FAILURE and ties are a COMPLICATION. The lower roll always loses the die they rolled, whatever type of die it was.
 - ADVANTAGE: When the Referee determines that situation, ability or equipment favors the outcome roll twice, keeping the better result
 - DISADVANTAGE: When the Referee determines that fate has turned against the outcome or another’s ability greatly outweighs roll twice, keeping the worse result
+- BONUSES AND PENALTIES: Because most rolls are bounded, a flat bonus or penalty is never offered outside of combat and ADVANTAGE or DISADVANTAGE is given instead when a mechanical effect is needed. Opposed rolls are not bounded, so moves used only in combat may add or subtract from the roll, as creature modifiers and Leadership do.
 
 ### Regional Modes of Play
 
+*Each region sets the pace of play. SAFE regions are for planning, spending and rest, WILD regions are for travel and exploration and DANGEROUS regions are where every Turn counts.*
+
 - Play shifts based on the current region the players are navigating:
-  - SAFE Regions: Points of light in an unsafe world, represented as towns, inns, temples and places of rest and safety. Distance measured in feet-indoors, yards-outdoors, miles-safe roads. Time is measured in Days. Players may embark on separate goals within a safe region and a roll on the Difficulty Die will not be required for every action, however the Referee may use the Difficulty Die to determine the quality of success from individual actions.. Roll on d6 Events table when entering and every week thereafter.
-  - WILD Regions: The untamed areas connecting safety and darkness and allowing for exploration and travel, represented as roads, landmarks, forests, plaints, mountains, hills, swamp, rivers. Distance measured in yards and miles. Time is measured in approximately 4-hour Watches, 6 watches mean a day has passed. Every failed Difficulty roll brings an opportunity for a chance Encounter.
-  - DANGEROUS Regions: Indoor or enclosed spaces of darkness and the glint of treasure, represented as tombs, ruins, keeps, dungeons. Distance measured in feet indoors and yards outside. Time is measured in approximately 10 minute Turns, 6 Turns mean an hour has passed. The d6 Danger Die decreases towards 1 with every failed Difficulty roll - each face brings increasing Danger.
+  - SAFE Regions: Points of light in an unsafe world, represented as towns, inns, temples and places of rest and safety. Distance measured in feet-indoors, yards-outdoors, miles-safe roads. Time is measured in Days. Players may embark on separate goals within a safe region and a roll on the Difficulty Die will not be required for every action, however the Referee may use the Difficulty Die to determine the quality of success from individual actions. Roll on d6 Events table when entering and every week thereafter.
+  - WILD Regions: The untamed areas connecting safety and darkness and allowing for exploration and travel, represented as roads, landmarks, forests, plains, mountains, hills, swamp, rivers. Distance measured in yards and miles. Time is measured in approximately 4-hour Watches, 6 watches mean a day has passed. Every failed Difficulty roll brings an opportunity for a chance Encounter.
+  - DANGEROUS Regions: Indoor or enclosed spaces of darkness and the glint of treasure, represented as tombs, ruins, keeps, dungeons. Distance measured in feet indoors and yards outside. Time is measured in approximately 10 minute Turns, 6 Turns mean an hour has passed. The d6 Danger Die advances towards 1 with every failed Difficulty roll - each face brings increasing Danger.
 - Measurement of time and distance is altered as danger and tension increases.
+- Players are given 6 Difficulty rolls per day in WILD regions and 6 Difficulty rolls per hour in DANGEROUS regions. Not every action will take exactly 4 hours or 10 minutes to complete, the Watch and the Turn are a frame of reference for the Referee. Players should play the narrative rather than play against the system, and the Referee translates the narrative into the system.
 - Procedures within each region shift in focus to reinforce expected play styles and danger levels, also serving as an instruction for newer players
 - Each Region has a DIFFICULTY DIE that is rolled for each group action, this measures the size of the town, the treacherousness of the terrain or the evil of the dungeon. An average Difficulty is represented with a d8, with d10 or d12 representing further ease of narrative success while d6 and d4 are progressively more difficult.
 - Regional Moves are resolved with GROUP INITIATIVE - meaning all actions are declared and then a single roll will determine the outcome. Complex moves may be determined simultaneously, especially in SAFE regions where the party may split to complete tasks individually so long as time, resources and number of members in the party reasonably allows.
 
 ### Implied Setting
+
+*These assumptions explain why the procedures work as they do. A setting playbook may change any of them in its Campaign World.*
 
 - Points of Light - The world is largely wilderness with small outposts of human civilization.
 - Shadow of Ruined Empire - The world was once covered by ancient civilizations which have left their remains for those that are courageous enough to explore.
@@ -53,16 +68,21 @@
 
 ### How to Create
 
+*Each question gives the Referee a hook and the player a voice. Answers should be short and will grow in play.*
+
 - Name - What do you call yourself?
 - Title - How do others see you?
-- Ancestry  - What people do you come from, what is their language ( or regional dialect ) and what special trait (or tradition) does this grant you?
-- Background  - What was your formative history and what trinket do you carry as a reminder?
+- Ancestry - What people do you come from, what is their language ( or regional dialect ) and what special trait (or tradition) does this grant you?
+- Background - What was your formative history and what trinket do you carry as a reminder?
 - Class - What archetype do you follow that defines your play style?
 
 ### Action Dice
 
+*Action Dice measure the physical and mental resources of the character. A character grows by adding dice rather than increasing their size. A character with no dice remaining is in danger of Wounds, Madness or Death.*
+
 - Players have three categories of Action Dice that they can use, ranging in size from a d4 to a d12.
 - Starting players will have each as a d6 or else a single d4, d6 and d8.
+- The size of each Action Die is assigned by the character's class playbook and does not grow with level. Prestige playbooks unlocked through play may be switched to and assign different sizes.
 - Action Dice are physical and mental resources that are consumed through action and reset only with rest. A level 1 character will have 1 of each type of Action Die to start with.
 - Combat - Physical prowess, Feats of Strength, Melee Combat, Fighting Stances and Tests of Constitution
 - Skill - Careful and precise action and thought, Maneuvers, Ranged Combat, Skills and Tests of Fate
@@ -70,11 +90,16 @@
 
 ### Features
 
+*Features give each character a unique role within the party.*
+
 - Unique rules or mechanics that enhance or reinforce the play style
 - Broadly applicable features will provide small advantages while more powerful features are balanced with limited scope
 - Features may also provide additional Fighting Stances, Skills or Magical Talents beyond what is included in the core class description
+- Features tables are provided by individual class playbooks
 
 ### Level
+
+*Experience is earned by spending coin in safety rather than finding it, so every expedition ends with a return to a SAFE region.*
 
 - Experience tracked by coin spent on downtime with 1 cn equalling 1 xp
 - In order to advance to the next level the player must have met the experience requirements of the next level and then rest in a SAFE place
@@ -98,28 +123,76 @@
 
 ### Status
 
+*Wounds and Madness are permanent and measured against Level. Luck allows a player to push against a bad roll.*
+
 #### Wounds:
 
 - Track the scars that the player has accumulated, gained through Forced Dangers or when attacked without any combat die remaining
-- Starts at 0 and each Wound accumulated is permanent and will  not decrease
+- Starts at 0 and each Wound accumulated is permanent and will not decrease
+- Maximum Wounds is equal to the player's current Level
 - Exceeding the players Maximum Wounds means Death
-- When taking a Wound - roll on d6 table per damage type to determine the mechanical effect of the wound
+- When taking a Wound - roll on d6 table per damage type to determine the mechanical effect of the wound. The examples below are a baseline, a setting or the Referee may rule more detailed tables
   - Piercing
+    - 6: Never heals clean - the first Condition suffered each day is Bloodied
+    - 5: Hole through the hand - drops what it holds whenever a Combat die is lost
+    - 4: Pierced thigh - Disadvantage on Maneuver to run, jump or climb
+    - 3: Gouged eye - Disadvantage on Fire Missiles and Search
+    - 2: Torn arm - Disadvantage on Strike Blows, and no two-handed weapon
+    - 1: Punctured lung - Disadvantage on every Chase or Flee roll
   - Crushing
+    - 6: Wrenched spine - Disadvantage on Maneuver, and carries no more than 5 wt
+    - 5: Broken jaw - Disadvantage on Interaction, and no spoken Commune
+    - 4: Dented skull - Disadvantage on Tests of Fate
+    - 3: Crushed foot - moves at half pace and Disadvantage on Chase or Flee
+    - 2: Broken arm - one hand useless, a shield or a two-handed weapon but never both
+    - 1: Cracked ribs - Disadvantage on Feat of Strength
   - Poison
+    - 6: Rotting wound - Diseased after every Wound taken later
+    - 5: Weak gut - the first Make Camp roll each night is at Disadvantage
+    - 4: Clouded sight - Disadvantage on Search and Fire Missiles
+    - 3: Blackened veins - Disadvantage on Tests of Constitution
+    - 2: Trembling hands - Disadvantage on Fire Missiles and sleight of hand
+    - 1: Fever that never lifts - Exhausted after any day's travel
   - Fire
+    - 6: Skin that will not take a bandage - Disadvantage on Tests of Constitution against fire
+    - 5: Blistered feet - moves at half pace and Disadvantage on Maneuver to run
+    - 4: Seared eyes - Disadvantage on Search and Fire Missiles
+    - 3: Scarred face - Disadvantage on Interaction with strangers
+    - 2: Burned hand - Disadvantage on Strike Blows and Fire Missiles with that hand
+    - 1: Scorched lungs - Disadvantage on Chase or Flee, and on Tests against smoke
   - Frost
+    - 6: Pale and slow - Disadvantage on the first roll of any fight
+    - 5: Grey lungs - Disadvantage on Chase or Flee
+    - 4: Numbed hand - drops what it holds on any COMPLICATION with that hand
+    - 3: Chilled to the bone - Exhausted after any night without a fire
+    - 2: Dead toes - moves at half pace on any ground but a road
+    - 1: Frostbitten fingers - Disadvantage on Fire Missiles and sleight of hand
   - Blast
+    - 6: Scattered wits - Disadvantage on Interaction
+    - 5: Shaken - Disadvantage on Tests of Sanity
+    - 4: Shrapnel in the gut - the first Rest each day restores nothing
+    - 3: Thrown down - Disadvantage on Maneuver to jump or balance
+    - 2: Flash-blind - Blinded until a night's Rest, then Disadvantage on Search
+    - 1: Burst eardrums - Disadvantage on Listen
 
 #### Madness:
 
-- Increases the players count of madness
+- Tracks the horrors that the player has witnessed, gained through Tests of Sanity
 - Starts at 0 and the Madness count is permanent and does not decrease
+- Maximum Madness is equal to the player's current Level
 - Exceeding Maximum Madness means suffering a permanent psychotic break
-- When taking Madness - roll on d6 table to determine the mechanical effect of the madness
+- When taking Madness - roll on d6 table to determine the mechanical effect of the madness. The example below is a baseline, a setting or the Referee may rule a more detailed table
+  - 6: Trusts no one - Disadvantage on every roll that needs a companion's help
+  - 5: Whispers - hears a voice no one else does, Disadvantage on Listen and Interaction
+  - 4: Struck blind - Blinded until a night's Rest
+  - 3: Night terrors - the first Rest each night is rolled with Disadvantage
+  - 2: Fixation - will not leave the place until it has touched or broken what caused this, Disadvantage on every roll elsewhere
+  - 1: Terror - Frightened of the source, and will not go near it again
 
 #### Luck:
 
+- Each player has 1 Luck die per level, the maximum increasing with each level gained, so a level 2 player would have 2 Luck dice
+- Luck dice reset to full on a level up
 - When used before a roll, grants Advantage
 - When used after a roll, grants a reroll, always accepting the new result
 
@@ -127,34 +200,43 @@
 
 - Free form status defined by the Referee that includes a Name, Effect and Duration
 - Examples:
-  - Bloodied - Bloodshed,
-  - Exhausted - Lack of Rest, Food or Water
-  - Encumbered - Overburdened
-  - Poisoned
-  - Diseased
+  - Bloodied - Bloodshed, Disadvantage on Strike Blows until the wound is bound or a night's Rest
+  - Exhausted - Lack of Rest, Food or Water, Disadvantage on every roll until a night's Rest with food and water
+  - Encumbered - Overburdened, moves at half pace and Disadvantage on Maneuver until the load is cut to 10 wt or less
+  - Poisoned - Disadvantage on Combat and Skill rolls until a night's Rest or an antidote
+  - Diseased - Rest recovers no dice until cured, each night's Rest allows a Test of Constitution to throw it off
+  - Blinded - Disadvantage on every roll that needs sight until sight returns
+  - Frightened - will not willingly approach the source of fear until a night's Rest
+  - Prone - Disadvantage on Strike Blows and Maneuver and opponents in melee roll with Advantage, until a roll is spent standing
+  - Disarmed - the weapon is out of reach and the player fights unarmed or improvised until it is recovered
+  - Entangled - cannot move away and Disadvantage on Strike Blows until freed by a Feat of Strength or Maneuver
 
 ### Equipment
 
+*Equipment is tracked in wt so that what to carry is a decision. Equipment changes rolls with ADVANTAGE, DISADVANTAGE or a specific effect rather than a bonus, except in combat.*
+
 Quality+Material+Enchantment+Type
+
+- Material is what the item is made of - bronze, iron, steel, silver - and is narrative unless a property names it, such as Silvered
 
 #### Weapon Properties:
 
-- Light
-- Fast
-- Reach
-- Thrown
-- Two-Handed
-- Piercing
-- Crushing
-- Silvered
-- Hooked
-- Entangling
+- Light - may be used in tight spaces, while climbing or grappling without Disadvantage, and is easily hidden
+- Fast - wins ties in Opposed rolls instead of both sides losing their die
+- Reach - strikes from the second rank, Advantage in the first round against an opponent closing to melee without Reach
+- Thrown - may be used with Fire Missiles out to 30', and is lost until recovered
+- Two-Handed - requires both hands, armor counts one step lighter against it so Heavy armor needs only 4+ and Light armor any winning roll
+- Piercing - Wounds caused use the Piercing table, Advantage on Targeted Attack
+- Crushing - Wounds caused use the Crushing table, Heavy armor counts as Light armor against it
+- Silvered - able to harm creatures that only silver can harm, such as lycanthropes and some Undead and Fey
+- Hooked - on a winning roll, may disarm the opponent, pull them Prone or drag a rider from the saddle instead of causing die loss
+- Entangling - on a winning roll, may leave the opponent Entangled instead of causing die loss
 
 #### Armor Types:
 
 - Light - Disadvantage on Magic Moves, opponent must roll 4+ to cause Combat die loss in Encounter Initiative
 - Heavy - Disadvantage on Skill Moves, Cannot perform Magic Moves, opponent must roll 6+ to cause Combat die loss in Encounter Initiative
-- Shield - Prevents the  loss of first Combat die after the player has rested when in Encounter Initiative
+- Shield - Prevents the loss of first Combat die after the player has rested when in Encounter Initiative
 
 #### Kits:
 
@@ -169,11 +251,11 @@ Quality+Material+Enchantment+Type
 
 #### Quality:
 
-- Traits that  modify the value and effectiveness of an item
+- Traits that modify the value and effectiveness of an item
 - Cursed - DISADVANTAGE imposed when used, May have one or more special traits that provide penalties with use, May bond with the wearer and not allow removal without magical intervention
 - Poor - DISADVANTAGE granted when used, breaks on a roll of a 1, no value for resale
-- Fine -  Skilled or Ornate craftsmanship, Valued at 3x-10x normal, May have one or more special traits that provide bonuses with use
-- Masterwork -  ADVANTAGE granted when used in melee, May have minor magical enchantment or special traits that provide bonuses with use, Resistant to destruction or damage, Valued at 10x-100x normal
+- Fine - Skilled or Ornate craftsmanship, Valued at 3x-10x normal, May have one or more special traits that provide bonuses with use
+- Masterwork - ADVANTAGE granted when used in melee, May have minor magical enchantment or special traits that provide bonuses with use, Resistant to destruction or damage, Valued at 10x-100x normal
 
 #### Artifacts:
 
@@ -189,6 +271,7 @@ Quality+Material+Enchantment+Type
 - Value of goods uses a silver standard, measured in coins (cn)
 - Characters with a coin purse are assumed to hold copper pennies that can be used for minor consumable goods without tracking
 - Currency may be found in multiple sizes and made with many precious metals but will require changing to the common silver currency before spending
+- Setting playbooks may create their own currencies as desired, with cn being the common exchange rate
 - When changing coin typically a 3% fee is charged
 - When taking goods to resale typically a 10%-20% fee is charged
 - Tithes or Guild Fees will be expected from player characters with obligations to factions.
@@ -199,23 +282,23 @@ Quality+Material+Enchantment+Type
 - Weight of items is measured using slots (wt)
 - 5 wt worth of equipment may be worn
 - 10 wt worth of equipment or treasure may be carried
-- A slot is taken for every 100 standard coins carried
-- Non-Encumbering - small items that take  0 slots
-- Light - Stack three of the same for item to count as 1 slot
-- Normal - Items that can be held with 1 hand count as 1 Slot each
-- Bulky - Larger or Heavier  items may count for 2 or more slots
+- 1 wt is taken for every 100 standard coins carried
+- Non-Encumbering - small items that take 0 wt
+- Light - Stack three of the same for item to count as 1 wt
+- Normal - Items that can be held with 1 hand count as 1 wt each
+- Bulky - Larger or Heavier items may count for 2 wt or more
 
 #### Treasure:
 
 - Treasure Types I, II, III, IV and V
-- Types I through IV read as a d20 table, Type V should be a bespoke table
-- I: Scavenged Loot
-- II: Arms and Equipment
-- III: Gemstones and Jewelry
-- IV: Luxury Goods - Artwork, Furniture, Clothing, Tapestries, Statues
-- V: Caches - Concentrated wealth that has been hidden away
-- Hoards - Large collection of wealth of many different types
-- Unique Treasures - Unique, named items with potentially wondrous power
+- Types I through V read as a d20 table, rolled when a location calls for treasure of that type
+  - I: Scavenged Loot - everyday debris, minor coin, tools and scraps
+  - II: Arms and Equipment - weapons, armor and gear, each of a Quality
+  - III: Gemstones and Jewelry - valuable and light
+  - IV: Luxury Goods - Artwork, Furniture, Clothing, Tapestries, Statues, valuable and heavy
+  - V: Caches - Concentrated wealth that has been hidden away, mixed and old coinage, plate and a hoard's worth of one thing, often more than a party can carry out in one trip
+- Hoards - Large collection of wealth of many different types, a bespoke list written for one location rather than rolled
+- Unique Treasures - the Artifacts of a setting, each written once and placed in the setting
 
 #### Magical Items:
 
@@ -224,18 +307,13 @@ Quality+Material+Enchantment+Type
 - II: Scrolls
 - III: Rings, Necklaces, Crowns
 - IV: Rods, Staves, Wands
-- V:
-- Magical Tomes - a written work of magical incantations that can be cast by carefully following the inscribed rituals
-- Intelligent Swords - a sword that contains its own ego, able to communicate and potentially control its bearer
+- V: Unique Items
+  - Magical Tomes - a written work of magical incantations that can be cast by carefully following the inscribed rituals
+  - Intelligent Swords - a sword that contains its own ego, able to communicate and potentially control its bearer
 
 ## Campaign World
 
 - Any clarifications and adjustments from the Implied Setting
-
-### Literary References
-
-- Narrative is inspired by the works of these authors: de Camp & Pratt, R. E. Howard, Fritz Leiber, Jack Vance, H. P. Lovecraft, and A. Merritt
-- Intended to Emulate and be largely compatible with original TSR adventure modules such as B2 Keep on the Borderlands, B4 The Lost City, X1 Isle of Dread, S4 The Lost Caverns of Tsojcanth, U1 The Sinister Secret of Saltmarsh, I6 Ravenloft and S3 Expedition to the Barrier Peaks.
 
 ### History
 
@@ -249,23 +327,11 @@ Quality+Material+Enchantment+Type
 
 ### Ancestries
 
-### Creature Types
-
-- Men — ordinary mortal humans: bandits, soldiers, cultists, mundane human threats.
-- Humanoid — non-human, human-shaped peoples with their own culture and society (goblins, orcs).
-- Beast — natural animals, however large or dangerous, with no magical or supernatural nature (wolves, giant spiders, bears).
-- Fantasy — catch-all for setting-flavor creatures that aren't natural animals and don't fit a sharper category below (griffons, will-o'-wisps).
-- Undead — anything animated by death-tainted or necrotic energy (skeletons, ghosts, wraiths).
-- Construct — artificial, non-living bodies, usually magically animated (golems, animated armor).
-- Horror — alien or sanity-bending things that sit outside normal nature and magic entirely.
-- Wyrm — dragons and their draconic kin specifically.
-- Fey — otherworldly, fae-touched beings bound by strange rules or bargains.
-- Fiend  — extraplanar, malevolent entities of infernal or abyssal origin.
-- Giant — oversized humanoid-adjacent brutes: giants, ogres, trolls.
-
 ## Player Procedures
 
 ### Regional Moves
+
+*Regional Moves are rolled by the Caller on the region's DIFFICULTY DIE for the entire party. Each move defines its outcomes so the Referee only needs to narrate the result.*
 
 #### Safe Regions:
 
@@ -284,30 +350,37 @@ Quality+Material+Enchantment+Type
 ##### Downtime - Carousing
 
 - A raucous celebration of newfound and short-lived wealth with wine, women and song.
-- Minimum spend based on difficulty die d4 - 100sp, d6 - 500sp, d8 - 1000sp, d10 - 1500sp, d12 -  2000sp
+- Minimum spend based on difficulty die d4 - 100 cn, d6 - 500 cn, d8 - 1000 cn, d10 - 1500 cn, d12 - 2000 cn
 - Roll DIFFICULTY DIE for multiplier and effect
-- SUCCESS 2x-3x multiplier but have an Positive, Neutral or Negative effect from table rolled
+- SUCCESS 2x-3x multiplier but have a Positive, Neutral or Negative effect from table rolled
 - COMPLICATION 1x multiplier and have a Neutral or Negative effect from table rolled
 - FAILURE 0x multiplier and have a Negative effect from table rolled
+- Example d6 effect table, a baseline that a setting or the Referee may rule in more detail:
+  - 6: Positive - A stranger buys the next round and offers a job or a guide
+  - 5: Positive - Overhears a rumour, true or false
+  - 4: Neutral - Nothing comes of it but a night's sleep on a stranger's floor
+  - 3: Neutral - Nothing comes of it but a sore head
+  - 2: Negative - Signs a marker for half the sum spent, held by a stranger
+  - 1: Negative - Wakes robbed of half the coin spent, and unable to say by whom
 
 ##### Downtime - Philanthropy
 
-- Support, Reinforce or Equip a Faction, Settlement  or Cause
-- Minimum spend based on the number of action die the faction has  - 1000sp each
+- Support, Reinforce or Equip a Faction, Settlement or Cause
+- Minimum spend based on the number of action die the faction has - 1000 cn each
 - 1x multiplier plus boon for the faction
 
 ##### Downtime - Training
 
 - Focused training or learning from a master
 - Allows picking from Features table instead of rolling
-- Instead may learn a mundane skill  or basic conversation in a new language at an amateur level
-- Minimum spend 1000sp per current level
+- Instead may learn a mundane skill or basic conversation in a new language at an amateur level
+- Minimum spend 1000 cn per current level
 - 1x multiplier to experience gained
 
 ##### Downtime - Research
 
 - Develop a new spell, Plan and build a project or Consult ancient wisdom to uncover a secret
-- Minimum spend based on the difficulty die d4 - 1000sp, d6 - 2000sp, d8 - 3000sp, d10 - 5,000sp , d12 - 10,000sp
+- Minimum spend based on the difficulty die d4 - 1000 cn, d6 - 2000 cn, d8 - 3000 cn, d10 - 5,000 cn, d12 - 10,000 cn
 - Roll DIFFICULTY DIE for OUTCOME
 - Complex projects may require multiple rolls
 - All rolls must succeed or the Research fails
@@ -318,13 +391,14 @@ Quality+Material+Enchantment+Type
 
 - Learn rumors and gain job opportunities
 - Roll 1 die on rumour table per 100 cn spent
+- Rumour tables are provided by individual setting playbooks
 - New rumours become available each week
 - Roll DIFFICULTY DIE for result
 
 ##### Recruitment
 
 - Seek out recruits and hirelings
-- Roll 1 die per 100sp spent
+- Roll 1 die per 100 cn spent
 - Specialists may require multiple days of searching
 - Roll DIFFICULTY DIE for OUTCOME
 - For each SUCCESS one potential recruit or hireling is found
@@ -363,7 +437,7 @@ Quality+Material+Enchantment+Type
 
 - Gather resources from the wilderness
 - SUCCESS: a rare for the area or of generally high value item is foraged or a hunt sufficient for the party is captured
-- COMPLICATION:  a common ingredient is foraged or sufficient quarry for a single individual is hunted
+- COMPLICATION: a common ingredient is foraged or sufficient quarry for a single individual is hunted
 - FAILURE: the search brings little value to the party and may expose to outside adversaries
 
 ##### Make Camp
@@ -378,7 +452,7 @@ Quality+Material+Enchantment+Type
 - 2 successes: Rest rolled normally, one player may attempt Camaraderie
 - 3 successes: Rest with Advantage, one player may attempt Camaraderie and another may attempt Reflection
 
-##### Camaradarie
+##### Camaraderie
 
 - Form bonds amongst the party by sharing stories from their past
 - Happens within the Make Camp action when at least 2 of the three rolls have succeeded
@@ -430,10 +504,10 @@ Quality+Material+Enchantment+Type
 
 ##### Search
 
-- Systematically examine an area for hidden details ( up to 1 room or 120 square feet )
+- Systematically examine an area for hidden details ( up to 1 room or 1200 square feet, a typical 40' x 30' room )
 - SUCCESS earns 1 secret that may reveal a trap, treasure or hidden feature
 - COMPLICATION no secrets found
-- FAILURE no secrets found and the DANGER DIE  is advanced by 1
+- FAILURE no secrets found and the DANGER DIE is advanced by 1
 
 ##### Listen
 
@@ -451,7 +525,9 @@ Quality+Material+Enchantment+Type
 
 ### Core Moves
 
-##### The General Move
+*Core Moves are available to every character, using their own Action Dice.*
+
+#### The General Move
 
 - This move provides a template for all player moves and covers any actions not covered by a specific procedure
 - The player provides a declaration of both method and intent of their actions and the Referee will clarify the possible Outcomes
@@ -462,96 +538,99 @@ Quality+Material+Enchantment+Type
 - COMPLICATION: The objective is partially or fully achieved but the die is lost
 - FAILURE: Tragedy strikes and the objective is missed and the die is lost
 - Combat, Skill or Magic Die as determined by the Referee
+- Unless a move says otherwise, it uses these outcomes
 
-##### Feat of Strength
+#### Feat of Strength
 
 - Superhuman strength to overcome an obstacle. Bending bars, lifting gates, moving boulders
 - Combat die
 
-##### Strike Blows
+#### Strike Blows
 
 - Pushing for advantage through physical force while engaged in melee combat
 - Combat die
 
-##### Take Cover
+#### Take Cover
 
 - Hiding with complete or partial cover
 - Combat die
 
-##### Fire Missiles
+#### Fire Missiles
 
 - Firing a missile weapon with precision.
 - With a round to concentrate a single target may be fired upon accurately
 - When firing into combat the target will be chosen at random
+- In Encounter Initiative the roll is Opposed by the target's action and the lower roll loses the die they rolled
 - SUCCESS means a target rolled at random will have a Test of Fate or have the BLOODIED CONDITION.
-- COMPLICATION  means the target suffers the same Test of Fate but the Skill Die is lost.
+- COMPLICATION means the target suffers the same Test of Fate but the Skill Die is lost.
 - FAILURE means the target is missed and the projectile is lost.
 - Skill Die
 
-##### Interaction
+#### Interaction
 
 - Conversational attempt to deceive, intimidate, persuade or gain something from another character
 - Skill Die
 
-##### Maneuver
+#### Maneuver
 
 - Complicated or rapid movement. Climbing, jumping, sprinting, balancing or sleight of hand.
 - Skill Die
 
-##### Read Magic
+#### Read Magic
 
 - Take ownership of a Magical Tome, only 1 caster at any one time may be allowed to read and use the magical tome, in order to take over its ownership a successful Read Magic must be cast for every level of the original creator.
 - OR Invoke the magical effect of an enchanted scroll
 - OR May be used to read and understand Magical Runes or Script, 1 successful Read Magic must be cast for each level of the original caster. If a command word is included within the script to activate a magical effect, Read Magic would make the appropriate word clear to the Character.
 - Magic Die
 
-##### Commune
+#### Commune
 
 - Speak with a supernatural entity
 - Magic Die
 
-##### Ritual Casting
+#### Ritual Casting
 
 - Casting a Spell from a Tome that the caster has taken ownership of using Read Magic
 - Preparation: Each spell may specify one or more material components. Each requires a successful Preparation Roll, with a FAILURE indicating the component has been ruined. Components may be consumed by the casting or reusable. Valuable components should indicate the expected amount in cn that should be procured to successfully cast the spell.
-- Incantation: Once all Material Components have been prepared, the caster can continue with the Incantation which is the verbal intonation  and somatic poses required to channel the energy that brings the spell to life. Most spells will require only a single roll for the Incantation, but those that require a building of great energy may require, for example, three days of daily incantation or 2 successive hours of incantation.
+- Incantation: Once all Material Components have been prepared, the caster can continue with the Incantation which is the verbal intonation and somatic poses required to channel the energy that brings the spell to life. Most spells will require only a single roll for the Incantation, but those that require a building of great energy may require, for example, three days of daily incantation or 2 successive hours of incantation.
 - Concentration: Most spells will spring to life and continue their effect for as long as intended by the spell without further action from the caster, however some will require the intense concentration of the spell caster, and will allow the continued effect of the spell for as long as the caster can concentrate on nothing else
 - Types of Spells:
   - Enchantment: Magical Items, Scrolls, Symbols, Wards
   - Alchemy: Potions, Salves, Oils, Powders, Poisons, Incense
   - Magical Words: Curse, Blessing, Command, Boast, Oath
   - True Names: Summoning, Divination, Dream Quests
-  -
 - Magic Die
 
 ### Class Moves - Minor Features
 
+*The class moves that follow are examples to provide a consistent inspiration when building class playbooks.*
+
 - Passive features that either modify another procedures roll by adding ADVANTAGE or DISADVANTAGE or do not require a roll to activate
 - Examples:
   - Quick Reflexes - Advantage on Tests when quick reaction may avoid the effect
-  - Iron Constitution - Advantage on Tests of Constitution, may
+  - Iron Constitution - Advantage on Tests of Constitution, may go a full day without food or water before becoming Exhausted
   - Nimble - Advantage when maneuvering over difficult terrain or attempting a difficult movement
-  - Darkvision
+  - Darkvision - Sees without light up to 60' in shades of gray, but cannot read or tell colors
   - Beast Tongue - Advantage on reactions when encountering wild animals
   - Keen Eyed - Advantage while searching for traps, treasure or hidden features
   - Last Stand - Within the same combat round, with each lost Combat Die the player will receive a cumulative +1 for each further roll of the die
-  - Improvisation Expert - May used improvised or scavenged  weapons or tools without penalty
+  - Improvisation Expert - May use improvised or scavenged weapons or tools without penalty
   - Scavenger’s Luck - Advantage when Searching bodies, ruins or trash
 
 ### Class Moves - Fighting Stances
 
 - Uses the Combat Die
-- Each Fighting Stance is its own procedure within Encounter Initiative
+- Each Fighting Stance is its own procedure within Encounter Initiative, declared with the die before it is rolled
 - Examples:
-  - Unarmored Defense
-  - Free Movement / Skirmishing
-  - Parrying
-  - Targeted Attack
-  - Charging
-  - Defending
-  - Leadership - Take command of a coordinated attack, instead of rolling for each participant the Leader adds a +1 to their roll for each additional participant of the formation up to their current level
+  - Unarmored Defense - While wearing no armor, the opponent must roll 4+ to cause Combat die loss, without the Disadvantage on Magic Moves of Light armor
+  - Free Movement / Skirmishing - On a winning roll, move up to 120' and leave the melee without opponents following this round. On a tie, leave the melee but lose the die
+  - Parrying - Against a single melee opponent. On a tie, neither side loses their die
+  - Targeted Attack - Name a part or item such as a weapon, eye, leg or strap and roll with Disadvantage. On a winning roll, the opponent loses their die and suffers a Condition fitting the target such as Disarmed, Blinded or Prone
+  - Charging - After a run of 30' or more into melee, the first roll is made with Advantage. On a losing roll, the charger is also Prone until the next round
+  - Defending - Name one ally within reach. Attacks against that ally this round are rolled against the defender's Combat Die instead, and the defender loses the die on a losing roll
+  - Leadership
 
-##### Leadership
+#### Leadership
 
 - Used in combat when the Character takes lead of a formation for coordinated attack
 - Single combat die is rolled in Encounter Initiative with a +1 for each participant in the formation
@@ -564,66 +643,80 @@ Quality+Material+Enchantment+Type
 - Uses the Skill Die
 - May require tools
 
-##### Climb Sheer Surfaces
+#### Climb Sheer Surfaces
 
 - SUCCESS means up to 12’ of vertical movement or equivalent
 - COMPLICATION means unsure footing and progress is minimal without risk of falling
 - FAILURE means the climber has lost their foot hold and will Test Fate against falling below
 
-##### Read Languages
+#### Read Languages
 
 - Attempts to decipher lost or obscure writings
 - SUCCESS grants important people or place names along with the gist of the meaning behind the text
-- COMPLICATION means pronouns are obscured and ambiguity between literal text and
+- COMPLICATION means pronouns are obscured and ambiguity between literal text and figurative meaning remains
+- FAILURE means the text yields nothing until a new source or key is found
 
-##### Move Silently
+#### Move Silently
 
 - Moving carefully to avoid detection, even when an area is actively monitored
+- SUCCESS means the character passes unheard
+- COMPLICATION means the character passes unheard but only at half pace
+- FAILURE means the character is heard and whoever is listening is alerted
 
-##### Hide in Shadows
+#### Hide in Shadows
 
 - Even without the presence of obvious cover, the Character finds an exact position where they can stay still and not be seen
+- SUCCESS means the character is unseen while still
+- COMPLICATION means the character is unseen until they move or act
+- FAILURE means the character is spotted
 
-##### Forgery
+#### Forgery
 
 - Creating official documents able to pass inspection
-- Requires a writing kit or  suitable ink, paper, wax and seals
+- Requires a writing kit or suitable ink, paper, wax and seals
+- SUCCESS means the document passes close inspection
+- COMPLICATION means the document passes a glance but not a close look
+- FAILURE means the flaw is plain and the materials are spoiled
 
-##### Find and Remove Traps
+#### Find and Remove Traps
 
 - Examine an area or object to determine if a trap may be present
+- Removing a trap that has been found requires a second roll and Thieves Tools
+- SUCCESS means the trap is found, or removed
+- COMPLICATION means the trap is found but its workings are unclear, or the removal fails without setting it off
+- FAILURE means nothing is found, or the trap is set off
 
-##### Tracking
+#### Tracking
 
-- Character must pick an associated terrain type that they excel at reading the signs of passage and hiding their away
+- Character must pick an associated terrain type that they excel at reading the signs of passage and hiding their way
 - Able to provide advantage to Track and Evade Moves when in the chosen terrain without a roll
 - When the trail is cold or unknown, may roll to discover the way, must continue to roll until an active trail is found
 
 ### Class Moves - Magical Talents
 
 - Uses the Magic Die
-- Each type of talent should be  listed as its own move with one or more spell-like effects as options available to the caster
+- Each type of talent should be listed as its own move with one or more spell-like effects as options available to the caster
 - Additional Spells may be learned through Magical Research
 - SUCCESS means the effect is achieved with successive rolls for continuing effects. Die is retained
 - COMPLICATION means the effect is achieved but the Die is lost.
 - FAILURE means the effect fizzles or is unable to penetrate its target and the Die is lost.
 
-##### Cantrip
+#### Cantrip
 
 - Minor magical effects with bounded efficacy and limited applicability
 - Additional Cantrips may be learned through Training during Downtime
 - Examples:
-  - Presdigitation
-  - Mage Hand
-  - Light
-  - Friend
-  - Cleanse
-  - Auditory Glamour
+  - Prestidigitation - a small harmless sight, sound, smell or taste
+  - Mage Hand - moves an object of 1 wt or less within 30'
+  - Light - an object glows like a torch for 1 Turn
+  - Friend - one person treats the caster one relation level better for the scene
+  - Cleanse - cleans or purifies one meal, garment or small object
+  - Auditory Glamour - a sound from any point the caster can see
 - SUCCESS means the cantrip is successful
-- COMPLICATION means the cantrip goes off partially or with limited effect
+- COMPLICATION means the cantrip goes off partially or with limited effect and the die is lost
 - FAILURE means the cantrip fizzles and the die is lost.
 
-##### Detect Magic
+#### Detect Magic
 
 - Caster has a sense of the intensity and direction of magical emanations within 120’
 - Must hold an object to determine if it is specifically enchanted
@@ -631,42 +724,46 @@ Quality+Material+Enchantment+Type
 - COMPLICATION means the detection is accurate but vague and the die is lost
 - FAILURE means that the die is lost and the player is unable to gain information about potential enchantment
 
-##### Songs
+#### Songs
 
 - Singing or vocalizations imbued with magical energy with local effects while the caster continues the tune
 - Only a single roll is required to begin the Song and the effect will continue as long as the singer declares it as their entire action without any further rolls
-- Songs will effect all those that can hear the tune, although some effects will only target those within or against the party
+- Songs will affect all those that can hear the tune, although some effects will only target those within or against the party
 - Knowing the song will render the target immune to its effects
-- Exampes:
-  - Song of Inspiration
-  - Song of Fascination
-  - Song of Lament
-  - Battle Hymn
-  - Marching Song
-  - Dirge
-  - Anthem
+- Examples:
+  - Song of Inspiration - allies have Advantage on Tests of Sanity
+  - Song of Fascination - listeners stop to listen unless attacked
+  - Song of Lament - listeners lose the will to fight, opponents have Disadvantage on Strike Blows
+  - Battle Hymn - allies add +1 to Opposed rolls in Encounter Initiative
+  - Marching Song - Advantage on Navigate for the watch
+  - Dirge - the dead and Undead are held at bay and will not close to melee
+  - Anthem - Advantage on reactions and Interaction with those who share the anthem's cause
 
-##### Prayers
+#### Prayers
 
 - Magical effects bringing to bear the aura of the Characters deity
-- Divine Intervention
-- Augury
-- Blessing or Curse
-- Miracles
+- Examples:
+  - Divine Intervention - once per level, ask the deity to act directly and the Referee decides how
+  - Augury - ask whether a course will bring weal or woe, a SUCCESS gives a clear sign and otherwise the sign is ambiguous
+  - Blessing or Curse - one target rolls with Advantage, or Disadvantage, for the scene
+  - Miracles - a great work requiring multiple SUCCESSES as determined by the Referee, as with Ritual Casting
 
-##### Transformation
+#### Transformation
 
 - Able to take the form and physical capabilities of another creature
+- Action Dice are unchanged by the form, leaving the form is free and Combat dice lost while in the form remain lost
 - Examples:
-  - Wild Shape
-  - Lycanthropy
-  - Mimic
+  - Wild Shape - any natural Beast of the region
+  - Lycanthropy - one fixed Beast form, which may take over under a full moon
+  - Mimic - the appearance of a person the caster has seen, but not their voice or memories
 
-##### Summon Companion
+#### Summon Companion
 
-- The Player may summon a fantastical Beast with up to 4 Action Dice into their service to serve as a steed for transportation as well as combat. If killed, the Player must advance a level before a new mount may be called to service. The mount that answers the call may be randomly selected by the Referee based on the milieu or the Player may choose the mount using Research Downtime.
+- The Player may summon a fantastical Beast with up to 4 Action Dice into their service to serve as a steed for transportation as well as combat.
+- If killed, the Player must advance a level before a new mount may be called to service.
+- The mount that answers the call may be randomly selected by the Referee based on the milieu or the Player may choose the mount using Research Downtime.
 
-##### Wild Magic
+#### Wild Magic
 
 - Wild Magic represents an innate ability to channel raw magical energy directly through the caster’s will rather than through study or divine intermediary
 - If Madness is suffered while channelling the Wild Magic table should be used for consequences
@@ -681,25 +778,37 @@ Quality+Material+Enchantment+Type
   - Counterspell - Active sorcery is worked against with each SUCCESS taking away one magic die invested and each FAILURE allowing one further of the opponents die to be rolled or the magical effect to succeed.
   - Shield - A magical barrier protecting against one magical die worth of attack or up to three die when the type of attack is specified
   - Strike - A magical force directed as a melee attack against a foe
-  - Mend - Strengthening and doubly so when the specific type of protection needed is known
+  - Mend - Restores one die of a damaged enchantment or object, and doubly so when the specific type of damage is known
   - Corrupt - Causes a weakening of magical or physical defenses, or can be used to change the nature of an item
 - Defensive - The caster rolls for each round with Advantage, for the purpose of defending against Physical or Magical attack
+- Example Wild Magic table, a baseline that a setting or the Referee may rule in more detail:
+  - 6: Witnessed - a power from beyond takes notice of the caster and may Commune with them unbidden
+  - 5: Echo - a random spell-like effect bursts out nearby as the Referee decides
+  - 4: Marked - the caster's eyes or skin are changed for good, Disadvantage on Interaction with those who fear magic
+  - 3: Hungering - gathered energy cannot be safely Released until the caster has Rested, and must be spent Active
+  - 2: Hollowed - the caster's Magic Dice are not recovered at the next Rest
+  - 1: Unbound - all gathered energy tears free at once and everyone within 30' must Test Constitution
 
 ## For the Referee
 
 ### Forced Danger
 
+*Forced Dangers are the hazards of a location acting against the party. Expressing each with a trigger, a Test, a severity and a penalty allows any trap or hazard to be run the same way.*
+
 - Triggered by location specific hazards such as traps or the deliberate actions of enemy combatants
 - Dangers are expressed with a trigger, a specific test, a number of successes required to avoid the effect and a penalty, for example “any player touching the locked treasure chest Test Fate twice or take a Wound from the poison needle inside of the lock.”
 - If the targeted player does not have any of the required action dice remaining, the consequence of a FAILURE is automatically suffered
-- For a Test of Constitution, the player’s Combat Die is rolled
-  - SUCCESS means the vitality still holds strong
-  - COMPLICATION means a WOUND is taken
-  - FAILURE means a WOUND is taken and the roll on the Wound Table is made at DISADVANTAGE
-- For a Test of Sanity, the player’s Magic Die is rolled
-  - SUCCESS means the horror is held against
-  - COMPLICATION means MADNESS is increased
-  - FAILURE means a MADNESS is taken and the roll on the Madness Table is made at DISADVANTAGE
+- Tests of Constitution and Tests of Sanity are expressed as a severity, the number of SUCCESSES needed to avoid the danger
+- For a Test of Constitution, the player’s Combat Dice are rolled one at a time until the severity is met
+  - SUCCESS counts towards the severity and the die is retained
+  - COMPLICATION or FAILURE does not count towards the severity and the die is lost
+  - When the severity is met the vitality still holds strong
+  - If the player runs out of Combat Dice first a WOUND is taken, with the roll on the Wound Table made normally if the final roll was a COMPLICATION and at DISADVANTAGE if the final roll was a FAILURE
+- For a Test of Sanity, the player’s Magic Dice are rolled one at a time until the severity is met
+  - SUCCESS counts towards the severity and the die is retained
+  - COMPLICATION or FAILURE does not count towards the severity and the die is lost
+  - When the severity is met the horror is held against
+  - If the player runs out of Magic Dice first MADNESS is taken, with the roll on the Madness Table made normally if the final roll was a COMPLICATION and at DISADVANTAGE if the final roll was a FAILURE
 - For a Test of Fate, the player’s Skill Die is rolled
   - For this Test a CONDITION will always be specified as the penalty
   - SUCCESS means the danger is avoided
@@ -707,6 +816,8 @@ Quality+Material+Enchantment+Type
   - FAILURE means a CONDITION is suffered
 
 ### Complications & Failure
+
+*A COMPLICATION is a warning and a FAILURE is a consequence. Either should change the situation rather than stop play.*
 
 - A complication gives an opportunity to avoid the current Danger or Encounter, but at the expense of lost time or poor results
 - On a Failure, the Encounter or Danger can be assumed to be triggered immediately, however the point at which the party intersects will be determined by their actions and the judgement of the referee
@@ -725,6 +836,8 @@ Quality+Material+Enchantment+Type
 
 ### Encounters
 
+*An Encounter does not need to become combat. Distance and awareness give the party the chance to talk, hide or flee.*
+
 - An Encounter is a neutral or unfriendly creature that has objectives that are opposed to the parties.
 - If Encounter distance determines that one or both parties is not aware of the other, then careful party actions may avoid detection with a FAILURE indicating that surprise has ended and the Encounter now begins immediately
 - If fighting breaks out then Encounter Initiative resolution starts. Each participant declares their goal for the round and which Action Dice they will be rolling.
@@ -733,10 +846,12 @@ Quality+Material+Enchantment+Type
 - Actions are resolved from highest roll to lowest
 - Actions cannot proceed against a higher rolling opponent, however a target may shift to another within the same combat
 - Conflicting Actions - the higher roll succeeds and keeps their die, the lower roll fails and loses their die, for ties both actions succeed and they both lose their die
-- When defender has no Combat dice remaining: next successful attack causes a WOUND or DEATH
+- When defender has no Combat dice remaining: next successful attack causes a WOUND, or DEATH if Maximum Wounds is exceeded
 - This continues by One Minute Rounds until resolved by participants fleeing, surrendering or falling in battle
 
 ### Tracking Time
+
+*The tables turn the passing of time into pressure on the party. Each is a d6 rolled by the Caller and narrated by the Referee, and each example may be replaced by a setting.*
 
 #### Weather Table
 
@@ -770,15 +885,16 @@ Quality+Material+Enchantment+Type
 - d6 table of local denizens or travellers passing through
 - For each FAILURE rolled on the Difficulty Die, the encounter die is rolled and the opportunity for that encounter happens in the next watch
 - Encounters are not forced, may be signs or encounters from afar
-- If encounter distance or location is not decided in the encounter already, another d6 can be rolled to determine distance of the other party with 1- Instant Surprise ranging to  6-Signs or Tracks Only
+- If encounter distance or location is not decided in the encounter already, another d6 can be rolled to determine distance of the other party with 1- Instant Surprise ranging to 6-Signs or Tracks Only
 
 #### Danger Table
 
 - d6 table that describes the mounting tension and increasing danger of a place
 - When entering a DANGEROUS region, a d6 is placed with the 6 presented
-- For each difficulty FAILURE, the die is reduced by 1 and the next entry on the danger table is presented
-- Once 1 is reached, the count will reset to 6 and a  new table may be introduced by the referee
-- The count resets to 6 when leaving the region
+- For each difficulty FAILURE, the die advances by 1 towards 1 and the next entry on the danger table is presented
+- When the die advances past 1, the count will reset to 6 and a new table may be introduced by the referee
+- The count resets to 6 when the players leave the region and reenter it
+- The Referee may always adjust the entries
 - Example:
   - 6: Warnings and atmosphere building
   - 5: Ominous signs and building tension
@@ -799,11 +915,13 @@ Quality+Material+Enchantment+Type
 - Relations between factions or with the party can be defined with levels, each associated die can be rolled for the success of negotiations or interactions
   - 5: Friendly - d12, will look to advance the causes of their allies
   - 4: Tolerated - d10, will look for equal gain between parties
-  - 3: Neutral (or Ambivalance) - d8, will only cooperate with some advantage to themselves
+  - 3: Neutral (or Ambivalence) - d8, will only cooperate with some advantage to themselves
   - 2: Antipathy - d6, will only cooperate with great advantage to themselves
   - 1: Hatred (or Fear) - d4, will only cooperate under duress, may take an opportunity to disadvantage one of their opponents, otherwise Hostility or Escape are preferred
 
 ### Non-Player Characters
+
+*Hirelings are paid for a task and Recruits adventure for a share. Creatures use a single type of d6 Action Dice and a modifier that only applies in Opposed rolls.*
 
 #### Hirelings
 
@@ -841,6 +959,20 @@ Quality+Material+Enchantment+Type
 - When no Action Dice are remaining their Morale is broken and will attempt to flee, surrender or strike a dying blow according to the Referee
 - Do not normally roll for Forced Danger, only triggering an effect when chosen by the Referee
 
+#### Creature Types
+
+- Men — ordinary mortal humans: bandits, soldiers, cultists, mundane human threats.
+- Humanoid — non-human, human-shaped peoples with their own culture and society (goblins, orcs).
+- Beast — natural animals, however large or dangerous, with no magical or supernatural nature (wolves, giant spiders, bears).
+- Fantasy — catch-all for setting-flavor creatures that aren't natural animals and don't fit a sharper category below (griffons, will-o'-wisps).
+- Undead — anything animated by death-tainted or necrotic energy (skeletons, ghosts, wraiths).
+- Construct — artificial, non-living bodies, usually magically animated (golems, animated armor).
+- Horror — alien or sanity-bending things that sit outside normal nature and magic entirely.
+- Wyrm — dragons and their draconic kin specifically.
+- Fey — otherworldly, fae-touched beings bound by strange rules or bargains.
+- Fiend — extraplanar, malevolent entities of infernal or abyssal origin.
+- Giant — oversized humanoid-adjacent brutes: giants, ogres, trolls.
+
 ## Conversion Guidelines
 
 - The following guidelines can be useful in running modules meant for classic d&d and providing instruction to players who are familiar with those game rules
@@ -848,7 +980,7 @@ Quality+Material+Enchantment+Type
 - The single action die roll in Encounter Initiative replaces the separate die rolls of initiative, to hit and damage with a single roll. Higher rolls are more effective at each of these and lower rolls are less effective.
 - Combat Dice broadly represent Hit Points and Hit Dice in classic games, a player who has exhausted their combat dice would need to rest immediately or is in danger of death. Instead of death at 0 hit points, the player would potentially face death if struck once they are already at 0, giving them just a little more vitality than in the classic games.
 - A 4 HD Creature in the classic game is approximately representative of a 4 Action Dice Creature. A 4th Level Fighter is approximately equivalent to a 4th Level Player with 4 Combat Dice.
-- Fierce creature can be assigned a Multiple Attack from 2 to 1/3rd of their total AD rounded up.
+- Fierce creatures can be assigned a Multiple Attack from 2 to 1/3rd of their total AD rounded up.
 - Wounds and Madness are in recognition of the lethality of the original game, players effectively get one chance to be brought to 0 hit points and suffer a long term consequence per level of experience, after that then death is immediate.
 - Tests largely replace Saving Throws, with Tests of Constitution and Tests of Sanity for the lethal dangers and Tests of Fate for more specific dangers.
 - Instead of modifying dice roll targets or bonuses to adjust the difficulty of a task, the Referee can offer Advantage or Disadvantage to a roll when warranted. Complex tasks can be broken down into a series of rolls, For Ex. a large room trap may require successive rolls for each piece of the mechanism or an attempt to sneak past guards may require successive rolls for each portion of the route taken

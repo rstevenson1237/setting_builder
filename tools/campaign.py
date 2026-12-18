@@ -5,7 +5,8 @@ Usage:
   python3 tools/campaign.py import <export.md>   rewrite campaign/Designer_Notes.md from a document export
   python3 tools/campaign.py check                fail if a campaign file is not in its stored form
 
-A campaign file is headings, paragraphs and bullets tiered by two spaces a level. It is stored
+A campaign file is headings, paragraphs and bullets tiered by two spaces a level; a paragraph
+in italics straight under a heading is that section's box text. It is stored
 in one form: `-` bullets, no Markdown escapes, no bold in headings, no trailing spaces, one blank
 line between blocks. `import` writes that form and refuses to if the words or the tiers of any
 line would change, so the stored text is always the text of the export.
@@ -67,8 +68,14 @@ def render(lines: list[Line]) -> str:
     return "\n".join(out) + "\n"
 
 
+def is_box(line: Line) -> bool:
+    """A section's box text: one italic paragraph, the Referee's reason for the section."""
+    return line.kind == "para" and len(line.text) > 2 and line.text.startswith("*") and line.text.endswith("*")
+
+
 def check() -> list[tuple[Path, str]]:
-    """Each campaign file in its stored form, its bullets tiered one level at a time."""
+    """Each campaign file in its stored form, its bullets tiered one level at a time, and box text
+    straight under its section's heading."""
     problems = []
     for path in sorted(CAMPAIGN.glob("*.md")):
         text = path.read_text(encoding="utf-8")
@@ -79,6 +86,8 @@ def check() -> list[tuple[Path, str]]:
         for line in lines:
             if line.kind == "bullet" and line.level > (prev.level + 1 if prev and prev.kind == "bullet" else 0):
                 problems.append((path, f"'{line.text[:40]}' is tiered under no bullet"))
+            if is_box(line) and (not prev or prev.kind != "heading"):
+                problems.append((path, f"box text '{line.text[:40]}' is not straight under a heading"))
             prev = line
     return problems
 
