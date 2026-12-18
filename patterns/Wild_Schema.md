@@ -103,7 +103,7 @@ node Hazard {              // ground or weather: it shows itself before it bites
   test Test
   wound Wound_Type opt     // a Lethal Test of Constitution's: one of BRIEF.md's Procedures wounds
   condition gloss opt      // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
-  tests number range="1-3" opt   // a Lethal Test's count
+  tests number range="1-3" opt   // a Lethal Test's severity
   sign gloss
 }
 node Mystery {

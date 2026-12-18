@@ -105,7 +105,7 @@ node Hazard {
   test Test
   wound Wound_Type opt      // a Lethal Test of Constitution's: one of BRIEF.md's Procedures wounds
   condition gloss opt       // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
-  tests number range="1-3" opt   // a Lethal Test's count
+  tests number range="1-3" opt   // a Lethal Test's severity
   at Part opt               // where it stands in its room, set in from the walls; unstated, its map's rule places it
   against Side opt          // the wall it stands against, found as a Connection's `wall` is; with `at`, that end of it
   one-of Secret
