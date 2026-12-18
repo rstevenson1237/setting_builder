@@ -15,7 +15,7 @@ Landmarks:
 - C.4 - Sea caves breathing surf, weed-hung mouths, a high wavering song; twelve mer people and an elder.
 - C.5 - A listing merchantman stripped to its ribs on a sandbar, crabs buried beside it.
 - C.6 - A burned brig beached with its mast down; the tide floods its hull at the turn.
-- C.7 - A split hull weeded green on the reef shelf; a weed belt on a rib marks it as the mer people's.
+- C.7 - A split hull weeded green on the reef shelf; a weed collar on a rib marks it as the mer people's.
 - C.8 - A towering sea arch booming with surf; rubble heaps below it and loose stone falls.
 - C.9 - A narrow surging gap in the reef, a faint song under the water, the galleon's stern across it.
 - C.10 - A sheer cliff above the cove, a goat path to a lookout ledge.

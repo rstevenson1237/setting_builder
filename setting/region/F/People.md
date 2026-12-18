@@ -14,5 +14,5 @@ Person F.7 name="Hanukali" form="tongue" role="hunters' leader" personality="gru
 Faction F.7 faction="Lemunita" present=6 members="hill hunters with dogs and short bows"
 Person F.8 name="Nalole" form="tongue" role="boatwright" personality="easygoing, cheerful, curious" wants="Iron nails, worked metal, tales of ships" knows="The coast's landings, west to the headland" member="Lemunita"
 Person F.9 name="Tiwahato" form="tongue" role="council elder" personality="grave, fair, tired" wants="Proof before the council sends spears" knows="What the council has heard, village by village" member="Lemunita" quest="Proof for the Northern Council"
-Person F.9 name="Vakomano" form="tongue" role="council speaker" personality="reasonable, smooth, unhurried" wants="No war party, and no southerners trusted" knows="What each elder fears; the cult's errands" member="Tuuzesh"
+Person F.9 name="Vakomano" form="tongue" role="council speaker" personality="reasonable, smooth, unhurried" wants="No war party, and no southerners trusted" knows="Which elder owes whom; the cult's errands" member="Tuuzesh"
 ```

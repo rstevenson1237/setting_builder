@@ -20,7 +20,7 @@ Tables:
 d6 Danger
 6. Slow breathing carries through the rock.
 5. Warm wind from the cavern; a faint chanting from the hall.
-4. The bone heap shifts, or a runed box wards its lid.
+4. The bone heap shifts, or a runed box hisses as its lid is touched.
 3. The captives in the gallery weep and beg.
 2. Priests turn from the altar and hiss at intruders.
 1. The god's breathing changes; its coils tighten over the heap.

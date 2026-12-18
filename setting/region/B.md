@@ -16,7 +16,7 @@ Landmarks:
 - B.5 - A bare high hummock ringed with stakes, a serpent-carved altar empty at its centre, guarded by elders.
 - B.6 - Half-sunk dead trees hung with grey moss; bubbles round the trunks mark soft mud.
 - B.7 - Head-high reeds humming with insects; a party without a guide is easily Lost, and crabs lie in the mud.
-- B.8 - Tall trees on the last dry rise, an ochre handprint on the biggest; a python hangs in its branches and a trail climbs to D.1.
+- B.8 - Tall trees on the last dry rise, an ochre handprint on the biggest; a python hangs in a fig below it, and a trail climbs to D.1.
 
 Places:
 - B.9 - A reed-screened hummock where captives are held in staked pens for sale; reached by a path through the reeds from B.1.

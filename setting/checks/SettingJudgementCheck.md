@@ -97,17 +97,7 @@ Confirmed on every item: none in full. Every region has at least one finding.
 - The bound men in the councils - F.9 now murmurs the pass-phrase, which is the first place it can be overheard. A.10's Hatokali has no tell beyond the laced shirt.
 
 ## Open Items
-Findings above not yet acted on:
-- Bestiary Descriptions restate Sight, Range and Disposition; Kunotewa and the D.3 tyrannosaur share an opening; the 13 glosses `metrics --tells` lists - schema, generator.
-- B.8's lookout and python share a tree; B.3's guarded nests; B.9's bound woman has no answer - generator.
-- C.8 on or off the path; C.10's lookout count; C.7's belt or collar - generator.
-- D.12 and D.2 join no named way north; D.1's "two days", Encounter 4 and D.9's wording; the three snapped bows - template, generator.
-- E's "is driven here"; who locks E.6 - generator.
-- Vakomano and Hatokali's shared line; F's "nearer bank" and F.2's "landing country" - template, generator.
-- G.6 has no way down; G.8 holds nothing - generator.
-- HA's stair down that `BRIEF.md` asks for; "a stair on each face" and HA.2 inside or out; HA.8 as a throne room; a captive's path from HA.5 to HC.2 - brief, generator.
-- HB.9 restates HB.8; HC.5's box; I.2's cabin-door Test and the captain's chest; the galleon's decks at one height; J.2's fragment and J.5's chains - generator, tools/design.py.
-- The seed fields pasted into B's and E's Approach are fixed in the briefs, but templates/region/Brief.md still allows the shape - template.
+- HA has no stair down to the halls, which `BRIEF.md`'s HA outline asks for beside the shaft; its seed says "no stair". Either the brief drops the stair, or HA and HB are re-planned with one - user (`BRIEF.md`), then step 3e.
 
 ## Owed to a tool
 - A Feature naming two creature kinds ("snake man", "bound men") with one Bestiary cite - tools/validate_setting.py
@@ -128,3 +118,5 @@ Findings above not yet acted on:
 - Garbled lines: B's and E's Approach, B.1's channel mouth, C.9, E.4, G.7, G's landing, I.5, J.7's ransom, HB.11's venom and rota; the HA.8 vision, the HC.8 pit and the crown's Sanity Test.
 - Misused words: leech, centipede, prize crew, cooperage, gold leaf. J.4 lights no fire; I.1's door, I.4's size, and the HB.12 and I.2 tags.
 - Correction: A's Plan putting Naloni two miles south is not out to sea, since the peninsula runs south from Puluni at the lagoon's head; only the View was wrong.
+- The second pass, on every remaining finding: Kunotewa is the notch-tailed bone-maker, older and larger than the clearings' tyrants, and D.3 says they are two. The 13 glosses rewritten. B.8's python in a fig below the lookout's tree; B.3's nests; B.9's bound woman answered in its notes. C.8's path, C.10's two pirates with the hunters' old coat, C.7's collar. D.1's two days, D's Encounter 4, D.9, and one snapped bow. E's seed "follows a patrol's captives"; E.5's snake man keeps E.6's key. F.3's second fisher; Vakomano's line; F's Plan and F.2. G.3's scree slope to G.6; G.8 a hidden camp. HA a stair up the south face, HA.2 inside it, HA.8 the empire's high altar, HA.5's captives bled and lowered. HB.9, HC.5, I.2's door and sea-chest, the Captain's Log on the strongbox, I's flood waist-deep in three rooms, J.2 and J.5. templates/region/Brief.md: a seed's fields in sentences, never set down as they stand.
+- Corrections: Bestiary Descriptions restate their fields by design (the schema writes Description from them, and the site shows it in their place). D.12, D.2 and G.6 were never cut off: a WILD region's landmarks are reached across the region itself, and the validator refuses an edge between them.

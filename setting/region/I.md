@@ -1,6 +1,6 @@
 I The Drowned Galleon
 
-Overview: A great ship's stern stands out of a reef gap, its hold half in air and half in water, its gilt rotted green. A party crosses the reef for the reef's best treasure (Faction: Nealeu). The mer people are stripping the hold's cargo to their caves, and a beast they keep guards what is left. If a party takes from the hold unasked, the mer people's song changes and the passages close behind its boat; when the tide turns, the hold floods to the second deck and the lower rooms are under water for a watch.
+Overview: A great ship's stern stands out of a reef gap, its hold half in air and half in water, its gilt rotted green. A party crosses the reef for the reef's best treasure (Faction: Nealeu). The mer people are stripping the hold's cargo to their caves, and a beast they keep guards what is left. If a party takes from the hold unasked, the mer people's song changes and the passages close behind its boat; when the tide turns, the hold, the cargo hold and the bilge flood waist-deep for a watch.
 
 Approach: The reef gap, from the wreck coast, has the galleon's stern wedged across it and a mer guard in the water; it takes a boat with a pilot or a swim through the surf at low water, and a boat refused the gap is holed on the reef.
 
