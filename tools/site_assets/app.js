@@ -45,6 +45,86 @@
     }
   }
 
+  // The header's theme chooser: a circle that opens a menu of the themes in style.css. The choice
+  // is kept in localStorage; the script in each page's <head> applies it before the page is drawn.
+  var THEMES = [
+    ["system", "Match system", "#faf6ef", "#1b1712"],
+    ["light", "Light", "#faf6ef", "#7a2e1d"],
+    ["dark", "Dark", "#1b1712", "#d98a6c"],
+    ["playbook", "Class playbook", "#ffffff", "#000000"],
+    ["module", "Old-school module", "#fdfcf8", "#1d5fa8"]
+  ];
+  var THEME_KEY = "setting-theme";
+  var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function savedTheme() {
+    try { return localStorage.getItem(THEME_KEY) || "system"; } catch (e) { return "system"; }
+  }
+  function applyTheme(name) {
+    document.documentElement.setAttribute("data-theme", name === "system" ? (systemDark.matches ? "dark" : "light") : name);
+  }
+  systemDark.addEventListener("change", function () { if (savedTheme() === "system") { applyTheme("system"); } });
+  var themeHost = document.querySelector(".theme-chooser");
+  if (themeHost) {
+    var swatch = function (a, b) {
+      var s = el("span", "theme-swatch");
+      s.setAttribute("aria-hidden", "true");
+      if (a) { s.style.background = "linear-gradient(135deg, " + a + " 50%, " + b + " 50%)"; }
+      return s;
+    };
+    var themeBtn = el("button", "theme-toggle");
+    themeBtn.type = "button";
+    themeBtn.title = "Theme";
+    themeBtn.setAttribute("aria-label", "Choose a theme");
+    themeBtn.setAttribute("aria-haspopup", "true");
+    themeBtn.setAttribute("aria-expanded", "false");
+    themeBtn.appendChild(swatch());
+    var menu = el("div", "theme-menu");
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    var items = THEMES.map(function (t) {
+      var item = el("button", "theme-item");
+      item.type = "button";
+      item.setAttribute("role", "menuitemradio");
+      item.appendChild(swatch(t[2], t[3]));
+      item.appendChild(document.createTextNode(t[1]));
+      item.addEventListener("click", function () {
+        try { localStorage.setItem(THEME_KEY, t[0]); } catch (e) { /* applied to this page only */ }
+        applyTheme(t[0]);
+        openMenu(false);
+        themeBtn.focus();
+      });
+      menu.appendChild(item);
+      return item;
+    });
+    var openMenu = function (on) {
+      menu.hidden = !on;
+      themeBtn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) {
+        var current = savedTheme();
+        items.forEach(function (item, i) {
+          item.setAttribute("aria-checked", THEMES[i][0] === current ? "true" : "false");
+          if (THEMES[i][0] === current) { item.focus(); }
+        });
+      }
+    };
+    themeBtn.addEventListener("click", function () { openMenu(menu.hidden); });
+    menu.addEventListener("keydown", function (e) {
+      var i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !menu.hidden) { openMenu(false); themeBtn.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (!menu.hidden && !themeHost.contains(e.target)) { openMenu(false); }
+    });
+    themeHost.appendChild(themeBtn);
+    themeHost.appendChild(menu);
+  }
+
   // The dice overlay loads on first use. Table and creature rolls go through rollDie, which
   // falls back to a plain random number when the overlay cannot load or cannot throw that die.
   var assetBase = document.currentScript.src.replace(/[^\/]*$/, "");

@@ -27,6 +27,10 @@ import templates as tp
 
 ROOT = sc.ROOT
 ASSETS_SRC = Path(__file__).resolve().parent / "site_assets"
+# Applies the theme chosen in the header (app.js) before the page is drawn, so it never flashes the default.
+THEME_SCRIPT = ('var t; try { t = localStorage.getItem("setting-theme"); } catch (e) {}'
+                ' if (!t || t === "system") { t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }'
+                ' document.documentElement.setAttribute("data-theme", t);')
 # The dice roller (assets/dice-overlay.js) loads on first use; this is the one place its three.js version is set.
 THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.module.js"
 
@@ -196,6 +200,7 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
     </button>
     <a class="brand" href="{rel_asset(current_page, 'index.html')}">{html.escape(setting.name)}</a>
     <div class="dice-pill" role="group" aria-label="Dice roller"></div>
+    <div class="theme-chooser"></div>
   </div>
 </header>
 <nav class="site-nav" id="site-nav" aria-label="Site">
@@ -231,6 +236,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{desc}">
+<script>{THEME_SCRIPT}</script>
 <link rel="stylesheet" href="{css_rel}">{style_tags}
 <script type="importmap">{{"imports": {{"three": "{THREE_URL}", "cannon": "{shim_rel}"}}}}</script>
 </head>
