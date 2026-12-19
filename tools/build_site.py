@@ -50,6 +50,15 @@ def playbook_pages() -> list[tuple[str, str, Path]]:
     return [(f"class/{sc.slugify(path.stem)}.html", name, path) for path, name in playbooks.playbooks()]
 
 
+def sheet_pdf(page: str) -> str:
+    """Where build_pdf.py writes a class's character sheet, beside its playbook page."""
+    return page.replace(".html", "-sheet.pdf")
+
+
+# The referee's pages: kept in the browser that opens them (assets/referee.js), never in setting/.
+REFEREE_PAGES = [("referee.html", "Campaign Log"), ("party.html", "Party")]
+
+
 def nav_links(setting: sc.Setting) -> list[tuple[str, str]]:
     """Home, then a page for each table of the schema and each prose file, in the order
     Setting_Schema.md gives them: a table added there appears here without an edit."""
@@ -158,6 +167,9 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
         entries.append(nav_group("Campaign", "".join(
             f'<li><a href="{rel_asset(current_page, href)}"{active(href == current_page)}>{html.escape(name)}</a></li>'
             for href, name, _ in chapters), current_page.startswith("campaign/")))
+    entries.append(nav_group("Referee", "".join(
+        f'<li><a href="{rel_asset(current_page, href)}"{active(href == current_page)}>{name}</a></li>'
+        for href, name in REFEREE_PAGES), current_page in dict(REFEREE_PAGES)))
     if classes := playbook_pages():
         entries.append(nav_group("Classes", "".join(
             f'<li><a href="{rel_asset(current_page, href)}"{active(href == current_page)}>{html.escape(name)}</a></li>'
@@ -222,7 +234,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 <link rel="stylesheet" href="{css_rel}">{style_tags}
 <script type="importmap">{{"imports": {{"three": "{THREE_URL}", "cannon": "{shim_rel}"}}}}</script>
 </head>
-<body data-cites="{rel_asset(current_page, 'cites.json')}">
+<body data-cites="{rel_asset(current_page, 'cites.json')}" data-setting="{sc.slugify(setting.name)}">
 <a class="skip-link" href="#content">Skip to content</a>
 {nav_html(setting, current_page)}
 <div class="site-body">
@@ -234,6 +246,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 </footer>
 </div>
 <script src="{js_rel}"></script>
+<script src="{rel_asset(current_page, 'assets/referee.js')}"></script>
 {extra_tags}
 </body>
 </html>
@@ -348,9 +361,28 @@ def build_campaign(setting: sc.Setting, out: Path) -> None:
 def build_playbooks(setting: sc.Setting, out: Path) -> None:
     """class/: each class playbook as its printed sheets."""
     for page, name, path in playbook_pages():
-        body = f'<div class="playbook">{playbooks.render(path)}</div>'
+        links = (f'<p class="playbook-links"><a href="{rel_asset(page, sheet_pdf(page))}" download>⬇ Character sheet (PDF)</a>'
+                 f' · <a href="{rel_asset(page, "party.html")}#new={path.stem}">Make a {html.escape(path.stem)} on the Party page</a></p>')
+        body = f'{links}<div class="playbook">{playbooks.render(path)}</div>'
         write_page(out, page, page_shell(setting, page, name, body, extra_styles=["assets/playbook.css"],
                                          main_class="page playbook-page"))
+
+
+def build_referee(setting: sc.Setting, out: Path) -> None:
+    """The referee's pages, drawn in the browser by assets/referee.js from what it keeps there.
+    party.html carries each class as data, for its character sheets."""
+    import json
+
+    for page, name in REFEREE_PAGES:
+        data = ""
+        if page == "party.html":
+            classes = [playbooks.sheet_data(path) | {"page": href, "pdf": sheet_pdf(href)}
+                       for href, _, path in playbook_pages()]
+            data = json.dumps(classes).replace("</", "<\\/")
+            data = f'<script type="application/json" id="class-data">{data}</script>'
+        body = (f'<h1>{name}</h1><div id="referee-app" data-view="{page[:-5]}">'
+                '<p class="hint">This page needs JavaScript; what it holds is kept in this browser.</p></div>' + data)
+        write_page(out, page, page_shell(setting, page, name, body))
 
 
 def render_static_inline(text: str) -> str:
@@ -478,7 +510,7 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
         weight = f'<span class="badge badge-weight-{loc.weight}">{loc.weight}</span>' if loc.weight else ""
         ltags = " · ".join(t.strip() for t in loc.tags.split(","))
         return (
-            f'<a class="location-row" href="{href}">'
+            f'<a class="location-row" href="{href}" data-location="{loc.code}">'
             f'<span class="loc-code">{loc.code}</span>'
             f'<span class="loc-name">{html.escape(loc.name)} {weight}</span>'
             f'<span class="loc-tags">{html.escape(ltags)}</span>'
@@ -535,6 +567,7 @@ def build_location(setting: sc.Setting, out: Path, code: str, num: int) -> None:
         body.append(section("Exits", f'<ul class="exit-list">{"".join(exit_items)}</ul>'))
     else:
         body.append(section("Exits", '<p class="hint">None.</p>'))
+    body.append(f'<section class="doc-section ref-notes" data-location="{loc.code}" hidden></section>')
 
     write_page(out, page, page_shell(setting, page, loc.code + " " + loc.name, "\n".join(body)))
 
@@ -567,6 +600,7 @@ def build_search_index(setting: sc.Setting, out: Path) -> None:
         entries += [{"title": rule, "url": f"{href}#{campaign.anchor(rule)}", "type": name}
                     for _, rule in lines if rule]
     entries += [{"title": name, "url": href, "type": "Class"} for href, name, _ in playbook_pages()]
+    entries += [{"title": name, "url": href, "type": "Referee"} for href, name in REFEREE_PAGES]
 
     (out / "search-index.json").write_text(json.dumps(entries), encoding="utf-8")
 
@@ -597,6 +631,7 @@ def build(out_dir: Path) -> sc.Setting:
     build_tables(setting, out_dir)
     build_campaign(setting, out_dir)
     build_playbooks(setting, out_dir)
+    build_referee(setting, out_dir)
     build_lookup(setting, out_dir)
     build_checklists(setting, out_dir)
     build_patterns(setting, out_dir)
@@ -638,6 +673,7 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
         problems.append(f"patterns.html: {templates} templates, {len(graph.defs) - len(drawn)} in the explorer")
     problems += [f"{path.relative_to(ROOT)}: no page {page}" for page, _, path in playbook_pages()
                  if not (out_dir / page).exists()]
+    problems += [f"no page {page}" for page, _ in REFEREE_PAGES if not (out_dir / page).exists()]
     cites = json.loads((out_dir / "cites.json").read_text(encoding="utf-8"))
     for t in setting.tables:
         held = cites["roll" if t.kind == "roll" else "entry"].get(t.name, {})

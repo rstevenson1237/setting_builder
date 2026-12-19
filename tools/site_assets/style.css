@@ -828,3 +828,87 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .ad-roll:disabled { opacity: 0.5; cursor: default; }
 .ad-roll-result { font-weight: 600; min-width: 1.5rem; }
 .ad-roller { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+/* The referee's tools (assets/referee.js): location notes, the campaign log and the party's sheets. */
+.ref-btn {
+  font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--card-bg);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 0.25rem 0.7rem;
+  cursor: pointer; text-decoration: none; display: inline-block;
+}
+.ref-btn:hover { border-color: var(--accent-soft); }
+.ref-btn:visited { color: var(--ink); }
+.ref-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ref-danger[data-armed] { background: var(--dangerous); border-color: var(--dangerous); color: #fff; }
+.ref-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0; }
+.ref-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }
+.ref-label { min-width: 6.5rem; font-variant: small-caps; letter-spacing: 0.04em; font-weight: 600; }
+.ref-input, .ref-text, .ref-num {
+  font: inherit; color: var(--ink); background: var(--card-bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.5rem;
+}
+.ref-input { width: 100%; min-width: 0; }
+.ref-row > .ref-input { flex: 1; width: auto; }
+.ref-text { width: 100%; resize: vertical; }
+.ref-small { font-size: 0.88rem; margin-top: 0.25rem; }
+.ref-num { width: 5rem; }
+.ref-wide { width: 9rem; }
+.ref-die, .ref-qty { width: 4.5rem; }
+.ref-ref { width: 6rem; }
+.ref-warn { color: var(--dangerous); font-weight: 600; }
+.ref-day { font-size: 1.3rem; }
+.ref-notice {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 50;
+  background: var(--ink); color: var(--bg); padding: 0.5rem 1rem; border-radius: var(--radius);
+}
+
+.ref-note-list { list-style: none; padding: 0; margin: 0.6rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.ref-note { background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem 0.8rem; }
+.ref-note-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem; font-size: 0.9rem; }
+.ref-note-day { font-weight: 700; }
+.ref-note-actions { margin-left: auto; display: flex; gap: 0.3rem; }
+.ref-note-actions .ref-btn { font-size: 0.78rem; padding: 0.1rem 0.5rem; }
+.ref-note-text { white-space: pre-wrap; margin-top: 0.25rem; }
+.ref-note-form { margin-top: 0.6rem; }
+.ref-place h3 { margin-bottom: 0.2rem; }
+.badge.ref-count { background: var(--ink-soft); margin-left: 0.3rem; }
+
+.ref-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; margin: 1rem 0; }
+.ref-card {
+  display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.9rem; text-decoration: none;
+  background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink);
+}
+.ref-card:visited { color: var(--ink); }
+.ref-card:hover { border-color: var(--accent-soft); }
+
+.ref-sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.ref-sheet-part { margin-top: 1.2rem; padding-top: 0.4rem; border-top: 2px solid var(--ink); }
+.ref-sheet-part h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0.2rem 0 0.5rem; }
+.ref-sheet-part h3 { font-size: 0.95rem; margin: 0.4rem 0; }
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.4rem 1rem; }
+.ref-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 1.5rem; }
+.ref-two > div > h2:first-child { margin-top: 0.2rem; }
+.ref-field { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--ink-soft); }
+.ref-field > span { text-transform: uppercase; letter-spacing: 0.05em; min-height: 1.1em; }
+.ref-field .ref-input { font-size: 1rem; color: var(--ink); }
+.ref-check { display: inline-flex; align-items: center; gap: 0.2rem; margin-right: 0.6rem; }
+.ref-features { padding-left: 1.4rem; margin: 0; }
+.ref-features li { margin-bottom: 0.5rem; }
+.ref-plain { list-style: none; padding: 0; margin: 0; }
+.ref-table { width: 100%; border-collapse: collapse; }
+.ref-table th { text-align: left; font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
+.ref-table td { padding: 0.15rem 0.2rem 0.15rem 0; }
+.ref-table td:last-child, .ref-table th:last-child { width: 2.5rem; }
+.ref-items { margin-bottom: 0.6rem; }
+.ref-totals { font-weight: 600; }
+
+/* A tick-box: on when ticked, faint past the level's limit. */
+.ref-pips { display: inline-flex; gap: 0.2rem; }
+.ref-pip {
+  width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1.5px solid var(--ink); background: transparent;
+  color: var(--ink); font: inherit; font-size: 0.8rem; line-height: 1; padding: 0; cursor: pointer;
+}
+.ref-pip.on { background: var(--ink); color: var(--bg); }
+.ref-pip.past { opacity: 0.35; border-style: dashed; }
+.ref-pip.past.on { opacity: 1; background: var(--dangerous); border-color: var(--dangerous); border-style: solid; }
+
+.playbook-links { text-align: center; }
