@@ -79,7 +79,10 @@ Read these rather than a description of them.
     `Setting_Schema.md`, so a table or field added there reaches both outputs unedited;
     `--check` fails a build that leaves any of it out. The site header's Roll button opens a
     3D dice overlay (`site_assets/dice-overlay.js`, on `dice.js`; three.js and cannon load from
-    a CDN on first use).
+    a CDN on first use). The Referee pages - the Campaign Log, the Party's character sheets and the notes
+    at the foot of each location - are drawn by `site_assets/referee.js` and kept only in the browser's
+    localStorage, moved between browsers as an exported file. `build_pdf.py` also prints each class's
+    blank character sheet, `class/<class>-sheet.pdf`, with headless Chrome.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.

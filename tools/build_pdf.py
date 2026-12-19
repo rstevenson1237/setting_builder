@@ -10,15 +10,24 @@ WeasyPrint is not part of the standard library - install it with
 
 Connections are listed as plain "X — Y" lines: the gazetteer's Joins between
 regions, and each region's Connections.md between locations.
+
+Each class's character sheet - its playbook's record, equipment and notes sheets - is
+printed beside it as class/<class>-sheet.pdf by headless Chrome, which sets the sheets
+as the site does (`CHROME` names the binary when none is on the PATH).
 """
 from __future__ import annotations
 
 import argparse
 import html
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
+import playbooks
 import site_common as sc
 
 ROOT = sc.ROOT
@@ -324,6 +333,28 @@ def check(setting: sc.Setting, doc_html: str) -> list[str]:
     return sc.coverage(setting, doc_html, has_page)
 
 
+def sheet_pdfs(out_dir: Path) -> int:
+    """Print each class's character sheet into out_dir/class/ with headless Chrome."""
+    chrome = os.environ.get("CHROME") or next(
+        (p for p in map(shutil.which, ("google-chrome", "chromium", "chromium-browser")) if p), None)
+    if not chrome:
+        print("No Chrome found for the character sheets: set CHROME to its binary.", file=sys.stderr)
+        return 1
+    css = (Path(__file__).resolve().parent / "site_assets" / "playbook.css").as_uri()
+    (out_dir / "class").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for path, _ in playbooks.playbooks():
+            page = Path(tmp) / f"{path.stem}.html"
+            page.write_text(f'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="{css}">'
+                            f'<div class="playbook">{playbooks.record_sheets(path)}</div>', encoding="utf-8")
+            dest = out_dir / "class" / f"{sc.slugify(path.stem)}-sheet.pdf"
+            subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                            f"--user-data-dir={tmp}/profile", f"--print-to-pdf={dest}", page.as_uri()],
+                           check=True, capture_output=True)
+            print(f"Wrote {dest}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=None, help="output PDF path (default: _site/<setting-slug>.pdf)")
@@ -360,7 +391,7 @@ def main() -> int:
 
     HTML(string=doc_html, base_url=str(ROOT)).write_pdf(str(out_path))
     print(f"Wrote {out_path}")
-    return 0
+    return sheet_pdfs(out_path.parent)
 
 
 if __name__ == "__main__":

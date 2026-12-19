@@ -239,6 +239,12 @@ def handbook() -> list[str]:
     return sheets
 
 
+def dice_of(sections: list[Section]) -> tuple[str, str, str]:
+    """A class's Combat, Skill and Magic die."""
+    dice = DICE.search(" ".join(b.text for s in sections if s.name.startswith(SECTIONS[0]) for b in s.blocks))
+    return dice.groups() if dice else ("d6", "d6", "d6")
+
+
 def render(path: Path) -> str:
     """A class's booklet: its cover and sheets, the shared ones among them, then the handbook's."""
     sections = read(path)
@@ -246,7 +252,6 @@ def render(path: Path) -> str:
     title = next(s.name for s in sections if s.level == 1)
     intro = next(s for s in sections if s.level == 1)
     dice_name = next(s.name for s in sections if s.name.startswith("Starting Action Dice"))
-    dice = DICE.search(" ".join(b.text for b in own[dice_name].blocks))
     features = own["Class Features"]
     rolled = next((s for s in sections if s.level == 3), None)
     gear = sections[sections.index(own["Background"]) + 1:]
@@ -270,12 +275,58 @@ def render(path: Path) -> str:
               + column([own["Background"]]) + "</div>"
               + f'<h3>Starting Equipment</h3>{blocks_html(shared["Starting Equipment"].blocks)}'
               + '<div class="columns">' + column(gear[:1], True) + column(gear[1:2], True) + "</div>"),
-        record(dice.groups() if dice else ("d6", "d6", "d6")),
+        record(dice_of(sections)),
         equipment(),
         notes(),
     ] + handbook()
+    return finish(sheets)
+
+
+def record_sheets(path: Path) -> str:
+    """A class's character sheet alone: its record, equipment and notes sheets."""
+    return finish([record(dice_of(read(path))), equipment(), notes()])
+
+
+def finish(sheets: list[str]) -> str:
     text = "".join(sheets).replace("\t", '<span class="tab">\t</span>')
     return re.sub("|".join(PIPS), lambda m: f'<span class="pip">{PIPS[m.group(0)]}</span>', text)
+
+
+# ---------------------------------------------------------------------------
+# A class as data, for the site's web character sheet
+# ---------------------------------------------------------------------------
+
+FEATURE = re.compile(r"\*\*(.+?)\*\*\s*\*\((.+?)\)\*:?\s*(.*)")
+
+
+def plain(text: str) -> str:
+    return re.sub(r"\*+|_{3,}", lambda m: "" if m[0].startswith("*") else "___", text).strip()
+
+
+def feature(text: str) -> dict:
+    m = FEATURE.match(text)
+    return {"name": m[1], "kind": m[2], "text": plain(m[3])} if m else {"name": plain(text), "kind": "", "text": ""}
+
+
+def sheet_data(path: Path) -> dict:
+    """What a web sheet offers for a class: its Action Dice, features, gear and the XP table."""
+    sections = read(path)
+    own = named(sections)
+    rolled = next((s for s in sections if s.level == 3), None)
+    gear = [s for s in sections[sections.index(own["Background"]) + 1:] if s.level == 2]
+    xp = [int(r.text.strip("|").split("|")[1].replace(",", "")) for r in named(read(SHARED))["Character Advancement"].blocks
+          if r.kind == "row" and r.text.strip("|").split("|")[1].strip().replace(",", "").isdigit()]
+    return {
+        "class": path.stem,
+        "title": next(s.name for s in sections if s.level == 1),
+        "dice": dict(zip(("combat", "skill", "magic"), dice_of(sections))),
+        "features": [feature(b.text) for b in own["Class Features"].blocks if b.kind == "p"],
+        "rolled": [feature(b.text) for b in rolled.blocks] if rolled else [],
+        "backgrounds": [plain(b.text) for b in own["Background"].blocks if b.kind == "li"],
+        "gear": [{"name": plain(s.name).rstrip(":"), "options": [plain(b.text) for b in s.blocks if b.kind == "li"]}
+                 for s in gear],
+        "xp": xp,
+    }
 
 
 # ---------------------------------------------------------------------------
