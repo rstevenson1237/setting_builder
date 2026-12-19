@@ -27,6 +27,10 @@ import templates as tp
 
 ROOT = sc.ROOT
 ASSETS_SRC = Path(__file__).resolve().parent / "site_assets"
+# Applies the theme chosen in the header (app.js) before the page is drawn, so it never flashes the default.
+THEME_SCRIPT = ('var t; try { t = localStorage.getItem("setting-theme"); } catch (e) {}'
+                ' if (!t || t === "system") { t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }'
+                ' document.documentElement.setAttribute("data-theme", t);')
 # The dice roller (assets/dice-overlay.js) loads on first use; this is the one place its three.js version is set.
 THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.module.js"
 
@@ -196,6 +200,7 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
     </button>
     <a class="brand" href="{rel_asset(current_page, 'index.html')}">{html.escape(setting.name)}</a>
     <div class="dice-pill" role="group" aria-label="Dice roller"></div>
+    <div class="theme-chooser"></div>
   </div>
 </header>
 <nav class="site-nav" id="site-nav" aria-label="Site">
@@ -231,6 +236,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{desc}">
+<script>{THEME_SCRIPT}</script>
 <link rel="stylesheet" href="{css_rel}">{style_tags}
 <script type="importmap">{{"imports": {{"three": "{THREE_URL}", "cannon": "{shim_rel}"}}}}</script>
 </head>
@@ -507,7 +513,7 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
     def loc_row(num: int) -> str:
         loc = region.locations[num]
         href = RESOLVER.href("location", code, num, page)
-        weight = f'<span class="badge badge-weight-{loc.weight}">{loc.weight}</span>' if loc.weight else ""
+        weight = f'<span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
         ltags = " · ".join(t.strip() for t in loc.tags.split(","))
         return (
             f'<a class="location-row" href="{href}" data-location="{loc.code}">'
@@ -539,7 +545,7 @@ def build_location(setting: sc.Setting, out: Path, code: str, num: int) -> None:
         f'<p class="breadcrumb"><a href="{rel_asset(page, "index.html")}">Home</a> / '
         f'<a href="{region_href}">{code} {html.escape(region.name)}</a> / {loc.code}</p>',
     ]
-    weight = f' <span class="badge badge-weight-{loc.weight}">{loc.weight}</span>' if loc.weight else ""
+    weight = f' <span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
     tags = " · ".join(t.strip() for t in loc.tags.split(","))
     body.append(f'<h1>{loc.code} {html.escape(loc.name)}{weight}</h1>')
     body.append(f'<p class="tags">{html.escape(tags)}</p>')
