@@ -513,7 +513,7 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
     def loc_row(num: int) -> str:
         loc = region.locations[num]
         href = RESOLVER.href("location", code, num, page)
-        weight = f'<span class="badge badge-weight-{loc.weight}">{loc.weight}</span>' if loc.weight else ""
+        weight = f'<span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
         ltags = " · ".join(t.strip() for t in loc.tags.split(","))
         return (
             f'<a class="location-row" href="{href}" data-location="{loc.code}">'
@@ -545,7 +545,7 @@ def build_location(setting: sc.Setting, out: Path, code: str, num: int) -> None:
         f'<p class="breadcrumb"><a href="{rel_asset(page, "index.html")}">Home</a> / '
         f'<a href="{region_href}">{code} {html.escape(region.name)}</a> / {loc.code}</p>',
     ]
-    weight = f' <span class="badge badge-weight-{loc.weight}">{loc.weight}</span>' if loc.weight else ""
+    weight = f' <span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
     tags = " · ".join(t.strip() for t in loc.tags.split(","))
     body.append(f'<h1>{loc.code} {html.escape(loc.name)}{weight}</h1>')
     body.append(f'<p class="tags">{html.escape(tags)}</p>')

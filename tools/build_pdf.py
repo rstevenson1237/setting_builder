@@ -136,7 +136,7 @@ def build_document(setting: sc.Setting) -> str:
         for num in sorted(region.locations):
             loc = region.locations[num]
             l_anchor = sc.anchor_id("location", code, num)
-            weight = f' <span class="badge badge-weight-{loc.weight}">{loc.weight}</span>' if loc.weight else ""
+            weight = f' <span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
             feats = "".join(
                 f'<li><span class="feature-label">{html.escape(lbl)}:</span> {ri(txt, setting, skip_location=loc.code)}</li>'
                 for lbl, txt in loc.features
@@ -247,7 +247,7 @@ code { background: #f1e9da; padding: 0 3px; }
 .loc-columns .plan-figure svg { width: 100%; }
 .region-doc { page-break-before: always; }
 
-.badge { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0.1em 0.6em; border-radius: 999px; color: #fff; }
+.badge { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0.1em 0.6em; border-radius: 999px; color: #fff; background: #6b6256; }
 .badge-safe { background: #2f6f4f; }
 .badge-wild { background: #8a6d1e; }
 .badge-dangerous { background: #8a2e2e; }

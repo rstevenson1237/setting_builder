@@ -333,9 +333,11 @@ body.nav-collapsed .site-body { padding-left: 0; }
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  text-transform: none;
   padding: 0.1em 0.5em;
   border-radius: 999px;
   color: #fff;
+  background: #6b6256;  /* a location's kind (Gate, Lair, ...); the classes below colour the rest */
   vertical-align: middle;
 }
 .badge-safe { background: var(--safe); }
