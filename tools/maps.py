@@ -14,7 +14,8 @@ place    Reads BRIEF.md's `sheet` lines and each region's `ground` and `place` l
          no snow or desert; on a sheet with a `ground`, that terrain wherever no region's reaches,
          and no river; on a sheet with land=island, one island artgen generates, each region's way
          in on its land and its ground over its share of it, half a square in from the coast; a region whose ground
-         is water or deep, on the sea and over its share of the water near it, half a square out. Every location is a keyed mark on its home sheet; one a
+         is water or deep, on the sea and over its share of the water near it, half a square out. A `hollow` line
+         digs the ground at its location down by its depth. Every location is a keyed mark on its home sheet; one a
          DANGEROUS region opens from is a cave mouth keyed with that region too. Writes
          `setting/[Sheet].json` per sheet and `setting/Sheets.md`, each region's area as its
          outline in Regions.md and a WILD region's ground height as its elevation, and the place
@@ -41,6 +42,7 @@ import functools
 import hashlib
 import json
 import math
+import os
 import random
 import re
 import subprocess
@@ -96,6 +98,7 @@ TEMPER_TRIES = 3
 SEEDS = 8                       # terrain seeds tried before a requirement is called unmet
 LOCAL_SQUARE_FEET = 60          # a sheet this fine or finer draws as a local map
 MARK_GAP = 2                    # squares between two ways in
+HOLLOW_REACH = 0.6              # squares from a hollow's location to its rim
 KEY_GAP = 0.8                   # squares east of a location's mark to its key
 
 
@@ -269,7 +272,7 @@ def island_areas(sheet: Sheet, land: set, radius: dict, spread: dict, seed: int,
     each square to the region nearest it for its size - from its way in or a located place - along a
     wandering border, its largest piece. A region in `sea` shares the water a step out from the coast
     the same way, no farther than its reach. Returns each area as its ground is asked over, and as its
-    outline: the same, out to the coast."""
+    outline: the same, out to the coast and over the water to each of its places that lies there."""
     side = ((1, 0), (-1, 0), (0, 1), (0, -1))
     inner = {(x, y) for x, y in land if all((x + dx, y + dy) in land for dx, dy in side)}
     water = {(x, y) for x in range(sheet.cols * ISLAND_STEP) for y in range(sheet.rows * ISLAND_STEP)
@@ -302,6 +305,17 @@ def island_areas(sheet: Sheet, land: set, radius: dict, spread: dict, seed: int,
                            if c not in sea and n in shore[c]), None)
                 if by:
                     shore[by].add(q)
+
+    for c in codes:                                       # and out over the water to each of its places that lies there
+        mine = [(x + 0.5, y + 0.5) for x, y in shore[c]]
+        for px, py in ((p[0] * ISLAND_STEP, p[1] * ISLAND_STEP) for p in reach[c][1:]) if c not in sea and mine else ():
+            if (math.floor(px), math.floor(py)) in land:
+                continue
+            qx, qy = min(mine, key=lambda q: math.dist((px, py), q))     # a strip from its nearest shore out to it
+            n = math.ceil(math.dist((px, py), (qx, qy)) * 2) + 1
+            strip = {(math.floor(qx + (px - qx) * i / n + dx), math.floor(qy + (py - qy) * i / n + dy))
+                     for i in range(n + 1) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            shore[c] |= {q for q in strip if q not in land and not any(q in v for o, v in shore.items() if o != c)}
 
     def poly(cells: set) -> list[float] | None:
         pieces, left = [], set(cells)
@@ -374,7 +388,7 @@ def artgen(*args) -> subprocess.CompletedProcess:
 def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, spread: dict,
              marks: list[tuple[float, float, str, str]], walled: dict[str, tuple[str, list[float]]],
              routes: dict[str, list[list[tuple[float, float]]]], areas: dict[str, list[float]] | None = None,
-             rivers: dict[str, list[list[str]]] | None = None) -> dict:
+             rivers: dict[str, list[list[str]]] | None = None, hollows: list[tuple[str, float]] = ()) -> dict:
     local = sheet.square <= LOCAL_SQUARE_FEET
     circles = []                                  # (id, x, y, r, terrain): each area's ground
     for code in sheet.codes:
@@ -468,6 +482,10 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
         if c[0].endswith("-ground") or not clash(c):
             m["require"].append({"id": c[0], "kind": "terrain", "origin": "tables", "area": {"circle": list(c[1:4])},
                                  "terrain": c[4], "share": GROUND_SHARE})
+    for loc, depth in hollows:                    # a hollow dug at a location, its floor that far below the ground round it
+        if loc in at and "topo" in m:
+            m["edits"].append({"op": "elevate", "amount": round(-depth / m["topo"]["maxElevation"], 3),
+                               "shape": {"circle": [*at[loc], HOLLOW_REACH]}, "origin": "tables"})
     return m
 
 
@@ -628,7 +646,9 @@ def place(brief_path: Path, setting: Path, reseed: bool = False) -> int:
                       and world and c in world.regions and (lines := route_lines(world.regions[c], s))}
             rivers = {c: [str(n.args[0]).split() for n in brief.regions[c].children if n.name == "river" and n.args]
                       for c in s.codes if home[c] == s.name}
-            return map_file(s, seed, brief.regions, rad, home, spread, marks, walled, routes, areas, rivers), missed
+            hollows = [(str(n.args[0]), feet(str(n.props["depth"]))) for c in s.codes if home[c] == s.name
+                       for n in brief.regions[c].children if n.name == "hollow" and n.args]
+            return map_file(s, seed, brief.regions, rad, home, spread, marks, walled, routes, areas, rivers, hollows), missed
 
         problems, sheet.seed = draw_sheet(sheet, target, build, keep=held is not None)
         if sheet.seed in placed:
@@ -958,6 +978,8 @@ TOWN_EDGE = 12                  # cells of ground beyond the wall
 WALL_GAP = 15                   # feet between the wall and the buildings it encloses
 BUILDING = {"Inn": "inn", "Merchant": "shop", "Bank": "shop", "Authority": "hall", "Temple": "temple"}
 MYSTERY_MARK = {"Altar": "altar", "Statue": "statue", "Fountain": "fountain", "Throne": "throne"}   # a type with none draws none
+LAYOUT_MARK = {"altar": "altar", "statue": "statue", "fountain": "fountain", "throne": "throne", "bier": "coffin",
+               "coffin": "coffin", "sarcophag": "coffin", "tomb": "coffin"}   # a thing a Dressing names, by its mark
 HAZARD_MARK = {"Pit": "pit", "Water": "pool", "Fire/Lava": "fire", "Broken/Weak Floor": "rubble", "Ravine/Climb": "pit",
                **dict.fromkeys(("Mechanical", "Spike", "Dart", "Hammer", "Gas", "Runes", "Field", "Attack"), "trap")}
 CONTAINER_MARK = {"coffin": "coffin", "sarcophag": "coffin", "tomb": "coffin", "barrel": "barrel", "crate": "crate",
@@ -1068,7 +1090,8 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     corners = [cell(box[0], box[1]), cell(box[2], box[1]), cell(box[2], box[3]), cell(box[0], box[3])]
     wall = {"kind": wall_kind, "points": [v for p in corners for v in p], "closed": True, "origin": "tables",
             **({"towers": {"shape": towers}} if towers else {}),
-            "gates": [{"at": list(cell(*at[c])), "kind": "postern" if min(size[c]) < POSTERN else "gatehouse"} for c in gates]}
+            "gates": [{"at": list(cell(*at[c])), "kind": "postern" if min(size[c]) < POSTERN else "gatehouse" if wall_kind == "curtain" else "gate"}
+                      for c in gates]}
     walled = region.rating.upper() != "WILD" or "wall" in block.props   # a WILD place is walled only where it says
     m = {"id": f"{code}-{bid.split('.')[-1]}", "version": 1, "kind": "castle", "seed": 1, "cols": cols, "rows": rows,
          "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": 2, "sub": False},
@@ -1076,7 +1099,7 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
          "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [wall] if walled else [], "buildings": [], "areas": [], "trees": [],
          "props": [], "overlay": {"labels": [], "symbols": []}}
     if ground:
-        m["underlay"] = {"map": f"../../{sheet.name}", "origin": [round(lo[0] / square, 2), round(lo[1] / square, 2)],
+        m["underlay"] = {"map": os.path.relpath(bare(sheet), region.dir), "origin": [round(lo[0] / square, 2), round(lo[1] / square, 2)],
                          "scale": step / square}
     for c in inside:
         (x, y), (w, h) = cell(at[c][0] - size[c][0] / 2, at[c][1] - size[c][1] / 2), size[c]
@@ -1139,6 +1162,27 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
                                "points": [x, y, round(far[0], 1), round(far[1], 1)], "label": f"to {b}",
                                "origin": "tables"})
     return m, problems
+
+
+def bare(sheet: Path) -> Path:
+    """A sheet with no river, road or contour, under .maps-cache: the ground beneath a settlement, where each, drawn at
+    a mile a square, would be wider than the place."""
+    m = json.loads(sheet.read_text())
+    if "topo" in m:
+        m["topo"] = {**m["topo"], "interval": m["topo"]["maxElevation"]}
+    m["gen"] = {**m.get("gen", {}), "rivers": 0}
+    m["require"] = [r for r in m.get("require", []) if r.get("kind") != "path"]
+    m["edits"] = [e for e in m.get("edits", []) if e.get("op") != "river"]
+    return cached_view(f"{sheet.stem}-bare", m)
+
+
+def cached_view(name: str, m: dict) -> Path:
+    """A map file derived for drawing, under .maps-cache/views, written only when it changes."""
+    out, text = CACHE / "views" / f"{name}.json", json.dumps(m)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not out.exists() or out.read_text() != text:
+        out.write_text(text)
+    return out
 
 
 FABRIC_LOT = 30                 # feet of street front each fabric building is given
@@ -1311,9 +1355,13 @@ def held(region) -> dict[str, list[kdl.Node]]:
     return out
 
 
-def mark_of(n: kdl.Node) -> str | None:
+def mark_of(n: kdl.Node, layout: str = "") -> str | None:
+    """The symbol of a Mystery, Hazard or Reward. A Mystery whose type its room's Dressing never names is drawn as
+    the first thing that Dressing does name which has a mark: a Throne mystery on a bier is a bier."""
     if n.name == "Mystery":
-        return MYSTERY_MARK.get(str(n.props.get("type")))
+        kind = str(n.props.get("type"))
+        named = [(layout.find(w), v) for w, v in LAYOUT_MARK.items() if w in layout]
+        return MYSTERY_MARK.get(kind) if kind.lower() in layout or not named else min(named)[1]
     if n.name == "Hazard":
         return HAZARD_MARK.get(str(n.props.get("type")))
     words = str(n.props.get("container", "")).lower()
@@ -1339,6 +1387,8 @@ def furnish(region, m: dict) -> None:
                 door_to.setdefault((r["label"], rid[d["to"]]), tuple(d["at"]))
         for e in r.get("exits") or []:
             taken[r["label"]].append(tuple(e["at"]))
+            if " the shaft to " in e.get("text", ""):          # a shaft (`plan.SHAFT`): its mark where the way leaves
+                m["overlay"]["symbols"].append({"kind": "ladder", "x": e["at"][0], "y": e["at"][1], "origin": "tables"})
             if (far := re.search(r"to (\S+)", e.get("text", ""))):
                 door_to.setdefault((r["label"], far[1]), tuple(e["at"]))
     for x in m.get("connections", []):
@@ -1358,6 +1408,8 @@ def furnish(region, m: dict) -> None:
             p = (round(door[0] + (cx - door[0]) / k * CLEAR, 2), round(door[1] + (cy - door[1]) / k * CLEAR, 2))
             symbols.append({"kind": "trap", "x": p[0], "y": p[1], "origin": "tables"})
             taken[a].append(p)
+    layouts = {str(d.args[0]): f'{d.props.get("obvious", "")} {d.props.get("layout", "")}'.lower()
+               for d in region.files.get("Dressing", []) if d.args}
     for code, items in held(region).items():
         r = rooms.get(code)
         if r is None:
@@ -1367,14 +1419,14 @@ def furnish(region, m: dict) -> None:
         stated = [n for n in items if "at" in n.props or "against" in n.props]
         ruled = sorted((n for n in items if n not in stated), key=lambda n: ("Mystery", "Hazard", "Reward").index(n.name))
         for n in stated:
-            if kind := mark_of(n):
+            if kind := mark_of(n, layouts.get(code, "")):
                 p = spot(r, n.props.get("at"), n.props.get("against"))
                 symbols.append({"kind": kind, "x": p[0], "y": p[1], "origin": "tables"})
                 taken[code].append(p)
         slots = [spot(r, at, None) for at in ["centre", *TOWARD]]
         near = lambda p: min((math.dist(p, d) for d in doors[code]), default=0)
         for n in ruled:
-            kind = mark_of(n)
+            kind = mark_of(n, layouts.get(code, ""))
             free = [p for p in dict.fromkeys(slots) if all(math.dist(p, q) >= CLEAR for q in taken[code] + doors[code])]
             if not kind or not free:
                 continue
@@ -1611,7 +1663,7 @@ def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
 def view(name: str, setting: Path, region: str | None = None) -> tuple[Path, dict] | None:
     """A sheet as it is shown, under .maps-cache: whole, its regions alone - each by its code and name at its heart, and
     each way into a DANGEROUS region by that region's code; or one region's locations alone, each by its key.
-    Returns the file and the areas, by region, whose borders it draws."""
+    Returns the file, the areas, by region, whose borders it draws, and the lines of the walls it draws."""
     file = setting / f"{name}.json"
     if not file.exists():
         return None
@@ -1619,6 +1671,7 @@ def view(name: str, setting: Path, region: str | None = None) -> tuple[Path, dic
     names = {str(n.args[0]): str(n.props.get("name", "")) for n in tables.gazetteer() if n.args}
     labels, symbols = m["overlay"]["labels"], m["overlay"]["symbols"]
     keyed = {(round(lb["x"] - KEY_GAP, 1), lb["y"]): lb["text"].split() for lb in labels if lb.get("kind") == "place"}
+    marks, walls = {k[0]: xy for xy, k in keyed.items()}, []
     if region is None:
         doors = [(s, keyed[(s["x"], s["y"])][1:]) for s in symbols if s["kind"] == "cave-mouth" and (s["x"], s["y"]) in keyed]
         m["overlay"] = {"symbols": [s for s, _ in doors],
@@ -1626,16 +1679,17 @@ def view(name: str, setting: Path, region: str | None = None) -> tuple[Path, dic
                         + [lb for c, r in rows.items() for x, y in [heart(r["area"])]
                            for lb in ({"text": c, "x": x, "y": y, "kind": "region"}, {"text": names.get(c, ""), "x": x, "y": y + 0.8, "kind": "place"})]}
         areas = rows
+        brief = tables.Brief(tables.Schema())
+        for c, r in rows.items():               # each wall, through its locations and on to its region's edge
+            for n in (n for n in brief.regions[c].children if n.name == "wall" and n.args):
+                if len(line := [at for k in str(n.args[0]).split() if (at := marks.get(k))]) >= 2:
+                    walls.append([edge(r["area"], line[0], line[1]), *line, edge(r["area"], line[-1], line[-2])])
     else:
         own = lambda k: k[0].split(".")[0] == region
         m["overlay"] = {"labels": [lb for lb in labels if lb.get("kind") == "place" and own(lb["text"].split())],
                         "symbols": [s for s in symbols if own(keyed.get((s["x"], s["y"]), ["-"]))]}
         areas = {region: rows[region]} if region in rows else {}
-    (out := CACHE / "views" / f"{name}-{region or 'regions'}.json").parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(m)
-    if not out.exists() or out.read_text() != text:
-        out.write_text(text)
-    return out, areas
+    return cached_view(f"{name}-{region or 'regions'}", m), areas, walls
 
 
 def within(poly: list[tuple[float, float]], x: float, y: float) -> bool:
@@ -1662,8 +1716,18 @@ def heart(poly: list[tuple[float, float]]) -> tuple[float, float]:
     return max(inner, key=lambda p: clear(*p)) if inner else (sum(xs) / len(xs), sum(ys) / len(ys))
 
 
-def with_borders(svg: str, areas: dict, across: float) -> str:
-    """A terrain map's SVG with each region's border drawn under its symbols, `across` squares wide in the render."""
+def edge(area: list[tuple[float, float]], a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float]:
+    """Where a line from b through a, carried on past a, leaves an area: the end of a wall."""
+    d = math.dist(a, b) or 1
+    ux, uy, t = (a[0] - b[0]) / d, (a[1] - b[1]) / d, 0.0
+    while within(area, a[0] + ux * (t + 0.1), a[1] + uy * (t + 0.1)) and t < 50:
+        t += 0.1
+    return round(a[0] + ux * t, 2), round(a[1] + uy * t, 2)
+
+
+def with_borders(svg: str, areas: dict, across: float, walls: list = ()) -> str:
+    """A terrain map's SVG with each region's border and each wall drawn under its symbols, `across` squares wide in
+    the render."""
     vb = re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ', svg)
     at = re.search(r'<g id="[^"]*symbols"', svg)
     if not areas or not vb or not at:
@@ -1673,6 +1737,8 @@ def with_borders(svg: str, areas: dict, across: float) -> str:
     paths = "".join(f'<path d="M{"L".join(f"{x * k:.1f} {y * k:.1f}" for x, y in r["area"])}Z"/>' for r in areas.values())
     group = (f'<g id="borders" fill="none" stroke="{ink}" stroke-width="{max(1.2, k / 8):.1f}" stroke-dasharray="{k / 2:.1f} {k / 4:.1f}" '
              f'stroke-linejoin="round" stroke-opacity="0.8">{paths}</g>')
+    group += "".join(f'<polyline points="{" ".join(f"{x * k:.1f},{y * k:.1f}" for x, y in line)}" fill="none" '
+                     f'stroke="{ink}" stroke-width="{max(2.5, k / 4):.1f}" stroke-linejoin="round" stroke-linecap="round"/>' for line in walls)
     return svg[:at.start()] + group + svg[at.start():]
 
 
@@ -1681,7 +1747,7 @@ def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) ->
     if not (v := view(name, setting)):
         return None
     svg = render("map", v[0], fit, label=f"Sheet {name}")
-    return svg and with_borders(svg, v[1], json.loads(v[0].read_text())["cols"])
+    return svg and with_borders(svg, v[1], json.loads(v[0].read_text())["cols"], v[2])
 
 
 def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:

@@ -218,13 +218,13 @@ def check_quest_truths(diag: Diagnostics, schema):
 
 
 def check_rivers(diag: Diagnostics, brief, codes: set[str]):
-    """A BRIEF.md river runs through locations the tables hold."""
+    """A BRIEF.md river, wall or hollow is at locations the tables hold."""
     for code, region in brief.regions.items():
         for n in region.children:
-            if n.name == "river" and n.args:
+            if n.name in ("river", "wall", "hollow") and n.args:
                 for c in str(n.args[0]).split():
                     if c not in codes:
-                        diag.error(tables.BRIEF, f"line {n.line}: region {code} river names {c}, which no Locations.md holds - step 3b")
+                        diag.error(tables.BRIEF, f"line {n.line}: region {code} {n.name} names {c}, which no Locations.md holds - step 3b")
 
 
 def check_judgement_outputs(diag: Diagnostics, codes: set[str]):

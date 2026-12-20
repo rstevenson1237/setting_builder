@@ -44,7 +44,7 @@ step that fixes them.
 | `rooms[]` | Each room where the plan put it, in its shape: `rect`, `circle`, `cave`, `octagon` (`cut` 1/(2+√2), so a square one is regular), `hexagon`, or `points` for any other. `number: false`: the code alone labels a room; a part's label is its location's code and a letter. |
 | `corridors[]` | Each passage along the squares it was routed on, `origin: "plan"`: a branch joins its trunk as `{corridor}`, a way off the map is an `exit` end, and each end's door is the kind the tables' Connection gives it. |
 | `connections[]` | A door or opening where two rooms touch. |
-| `rooms[].exits` | Each stair out of the block, by a wall of its own, with a note naming the way. |
+| `rooms[].exits` | Each stair out of the block, by a wall of its own, with a note naming the way; a Rope, Ladder, Chute or Lift (`plan.SHAFT`) an arrow "the shaft to", with a ladder mark. |
 | `areas[]` | Each `Rock` of the block, as rock. |
 | `overlay.symbols` | `maps.furnish`: a trap inside a room by the door of each way holding a Hazard; each Mystery, Hazard and Reward as the symbol its type names (`maps.MYSTERY_MARK`, `HAZARD_MARK`, `CONTAINER_MARK`), where its `at` and `against` say, else by rule, clear of the rest and of a small room's code. |
 | `legend` | The key of the symbols drawn. |
@@ -76,6 +76,10 @@ A sheet with a `ground` is painted that terrain, then each region's ground over 
 A sheet with `land=island` is artgen's island at each seed tried: its land is read back, the regions placed on it, the
 land half a square in from the coast shared among them by nearness for their size along wandering borders, and each region's
 ground asked for over its share, which is its outline; a terrain asked for over the sea would raise land there.
+A region's `hollow` line digs its location's ground down by its depth; its `wall` line is drawn on the shown sheet
+(`maps.edge` carries it to the region's edge). A region's outline reaches over the water to each of its places that
+lies there, as a wreck on a reef. A settlement's underlay is its sheet with no river, road or contour (`maps.bare`):
+at a mile a square each would be wider than the place.
 A region's `river` line is a stream required through the named locations' marks, bent between them
 (`maps.meander`) and carried into the sea past the last.
 An underground region's edge is not drawn: the engine has no cavern wall (image_tools#66).
