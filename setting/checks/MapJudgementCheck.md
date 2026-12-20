@@ -1,42 +1,105 @@
-# Map Judgement Check - 2026-11-22, the island build after #127
+# Map Judgement Check - 2026-12-20, the Island sheet shown by its regions, each WILD region's own map
 
-I drew the maps with `python3 tools/maps.py draw --fit 1600x1600px`. The Island sheet is not in that output, so I drew it separately with `maps.sheet_svg("Island")`. I read Island, A.a, HB.a, HC.a and I.a in full, and did not draw the 110x150mm pass.
+I drew the maps with `python3 tools/maps.py draw --out _maps --fit 1600x1600px` and read every sheet,
+WILD region and block map whole, beside each region's seed, `BRIEF.md` lines and the write-ups of the
+places named below. I read the ground under each location's mark with `map facts --at`. I did not draw
+the 110x150mm pass.
 
-Confirmed on every item: none in full. I drew HA.a, A.b, A.c, F.a and J.a and did not read them.
+Confirmed on every item: A.b, A.c, J.a.
 
 ## Sheet Island
-- Its edges keep the genre: nothing contradicts `GENRE.md`. But `draw` never writes the sheet, because `underlaid()` drops any sheet that a settlement uses as its underlay, and the master hex map is the one a party plays on. Source: tools/maps.py `draw`.
-- Prose follows the map: D.12 "above the great wall" is drawn mid-island, 13 miles north of A.1. Source: tools/maps.py place, and the D.12 table line (see SettingJudgementCheck).
-- It is what its seed says: F is "two villages at a river mouth". The sheet's only river runs out through G's ground to the north-west, and F's marks sit on dry grassland east of it. Source: BRIEF.md F `ground` (no river asked), tools/maps.py (no river on an island sheet).
-- It is what its seed says: C.9 / I (the reef gap and the drowned galleon) are marked on C's sand, inland of the shore, not on the reef. Source: tools/maps.py place (half a square in from the coast for land regions).
-- Labels and marks read: "E.9 HA" sits on the coastline at the island's east edge. In A, the labels for A.12, A.5, A.2, A.4, A.9, A.10 and A.11 overlap one another. F.7 and F.8 do not show at all. Source: artgen, tools/maps.py.
+- Its edges keep the genre: C's ground is 84% sand, so the wreck coast is drawn as ten miles of desert
+  inland of its beaches, where the seed asks for "beaches, sea cliffs and caves". Source: BRIEF.md C
+  `ground sand` (the share applies over the whole area).
+- It is what its seed says: A's great wall across the peninsula's neck is not drawn. Its gate (A.1) and
+  east end (A.3) are on the sheet only as A's location marks. Source: tools/maps.py (no wall on a sheet).
+
+## Region B
+- It is what its seed says: the swamp stands 300 to 500 feet up, and B.8 "The Last Dry Rise" at 600 feet
+  in forest. BRIEF.md asks no height for B, so the generator lifts it with D's hills. Source: BRIEF.md B
+  `ground` (no `height`).
+
+## Region C
+- Each location lies where its write-up says: the wrecks C.5, C.6 and C.7, the reef gap C.9 (and the way
+  into the drowned galleon) and the mer caves C.4 are on dry sand, about a mile inland of the water. The
+  pirates' cove C.2 is a mile from the sea as well. Source: C/Locations.md xyz, and tools/maps.py place
+  (land regions are kept half a square in from the coast).
+- Each location lies where its write-up says: the wave-cut sea arch C.8, the shore path C.1 and the
+  lookout cliff C.10 lie three to five miles inland, on flat sand. Source: C/Locations.md xyz.
+- Labels and marks read: C.9 and C.7 lie 0.2 miles apart and their keys overlap. Source: C/Locations.md
+  xyz.
+
+## Region D
+- It is what its seed says: D.8 "The Ravine Falls" lies nearly 3 miles from any river. Every location
+  in "ridges and ravines" reads as flat ground. Source: BRIEF.md D (no `river` line), artgen (a
+  one-mile square smooths a ravine away).
+
+## Region E
+- It is what its seed says: no river is drawn in E. E.8 "The Slow River" lies almost 6 miles from the
+  nearest one. Source: BRIEF.md E (no `river` line).
+- Labels and marks read: E.1 and E.5 lie a quarter mile apart, and their keys touch. Source:
+  E/Locations.md xyz.
+
+## Region G
+- It is what its seed says: no crater is drawn. The rim G.3 and the floor G.6 both stand at 1,100 feet
+  on flat scrub, where G.6 is "sunken" below the rim. Source: BRIEF.md G (no hollow asked), artgen.
+- Each location lies where its write-up says: G.7 "The Windward Point" juts to the sea and G.1 "The
+  Shore Track" is cliff-edged, but both lie 3 miles inland at 1,000 feet. Source: G/Locations.md xyz.
 
 ## Block A.a
-- It is what its seed says: no lagoon, beach or shore is drawn. A.2 "the beach where boats land" is drawn as a gatehouse with two towers in the stockade's west side. A wide brown band crosses the village under A.10, and the text names nothing it could be. Source: tools/maps.py (A.2's Gate type drawn as a gatehouse), artgen settlement.
+- It is what its seed says: a band of deep water runs diagonally through the stockade, and the guest
+  house A.4, the market A.5 and the ancestor house A.9 stand in it. A.2 "The Lagoon Beach" is drawn as a
+  gatehouse, not a beach. Source: A/Blocks.md A.a xyz (the village sits on the sheet's coastline), and
+  tools/maps.py (a Gate is drawn as the wall's gate).
+
+## Block F.a
+- It is what its seed says: the whole village, wall and all, stands in shallow water. A stone curtain
+  wall with four gatehouses rings it, where the seed asks for stilt-houses at a river mouth. Source:
+  F/Blocks.md F.a xyz (on the river mouth), and tools/maps.py (a block with no `wall` gets a curtain).
+- The block keeps its shape: F.7 "The Hunters' Camp" is inside the village, where BRIEF.md puts it "up
+  the river". Source: F/Locations.md and F/Blocks.md.
+
+## Block HA.a
+- Every way reads as itself: HA.10 to HB.1 is drawn as "Stairs down", but the Connection is a winch
+  rope. Source: tools/plan.py (a climb is drawn as a stair whatever its type).
+- It is what its seed says: the terraces and the open stair of the pyramid's top are drawn as rooms cut
+  into rock. Source: tools/plan.py, artgen dungeon (no open ground).
 
 ## Block HB.a
-- Every way reads as itself: HB.1 → HA.10 is drawn as "Stairs up", where the text says the winch rope is the only way and there is "no stair". Source: tools/maps.py (a climb is drawn as a stair whatever its Connection type).
-- Every way reads as itself: the locked banded door HB.8 → HB.9 is drawn the same as an unlocked door. Source: tools/maps.py or artgen (a Lock gets no mark).
-- Floors read apart: HB.8's floor runs on without a wall into the passage to HB.13 and HB.14. Source: tools/plan.py.
+- Every way reads as itself: HB.1 to HA.10 is drawn as "Stairs up", not a rope. The locked banded door
+  HB.8 to HB.9 is drawn the same as an unlocked door. Source: tools/plan.py, tools/maps.py.
+- Floors read apart: HB.8's floor runs on without a wall into the passage to HB.13 and HB.14. Source:
+  tools/plan.py.
 
 ## Block HC.a
-- Labels and marks read: HC.7, the Emperor's Bier, carries a throne symbol, not a bier. Source: tools/maps.py, which picks the symbols.
+- Labels and marks read: HC.7 "The Emperor's Bier" carries a throne symbol, not a bier. Source:
+  tools/maps.py `MYSTERY_MARK`.
 
 ## Block I.a
-- It is what its seed says: the galleon is a column of rectangles cut into rock, not a hull, and the flooded hold I.4 has no water drawn. Source: tools/plan.py and artgen dungeon (no hull or water fill).
-- The block keeps its shape: every deck sits on one level, so the stern deck, cabin, gun deck and holds lie end to end, where I's seed puts the hold "half in air and half in water" and floods "to the second deck". Source: tools/plan.py (one level per block).
+- It is what its seed says: the galleon is a column of rectangles cut into rock, not a hull. The
+  flooded hold I.4 has no water drawn. Source: tools/plan.py, artgen dungeon.
 
 ## Open Items
-- Make `maps.py draw` write every sheet, the underlay too - tools/maps.py.
-- Fix D.12's place, or its text, so the Wall Ridge and the gate agree - BRIEF.md place or table line.
-- Ask for a river at F's way in, or drop "river mouth" from F - BRIEF.md.
-- Place C.9 / I on the reef, in the water - tools/maps.py place.
-- Draw A.2 as a beach on a lagoon, not a gatehouse - tools/maps.py / artgen (report upstream with `artgen-maps.js report`).
-- Draw a rope or winch Connection as a shaft, not a stair, and mark locked doors - tools/maps.py, artgen.
-- Draw the galleon as a hull, with water in its flooded rooms, or split it into decks - tools/plan.py, artgen.
-- Thin the overlapping location labels at A on the Island sheet - artgen.
+- Move C's wrecks, reef gap, mer caves and cove onto the reef and shoreline, and its arch, shore path
+  and cliff to the coast. Lower C's sand share so its interior is not desert. Source: C/Locations.md,
+  BRIEF.md C.
+- Move G.7 and G.1 to the windward cliffs, and ask for a hollow at G.6 below G.3. Source:
+  G/Locations.md, BRIEF.md G.
+- Add a `river` line for E through E.8, and for D through D.8. Source: BRIEF.md.
+- Give B a low `height`. Source: BRIEF.md B.
+- Put A.a's stockade on land with A.2 at the water's edge, and draw A.2 as a beach. Source:
+  A/Blocks.md, tools/maps.py.
+- Put F.a on the bank beside the river mouth, give it a palisade, and move F.7 up the river. Source:
+  F/Blocks.md, F/Locations.md.
+- Draw the great wall across A's neck on the sheet. Source: tools/maps.py.
+- Draw a Rope Connection as a shaft, not a stair, and mark locked doors. Source: tools/plan.py,
+  tools/maps.py.
+- Give HC.7 a bier mark. Source: tools/maps.py.
+- Draw the galleon as a hull with water in its flooded rooms, and HA's terraces as open ground. Source:
+  tools/plan.py, artgen (report upstream).
 
 ## Owed to a tool
-- A sheet in setting/*.json that `draw` writes no SVG for - tools/maps.py
-- A location whose sheet mark lies on land where its region's ground is water or reef - tools/space.py
-- A Connection drawn as a stair whose type is Rope - tools/validate_setting.py
+- A location whose write-up names the sea, a reef, a shore or a cliff, with its mark more than half a
+  square from water - tools/validate_setting.py
+- A block whose map has water under a building - tools/maps.py `write_blocks`
+- A Connection of type Rope drawn as a stair - tools/validate_setting.py

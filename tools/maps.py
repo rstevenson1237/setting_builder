@@ -30,9 +30,9 @@ ground   Reads each placed region's ground back from its home sheet and writes i
 draw     Builds each block's map, `setting/region/[Code]/[Block].json`, never committed, from its tables - a
          DANGEROUS block's a dungeon, from its approved plan, a SAFE block's a settlement walled round its locations
          on its home sheet, a WILD block's the same unwalled unless it states a wall, with an approved design's streets
-         and fabric and any block of another region through its ground - and with --out renders every sheet and block to SVG there.
-         A DANGEROUS block's map draws what its rooms hold, and its legend (`furnish`).
-         Region maps and location cuts (`region_svg`, `cut_svg`) are paused.
+         and fabric and any block of another region through its ground - and with --out renders to SVG there every
+         sheet, showing its regions alone (`view`), each WILD region's stretch of it with its locations, and every block.
+         A DANGEROUS block's map draws what its rooms hold, and its legend (`furnish`). Location cuts (`cut_svg`) are paused.
 """
 from __future__ import annotations
 
@@ -96,6 +96,7 @@ TEMPER_TRIES = 3
 SEEDS = 8                       # terrain seeds tried before a requirement is called unmet
 LOCAL_SQUARE_FEET = 60          # a sheet this fine or finer draws as a local map
 MARK_GAP = 2                    # squares between two ways in
+KEY_GAP = 0.8                   # squares east of a location's mark to its key
 
 
 def feet(text: str) -> float:
@@ -413,7 +414,7 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
                                      "points": [v for p in meander(pts, seed + i) for v in p], "tolerance": 1, "delta": True})
     for x, y, kind, label in marks:
         m["overlay"]["symbols"].append({"kind": kind, "x": x, "y": y, "origin": "tables"})
-        m["overlay"]["labels"].append({"text": label, "x": round(x + 0.8, 1), "y": y, "kind": "place", "origin": "tables"})
+        m["overlay"]["labels"].append({"text": label, "x": round(x + KEY_GAP, 1), "y": y, "kind": "place", "origin": "tables"})
     for bid, (code, (w, n, e, south)) in walled.items():  # inside each block's walls, its region's ground and no river
         x, y = sheet.at[code]
         ground = next((c for c in regions[code].children if c.name == "ground"), None)
@@ -1607,22 +1608,93 @@ def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
     return out
 
 
-def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
+def view(name: str, setting: Path, region: str | None = None) -> tuple[Path, dict] | None:
+    """A sheet as it is shown, under .maps-cache: whole, its regions alone - each by its code and name at its heart, and
+    each way into a DANGEROUS region by that region's code; or one region's locations alone, each by its key.
+    Returns the file and the areas, by region, whose borders it draws."""
     file = setting / f"{name}.json"
-    return render("map", file, fit, label=f"Sheet {name}") if file.exists() else None
+    if not file.exists():
+        return None
+    m, rows = json.loads(file.read_text()), {c: r for c, r in sheet_rows(setting).items() if r["sheet"] == name and "area" in r}
+    names = {str(n.args[0]): str(n.props.get("name", "")) for n in tables.gazetteer() if n.args}
+    labels, symbols = m["overlay"]["labels"], m["overlay"]["symbols"]
+    keyed = {(round(lb["x"] - KEY_GAP, 1), lb["y"]): lb["text"].split() for lb in labels if lb.get("kind") == "place"}
+    if region is None:
+        doors = [(s, keyed[(s["x"], s["y"])][1:]) for s in symbols if s["kind"] == "cave-mouth" and (s["x"], s["y"]) in keyed]
+        m["overlay"] = {"symbols": [s for s, _ in doors],
+                        "labels": [{"text": " ".join(codes), "x": round(s["x"] + KEY_GAP, 1), "y": s["y"], "kind": "place"} for s, codes in doors]
+                        + [lb for c, r in rows.items() for x, y in [heart(r["area"])]
+                           for lb in ({"text": c, "x": x, "y": y, "kind": "region"}, {"text": names.get(c, ""), "x": x, "y": y + 0.8, "kind": "place"})]}
+        areas = rows
+    else:
+        own = lambda k: k[0].split(".")[0] == region
+        m["overlay"] = {"labels": [lb for lb in labels if lb.get("kind") == "place" and own(lb["text"].split())],
+                        "symbols": [s for s in symbols if own(keyed.get((s["x"], s["y"]), ["-"]))]}
+        areas = {region: rows[region]} if region in rows else {}
+    (out := CACHE / "views" / f"{name}-{region or 'regions'}.json").parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(m)
+    if not out.exists() or out.read_text() != text:
+        out.write_text(text)
+    return out, areas
+
+
+def within(poly: list[tuple[float, float]], x: float, y: float) -> bool:
+    """Whether a point lies inside a polygon."""
+    edges = zip(poly, poly[1:] + poly[:1])
+    return bool(sum((y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1) for (x1, y1), (x2, y2) in edges) % 2)
+
+
+def heart(poly: list[tuple[float, float]]) -> tuple[float, float]:
+    """The point inside a polygon farthest from its edges, to a quarter square: where its name is written."""
+    edges = list(zip(poly, poly[1:] + poly[:1]))
+
+    def clear(x, y):
+        out = math.inf
+        for (ax, ay), (bx, by) in edges:
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / ((dx * dx + dy * dy) or 1)))
+            out = min(out, math.hypot(x - ax - t * dx, y - ay - t * dy))
+        return out
+
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    inner = [(i / 4, j / 4) for i in range(math.floor(min(xs) * 4), math.ceil(max(xs) * 4) + 1)
+             for j in range(math.floor(min(ys) * 4), math.ceil(max(ys) * 4) + 1) if within(poly, i / 4, j / 4)]
+    return max(inner, key=lambda p: clear(*p)) if inner else (sum(xs) / len(xs), sum(ys) / len(ys))
+
+
+def with_borders(svg: str, areas: dict, across: float) -> str:
+    """A terrain map's SVG with each region's border drawn under its symbols, `across` squares wide in the render."""
+    vb = re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ', svg)
+    at = re.search(r'<g id="[^"]*symbols"', svg)
+    if not areas or not vb or not at:
+        return svg
+    k = float(vb.group(1)) / across
+    ink = m.group(1) if (m := re.search(r'<g id="labels">.*?fill="(#[0-9a-f]+)">', svg)) else "#3b2a1a"   # the labels' ink
+    paths = "".join(f'<path d="M{"L".join(f"{x * k:.1f} {y * k:.1f}" for x, y in r["area"])}Z"/>' for r in areas.values())
+    group = (f'<g id="borders" fill="none" stroke="{ink}" stroke-width="{max(1.2, k / 8):.1f}" stroke-dasharray="{k / 2:.1f} {k / 4:.1f}" '
+             f'stroke-linejoin="round" stroke-opacity="0.8">{paths}</g>')
+    return svg[:at.start()] + group + svg[at.start():]
+
+
+def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
+    """A sheet whole, showing its regions alone."""
+    if not (v := view(name, setting)):
+        return None
+    svg = render("map", v[0], fit, label=f"Sheet {name}")
+    return svg and with_borders(svg, v[1], json.loads(v[0].read_text())["cols"])
 
 
 def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
-    """A region's map: its home sheet cropped to its area and a margin."""
+    """A region's map: its home sheet cropped to its area and a square round it, with its locations keyed."""
     row = sheet_rows(setting).get(code)
-    file = setting / f"{row['sheet']}.json" if row else None
-    if not file or not file.exists():
+    if not row or "area" not in row or not (v := view(row["sheet"], setting, code)):
         return None
-    cols, rows = (json.loads(file.read_text())[k] for k in ("cols", "rows"))
-    r = row["radius"] + 3
-    x0, y0 = max(0, math.floor(row["x"] - r)), max(0, math.floor(row["y"] - r))
-    x1, y1 = min(cols, math.ceil(row["x"] + r)), min(rows, math.ceil(row["y"] + r))
-    return render("map", file, fit, "--crop", f"{x0},{y0},{x1 - x0},{y1 - y0}cells", label=f"Map of region {code}")
+    m = json.loads(v[0].read_text())
+    xs, ys = [p[0] for p in row["area"]], [p[1] for p in row["area"]]
+    x0, y0 = max(0, math.floor(min(xs)) - 1), max(0, math.floor(min(ys)) - 1)
+    x1, y1 = min(m["cols"], math.ceil(max(xs)) + 1), min(m["rows"], math.ceil(max(ys)) + 1)
+    svg = render("map", v[0], fit, "--crop", f"{x0},{y0},{x1 - x0},{y1 - y0}cells", label=f"Map of region {code}")
+    return svg and with_borders(svg, v[1], x1 - x0)
 
 
 def block_svg(code: str, bid: str, fit: str = BLOCK_FIT, setting: Path = tables.SETTING) -> str | None:
@@ -1669,6 +1741,8 @@ def draw(brief_path: Path, setting: Path, out: Path | None, fit: str | None) -> 
         for f in sorted(setting.glob("*.json")):
             put(f"{f.stem}.svg", sheet_svg(f.stem, fit or SITE_FIT, setting))
         for code, region in world.regions.items():
+            if region.rating.upper() == "WILD":
+                put(f"{code}.svg", region_svg(code, fit or BLOCK_FIT, setting))
             for bid in drawn_blocks(region):
                 put(f"{bid}.svg", block_svg(code, bid, fit or BLOCK_FIT, setting))
     for p in problems:

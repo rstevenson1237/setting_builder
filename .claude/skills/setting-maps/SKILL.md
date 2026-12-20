@@ -18,7 +18,7 @@ the converter, then built again.
 | 3e | `python3 tools/design.py solve`, `accept` (the `block-design` and `block-plan` skills) | a designed block's places, in `Design.md`; `apply` writes a SAFE or WILD location's into `Locations.md` |
 | 4a | `python3 tools/design.py apply [Code]`, then `python3 tools/space.py settle [Code]` | each DANGEROUS room's `xyz`, size and shape, each block's `outline` |
 | 3b, 3g, 4a | `python3 tools/space.py settle` | the `xyz` each region, block and location owes, from the master map's centre at the sea |
-| any | `python3 tools/maps.py draw [--out DIR]` | `setting/region/[Code]/[Block].json`, and the SVGs with `--out` |
+| any | `python3 tools/maps.py draw [--out DIR]` | `setting/region/[Code]/[Block].json`, and the SVGs with `--out`: each sheet, each WILD region's and each block's |
 
 A request `place` or `map check` reports unmet goes to `BRIEF.md`, not to a new seed. The
 validator and both builders' `--check` run every map through artgen; their findings name the
@@ -66,6 +66,11 @@ settlement's. With an approved design (`maps.design_layout`): its streets as its
 line's unkeyed buildings along them (`maps.fabric`), laid by the framework because the engine fills round no
 building already placed (image_tools#67). A block of another region that stands through the region's ground (`maps.breaking`), as
 the pyramid's tip through the sand, is an open `square` with its code, which the design's streets and fabric keep off.
+
+**What is shown** (`maps.view`): a sheet file keeps every mark, but the site shows a sheet with its regions alone - each
+region's code and name at the heart of its area, its border dashed round it, and each way into a DANGEROUS region by that
+region's code - and each WILD region as its stretch of the sheet with its own locations keyed. A SAFE or DANGEROUS region
+is shown by its block maps.
 
 A sheet with a `ground` is painted that terrain, then each region's ground over its area, with no generated river.
 A sheet with `land=island` is artgen's island at each seed tried: its land is read back, the regions placed on it, the
