@@ -218,13 +218,13 @@ def check_quest_truths(diag: Diagnostics, schema):
 
 
 def check_rivers(diag: Diagnostics, brief, codes: set[str]):
-    """A BRIEF.md river runs through locations the tables hold."""
+    """A BRIEF.md river, wall or hollow is at locations the tables hold."""
     for code, region in brief.regions.items():
         for n in region.children:
-            if n.name == "river" and n.args:
+            if n.name in ("river", "wall", "hollow") and n.args:
                 for c in str(n.args[0]).split():
                     if c not in codes:
-                        diag.error(tables.BRIEF, f"line {n.line}: region {code} river names {c}, which no Locations.md holds - step 3b")
+                        diag.error(tables.BRIEF, f"line {n.line}: region {code} {n.name} names {c}, which no Locations.md holds - step 3b")
 
 
 def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
@@ -864,7 +864,7 @@ def check_sheets(diag: Diagnostics, brief):
 
 
 def check_places(diag: Diagnostics, setting, brief):
-    """A WILD or SAFE location on a sheet lies on that sheet; and the dry fire, `tools/space.py`:
+    """A WILD or SAFE location on a sheet lies on that sheet, inside its region's border; and the dry fire, `tools/space.py`:
     every region, block and location at its place in one space, and what does not fit."""
     import maps
     import space
@@ -880,6 +880,8 @@ def check_places(diag: Diagnostics, setting, brief):
                 x, y = row["x"] + o[0] / cell, row["y"] - o[1] / cell
                 if not (0 <= x < cols and 0 <= y < rows):
                     diag.error(region.dir / "Locations.md", f"{loc} lies off the {row['sheet']} sheet")
+                elif "area" in row and not maps.within(row["area"], x, y):
+                    diag.warn(region.dir / "Locations.md", f"{loc} lies outside {code}'s border on the {row['sheet']} sheet")
     for level, file, msg, _ in space.Space(setting, brief).problems:
         (diag.error if level == "error" else diag.warn)(file, msg)
 

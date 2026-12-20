@@ -47,6 +47,7 @@ CORNERED = ("round", "oval", "octagon", "diamond", "hexagon", "cave", "organic")
 CURVED = ("round", "oval", "cave", "organic", "diamond")   # no stretch of wall another room can share
 DIAGONAL = {"north-east": "ne", "south-east": "se", "south-west": "sw", "north-west": "nw"}
 STEPS8 = list(FACING.values()) + [(1, -1), (1, 1), (-1, 1), (-1, -1)]   # the lattice's moves: straight, then diagonal
+SHAFT = ("Rope", "Ladder", "Chute", "Lift")   # Connection types climbed, not walked: drawn as a shaft
 DOORS = ("door", "secret", "locked", "portcullis", "arch", "double", "open", "none")
 CODE_RE = re.compile(r"[A-Z]{1,2}\.\d+")
 BLOCK_RE = re.compile(r"[A-Z]{1,2}\.[a-z]")
@@ -1988,12 +1989,18 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
         return None, said
     m = dungeon_file(s, look=False)
     m["style"] = dungeon.looked({"hatch": "full", "wall": dungeon.ROUTED_WALL})
-    ways = {}
+    ways, hung = {}, set()
     for n in region.files.get("Connections", []):
         if n.args and "to" in n.props:
             kids = {k.name for k in n.children}
             kind = "locked" if "Lock" in kids else "secret" if "Secret" in kids else dungeon.DOOR.get(str(n.props.get("type")), "door")
             ways[(str(n.args[0]), str(n.props["to"]))] = kind
+            if str(n.props.get("type")) in SHAFT:
+                hung.add((str(n.args[0]), str(n.props["to"])))
+    for room in m["rooms"]:                             # a way up or down a rope, ladder, chute or lift is a shaft, not a stair
+        for x in room.get("exits", []):
+            if (str(room.get("label", "")), x["text"].split()[-1]) in hung:
+                x["kind"], x["text"] = "arrow", x["text"].replace(" to ", " the shaft to ", 1)
     code = lambda rid: rid.replace("-", ".")
     groups: dict[str, set] = {}                         # rooms each network of passages joins
     root = {}

@@ -26,6 +26,7 @@ SETTING = ROOT / "setting"
 
 maps_fit_site, maps_fit_pdf = "720x560px", "110x150mm"
 maps_fit_block = "880x680px"   # maps.BLOCK_FIT
+maps_fit_sheet = "720x1400px"  # a sheet whole: tall enough that its regions' names read
 ARTICLES = ("the ", "a ", "an ")
 
 
@@ -627,39 +628,31 @@ def sheets_html(fit: str, key: MapKey | None = None) -> str:
                    for f in sorted(SETTING.glob("*.json")))
 
 
-def section_html() -> str:
-    """The setting seen from the side, from where its tables place everything (`tools/space.py section`)."""
-    import maps
-    import space
-    import tables
-    world = maps.world_for(SETTING)
-    return _figure(space.section(space.Space(world, tables.Brief(world.schema))),
-                   "The setting from the side: every block from floor to roof, and each way between two of them")
-
-
 def cut_html(code: str, num: int, fit: str) -> str:
     """Paused: no location cut is drawn (`maps.cut_svg` draws one)."""
     return ""
 
 
 def drawn_html(code: str, fit: str, key: MapKey | None = None) -> str:
-    """A region's block maps, from its tables by artgen: a DANGEROUS region's dungeons, a SAFE
-    region's settlement. Region maps are paused (`maps.region_svg` draws one)."""
+    """A region's maps, from its tables by artgen: a WILD region's stretch of its sheet with its locations keyed,
+    a SAFE region's settlement, a DANGEROUS region's dungeons."""
     import maps
     region = maps.world_for(SETTING).regions.get(code)
     if region is None:
         return ""
-    return "".join(_figure(maps.block_svg(code, bid, fit), f"{bid} {b.props.get('name', '')}".strip(), key)
+    wild = _figure(maps.region_svg(code, fit), f"{code}, its locations keyed", key) if region.rating.upper() == "WILD" else ""
+    return wild + "".join(_figure(maps.block_svg(code, bid, fit), f"{bid} {b.props.get('name', '')}".strip(), key)
                    for bid, b in maps.drawn_blocks(region).items())
 
 
 def map_labels() -> list[str]:
-    """The label of each map a build must show: the section, every sheet and every drawn block."""
+    """The label of each map a build must show: every sheet, every WILD region and every drawn block."""
     import maps
     world = maps.world_for(SETTING)
-    out = ["Section"] if section_html() else []
-    out += [f"Sheet {f.stem}" for f in sorted(SETTING.glob("*.json"))]
+    out = [f"Sheet {f.stem}" for f in sorted(SETTING.glob("*.json"))]
+    rows = maps.sheet_rows(SETTING)
     for r in world.regions.values():
+        out += [f"Map of region {r.code}"] if r.rating.upper() == "WILD" and "area" in rows.get(r.code, {}) else []
         out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if maps.built(r.code, bid)[0]]
     return out
 

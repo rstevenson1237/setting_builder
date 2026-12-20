@@ -1498,12 +1498,17 @@ class Brief:
                         p('ground height is a distance or a range, low to high, of its area: height="300-1200 feet"')
                     if "share" in c.props and not re.fullmatch(r"(\d{1,2}|100)%", str(c.props["share"])):
                         p('ground share is the least of its area the terrain covers, "N%": share="70%"')
-                elif c.name == "river":
+                elif c.name in ("river", "wall"):
                     codes = str(c.args[0]).split() if len(c.args) == 1 else []
                     if len(codes) < 2 or not all(re.fullmatch(r"[A-Z]+\.\d+", x) for x in codes):
-                        p('river is two or more location codes, source first: river "D.10 F.1 F.3"')
+                        p(f'{c.name} is two or more location codes, in order along it: {c.name} "D.10 F.1 F.3"')
                     elif bad := [x for x in codes if x.split(".")[0] not in on]:
-                        p(f"river names {', '.join(bad)}, of a region on no sheet")
+                        p(f"{c.name} names {', '.join(bad)}, of a region on no sheet")
+                elif c.name == "hollow":
+                    span = SPAN_RE.fullmatch(str(c.props.get("depth", "")))
+                    if len(c.args) != 1 or not re.fullmatch(r"[A-Z]+\.\d+", str(c.args[0])) or not span or span.group(2) \
+                            or span.group(3) not in units:
+                        p('hollow is a location code and the depth of its floor below the ground round it: hollow "G.6" depth="300 feet"')
                 elif c.name == "place":
                     other = str(c.args[0]) if c.args else ""
                     span = SPAN_RE.fullmatch(str(c.args[2])) if len(c.args) == 3 else None

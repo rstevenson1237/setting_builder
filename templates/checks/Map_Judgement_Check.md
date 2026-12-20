@@ -1,7 +1,7 @@
 # Map_Judgement_Check.md
 
 ## Purpose
-A review of every block's map and every sheet by eye, for what `tools/validate_setting.py` and
+A review of every block's map, every WILD region's map and every sheet by eye, for what `tools/validate_setting.py` and
 artgen's `check` cannot see: whether the drawing reads as the place the tables describe.
 Saved as `setting/checks/MapJudgementCheck.md`.
 
@@ -10,12 +10,12 @@ Saved as `setting/checks/MapJudgementCheck.md`.
 - each region's seed, `setting/region/[Code]/Seed.md`, its `Design.md`, `Dressing.md`,
   `Connections.md` and `Blocks.md`, and its write-ups.
 - the maps, drawn by one command, `python3 tools/maps.py draw --out _maps --fit 1600x1600px`,
-  each sheet and each `_maps/[Block].svg` viewed whole; then again with `--fit 110x150mm`, the PDF's size.
+  each sheet, each `_maps/[Code].svg` of a WILD region and each `_maps/[Block].svg` viewed whole; then again with `--fit 110x150mm`, the PDF's size.
 - the output of `python3 tools/validate_setting.py`.
 
 ## Instructions
 Run this once the loop has exited, in a context that drew none of the maps. Read each block's
-map for the items below, and each sheet for the last. Record findings only, each with a note
+map, each WILD region's map and each sheet for the items below. Record findings only, each with a note
 and its likely source: a table line, a `BRIEF.md` line, a design or plan line, a tool
 (`tools/maps.py`, `tools/plan.py`), or artgen, sent upstream as the `setting-maps` skill says.
 A block with no finding is named in the Confirmed line. A finding a tool could make - a count,
@@ -44,8 +44,18 @@ an overlap, a missing citation - is also listed under Owed to a tool.
 - **The drawing reads as the approved design** - the design's layouts can be seen in the map,
   and its voids and the places it sets stand where the design put them.
 
+### Per WILD region
+
+- **Each location lies where its write-up says** - one its write-up puts at the sea, on a
+  reef, on a river or on a cliff is drawn there, and the ground under its mark is the ground
+  it describes.
+- **It is what its seed says** - the river, crater, reef or cliffs the seed names are drawn.
+- **Labels and marks read** - every key can be read, none laid over another.
+
 ### Per sheet
 
+- **It shows its regions alone** - each region's name inside its border, and each way into a
+  DANGEROUS region marked with that region's code.
 - **Its edges keep the genre** - nothing a sheet draws at a region's edge (a forest, a river,
   a road) contradicts `GENRE.md`.
 
