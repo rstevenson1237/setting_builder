@@ -282,11 +282,6 @@ def render(path: Path) -> str:
     return finish(sheets)
 
 
-def record_sheets(path: Path) -> str:
-    """A class's character sheet alone: its record, equipment and notes sheets."""
-    return finish([record(dice_of(read(path))), equipment(), notes()])
-
-
 def finish(sheets: list[str]) -> str:
     text = "".join(sheets).replace("\t", '<span class="tab">\t</span>')
     return re.sub("|".join(PIPS), lambda m: f'<span class="pip">{PIPS[m.group(0)]}</span>', text)

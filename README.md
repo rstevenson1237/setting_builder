@@ -82,7 +82,7 @@ Read these rather than a description of them.
     a CDN on first use). The Referee pages - the Campaign Log, the Party's character sheets and the notes
     at the foot of each location - are drawn by `site_assets/referee.js` and kept only in the browser's
     localStorage, moved between browsers as an exported file. `build_pdf.py` also prints each class's
-    blank character sheet, `class/<class>-sheet.pdf`, with headless Chrome.
+    whole playbook, `class/<class>.pdf`, with headless Chrome.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
