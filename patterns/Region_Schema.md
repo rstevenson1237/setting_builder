@@ -60,6 +60,7 @@ enum Plan_Shape rect hall round oval octagon hexagon diamond cave organic apse e
                             // facing; ell, cross and irregular a rect cut back at its corners
 enum Door_Kind door secret locked portcullis arch double open none
 enum Passage_Style built natural   // natural: rough walls
+enum Pack centre edges even   // to the middle; to the walls, rock left in the middle; spread through it
 enum Corridors few some many   // few: the least that join every layout; some: half the rest between neighbours too; many: all of them
 enum Route_Line straight    // a cleft: straight from one edge of its block to another
 enum Stair up down
@@ -71,10 +72,14 @@ node Design {               // a block's design, opening with its id
   xyz point opt             // its centre from its region's origin, as Blocks.md's
   outline outline opt       // the ground its rooms fill; unset, they grow out from xyz and the outline is the hull of what they hold;
                             // its drawing comes as near BRIEF.md's footprint as a readable layout allows
-  fill string opt           // the share of the outline the rooms cover, "N-M%"; unset, BRIEF.md's design line
+  fill string opt           // the share of the outline carved, rooms and passages, the rest rock: "N%", which a plan's ready layouts
+                            // and rooms of no stated size are stretched to meet, or "N-M%", which holds them at their size; unset, BRIEF.md's design line
+  pack Pack opt             // a plan: where in the outline its layouts gather; even where it states corridors
+  angle number opt          // a plan: degrees clockwise its rooms and passages are turned, and a rect outline; a poly is stated as it lies
   pad string opt            // "N feet" kept clear round each room, so joined rooms stand twice it apart, a passage between
   hull outline opt drawn    // where it states no outline, the ground the solved rooms and ways hold, which Blocks.md draws
   seed number opt drawn     // the solver's seed for the places below
+  stretch number opt drawn  // the steps its layouts were stretched to meet its fill
   score string opt drawn    // the engine's score for that seed, out of 100
   approved string opt       // the date the user approved it; only their word sets it
   facing Facing opt         // a plan: the side of the region it keeps to, where it states no xyz

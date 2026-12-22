@@ -21,7 +21,7 @@ padded; a Design line states a setting only where its block differs from the reg
 sized for what its location's name, tags and type say it is, and one the seed places (a hall at the centre, a tomb
 at the far end) is given that place, as its `xyz`.
 
-A DANGEROUS block is a plan, following the `block-plan` skill: its density (`fill`), its `corridors` and `who` holds it; a `Layout` for each group of rooms set against one
+A DANGEROUS block is a plan, following the `block-plan` skill: its density (`fill`), its `pack`, its `corridors` and `who` holds it; a `Layout` for each group of rooms set against one
 another, from a `pattern` where one suits; a `Room` for each location, a `Route` for each way with the walls it leaves by and how long it runs, and
 a `Void` for ground no room takes. A SAFE or WILD block is a settlement: a `Fill` for each location's footprint; a
 `Tie` for each place set a bearing and distance from another, from the region's ground and outline; a `Street`

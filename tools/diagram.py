@@ -91,8 +91,8 @@ def report(c: Place) -> list[str]:
         for b in (b for b in c.plans if c.z(b) == z):
             mine, p = [w for w in c.ways if b in w.sides], c.plans[b]
             who = c.head[b].get("who")
-            out.append(f"  {b}: {len(p.rooms)} rooms in {', '.join(c.made[b]) or 'no layout'}; {p.fill[0]:.0%}-{p.fill[1]:.0%} full, "
-                       f"{p.corridors or 'only stated'} {p.style} corridors{f'; {who}' if who else ''}; {len(mine)} way(s) out{look(len(mine) > 1)}")
+            out.append(f"  {b}: {len(p.rooms)} rooms in {', '.join(c.made[b]) or 'no layout'}; {f'{p.aim:.0%}' if p.aim else f'{p.fill[0]:.0%}-{p.fill[1]:.0%}'} full, {'spread evenly' if p.pack == 'even' else f'packed to the {p.pack}'}, "
+                       f"{p.corridors or 'only stated'} {p.style} corridors{f', turned {p.angle:g} degrees' if p.angle else ''}{f'; {who}' if who else ''}; {len(mine)} way(s) out{look(len(mine) > 1)}")
     lost = set(c.plans) - c.reached()
     if lost:
         out.append(f"Reached by no way from outside: {', '.join(sorted(lost))}{look(False)}")
@@ -105,7 +105,7 @@ def report(c: Place) -> list[str]:
 def draw(c: Place) -> str:
     """The diagram: each level a panel of its blocks in their own shapes, where they stand, one under another; a line for each way."""
     floors = sorted({c.z(b) for b in c.plans}, reverse=True)
-    shape = {b: [(p.xyz[0] + x, -p.xyz[1] - y) for x, y in p.outline] for b, p in c.plans.items()}
+    shape = {b: [(p.xyz[0] + x, -p.xyz[1] - y) for x, y in p.lies] for b, p in c.plans.items()}
     west = min(x for v in shape.values() for x, _ in v)
     east = max(x for v in shape.values() for x, _ in v)
     down, y = {}, 70                                    # the levels one under another, so a stair runs near straight down
@@ -143,6 +143,8 @@ def draw(c: Place) -> str:
         if OUT in w.sides:
             b = next(x for x in w.sides if x != OUT)
             vx, vy = plan.FACING[w.facing]
+            ux, uy = c.plans[b].out(vx, -vy)            # a turned block's own side, as it lies
+            vx, vy = (round(ux), 0) if abs(ux) > abs(uy) else (0, round(-uy))
             (ax, ay), v = spot[b], [put(c.z(b), *q) for q in shape[b]]
             ex = ax if not vx else (max if vx > 0 else min)(q[0] for q in v) + 26 * vx
             ey = ay if not vy else (max if vy > 0 else min)(q[1] for q in v) + 26 * vy

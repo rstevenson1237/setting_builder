@@ -1259,18 +1259,18 @@ BRIEF = ROOT / "BRIEF.md"
 ARTGEN = Path(__file__).resolve().parent / "artgen" / "artgen-maps.js"
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))? (\w+)")
-FILL_RE = re.compile(r"(\d+)-(\d+)%")
+FILL_RE = re.compile(r"(\d+)(?:-(\d+))?%")
 PAD_RE = re.compile(r"(\d+) feet")
 
 
 def design_setting(key: str, v: str) -> str | None:
-    """What is wrong with one setting of a design, a `Design` line's or BRIEF.md's `design` line: fill="N-M%" or
-    pad="N feet"."""
-    if key == "fill" and (m := FILL_RE.fullmatch(v)) and int(m[1]) <= int(m[2]) <= 100:
+    """What is wrong with one setting of a design, a `Design` line's or BRIEF.md's `design` line: fill="N%",
+    fill="N-M%" or pad="N feet"."""
+    if key == "fill" and (m := FILL_RE.fullmatch(v)) and int(m[1]) <= int(m[2] or m[1]) <= 100:
         return None
     if key == "pad" and (m := PAD_RE.fullmatch(v)) and int(m[1]) % 5 == 0:
         return None
-    return f'takes fill="N-M%" and pad="N feet", not {key}={v!r}'
+    return f'takes fill="N%" or "N-M%" and pad="N feet", not {key}={v!r}'
 
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
 PROCEDURES = "Procedures"      # a region's own count, from its `procedure` lines, never a type's rate

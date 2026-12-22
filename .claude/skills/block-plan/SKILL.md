@@ -16,7 +16,7 @@ A region's level is blocks fitted together, a block is layouts arranged on its g
 pattern that plays well. Each is decided at its own size: ways between blocks on the diagram, everything else in the block.
 
 ```kdl
-Design X.a xyz="0,0,0" outline="poly -200,150 0,150 0,0 100,0 100,-150 -200,-150" fill="25-40%" corridors=some who="Snake People" locations="X.1, X.2, …"
+Design X.a xyz="0,0,0" outline="poly -200,150 0,150 0,0 100,0 100,-150 -200,-150" fill="45%" pack=even corridors=some who="Snake People" locations="X.1, X.2, …"
 Layout X.a id=chapel pattern=chapel-hall turn=90 locations="X.1, X.2, X.3, X.4, X.5, X.6, X.7, X.8"
 Layout X.a id=cells pattern=cell-block locations="X.9, X.10, X.11, X.12, X.13"
 Room X.14 width=30 length=30
@@ -24,9 +24,12 @@ Route X.a ends="X.a, X.b"
 ```
 
 1. Cut the level into blocks. A block is a point in its region, one floor, and a shape its contents never leave. Any
-   `poly` will do: give two blocks the same corners along a shared border and they lock together, a step or a notch
-   bringing one's rooms round behind the other's.
-2. Say what each block is: `who` holds it; `fill`, how much of it is dungeon and how much rock; `corridors`, few, some or
+   `poly` will do, square or slanted: give two blocks the same corners along a shared border and they lock together, one
+   wrapped round another's corner or let into its side. `angle` turns all a block holds, so it meets its neighbour askew;
+   its facings, and the `xyz` of its rooms, turn with it.
+2. Say what each block is: `who` holds it; `fill`, how much of it is carved, `50%` for half
+   rock, which its ready layouts are stretched to meet; `pack`, whether they gather to the `centre`, to the `edges` round a core of
+   rock, or `even`ly; `corridors`, few, some or
    many, and `style`, built or natural. Few keeps its layouts strangers with one way between them, many lets a party
    come at any from any side. Neighbours that differ in these feel like different places.
 3. Arrange two to four layouts in it from the table, by how they play, and the odd `Room` between. Leave a layout its
@@ -53,6 +56,7 @@ Route X.a ends="X.a, X.b"
 | `streets` | 13 | two streets, three cross streets, islands of rooms between |
 | `rings` | 17 | bands of rooms round a sealed heart, no door facing the next |
 | `stair-tower` | 3 | a landmark that holds the way to another level |
+| `ring-hall` | 5 | a great room alone, a passage all round it and a way in from each side |
 | `caves` | 7 | a great cave ringed by lesser ones, with crawls from each to the next |
 
 Where none fits, write the layout's own `arrange` and rooms, below. A new pattern is a file in `layouts/`: rooms `P.1` on,
@@ -72,8 +76,8 @@ its fill asks: spare ground spreads the areas to the edges and lengthens every p
 All sizes and places are feet; x east, y north of the parent's centre. Rooms stand on the map's 10 ft squares.
 
 - `Design` - the block: `xyz` its place in the region (z its floor), `outline` its ground (`rect W L`, `circle R`,
-  `poly …`), `fill` the share the rooms should cover, `facing`/`side` where it keeps to, `width` its passages (5 or 10),
-  `corridors`, `style` and `who` as above.
+  `poly …`), `fill` the share to carve, `facing`/`side` where it keeps to, `width` its passages (5 or 10),
+  `angle`, `pack`, `corridors`, `style` and `who` as above.
   `fill`, `pad` and the other settings come from the region's `design` line in `BRIEF.md` where the Design states
   none; the drawn level comes as near the brief's `footprint` as a readable layout allows, and the validator warns
   where it misses by more than a square or a tenth.
@@ -108,7 +112,7 @@ Passages run on the 10 ft squares, straight or on the diagonal where that is sho
 corner; `diagonals=no` on the Design, or `diagonal=no` on a Route, keeps them to straight runs.
 
 The examples in `examples/` and the patterns in `layouts/` are each solved by the validator: start from the one closest to the
-level. `examples/interlocking.md` is five blocks locked together on two levels.
+level. `examples/interlocking.md` is five blocks locked together on two levels, and `examples/askew.md` five round a great room, one turned to it.
 
 ## Order
 

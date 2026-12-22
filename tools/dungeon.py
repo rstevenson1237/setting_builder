@@ -316,7 +316,9 @@ def problems(region, block: kdl.Node) -> list[tuple[str, Path, str]]:
                if (r := space.outline_value(n.props.get("outline"))) is not None and (xy := space.point_of(n.props.get("xyz")) or [0.0, 0.0]))
     room = area(space.polygon(o, 0, 0)) - rock
     covered = sum(float(dress[c].props["width"]) * float(dress[c].props["length"]) for c in at)
-    least = (plan.Plan.fill_of(head.props.get("fill")) or (0, 0))[0]
+    least = plan.Plan.fill_of(head.props.get("fill"))[0]
+    if "-" not in str(head.props.get("fill", "-")):     # one share counts the passages too, which the tables do not measure
+        least /= 2
     if covered < least * room:
         out.append(("error", path, f"{bid}'s rooms cover {covered / room:.0%} of its ground, under its design's fill of {least:.0%}"))
     points, drawn = space.compass(), walks(region.code)

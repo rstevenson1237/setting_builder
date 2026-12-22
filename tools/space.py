@@ -492,7 +492,10 @@ class Space:
             if drawn:                                       # before Blocks.md is written, a block stands where its design puts it
                 import plan
                 new = {str(n.args[0]) for n in drawn}
-                blocks |= {str(n.args[0]): n for n in plan.expand(region.files["Design"]) if n.name == "Design" and str(n.args[0]) in new}
+                heads = [n for n in plan.expand(region.files["Design"]) if n.name == "Design" and str(n.args[0]) in new]
+                for n in heads:
+                    n.props["outline"] = plan.lying(n) if n.props.get("outline") else None
+                blocks |= {str(n.args[0]): n for n in heads}
             for i, (bid, block) in enumerate(blocks.items()):
                 b = self.things[bid] = Thing(bid, "block", code, r, file=region.dir / "Blocks.md", line=block.line)
                 self._shape(b, block)
