@@ -1015,7 +1015,7 @@ class Solver:
             joined = any(b == o.key and r.kind == "door" for b, r in ties[it.key])
             pad = 0 if joined else self.plan.pad
             if i < o.at[0] + o.w + pad and o.at[0] < i + it.w + pad and j < o.at[1] + o.h + pad and o.at[1] < j + it.h + pad:
-                if not joined or self.overlaps(it, i, j, o, self.plan.pad):
+                if not (joined or it.origin is not None and o.origin is not None) or self.overlaps(it, i, j, o, self.plan.pad):   # two given places may lie in one another's hollows
                     return False
         return True
 
@@ -1603,7 +1603,7 @@ class Solver:
         if path is None:
             path = self.run(rid, wa, wb, r.length)
         if path is None and (a.facing or b.facing) and "facing" not in self.relax:   # this route's own walls give way first
-            loose = [End(e.target) if e.target != p.bid else e for e in (a, b)]
+            loose = [End(e.target) if e.target != p.bid and not e.seam else e for e in (a, b)]
             (ka, wa), (kb, wb) = (self.resolve(e, None) for e in loose)
             if wa and wb and (path := self.run(rid, wa, wb, r.length)) is not None:
                 self.missed.append(f"{label}: no way by the walls asked, so it leaves by others")
@@ -2256,6 +2256,8 @@ def seams(lines: list, heads: dict, faults: dict) -> None:
         clear.sort(key=lambda s: s[0] if max(xs) - min(xs) >= max(ys) - min(ys) else s[0][::-1])
         for k, n in enumerate(ways):
             (x, y), (vx, vy) = clear[(2 * k + 1) * len(clear) // (2 * len(ways))]
+            if at := point(n.props.get("at")):          # where the plan asks for it, as near as they meet
+                (x, y), (vx, vy) = min(sorted(shared), key=lambda s: math.dist([(c + v) * SQ / 2 for c, v in zip(*s)], at))
             n.props["seam"] = ((x + vx) * SQ / 2, (y + vy) * SQ / 2)
 
 

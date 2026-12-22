@@ -37,7 +37,7 @@ Route X.a ends="X.a, X.b"
    room, and a `Route` joins two layouts or rooms in a way of its own.
 4. Join the blocks, one `Route` a way. On one level the way crosses their shared border, from whichever layout is nearest;
    between levels it is a stair between two rooms that stand one over the other. `accept` writes the rooms
-   it chose into the line; name a room to choose it. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
+   it chose into the line; name a room to choose it, and `at` for where it crosses the border. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
 5. `python3 tools/diagram.py [Code …]` draws and counts the blocks before anything is solved. Every block wants two ways
    out, every level two ways to others, and the whole a loop that climbs one stair and comes down by another. Mark a way
    `locked` or `secret` and see what still goes round it. Mend the diagram, then solve: the maps draw these same lines.
