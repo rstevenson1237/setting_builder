@@ -11,9 +11,8 @@ A count worth a second look is marked `look`; none is a fault.
 from __future__ import annotations
 
 import argparse
-import random
+import math
 import sys
-from collections import defaultdict
 from html import escape
 from pathlib import Path
 
@@ -21,89 +20,58 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan                     # noqa: E402
 
 OUT = "outside"
-FAR = 60                        # feet a stair may run across before its rooms want moving nearer
 SCALE = .8                      # drawn units to a foot
 INK, WAY, STAIR, SHUT = "#2f2a24", "#2f6f8f", "#a4512c", "#8a7f70"
 
 
 class Way:
-    def __init__(self, ends: list[str], doors: list, seam=None):
-        self.ends, self.seam = ends, seam
+    """A way out of a block: its two sides, each a block or outside; the wall it leaves by, and what closes it."""
+
+    def __init__(self, sides: list[str], ends: list, doors: list):
+        self.sides, self.ends, self.seam = sides, ends, next((e.seam for e in ends if e.seam), None)
         self.kind = next((d for d in ("secret", "locked", "portcullis") if d in doors), None)
+        self.facing = next((e.facing for e in ends[::-1] if e.facing), "south")
 
     def __str__(self):
-        return " - ".join(self.ends) + (f" ({self.kind})" if self.kind else "")
-
-
-def spare(ways: list[list[str]]) -> int:
-    """The loops in a set of ways: each beyond the fewest that would hold what they join together."""
-    up, loops = {}, 0
-
-    def root(x):
-        while up.setdefault(x, x) != x:
-            x = up[x]
-        return x
-    for ends in ways:
-        for a, b in zip(ends, ends[1:]):
-            loops += root(a) == root(b)
-            up[root(a)] = root(b)
-    return loops
+        return " - ".join(self.sides) + (f" ({self.kind})" if self.kind else "")
 
 
 class Place:
-    """Every block with its rooms, the ways inside each and the ways between them."""
+    """Every block, and the ways between them and in from outside."""
 
     def __init__(self, lines):
         self.plans = {b: plan.Plan(b, lines) for b in plan.planned(lines)}
-        self.made = {str(n.args[0]): n.props.get("made") for n in lines if n.name == "Design" and n.args}
+        self.head = {str(n.args[0]): n.props for n in lines if n.name == "Design" and n.args}
+        self.made = {b: [str(n.props.get("made") or n.props.get("id")) for n in lines if n.name == "Layout" and str(n.args[0]) == b] for b in self.plans}
         self.problems = [f"{b}: {x}" for b, p in self.plans.items() for x in p.problems if "no outline" not in x and "no Room line" not in x]
-        self.block = {r: b for b, p in self.plans.items() for r in p.rooms}
-        entry = {k: lay.entry or lay.rooms[0].key for p in self.plans.values() for k, lay in p.layouts.items()}
-        self.inner, self.between, seen = defaultdict(list), [], set()
+        block = {r: b for b, p in self.plans.items() for r in [b, *p.rooms, *p.layouts]}
+        self.ways, seen = [], set()
         for b, p in self.plans.items():
-            for lay in p.layouts.values():
-                self.inner[b] += [Way([x, y], [lay.door]) for x, y in plan.arrange(lay, random.Random(1))[1]]
             for r in p.routes:
-                if r.straight:
+                if r.straight or len(r.ends) != 2:
                     continue
-                ends = [OUT if e.target in self.plans else entry.get(e.target, e.target) for e in r.ends]
-                ends = [e for e in ends if e in self.block or e == OUT]
-                key = tuple(sorted(ends))
-                if len(ends) < 2 or key in seen:        # a way both its blocks state
+                named = [b if e.target == plan.ANY else e.target for e in r.ends]
+                sides = [OUT if t == b and e.target != plan.ANY else block.get(t) for t, e in zip(named, r.ends)]
+                stairs = r.stair or None not in sides and OUT not in sides and self.z(sides[0]) != self.z(sides[1])
+                key = tuple(sorted(named)) if stairs else r.line      # a stair may be stated by both its levels
+                if None in sides or sides[0] == sides[1] or key in seen:
                     continue
                 seen.add(key)
-                way = Way(ends, r.doors, r.ends[0].seam)
-                (self.inner[b] if {self.block.get(e) for e in ends} == {b} else self.between).append(way)
-
-    def sides(self, w: Way) -> list[str]:
-        return list(dict.fromkeys(self.block.get(e, OUT) for e in w.ends))
+                self.ways.append(Way(sides, r.ends, r.doors))
 
     def reached(self, without=None) -> set:
         """The blocks a party can walk to from outside, one way taken away."""
         got, grew = {OUT}, True
         while grew:
             grew = False
-            for w in self.between:
-                s = set(self.sides(w))
-                if w is not without and s & got and not s <= got:
-                    got |= s
+            for w in self.ways:
+                if w is not without and len(set(w.sides) & got) == 1:
+                    got |= set(w.sides)
                     grew = True
         return got - {OUT}
 
     def z(self, b: str) -> float:
         return self.plans[b].xyz[2]
-
-    def across(self, w: Way) -> float | None:
-        """How far a stair's two rooms stand apart on the plan, where both state their places."""
-        at = []
-        for e in w.ends:
-            p = self.plans[self.block[e]]
-            r = p.rooms[e]
-            base = p.layouts[r.layout].origin if r.layout else (0, 0)
-            if base is None or r.origin is None:
-                return None
-            at.append((p.xyz[0] + base[0] + r.origin[0], p.xyz[1] + base[1] + r.origin[1]))
-        return ((at[0][0] - at[1][0]) ** 2 + (at[0][1] - at[1][1]) ** 2) ** .5
 
 
 def look(ok: bool) -> str:
@@ -111,92 +79,84 @@ def look(ok: bool) -> str:
 
 
 def report(c: Place) -> list[str]:
-    pairs = [c.sides(w) for w in c.between]
-    joined = [p for p in pairs if OUT not in p]
+    joined, doors = [w for w in c.ways if OUT not in w.sides], [w for w in c.ways if OUT in w.sides]
     floors = sorted({c.z(b) for b in c.plans}, reverse=True)
-    rooms, loops = len(c.block), spare(joined)
-    doors = [w for w, p in zip(c.between, pairs) if OUT in p]
-    out = [f"{len(c.plans)} blocks on {len(floors)} level(s), {rooms} rooms; {len(joined)} ways between blocks make {loops} loops"
-           + look(loops > 0 or len(c.plans) < 3),
+    loops = plan.loops_of([w.sides for w in joined])
+    out = [f"{len(c.plans)} blocks on {len(floors)} level(s), {sum(len(p.rooms) for p in c.plans.values())} rooms; "
+           f"{len(joined)} ways between blocks make {loops} loops{look(loops > 0 or len(c.plans) < 3)}",
            f"Ways in from outside: {len(doors)}{look(len(doors) > 1)}"]
-    out += [f"  {w}" for w in doors]
     for z in floors:
-        here = [b for b in c.plans if c.z(b) == z]
-        away = sum(1 for p in joined if len({c.z(b) for b in p}) > 1 and any(c.z(b) == z for b in p))
+        away = sum(len({c.z(b) for b in w.sides}) > 1 and z in {c.z(b) for b in w.sides} for w in joined)
         out.append(f"Level at {z:g} ft: {away} way(s) to other levels{look(away > 1 or len(floors) == 1)}")
-        for b in here:
-            mine = [w for w, p in zip(c.between, pairs) if b in p]
-            out.append(f"  {b}{f' {c.made[b]}' if c.made.get(b) else ''}: {len(c.plans[b].rooms)} rooms, "
-                       f"{spare([w.ends for w in c.inner[b] if OUT not in w.ends])} loops inside; {len(mine)} way(s) out{look(len(mine) > 1)}")
+        for b in (b for b in c.plans if c.z(b) == z):
+            mine, p = [w for w in c.ways if b in w.sides], c.plans[b]
+            who = c.head[b].get("who")
+            out.append(f"  {b}: {len(p.rooms)} rooms in {', '.join(c.made[b]) or 'no layout'}; {p.fill[0]:.0%}-{p.fill[1]:.0%} full, "
+                       f"{p.corridors or 'only stated'} {p.style} corridors{f'; {who}' if who else ''}; {len(mine)} way(s) out{look(len(mine) > 1)}")
     lost = set(c.plans) - c.reached()
     if lost:
         out.append(f"Reached by no way from outside: {', '.join(sorted(lost))}{look(False)}")
-    for w in c.between:
+    for w in c.ways:
         if gone := set(c.plans) - lost - c.reached(without=w):
             out.append(f"The only way to {', '.join(sorted(gone))}: {w}{look(False)}")
-    for w, p in zip(c.between, pairs):
-        if OUT not in p and len({c.z(b) for b in p}) > 1 and (d := c.across(w)) is not None and d > FAR:
-            out.append(f"The stair {w} runs {d:.0f} ft across{look(False)}")
     return out
 
 
 def draw(c: Place) -> str:
-    """The diagram: each level a panel of its blocks where they stand, one under another; a line for each way, a curve for each stair."""
+    """The diagram: each level a panel of its blocks in their own shapes, where they stand, one under another; a line for each way."""
     floors = sorted({c.z(b) for b in c.plans}, reverse=True)
-    box = {}
-    for b, p in c.plans.items():
-        xs, ys = [x for x, _ in p.outline], [y for _, y in p.outline]
-        box[b] = [p.xyz[0] + min(xs), -p.xyz[1] - max(ys), p.xyz[0] + max(xs), -p.xyz[1] - min(ys)]
-    west = min(v[0] for v in box.values())
-    down, y = {}, 80                                    # the levels one under another, so a stair runs near straight down
+    shape = {b: [(p.xyz[0] + x, -p.xyz[1] - y) for x, y in p.outline] for b, p in c.plans.items()}
+    west = min(x for v in shape.values() for x, _ in v)
+    east = max(x for v in shape.values() for x, _ in v)
+    down, y = {}, 70                                    # the levels one under another, so a stair runs near straight down
     for z in floors:
-        here = [box[b] for b in box if c.z(b) == z]
-        down[z] = y - min(v[1] for v in here) * SCALE
-        y += (max(v[3] for v in here) - min(v[1] for v in here)) * SCALE + 90
+        ys = [q for b, v in shape.items() if c.z(b) == z for _, q in v]
+        down[z] = y - min(ys) * SCALE
+        y += (max(ys) - min(ys)) * SCALE + 90
     put = lambda z, px, py: (170 + (px - west) * SCALE, down[z] + py * SCALE)
-    W, H = max(900, 230 + (max(v[2] for v in box.values()) - west) * SCALE), y
+    W, H = max(960, 230 + (east - west) * SCALE), y
     under, over, spot = [], [], {}
     for z in floors:
-        py = min(put(z, 0, v[1])[1] for b, v in box.items() if c.z(b) == z)
+        py = min(put(z, 0, q)[1] for b, v in shape.items() if c.z(b) == z for _, q in v)
         under.append(f'<text x="20" y="{py + 20:.0f}" font-size="18" font-weight="bold">Level at</text>'
                      f'<text x="20" y="{py + 42:.0f}" font-size="18" font-weight="bold">{z:g} ft</text>')
-    for b, (x0, y0, x1, y1) in box.items():
-        (ax, ay), (bx, by) = put(c.z(b), x0, y0), put(c.z(b), x1, y1)
-        spot[b] = ((ax + bx) / 2, (ay + by) / 2)
-        under.append(f'<rect x="{ax + 3:.1f}" y="{ay + 3:.1f}" width="{bx - ax - 6:.1f}" height="{by - ay - 6:.1f}" rx="8" fill="#f3e9d5" stroke="{INK}" stroke-width="2"/>')
-        inside = spare([w.ends for w in c.inner[b] if OUT not in w.ends])
-        said = [b, c.made.get(b) or "", f"{len(c.plans[b].rooms)} rooms", f"{inside} loop{'' if inside == 1 else 's'}"]
-        over += [f'<text x="{ax + 13:.1f}" y="{ay + 23 + 17 * k:.1f}" font-size="{16 if not k else 12}" stroke="#f3e9d5" stroke-width="4" paint-order="stroke"'
-                 f'{" font-weight=" + chr(34) + "bold" + chr(34) if not k else ""}>{escape(str(t))}</text>'
-                 for k, t in enumerate(t for t in said if t)]
+    tints = ["#f3e9d5", "#e3ead9", "#e9e0ea", "#f2ddd0", "#dbe6ec"]
+    for k, (b, v) in enumerate(shape.items()):
+        z = c.z(b)
+        said = [b, *([str(c.head[b]["who"])] if c.head[b].get("who") else []), f"{len(c.plans[b].rooms)} rooms", *c.made[b]]
+        held = plan.ground(c.plans[b])
+        wide, tall = (int(n / SCALE / 5) for n in (24 + 7 * max(map(len, said)), 10 + 15 * len(said)))
+        box = [(dx, -dy) for dx in range(-4, wide + 1, 2) for dy in range(-4, tall + 1, 2)]
+        room = {(x, q): sum((x + dx, q + dy) in held for dx, dy in box) for x, q in held}
+        fits = [s for s in room if room[s] == max(room.values())]   # where its label stands inside it, the middle of those
+        mx, my = (sum(s[i] for s in fits) / len(fits) for i in (0, 1))
+        x, q = min(fits, key=lambda s: math.dist(s, (mx, my)))
+        spot[b] = put(z, x * 5, -q * 5)
+        pts = " ".join("{:.1f},{:.1f}".format(*put(z, *q)) for q in v)
+        under.append(f'<polygon points="{pts}" fill="{tints[k % len(tints)]}" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>')
+        over += [f'<text x="{spot[b][0] + 13:.1f}" y="{spot[b][1] + 5 + 15 * i:.1f}" font-size="{12 if i else 16}" stroke="{tints[k % len(tints)]}" '
+                 f'stroke-width="4" paint-order="stroke"{"" if i else " font-weight=" + chr(34) + "bold" + chr(34)}>{escape(t)}</text>'
+                 for i, t in enumerate(said)]
     over += [f'<circle cx="{px:.1f}" cy="{py:.1f}" r="7" fill="{INK}"/>' for px, py in spot.values()]
-    met: dict = defaultdict(int)
-    for w in c.between:
-        s = c.sides(w)
-        stroke = SHUT if w.kind else None
+    for k, w in enumerate(c.ways):
         dash = ' stroke-dasharray="7 5"' if w.kind else ""
-        if OUT in s:
-            b = next(k for k in s if k != OUT)
-            e = next(r for p in (c.plans[b],) for r in p.routes if any(t.target in w.ends for t in r.ends) and any(t.target == b for t in r.ends))
-            face = next((t.facing for t in e.ends if t.target == b and t.facing), "south")
-            vx, vy = plan.FACING[face]
-            ax, ay = spot[b]
-            z = c.z(b)
-            (x0, y0), (x1, y1) = put(z, *box[b][:2]), put(z, *box[b][2:])
-            ex, ey = ax + vx * ((x1 - x0) / 2 + 24), ay + vy * ((y1 - y0) / 2 + 24)
-            under.append(f'<path d="M{ax:.1f} {ay:.1f} L{ex:.1f} {ey:.1f}" stroke="{INK}" stroke-width="4" fill="none" marker-end="url(#tip)"/>')
+        if OUT in w.sides:
+            b = next(x for x in w.sides if x != OUT)
+            vx, vy = plan.FACING[w.facing]
+            (ax, ay), v = spot[b], [put(c.z(b), *q) for q in shape[b]]
+            ex = ax if not vx else (max if vx > 0 else min)(q[0] for q in v) + 26 * vx
+            ey = ay if not vy else (max if vy > 0 else min)(q[1] for q in v) + 26 * vy
+            under.append(f'<path d="M{ax:.1f} {ay:.1f} L{ex:.1f} {ey:.1f}" stroke="{INK}" stroke-width="4" fill="none" marker-end="url(#tip)"{dash}/>')
             continue
-        a, b = s[0], s[-1]
+        a, b = w.sides
         (ax, ay), (bx, by) = spot[a], spot[b]
-        n = met[frozenset((a, b))]
-        met[frozenset((a, b))] += 1
         if c.z(a) == c.z(b):
-            mx, my = put(c.z(a), w.seam[0], -w.seam[1]) if w.seam else ((ax + bx) / 2, (ay + by) / 2 + 24 * n)
-            under.append(f'<path d="M{ax:.1f} {ay:.1f} L{mx:.1f} {my:.1f} L{bx:.1f} {by:.1f}" stroke="{stroke or WAY}" stroke-width="5" fill="none" stroke-linejoin="round"{dash}/>')
+            mx, my = put(c.z(a), w.seam[0], -w.seam[1]) if w.seam else ((ax + bx) / 2, (ay + by) / 2)
+            under.append(f'<path d="M{ax:.1f} {ay:.1f} L{mx:.1f} {my:.1f} L{bx:.1f} {by:.1f}" stroke="{SHUT if w.kind else WAY}" stroke-width="5" fill="none" stroke-linejoin="round"{dash}/>')
         else:
-            bow = 26 * (1 if sum(met.values()) % 2 else -1)
+            bow = 34 * (1 - 2 * sum(set(o.sides) == set(w.sides) for o in c.ways[:k]))   # a second stair between two blocks bows the other way
             under.append(f'<path d="M{ax:.1f} {ay:.1f} C{(2 * ax + bx) / 3 + bow:.1f} {(2 * ay + by) / 3:.1f} {(ax + 2 * bx) / 3 + bow:.1f} {(ay + 2 * by) / 3:.1f} {bx:.1f} {by:.1f}" '
-                         f'stroke="{stroke or STAIR}" stroke-width="3.5" fill="none"{dash}/>')
+                         f'stroke="{SHUT if w.kind else STAIR}" stroke-width="3.5" fill="none"{dash}/>')
     key = [(WAY, "a way on one level", ""), (STAIR, "a stair", ""), (SHUT, "locked or secret", ' stroke-dasharray="7 5"'), (INK, "in from outside", "")]
     for k, (ink, text, dash) in enumerate(key):
         x0 = 60 + 210 * k

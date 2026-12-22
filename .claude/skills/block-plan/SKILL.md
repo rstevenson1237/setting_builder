@@ -1,6 +1,6 @@
 ---
 name: block-plan
-description: Write a DANGEROUS block's design as a plan - the block's ground, its layouts, its rooms and the routes between them, stated in KDL and laid out by tools/plan.py. Use at step 3e for every DANGEROUS level (ready patterns joined block to block, a hub with spokes, an axis of halls, levels joined by stairs), when a plan leaves a way unrouted or misses a goal, or when changing an approved plan.
+description: Write a DANGEROUS block's design as a plan - the block's ground, its layouts, its rooms and the routes between them, stated in KDL and laid out by tools/plan.py. Use at step 3e for every DANGEROUS level (ready layouts arranged in blocks, irregular blocks locked together, a hub with spokes, an axis of halls, levels joined by stairs), when a plan leaves a way unrouted or misses a goal, or when changing an approved plan.
 ---
 
 # Block plans
@@ -12,44 +12,51 @@ for ground no room or passage takes. `tools/design.py solve` and `accept` hand t
 
 ## A level of blocks
 
-A block holds one interesting design of 7 to 17 rooms, and a level or a complex is blocks joined to one another. The
-choice at each block is which pattern suits it; the routing is between blocks, and is read off their diagram.
+A region's level is blocks fitted together, a block is layouts arranged on its ground, and a layout is rooms set in a
+pattern that plays well. Each is decided at its own size: ways between blocks on the diagram, everything else in the block.
 
 ```kdl
-Design X.a pattern=gate locations="X.1, X.2, X.3, X.4, X.5, X.6, X.7" xyz="-90,-195,0"
-Design X.b pattern=quarters turn=90 locations="X.8, X.9, …" xyz="0,0,0"
+Design X.a xyz="0,0,0" outline="poly -200,150 0,150 0,0 100,0 100,-150 -200,-150" fill="25-40%" corridors=some who="Snake People" locations="X.1, X.2, …"
+Layout X.a id=chapel pattern=chapel-hall turn=90 locations="X.1, X.2, X.3, X.4, X.5, X.6, X.7, X.8"
+Layout X.a id=cells pattern=cell-block locations="X.9, X.10, X.11, X.12, X.13"
+Room X.14 width=30 length=30
 Route X.a ends="X.a, X.b"
 ```
 
-1. Pick each block's pattern below by how it plays, turned if that suits. The block's locations take the pattern's rooms
-   in the order its file lists them; with fewer locations its last rooms are left out. A `Room` line for one of its
-   codes changes that room's shape or size, and any other `Route` adds a way.
-2. Stand the blocks so those to be joined share a border: `xyz` is a block's centre, z its floor, and a pattern's
-   `outline` its size.
-3. Join them, one `Route` a way. A block as an end takes whichever of its pattern's ways out faces the other block, or
-   for a block above or below, its stair; name the room where another suits, first where the way should cross the border
-   level with it. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
-4. `python3 tools/diagram.py [Code …]` draws and counts the blocks before anything is solved. Every block wants two ways
+1. Cut the level into blocks. A block is a point in its region, one floor, and a shape its contents never leave. Any
+   `poly` will do: give two blocks the same corners along a shared border and they lock together, a step or a notch
+   bringing one's rooms round behind the other's.
+2. Say what each block is: `who` holds it; `fill`, how much of it is dungeon and how much rock; `corridors`, few, some or
+   many, and `style`, built or natural. Few keeps its layouts strangers with one way between them, many lets a party
+   come at any from any side. Neighbours that differ in these feel like different places.
+3. Arrange two to four layouts in it from the table, by how they play, and the odd `Room` between. Leave a layout its
+   place unless one matters: they are spread over the block's shape. A `Room` line for one of a pattern's codes changes that
+   room, and a `Route` joins two layouts or rooms in a way of its own.
+4. Join the blocks, one `Route` a way. On one level the way crosses their shared border, from whichever layout is nearest;
+   between levels it is a stair between two rooms that stand one over the other. `accept` writes the rooms
+   it chose into the line; name a room to choose it. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
+5. `python3 tools/diagram.py [Code …]` draws and counts the blocks before anything is solved. Every block wants two ways
    out, every level two ways to others, and the whole a loop that climbs one stair and comes down by another. Mark a way
    `locked` or `secret` and see what still goes round it. Mend the diagram, then solve: the maps draw these same lines.
 
 | Pattern | Rooms | What it gives |
 |---|---|---|
-| `gate` | 7 | a guarded way in, and the guards' own way round it |
-| `nave` | 15 | a great hall in plain view, an aisle down each side, a back door to the sanctum |
-| `rings` | 17 | bands of rooms round a sealed heart, no door facing the next |
-| `quarters` | 17 | four knots of rooms round a crossing, each a way past the middle |
-| `chapels` | 9 | a hub with four ways, and a ring of small rooms round it |
-| `cloister` | 9 | a ring of rooms round an open court that shows whoever crosses it |
-| `streets` | 13 | two streets, three cross streets, islands of rooms between |
-| `back-way` | 12 | a hall of rooms with a service way behind one side |
+| `gatehouse` | 7 | a guarded way in, and the guards' own way round it |
+| `great-room` | 6 | one large room, and a way behind it from end to end |
+| `chapel-hall` | 8 | an axis in plain view, an aisle down each side, a back door to the sanctum |
+| `crossroads` | 9 | a watched crossing, and corner rooms that go round it |
+| `cell-block` | 8 | locked doors down both sides of a passage, and a guard room |
+| `service-hall` | 12 | a hall of rooms with a narrow way behind one side |
 | `suites` | 10 | two chains of rooms, deeper and deeper, joined by a hidden door |
+| `cloister` | 9 | a ring of rooms round an open court that shows whoever crosses it |
+| `chapels` | 9 | a hub with four ways, and a ring of small rooms round it |
+| `streets` | 13 | two streets, three cross streets, islands of rooms between |
+| `rings` | 17 | bands of rooms round a sealed heart, no door facing the next |
+| `stair-tower` | 3 | a landmark that holds the way to another level |
 | `caves` | 7 | a great cave ringed by lesser ones, with crawls from each to the next |
-| `cleft` | 8 | a chasm with rooms on both sides and two crossings |
 
-Where none fits, write the block's own lines, below. A new pattern is a file in `patterns/` written the same way: rooms
-`P.1` on, the ones other rooms depend on first, a `Route` to `P.a:[side]` for each way out, and one to `P.b` with
-`stair=down` and `P.c` with `stair=up` for its stairs.
+Where none fits, write the layout's own `arrange` and rooms, below. A new pattern is a file in `layouts/`: rooms `P.1` on,
+the ones other rooms depend on first, and a `Route` to `P.a:[side]` for each wall its passages should leave by.
 
 ## Solving
 
@@ -57,7 +64,7 @@ Every place, facing, side and length is a goal. The solver keeps a plan that rou
 a goal, and says each goal it missed: read the report before showing the map. A way that finds no path first gives up
 its own walls, then joins a passage from its other end where that joins no room the way does not (never at a door
 or on a spoke), then is routed first and every way again; only then does the whole plan set its goals aside - sides,
-facings, lengths, then a larger block, then passages that cross. A level of many rooms wants a block no larger than
+facings, lengths, then passages that cross. A block keeps to its `outline` whatever gives way; one that states none grows. A level of many rooms wants a block no larger than
 its fill asks: spare ground spreads the areas to the edges and lengthens every passage.
 
 ## The lines
@@ -65,7 +72,8 @@ its fill asks: spare ground spreads the areas to the edges and lengthens every p
 All sizes and places are feet; x east, y north of the parent's centre. Rooms stand on the map's 10 ft squares.
 
 - `Design` - the block: `xyz` its place in the region (z its floor), `outline` its ground (`rect W L`, `circle R`,
-  `poly …`), `fill` the share the rooms should cover, `facing`/`side` where it keeps to, `width` its passages (5 or 10).
+  `poly …`), `fill` the share the rooms should cover, `facing`/`side` where it keeps to, `width` its passages (5 or 10),
+  `corridors`, `style` and `who` as above.
   `fill`, `pad` and the other settings come from the region's `design` line in `BRIEF.md` where the Design states
   none; the drawn level comes as near the brief's `footprint` as a readable layout allows, and the validator warns
   where it misses by more than a square or a tenth.
@@ -99,7 +107,8 @@ All sizes and places are feet; x east, y north of the parent's centre. Rooms sta
 Passages run on the 10 ft squares, straight or on the diagonal where that is shorter, never cutting a room's
 corner; `diagonals=no` on the Design, or `diagonal=no` on a Route, keeps them to straight runs.
 
-The examples in `examples/` and the patterns in `patterns/` are each solved by the validator: start from the one closest to the level.
+The examples in `examples/` and the patterns in `layouts/` are each solved by the validator: start from the one closest to the
+level. `examples/interlocking.md` is five blocks locked together on two levels.
 
 ## Order
 

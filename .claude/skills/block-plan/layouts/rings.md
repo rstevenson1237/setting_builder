@@ -5,7 +5,7 @@ wall must be walked round to find its door, so a party passes most of the block 
 before it enters, and can be headed off or can slip away round the other side.
 
 ```kdl
-Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7, P.8, P.9, P.10, P.11, P.12, P.13, P.14, P.15, P.16, P.17" outline="rect 180 180" fill="40-70%"
+Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7, P.8, P.9, P.10, P.11, P.12, P.13, P.14, P.15, P.16, P.17" outline="rect 180 180" fill="20-70%"
 Layout P.a id=whole links=none xyz="0,0"
 Room P.1 layout=whole width=40 length=40 shape=octagon xyz="0,0"
 Room P.2 layout=whole width=60 length=20 xyz="-10,30"
@@ -51,6 +51,4 @@ Route P.a ends="P.10:north, P.a:north" door=none
 Route P.a ends="P.14:south, P.a:south" door=none
 Route P.a ends="P.12:east, P.a:east" door=none
 Route P.a ends="P.16:west, P.a:west" door=none
-Route P.a ends="P.1, P.b" stair=down
-Route P.a ends="P.17, P.c" stair=up
 ```

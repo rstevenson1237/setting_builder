@@ -60,6 +60,7 @@ enum Plan_Shape rect hall round oval octagon hexagon diamond cave organic apse e
                             // facing; ell, cross and irregular a rect cut back at its corners
 enum Door_Kind door secret locked portcullis arch double open none
 enum Passage_Style built natural   // natural: rough walls
+enum Corridors few some many   // few: the least that join every layout; some: half the rest between neighbours too; many: all of them
 enum Route_Line straight    // a cleft: straight from one edge of its block to another
 enum Stair up down
 enum Yes_No yes no
@@ -79,12 +80,16 @@ node Design {               // a block's design, opening with its id
   facing Facing opt         // a plan: the side of the region it keeps to, where it states no xyz
   side Side opt
   width feet opt            // a plan: its passages' width, 5 or 10; 10 where unset
-  pattern tag opt           // a plan: a ready block of the block-plan skill's patterns/, its rooms taken in order by the block's locations
-  turn number opt           // 90, 180 or 270: the pattern turned that far clockwise
+  corridors Corridors opt   // a plan: how many passages join its layouts, beside its Route lines; unset, the Route lines alone
+  style Passage_Style opt   // a plan: its passages' walls, where a Route states none; built where unset
+  who entry Bestiary Factions "Named Creatures" list opt   // a plan: who holds it and what lives there
   diagonals Yes_No opt      // a plan: no, and no passage runs on the diagonal; yes where unset
 }
 node Layout {               // a plan: a group of rooms set against one another, placed in the block as one, opening with the block's id
   id tag                    // its name, which a Room and a Route cite
+  pattern tag opt           // a ready layout of the block-plan skill's layouts/, for its arrange and Room lines
+  turn number opt           // 90, 180 or 270: the pattern turned that far clockwise
+  locations location list opt   // the locations that take the pattern's rooms, in its order; its last rooms are left out where they run short
   arrange Arrange opt       // cluster where unset; a spine's or ring's first room (or entry) is its hall or hub
   gap feet opt              // between its rooms; 0, sharing walls, where unset
   xyz point opt             // its centre from the block's; unset, where its routes run best
@@ -115,7 +120,7 @@ node Room {                 // a plan: one location, opening with its code, or r
 }
 node Route {                // a plan: a way between two or more ends, opening with the block's id; every goal it states gives way to a route that works
   ends text                 // "end, end, ...": each a location, a layout, this block (its edge), a location of another block, or - between two
-                            // blocks - a block, for whichever of its pattern's ways out faces the other; then
+                            // blocks - a block, for whichever of its rooms suits, which accept then writes in its place; then
                             // ":facing" - the wall it leaves by, a layout's or block's outermost on that side - then ":side", its half
   length run opt            // short where unset; long, as long as fits; of its first two ends
   kind Link_Kind opt        // door: through a wall the first two ends share, set against one another; passage where unset

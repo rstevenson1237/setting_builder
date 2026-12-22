@@ -5,7 +5,7 @@ itself. The ring is the covered way and the court the short one, in plain sight 
 seen before it is reached.
 
 ```kdl
-Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7, P.8, P.9" outline="rect 160 160" fill="40-70%"
+Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7, P.8, P.9" outline="rect 160 160" fill="20-70%"
 Layout P.a id=whole links=none xyz="0,0"
 Room P.1 layout=whole width=60 length=60 xyz="0,0"
 Room P.2 layout=whole width=40 length=30 xyz="-40,45"
@@ -32,6 +32,4 @@ Route P.a ends="P.3:north, P.a:north" door=none
 Route P.a ends="P.7:south, P.a:south" door=none
 Route P.a ends="P.5:east, P.a:east" door=none
 Route P.a ends="P.9:west, P.a:west" door=none
-Route P.a ends="P.8, P.b" stair=down
-Route P.a ends="P.4, P.c" stair=up
 ```

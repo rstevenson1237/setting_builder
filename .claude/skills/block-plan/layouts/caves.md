@@ -5,7 +5,7 @@ is square and no way is straight, so a party steers by sound, water and draught.
 lives in the great cave.
 
 ```kdl
-Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7" outline="rect 220 220" fill="15-35%"
+Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7" outline="rect 220 220" fill="15-70%"
 Layout P.a id=whole arrange=radial entry=P.1 gap=10 xyz="0,0" door=arch
 Room P.1 layout=whole width=60 length=50 shape=organic
 Room P.2 layout=whole width=30 length=40 shape=organic
@@ -22,6 +22,4 @@ Route P.a ends="P.2:north, P.a:north" door=none
 Route P.a ends="P.5:south, P.a:south" door=none
 Route P.a ends="P.4, P.a:east" door=none
 Route P.a ends="P.7, P.a:west" door=none
-Route P.a ends="P.3, P.b" stair=down
-Route P.a ends="P.6, P.c" stair=up
 ```

@@ -5,7 +5,7 @@ open on different streets, and a few back on one another, so any room is a short
 barracks, workshops and tombs, for patrols that can be timed, and for a chase.
 
 ```kdl
-Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7, P.8, P.9, P.10, P.11, P.12, P.13" outline="rect 130 210" fill="40-70%"
+Design P.a locations="P.1, P.2, P.3, P.4, P.5, P.6, P.7, P.8, P.9, P.10, P.11, P.12, P.13" outline="rect 130 210" fill="20-70%"
 Layout P.a id=whole links=none xyz="0,0"
 Room P.1 layout=whole width=10 length=170 shape=hall xyz="-40,0"
 Room P.2 layout=whole width=10 length=170 shape=hall xyz="40,0"
@@ -42,6 +42,4 @@ Route P.a ends="P.3:north, P.a:north" door=none
 Route P.a ends="P.5:south, P.a:south" door=none
 Route P.a ends="P.1:west, P.a:west" door=none
 Route P.a ends="P.2:east, P.a:east" door=none
-Route P.a ends="P.9, P.b" stair=down
-Route P.a ends="P.12, P.c" stair=up
 ```

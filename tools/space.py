@@ -487,8 +487,13 @@ class Space:
             if not c or (c[2] is None and not wild):
                 self.missing.append((r, "x,y" if wild else "x,y,z", "3b" if code in self.on else "4a"))
             dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
-            home = {}
-            for i, (bid, block) in enumerate(maps.blocks_of(region).items()):
+            home, blocks = {}, dict(maps.blocks_of(region))
+            drawn = [n for n in region.files.get("Design", []) if danger and n.name == "Design" and n.args and str(n.args[0]) not in blocks]
+            if drawn:                                       # before Blocks.md is written, a block stands where its design puts it
+                import plan
+                new = {str(n.args[0]) for n in drawn}
+                blocks |= {str(n.args[0]): n for n in plan.expand(region.files["Design"]) if n.name == "Design" and str(n.args[0]) in new}
+            for i, (bid, block) in enumerate(blocks.items()):
                 b = self.things[bid] = Thing(bid, "block", code, r, file=region.dir / "Blocks.md", line=block.line)
                 self._shape(b, block)
                 c = point_of(block.props.get("xyz"))
@@ -498,7 +503,7 @@ class Space:
                     b.at, b.by = [c[0], c[1], c[2] if c[2] is not None else 0.0], "xyz"
                 elif not danger or i == 0:
                     b.at, b.by = [0.0, 0.0, 0.0], "the region's origin"
-                if not b.anchor and (c is None or c[2] is None):
+                if not b.anchor and (c is None or c[2] is None) and block.name == "Block":
                     self.missing.append((b, "x,y,z", "4a" if danger else "3f"))
                 for m in str(block.props.get("locations", "")).split(","):
                     home[m.strip()] = b
