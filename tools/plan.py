@@ -18,6 +18,7 @@ room and only its recorded seed is tried.
 """
 from __future__ import annotations
 
+import copy
 import argparse
 import heapq
 import json
@@ -1560,7 +1561,7 @@ class Solver:
     def search(self, starts, goals, rid, banned=frozenset(), join=frozenset(), field_only=False):
         """Least-cost path on the lattice from any start (square, step out of its wall) to any goal square: a step costs
         1, a diagonal one 1.5, a half turn 0.8 more and a turn 2 more, a square beside a room's wall 1.5 more, a crossing
-        20. A diagonal step needs both squares it cuts the corner of clear, and never leaves a door or meets one."""
+        20. A diagonal step needs both squares it cuts the corner of clear and away from any room's wall, and never leaves a door or meets one."""
         def rooms_by(q):
             return {o[1] for vx, vy in FACING.values() if (o := self.owner.get((q[0] + vx, q[1] + vy))) and o[0] == "room"}
 
@@ -1596,20 +1597,20 @@ class Solver:
                 nxt = (sq[0] + vx, sq[1] + vy)
                 if nxt in banned or not self.free(nxt, rid, join):
                     continue
-                if nxt not in goals and self.crowded(nxt, rid, join):
+                if (tight := self.crowded(nxt, rid, join)) and nxt not in goals:
                     continue
                 turn = (vx * step[0] + vy * step[1]) / (math.hypot(vx, vy) * (math.hypot(*step) or 1)) if step != (0, 0) else 1
                 if vx and vy:
                     if sq in first or nxt in goals or turn < -1e-9:
                         continue
-                    if any(c in banned or not self.free(c, rid, join) or self.owner.get(c, ("", ""))[0] == "corr"
+                    if any(c in banned or not self.free(c, rid, join) or self.hugs(c) or self.owner.get(c, ("", ""))[0] == "corr"
                            and self.owner[c][1] not in join and self.owner[c][1] not in self.crossable
                            for c in ((sq[0] + vx, sq[1]), (sq[0], sq[1] + vy))):
                         continue
                 elif step[0] and step[1] and turn < -1e-9:
                     continue                            # no sharper than a right angle off a diagonal
                 bend = 0 if turn > .99 else half if turn > .5 else full
-                cost = (1.5 if vx and vy else 1) + bend + (1.5 if self.hugs(nxt) else 0)
+                cost = (1.5 if vx and vy else 1) + bend + (1.5 if self.hugs(nxt) else 0) + 20 * tight
                 if (ask := self.reserved.get(nxt)) and self.routing not in ask:   # before a wall another route asks for
                     cost += 8
                 if self.course == "winding":            # softer rock and harder, and it goes round the hard
@@ -1619,6 +1620,8 @@ class Solver:
                     cost += self.rough[spot]
                 if self.wild and self.deep[nxt[0]][nxt[1]] == 1:   # rough walls would stray over the block's edge
                     cost += 6
+                if self.wild and nxt not in goals and self.hugs(nxt):   # and into a room it passes
+                    cost += 4
                 own = self.owner.get(nxt)
                 if own and own[0] == "corr" and own[1] not in join:
                     cost += 3 if own[1] in self.crossable else 20
@@ -1693,6 +1696,9 @@ class Solver:
             self.doorways.setdefault(path[0], rid)
             if not joins:
                 self.doorways.setdefault(path[-1], rid)
+                way = lambda k: k.split("b")[0]         # its last square beside another's: the two run together there
+                self.crossed += any((o := self.owner.get((path[-1][0] + vx, path[-1][1] + vy))) and o[0] == "corr" and
+                                    way(o[1]) != way(rid) and o[1] not in self.crossable for vx, vy in FACING.values())
         for a, b in zip(path, path[1:]):                # a diagonal step cuts across two corners: they are its too
             if a[0] != b[0] and a[1] != b[1]:
                 for c in ((b[0], a[1]), (a[0], b[1])):
@@ -2005,7 +2011,9 @@ class Solver:
         bends = [b for k, b in enumerate(bends) if not k or b != bends[k - 1]]
         via = [v for p in bends for v in p]
         rim = [q for q in path if self.deep[q[0]][q[1]] == 1 and q not in ((path[0],) if a[0] == "exit" else (path[-1],) if b[0] == "exit" else ())]
-        rough = r.style == "natural" and not (rim and self.plan.shaped)   # along the block's edge its walls are smooth, and stay inside
+        cut = [c for p, q in zip(path, path[1:]) if p[0] != q[0] and p[1] != q[1] for c in ((p[0], q[1]), (q[0], p[1]))]
+        beside = [o for q in path[1:-1] + cut for vx, vy in FACING.values() if (o := self.owner.get((q[0] + vx, q[1] + vy))) and o[0] == "room"]
+        rough = r.style == "natural" and not beside and not (rim and self.plan.shaped)   # by the block's edge or a room its walls are smooth, and open neither
         c = {"id": rid, "from": f, "to": t, "via": via, "width": round(r.width / CELL, 2), "origin": "plan",
              "doors": [df, dt], **({"way": r.line} if any(x.seam for x in r.ends) else {}), **({"style": "natural"} if rough else {})}
         if r.label:
@@ -2294,7 +2302,7 @@ def dungeon_file(s: Solver, title: str | None = None, look: bool = True) -> dict
          "grid": {"show": True, "size": K, "sub": True, "clip": "floor"},
          "style": {"hatch": "full", "wall": 1.5}, "scale": {"perCell": CELL, "unit": "ft"},
          "numbers": False, "scaleBar": True, "compass": False, "furniture": {"place": "outside"},
-         "rooms": rooms, "corridors": [{k: v for k, v in c.items() if k not in ("way", "flush")} for c in s.corridors],
+         "rooms": rooms, "corridors": [{k: copy.deepcopy(v) for k, v in c.items() if k not in ("way", "flush")} for c in s.corridors],
          "connections": [{"a": rid_of(a), "b": rid_of(b), "at": [round(mid[0], 2), round(mid[1], 2)],
                           "kind": d if d in DOORS and d != "none" else "open", "origin": "plan"} for a, b, d, mid in s.links],
          "overlay": {"labels": [], "symbols": []}, "bounds": bounds}
@@ -2465,7 +2473,7 @@ def report(s: Solver) -> list[str]:
     for x in s.notes:
         out.append(f"  note: {x}")
     if s.crossed:
-        out.append(f"  note: {s.crossed} square(s) where passages cross")
+        out.append(f"  note: {s.crossed} square(s) where passages cross or run together")
     return out
 
 
@@ -2768,9 +2776,9 @@ def climb(done: dict[str, Solver], picked: dict[int, tuple[str, str]]) -> None:
         b.stairs.append((y, "down" if up else "up", "n", x))
 
 
-def levels(done: list[Solver]) -> dict[float, dict]:
+def levels(done: list[Solver], look: bool = True) -> dict[float, dict]:
     """The blocks of each floor as one map, by its height: each block's rooms where the block stands, and each way
-    between two of them joined where it crosses their border."""
+    between two of them joined where it crosses their border. Its `corner` is the region's feet at its top left."""
     out, floors = {}, defaultdict(list)
     for s in done:
         floors[s.plan.xyz[2]].append(s)
@@ -2781,7 +2789,7 @@ def levels(done: list[Solver]) -> dict[float, dict]:
         west, north = min(corner(s)[0] for s in ss), max(corner(s)[1] for s in ss)
         whole, legs = None, {}
         for n, s in enumerate(ss):
-            m = dungeon_file(s)
+            m = dungeon_file(s, look=look)
             dx, dy = round((corner(s)[0] - west) / CELL, 2), round((north - corner(s)[1]) / CELL, 2)
             move = lambda v: [round(c + (dy if k % 2 else dx), 9) for k, c in enumerate(v)]
             for r in m["rooms"]:
@@ -2834,7 +2842,7 @@ def levels(done: list[Solver]) -> dict[float, dict]:
             if c["to"].get("corridor") in joined:
                 c["to"]["corridor"] = joined[c["to"]["corridor"]]
         whole.pop("bounds")
-        whole["id"] = f"{ss[0].plan.bid.split('.')[0]}-level"
+        whole["id"], whole["corner"] = f"{ss[0].plan.bid.split('.')[0]}-level", (west, north)
         out[z] = whole
     return out
 
@@ -3024,15 +3032,26 @@ def goals_missed(region, bid: str) -> list[str]:
 
 
 def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
-    """An approved plan's map: its solve, with each door the kind the tables' Connections give it, and each Rock."""
+    """The map of an approved plan, or of the plans of one floor (`maps.drawn_blocks`): its solve, with each door the
+    kind the tables' Connections give it, and each Rock."""
     import dungeon
     import space
     lines = with_brief(region.files.get("Design", []), region.code)
-    bid = str(block.args[0])
-    s, said = solved(lines, bid)
-    if s is None:
+    members = set(words(block.props.get("locations")))
+    bids = [b for b in planned(lines) if b == str(block.args[0])] or \
+        [str(n.args[0]) for n in lines if n.name == "Design" and members & set(words(n.props.get("locations")))]
+    got = [solved(lines, b) for b in bids]
+    said = [x for _, problems in got for x in problems]
+    solves = [s for s, _ in got]
+    if not solves or None in solves:
         return None, said
-    m = dungeon_file(s, look=False)
+    if len(solves) == 1:
+        m = dungeon_file(solves[0], look=False)
+        w, h, ox, oy = solves[0].sheet()
+        corner = (ox - w / 2 * SQ, oy + h / 2 * SQ)
+    else:
+        m = next(iter(levels(solves, look=False).values()))
+        corner = m.pop("corner")
     m["style"] = dungeon.looked({"hatch": "full", "wall": dungeon.ROUTED_WALL})
     ways, hung = {}, set()
     for n in region.files.get("Connections", []):
@@ -3064,14 +3083,15 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
         got = ways.get((code(x["a"]), code(x["b"]))) or ways.get((code(x["b"]), code(x["a"])))
         if (code(x["a"]), code(x["b"])) in ways or (code(x["b"]), code(x["a"])) in ways:
             x["kind"] = got or dungeon.GAP.get("Archway", "open")
-    w, h, ox, oy = s.sheet()
-    cell = lambda x, y: (round((w / 2 + (x - ox) / SQ + EDGE) * K, 2), round((h / 2 - (y - oy) / SQ + EDGE) * K, 2))
-    for r in dungeon.rocks_of(region, bid):              # feet round its xyz, from the block's centre
+    cell = lambda x, y: (round(((x - corner[0]) / SQ + EDGE) * K, 2), round(((corner[1] - y) / SQ + EDGE) * K, 2))
+    for s, r in ((s, r) for s in solves for r in dungeon.rocks_of(region, s.plan.bid)):   # feet round its xyz, from its block's centre
         xy = space.point_of(r.props.get("xyz")) or [0.0, 0.0]
+        if len(solves) > 1:
+            xy = [xy[0] + s.plan.xyz[0], xy[1] + s.plan.xyz[1]]
         if (shape := space.outline_value(r.props.get("outline"))) is not None:
             m.setdefault("areas", []).append({"points": [v for p in space.polygon(shape, xy[0], xy[1]) for v in cell(*p)],
                                               "kind": "rock", "label": str(r.props.get("what", "")), "origin": "tables"})
-    return m, said + s.failed
+    return m, said + [f for s in solves for f in s.failed]
 
 
 def apply(code: str) -> list[str]:
@@ -3336,6 +3356,7 @@ def main(argv=None) -> int:
             print(f"  the stair {' to '.join(ends)}: the two do not stand one over the other")
             bad += 1
     for z, m in levels(done).items():
+        m.pop("corner")
         f = out / f"level{z:+g}.json"
         f.write_text(json.dumps(m, indent=1))
         if not a.no_render:

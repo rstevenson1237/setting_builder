@@ -411,7 +411,9 @@ def check(world, brief) -> list[tuple[str, Path, str]]:
                 out += [("error" if approved else "warning", path, msg) for msg in stairs_meet(region, bid, g)]
             if approved and region.rating.upper() == "DANGEROUS" and bid in plan.plans_of(region):
                 out += [("warning", path, f"Design {bid}: {m}, the nearest a coherent layout allows - step 3e") for m in plan.goals_missed(region, bid)]
-                out += sized(region, brief, bid, g["design"])
+        for bid, node in maps.drawn_blocks(region).items() if danger else ():
+            if bid in maps.designed(region) or bid not in made:
+                out += sized(region, brief, bid, node)
     return out
 
 
@@ -445,7 +447,7 @@ def sized(region, brief, bid: str, node) -> list[tuple[str, Path, str]]:
     w, h = plan.span(m)
     if all(abs(got - asked) <= max(SIZE_SLACK[0], SIZE_SLACK[1] * asked) for got, asked in ((w, want[0]), (h, want[1]))):
         return []
-    return [("warning", region.dir / "Design.md", f"Design {bid} spans {w:g} by {h:g} feet, where BRIEF.md's footprint asks "
+    return [("warning", region.dir / "Design.md", f"{bid} spans {w:g} by {h:g} feet, where BRIEF.md's footprint asks "
              f"about {want[0]:g} by {want[1]:g}: shape the plan nearer it where the layout stays readable - step 3e")]
 
 

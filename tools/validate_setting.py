@@ -1105,8 +1105,8 @@ def check_blocks(diag: Diagnostics, setting):
                 elif c in owner:
                     diag.error(path, f"{c} is in blocks {owner[c]} and {bid}")
                 owner[c] = bid
-            _, problems = maps.block_file(region, block)
-            for p in problems:
+        for bid, block in maps.drawn_blocks(region).items():
+            for p in maps.block_file(region, block)[1]:
                 diag.error(path, f"{bid}: {p}")
         for n in region.files.get("Blocks", []):
             if n.name == "Rock" and n.args and str(n.args[0]) not in blocks:
@@ -1114,9 +1114,8 @@ def check_blocks(diag: Diagnostics, setting):
         dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
         if region.rating.upper() == "DANGEROUS":
             import dungeon
-            for bid, block in blocks.items():
-                for level, where, msg in dungeon.problems(region, block):
-                    (diag.error if level == "error" else diag.warn)(where, msg)
+            for level, where, msg in [x for block in blocks.values() for x in dungeon.problems(region, block)] + dungeon.map_problems(region):
+                (diag.error if level == "error" else diag.warn)(where, msg)
         for n in region.files.get("Connections", []):
             for k in ("width", "height"):
                 for end in (str(n.args[0]), str(n.props.get("to"))) if k in n.props else ():

@@ -9,5 +9,5 @@ Location E.5 name="The Patrol Camp" tags="fire-lit, trampled, watched" type="Lai
 Location E.6 name="The Bound Men's Hut" tags="low, shuttered, quiet" type="Lair" xyz="-13550,14050"
 Location E.7 name="The Python Temple" tags="domed, dark, hissing" type="Lair" xyz="10510,-9490"
 Location E.8 name="The Slow River" tags="brown, still, logged" type="Natural" xyz="-6940,-5210"
-Location E.9 name="The Pyramid's Foot" tags="vast, stepped, carved" type="Ruin" xyz="12730,3310"
+Location E.9 name="The Pyramid's Foot" tags="vast, stepped, carved" type="Ruin" xyz="12735,3190"
 ```

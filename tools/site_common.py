@@ -675,7 +675,8 @@ def index(setting: "Setting") -> list[tuple[str, list[tuple[str, dict[str, list[
         rows = []
         for e in sorted(t.entries, key=lambda e: strip_article(e.title).lower()):
             at: dict[str, list[str]] = {}
-            for code, node in sorted(named.get((t.name, e.title), []), key=lambda h: where(h[0])):
+            here = [h for h in named.get((t.name, e.title), []) if h[0].partition(".")[2].isdigit() or "." not in h[0]]   # a block is no place a reader opens
+            for code, node in sorted(here, key=lambda h: where(h[0])):
                 if node not in at.setdefault(code, []):
                     at[code].append(node)
             if at:

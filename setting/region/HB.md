@@ -14,13 +14,13 @@ Places:
 - HB.2 - Four bound men unhook captives from the rope and signal the winch above.
 - HB.3 - A lamp-lit guard room; a bell rope rings through the halls, and the Scale Seal hangs on a hook.
 - HB.4 - A vaulted hall with carved serpents on its roof; a python coils above it.
-- HB.6 - A bare cell with a drain, a hook-ring and stains.
+- HB.6 - A bare cell with a drain, a hook-ring worn bright and stains running under a wall.
 - HB.7 - Six bound men and two snake men sleep in bunks.
 - HB.10 - A cold cellar hung with sides of meat, some of it human.
-- HB.11 - A priest in a green sash reads at a lectern and sells venom (Named Creature: Thazsheek).
+- HB.11 - A priest in a green sash reads at a lectern and sells venom (Named Creature: Thazsheek); an arc is scraped in the floor behind the carved chair.
 - HB.12 - Racks of bronze blades; a chain behind the racks works a hammer.
 - HB.13 - A steep stair mouth under a brazier; two snake men watch it.
-- HB.14 - A dark cistern; the halls' water is drawn here.
+- HB.14 - A cave with a dark pool, between the barracks and the stair head.
 
 Tables:
 d6 Danger
