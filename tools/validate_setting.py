@@ -150,6 +150,14 @@ def check_plan_examples(diag: Diagnostics):
                 diag.error(f, f"{bid}: {m}")
 
 
+def check_complex_example(diag: Diagnostics):
+    """The megadungeon-design skill's example: each draft reads as a complex, and nothing it names is missing."""
+    import complex as cx
+    for start, lines in cx.drafts_of(cx.EXAMPLE):
+        for m in cx.Complex(lines).problems:
+            diag.error(cx.EXAMPLE, f"the draft at line {start}: {m}")
+
+
 def check_read_set(diag: Diagnostics, schema):
     if not STEPS_MD.exists():
         return
@@ -1765,6 +1773,7 @@ def main() -> int:
     check_blocks(diag, setting)
     check_designs(diag, setting, brief)
     check_plan_examples(diag)
+    check_complex_example(diag)
     check_hazards(diag, setting, brief)
     check_room_places(diag, setting)
     check_listed_prices(diag, setting)
