@@ -353,9 +353,10 @@ def agree(region, bid: str, g: dict) -> list[tuple[str, str]]:
         if str(n.props.get("kind")) == "door" and a in mine and b in mine and not touching(mine[a], mine[b]):
             out.append(("error", f"the design joins {a} and {b} by a door, and they share no wall - owed to step 3e"))
     stated = {(str(n.args[0]), str(n.props["to"])) for n in ways if str(n.args[0]) in members and str(n.props["to"]) in members}
+    said = {(str(n.args[0]), str(n.props["to"])) for n in ways}      # a way to another block of the region included
     for k, (a, b, _) in wanted.items():
         for x, y in ((a, b), (b, a)):
-            if (x, y) not in stated:
+            if (x, y) not in said:
                 unwritten = not any(c in q for q in stated for c in (x, y))     # neither end has a way yet: owed, not wrong
                 out.append(("warning" if unwritten else "error",
                             f"the design joins {a} and {b}, and Connections.md lacks {x} to {y} - owed to step 3f"))

@@ -1,6 +1,6 @@
 ---
 name: block-plan
-description: Write a DANGEROUS block's design as a plan - the block's ground, its layouts, its rooms and the routes between them, stated in KDL and laid out by tools/plan.py. Use at step 3e for every DANGEROUS level (a hub with spokes, an axis of halls, wings joined by long passages, levels joined by stairs), when a plan leaves a way unrouted or misses a goal, or when changing an approved plan.
+description: Write a DANGEROUS block's design as a plan - the block's ground, its layouts, its rooms and the routes between them, stated in KDL and laid out by tools/plan.py. Use at step 3e for every DANGEROUS level (ready patterns joined block to block, a hub with spokes, an axis of halls, levels joined by stairs), when a plan leaves a way unrouted or misses a goal, or when changing an approved plan.
 ---
 
 # Block plans
@@ -9,6 +9,49 @@ A plan is a DANGEROUS block's design at step 3e (`patterns/Region_Schema.md`). I
 `setting/region/[Code]/Design.md`: the block's `Design` line, then `Layout`, `Room` and `Route` lines, and a `Void`
 for ground no room or passage takes. `tools/design.py solve` and `accept` hand the block to `tools/plan.py`; the
 `block-design` skill says how a design is approved, applied and changed.
+
+## A level of blocks
+
+A block holds one interesting design of 7 to 17 rooms, and a level or a complex is blocks joined to one another. The
+choice at each block is which pattern suits it; the routing is between blocks, and is read off their diagram.
+
+```kdl
+Design X.a pattern=gate locations="X.1, X.2, X.3, X.4, X.5, X.6, X.7" xyz="-90,-195,0"
+Design X.b pattern=quarters turn=90 locations="X.8, X.9, …" xyz="0,0,0"
+Route X.a ends="X.a, X.b"
+```
+
+1. Pick each block's pattern below by how it plays, turned if that suits. The block's locations take the pattern's rooms
+   in the order its file lists them; with fewer locations its last rooms are left out. A `Room` line for one of its
+   codes changes that room's shape or size, and any other `Route` adds a way.
+2. Stand the blocks so those to be joined share a border: `xyz` is a block's centre, z its floor, and a pattern's
+   `outline` its size.
+3. Join them, one `Route` a way. A block as an end takes whichever of its pattern's ways out faces the other block, or
+   for a block above or below, its stair; name the room where another suits, first where the way should cross the border
+   level with it. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
+4. `python3 tools/diagram.py [Code …]` draws and counts the blocks before anything is solved. Every block wants two ways
+   out, every level two ways to others, and the whole a loop that climbs one stair and comes down by another. Mark a way
+   `locked` or `secret` and see what still goes round it. Mend the diagram, then solve: the maps draw these same lines.
+
+| Pattern | Rooms | What it gives |
+|---|---|---|
+| `gate` | 7 | a guarded way in, and the guards' own way round it |
+| `nave` | 15 | a great hall in plain view, an aisle down each side, a back door to the sanctum |
+| `rings` | 17 | bands of rooms round a sealed heart, no door facing the next |
+| `quarters` | 17 | four knots of rooms round a crossing, each a way past the middle |
+| `chapels` | 9 | a hub with four ways, and a ring of small rooms round it |
+| `cloister` | 9 | a ring of rooms round an open court that shows whoever crosses it |
+| `streets` | 13 | two streets, three cross streets, islands of rooms between |
+| `back-way` | 12 | a hall of rooms with a service way behind one side |
+| `suites` | 10 | two chains of rooms, deeper and deeper, joined by a hidden door |
+| `caves` | 7 | a great cave ringed by lesser ones, with crawls from each to the next |
+| `cleft` | 8 | a chasm with rooms on both sides and two crossings |
+
+Where none fits, write the block's own lines, below. A new pattern is a file in `patterns/` written the same way: rooms
+`P.1` on, the ones other rooms depend on first, a `Route` to `P.a:[side]` for each way out, and one to `P.b` with
+`stair=down` and `P.c` with `stair=up` for its stairs.
+
+## Solving
 
 Every place, facing, side and length is a goal. The solver keeps a plan that routes every way over one that meets
 a goal, and says each goal it missed: read the report before showing the map. A way that finds no path first gives up
@@ -56,7 +99,7 @@ All sizes and places are feet; x east, y north of the parent's centre. Rooms sta
 Passages run on the 10 ft squares, straight or on the diagonal where that is shorter, never cutting a room's
 corner; `diagonals=no` on the Design, or `diagonal=no` on a Route, keeps them to straight runs.
 
-The examples in `examples/` are each solved by the validator: start from the one closest to the level.
+The examples in `examples/` and the patterns in `patterns/` are each solved by the validator: start from the one closest to the level.
 
 ## Order
 

@@ -140,22 +140,14 @@ def check_designs(diag: Diagnostics, setting, brief):
 
 
 def check_plan_examples(diag: Diagnostics):
-    """Every example plan of the block-plan skill solves with every way routed: what the skill shows, the solver does."""
+    """Every example plan and pattern of the block-plan skill solves with every way routed: what the skill shows, the solver does."""
     import plan
-    for f in sorted(plan.EXAMPLES.glob("*.md")):
+    for f in sorted(plan.EXAMPLES.glob("*.md")) + sorted(plan.PATTERNS.glob("*.md")):
         lines = plan.lines_of(f)
         for bid in plan.planned(lines):
             s, said = plan.solve(lines, bid, seeds=3, others=plan.others_of(lines))   # that it routes, not its best seed
             for m in said + (s.failed if s else ["no solve"]):
                 diag.error(f, f"{bid}: {m}")
-
-
-def check_complex_example(diag: Diagnostics):
-    """The megadungeon-design skill's example: each draft reads as a complex, and nothing it names is missing."""
-    import complex as cx
-    for start, lines in cx.drafts_of(cx.EXAMPLE):
-        for m in cx.Complex(lines).problems:
-            diag.error(cx.EXAMPLE, f"the draft at line {start}: {m}")
 
 
 def check_read_set(diag: Diagnostics, schema):
@@ -1773,7 +1765,6 @@ def main() -> int:
     check_blocks(diag, setting)
     check_designs(diag, setting, brief)
     check_plan_examples(diag)
-    check_complex_example(diag)
     check_hazards(diag, setting, brief)
     check_room_places(diag, setting)
     check_listed_prices(diag, setting)

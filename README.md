@@ -64,7 +64,7 @@ Read these rather than a description of them.
   setting for a new build takes its judgement checks with it, rather than leaving them
   behind to bias the next one.
 - `.claude/` - Claude Code settings, skills and commands: this repo's `setting-maps`,
-  `block-design`, `block-plan` and `megadungeon-design`, and artgen's map skills and `/artgen-*` commands, installed with `tools/artgen/`.
+  `block-design` and `block-plan`, and artgen's map skills and `/artgen-*` commands, installed with `tools/artgen/`.
 - `archive/` - the previous location-level patterns, templates and tools, the `layouts/` drawn for the
   retired layout engine, and closed `plans/`, held for review against this build. Read by no step.
 - `plans/` - proposals for framework changes not yet made: one folder per change, holding
@@ -92,7 +92,7 @@ Read these rather than a description of them.
     writes into each file and why, and how to upgrade it: the `setting-maps` skill.
   - `design.py` - step 3e: a block's `Design` solved and drawn, one solve accepted into `Design.md`, an approved design's places applied to the tables, and the design held to them. A DANGEROUS block is handed to `plan.py`; a SAFE or WILD block is laid out as a settlement by artgen over several seeds, each scored.
   - `plan.py` - a DANGEROUS block's plan: its layouts, rooms and routes placed on 10 ft squares and every route run between them, each place, facing, side and length a goal given up, and reported, before a way is left unrouted; the solve's map, and the places and ways `accept` writes.
-  - `complex.py` - several DANGEROUS levels measured as one place, from the `megadungeon-design` skill's sketch or their `Design.md` files: loops, dead ends, entrances, ways between levels, routes to each goal and how far each effect reaches.
+  - `diagram.py` - the blocks of one or more DANGEROUS regions as a diagram, read from their `Design.md` before it is solved: which joins which on a level and between levels, the loops they make, and any block with one way in.
   - `dungeon.py` - what the validator reports of a DANGEROUS block: its map read back through `dungeon check` and `dungeon facts`, held to the tables' ways.
   - `space.py` - the dry fire: every region, block and location at a point in one space from the master map's centre at the sea, x east, y north, z up, in feet, and what does not fit - unplaced things, overlaps, things outside their parent's outline, and ways whose climb, bearing or distance disagree with where their ends lie. `from` states one place from another; `section` draws the whole from the side, which the site's home page and the PDF embed.
   - `maps.py` - draws maps from the setting through artgen. `place` puts each region on its sheets
@@ -119,7 +119,7 @@ python3 tools/space.py from CODE to CODE     # how far, which way and how far up
 python3 tools/space.py section --out F.svg  # the setting from the side: every block floor to roof, every way between two
 python3 tools/design.py solve|accept|apply|check CODE   # step 3e: a block's design solved, accepted, applied to the tables, held to them
 python3 tools/plan.py solve --file F.md [BLOCK]   # a plan tried outside the setting
-python3 tools/complex.py F.md [F.md ...]     # how the levels of a complex join, counted from its text
+python3 tools/diagram.py CODE [CODE ...] [--out F.svg]   # how a place's blocks join, on a level and between levels
 python3 tools/metrics.py                    # corpus, tells, budget and read-set report
 python3 tools/metrics.py --tells [PATH]     # every tell hit, listed, over any markdown
 python3 tools/metrics.py --carry [CODE]     # the table words each write-up carries and drops

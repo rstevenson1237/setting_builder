@@ -79,6 +79,8 @@ node Design {               // a block's design, opening with its id
   facing Facing opt         // a plan: the side of the region it keeps to, where it states no xyz
   side Side opt
   width feet opt            // a plan: its passages' width, 5 or 10; 10 where unset
+  pattern tag opt           // a plan: a ready block of the block-plan skill's patterns/, its rooms taken in order by the block's locations
+  turn number opt           // 90, 180 or 270: the pattern turned that far clockwise
   diagonals Yes_No opt      // a plan: no, and no passage runs on the diagonal; yes where unset
 }
 node Layout {               // a plan: a group of rooms set against one another, placed in the block as one, opening with the block's id
@@ -112,7 +114,8 @@ node Room {                 // a plan: one location, opening with its code, or r
   label string opt          // a name for a room no location holds
 }
 node Route {                // a plan: a way between two or more ends, opening with the block's id; every goal it states gives way to a route that works
-  ends text                 // "end, end, ...": each a location, a layout, this block (its edge) or a location of another block, then
+  ends text                 // "end, end, ...": each a location, a layout, this block (its edge), a location of another block, or - between two
+                            // blocks - a block, for whichever of its pattern's ways out faces the other; then
                             // ":facing" - the wall it leaves by, a layout's or block's outermost on that side - then ":side", its half
   length run opt            // short where unset; long, as long as fits; of its first two ends
   kind Link_Kind opt        // door: through a wall the first two ends share, set against one another; passage where unset
@@ -162,7 +165,7 @@ node Part {                 // opening with a location code: one of its rooms no
   opens string drawn        // the room it opens off: its location, or another of its parts by label
   kind Link_Kind drawn
 }
-node Link {                 // opening with a location code: a way to another location of the block; written by `accept`
+node Link {                 // opening with a location code: a way to another location of the block, or of another block of the region; written by `accept`
   to location drawn
   kind Link_Kind drawn
 }
