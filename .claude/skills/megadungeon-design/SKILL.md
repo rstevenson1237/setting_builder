@@ -34,7 +34,8 @@ A good complex is one place with many ways through it. This skill decides those 
 
 One markdown file outside `setting/`, one KDL fence. A level is a `Design` (its `locations` and `xyz`, z its floor);
 its `Layout`, `Room` and `Route` lines are the `block-plan` skill's. A `Route` whose ends lie on two levels is a way
-between them, a stair up or down by their z, stated once and without `stair`; one that ends on its own block's id opens outside. Three or more ends meet in one passage.
+between them, a stair up or down by their z, stated once and without `stair`; one that ends on its own block's id
+opens outside. Three or more ends meet in one passage.
 Four more lines are the sketch's own:
 
 ```kdl
@@ -69,10 +70,16 @@ noting at each room what a party knows, the ways it can see, and why it would pi
   them apart.
 - **Does it turn back on itself?** Somewhere a party meets a place it has seen from the other side, or opens a
   shortcut home.
-- **Can the point be missed?** Follow every route to each goal: each may cost something different, and none may slip
-  past what the goal is about.
+- **Can the point be missed?** Follow every route to each goal, the shortest first: each may cost something different,
+  and none may slip past what the goal is about.
+- **Does each lock hold?** For every locked, barred or watched way, take the way round that `complex.py` lists. The
+  key, the guard and whatever waits behind it must still make sense to somebody who came by that way.
+- **Is the key outside its own lock?** So must be the proof, the name and the clue that open a person or a place.
+- **Does each thing happen when a party can be there?** Hold every creature, clue and way to the hours it keeps.
+- **What if they do the plain thing** - walk out with the prize, kill the leader, never come back? Answer that before
+  the clever endings.
 - **What does each holder do when a border breaks?** A border nobody watches is only a door.
-- **What is different on the second visit?**
+- **What is different on the second visit?** At least one holder has a plan that ripens on a day, with what stops it.
 - **Where is it dull?** Name the three weakest rooms and mend or cut them.
 - **Could any level be lifted out unnoticed?** Then nothing ties it to the rest.
 
@@ -86,6 +93,7 @@ complex is nearly always a tree.
 - A level's lines go to its `Design.md` at 3e, without the four sketch lines, and gain their sizes there.
 - A `Holder` goes to the `Seed.md` of each level it stands on and to `setting/Factions.md`; what it does when a
   border breaks is a `Rung`.
-- An `Effect` is written at both its ends at 4a, so a referee at either room learns of the other: a barred way as a
+- An `Effect` is written at both its ends at 4a, so a referee at either room learns of the other - go down the
+  `Effect` lines and find each in both write-ups: a barred way as a
   `Lock` and its `Keys.md` entry, a clue as `Lore.md`'s, the rest as a Feature in each room.
 - A `Budget`'s pieces are placed as Rewards at 4a, and each use is a Feature that says what it costs.

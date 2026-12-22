@@ -39,7 +39,8 @@ corridors and worse to be caught on. *(2, 5)*
 `Route A.a ends="A.1, A.8, A.12, A.20" style=natural`
 
 **Seen before reached.** A balcony, a chasm, a grating: a party sees the prize, or the thing that keeps it, several
-rooms before it can get there. *(4, 5)* State it as an `Effect`: `does="A.3's balcony looks down on A.15's altar"`.
+rooms before it can get there. *(4, 5)* State it as an `Effect`, never a `Route`, which is drawn as a way to walk:
+`does="A.3's balcony looks down on A.15's altar"`.
 
 ## Who holds it
 

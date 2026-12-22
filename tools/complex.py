@@ -31,8 +31,8 @@ EXTRA = {"Holder": ("name", "layouts", "wants"), "Goal": ("what",), "Effect": ("
 
 
 class Way:
-    def __init__(self, ends: list[str], secret: bool):
-        self.ends, self.secret = ends, secret
+    def __init__(self, ends: list[str], doors: list):
+        self.ends, self.secret, self.shut = ends, "secret" in doors, bool({"locked", "portcullis"} & set(doors))
 
     def __str__(self):
         return " - ".join(self.ends) + (" (secret)" if self.secret else "")
@@ -56,7 +56,7 @@ class Complex:
                     self.layout_of[r.key] = f"{bid}.{lay.id}"
                 if lay.links != "none":
                     _, links, _ = plan.arrange(lay, random.Random(1))
-                    self.ways += [Way([a, b], lay.door == "secret") for a, b in links]
+                    self.ways += [Way([a, b], [lay.door]) for a, b in links]
         seen = set()
         for bid, p in plans.items():
             for r in p.routes:
@@ -72,7 +72,7 @@ class Complex:
                 if key in seen:                         # a stair both its levels state
                     continue
                 seen.add(key)
-                self.ways.append(Way(ends, "secret" in r.doors))
+                self.ways.append(Way(ends, r.doors))
         for n in lines:
             if n.name in EXTRA:
                 self.extra[n.name].append(n)
@@ -127,6 +127,17 @@ class Complex:
             now, d = nxt, d + 1
         return far
 
+    def shortest(self, g: dict, start, end) -> list[str]:
+        """The rooms on one shortest way from a node to another, both included; empty where none joins them."""
+        far = self.walk(g, end)
+        if start not in far:
+            return []
+        out = [start]
+        while out[-1] != end:
+            near = [c for b in g[out[-1]] for c in (g[b] if isinstance(b, tuple) else (b,))]
+            out.append(min((c for c in near if c in far), key=lambda c: (far[c], str(c))))
+        return out
+
     def parts(self, g: dict) -> list[set]:
         left, out = {k for k in g if not isinstance(k, tuple) and k != OUT}, []
         while left:
@@ -169,9 +180,9 @@ def report(c: Complex) -> list[str]:
     if c.beyond:
         out.append(f"Leads on to rooms not read here: {', '.join(dict.fromkeys(c.beyond))}")
     far = c.walk(g, OUT)
-    shut = sorted(set(c.level) - set(far))
-    if shut:
-        out.append(f"Reached by no way from outside: {', '.join(shut)}{mark(False)}")
+    cut_off = sorted(set(c.level) - set(far))
+    if cut_off:
+        out.append(f"Reached by no way from outside: {', '.join(cut_off)}{mark(False)}")
     open_ = c.walk(c.graph(secret=False), OUT)
     out.append("Reached only by a secret way: " + (", ".join(sorted(set(far) - set(open_) - {OUT})) or "nothing"))
 
@@ -193,6 +204,13 @@ def report(c: Complex) -> list[str]:
     out.append(f"Ways whose loss closes more than {CUT:.0%} of the complex: {len(cuts) or 'none'}{mark(not cuts)}")
     out += cuts
 
+    shut = [w for w in c.ways if w.shut and len(w.ends) == 2]
+    if shut:
+        out.append("Locked ways, and the shortest way round each:")
+        for w in shut:
+            round_ = c.shortest(c.graph(without=w), *w.ends)
+            out.append(f"  {w}: {' > '.join(round_) if round_ else 'none'}")
+
     if c.held:
         sides = [(w, dict.fromkeys(c.held.get(e) for e in w.ends if e != OUT)) for w in c.ways]
         met = [(w, [h for h in hs if h]) for w, hs in sides if sum(h is not None for h in hs) > 1]
@@ -210,6 +228,8 @@ def report(c: Complex) -> list[str]:
                        + (f"; every route takes {'; '.join(map(str, forced))}" if forced else "; more than one route")
                        + (", then its one way in" if len(g[k]) == 1 else "")
                        + mark(not forced))
+            if k in far:
+                out.append(f"    shortest: {' > '.join(c.shortest(g, OUT, k))}")
     if c.extra["Effect"]:
         reach = []
         for n in c.extra["Effect"]:
