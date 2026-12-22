@@ -530,7 +530,7 @@
       h("div", { class: "ref-sheet-head" },
         h("div", {}, h("strong", {}, k.title), k.page ? [" · ", h("a", { href: ROOT + k.page }, "Playbook")] : null),
         h("div", { class: "ref-row" },
-          k.pdf ? h("a", { class: "ref-btn", href: ROOT + k.pdf, download: true }, "⬇ Blank sheet (PDF)") : null,
+          k.pdf ? h("a", { class: "ref-btn", href: ROOT + k.pdf, download: true }, "⬇ Playbook (PDF)") : null,
           button("Export character", function () {
             download((c.name || c.class).replace(/[^\w-]+/g, "-") + ".json", { kind: "character", character: c });
           }),

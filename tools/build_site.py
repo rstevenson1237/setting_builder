@@ -54,9 +54,9 @@ def playbook_pages() -> list[tuple[str, str, Path]]:
     return [(f"class/{sc.slugify(path.stem)}.html", name, path) for path, name in playbooks.playbooks()]
 
 
-def sheet_pdf(page: str) -> str:
-    """Where build_pdf.py writes a class's character sheet, beside its playbook page."""
-    return page.replace(".html", "-sheet.pdf")
+def playbook_pdf(page: str) -> str:
+    """Where build_pdf.py prints a class's playbook, beside its page."""
+    return page.replace(".html", ".pdf")
 
 
 # The referee's pages: kept in the browser that opens them (assets/referee.js), never in setting/.
@@ -365,7 +365,7 @@ def build_campaign(setting: sc.Setting, out: Path) -> None:
 def build_playbooks(setting: sc.Setting, out: Path) -> None:
     """class/: each class playbook as its printed sheets."""
     for page, name, path in playbook_pages():
-        links = (f'<p class="playbook-links"><a href="{rel_asset(page, sheet_pdf(page))}" download>⬇ Character sheet (PDF)</a>'
+        links = (f'<p class="playbook-links"><a href="{rel_asset(page, playbook_pdf(page))}" download>⬇ Playbook (PDF)</a>'
                  f' · <a href="{rel_asset(page, "party.html")}#new={path.stem}">Make a {html.escape(path.stem)} on the Party page</a></p>')
         body = f'{links}<div class="playbook">{playbooks.render(path)}</div>'
         write_page(out, page, page_shell(setting, page, name, body, extra_styles=["assets/playbook.css"],
@@ -380,7 +380,7 @@ def build_referee(setting: sc.Setting, out: Path) -> None:
     for page, name in REFEREE_PAGES:
         data = ""
         if page == "party.html":
-            classes = [playbooks.sheet_data(path) | {"page": href, "pdf": sheet_pdf(href)}
+            classes = [playbooks.sheet_data(path) | {"page": href, "pdf": playbook_pdf(href)}
                        for href, _, path in playbook_pages()]
             data = json.dumps(classes).replace("</", "<\\/")
             data = f'<script type="application/json" id="class-data">{data}</script>'
