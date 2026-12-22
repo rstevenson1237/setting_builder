@@ -490,14 +490,14 @@ def main() -> int:
         return 0
     blocks = [str(n.args[0]) for n in region.files.get("Design", []) if n.name == "Design" and n.args]
     bid = args.block or (blocks[0] if len(blocks) == 1 else None)
-    if bid is None:
+    if bid is None and not (danger and blocks):          # a DANGEROUS region's plans are laid out together
         print(f"ERROR: {args.code} holds {'no design' if not blocks else 'designs for ' + ', '.join(blocks) + ': name one'}", file=sys.stderr)
         return 1
     if danger:                                           # a plan is solved by tools/plan.py
-        if bid not in plan.plans_of(region):
-            print(f"ERROR: Design {bid} holds no Room: a DANGEROUS block is designed as a plan (the block-plan skill)", file=sys.stderr)
+        if (bid not in plan.plans_of(region)) if bid else (not plan.plans_of(region)):
+            print(f"ERROR: Design {bid or args.code} holds no Room: a DANGEROUS block is designed as a plan (the block-plan skill)", file=sys.stderr)
             return 1
-        return plan.main([args.command, args.code, bid] + (["--out", str(args.out)] if getattr(args, "out", None) else [])
+        return plan.main([args.command, args.code] + ([bid] if bid else []) + (["--out", str(args.out)] if getattr(args, "out", None) else [])
                          + (["--free"] if args.free else []))
     if args.command == "solve":
         return settle_solve(region, bid, args.seeds, args.keep, args.out)

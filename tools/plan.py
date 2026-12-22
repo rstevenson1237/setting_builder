@@ -144,6 +144,7 @@ class End:
     facing: str | None = None
     side: str | None = None
     seam: tuple | None = None   # a way to a block beside this one: where it crosses their border, feet from the region's origin
+    span: tuple = ()            # and every place it may, where the plan leaves that to the first of the two solved
 
 
 @dataclass
@@ -211,6 +212,8 @@ class Plan:
         if odd := [k for k in first if k not in KEEP]:
             self.say(head, f"keep {', '.join(odd)} is not of {', '.join(KEEP)}", typed=True)
         self.keep = [k for k in dict.fromkeys(first) if k in KEEP] + [k for k in KEEP if k not in first]
+        self.under: set[str] = set()                    # those of them whose stair meets a room already laid out: placed first
+        self.over: dict[str, tuple] = {}                # a room with a stair: the ground of the room it meets, or of that one's block while it is not laid out
         self.given = frozenset(given)                   # the levers let go
         self.pad = int(feet(p.get("pad"), 0) // SQ) if p.get("pad") is not None else (1 if self.fill[1] >= .4 else 2)
         self.height = feet(p.get("height"), SQ)         # floor to roof
@@ -485,7 +488,7 @@ class Plan:
             self.say(n, "kind is passage or door", typed=True)
             kind = "passage"
         for e in ends:
-            e.seam = q.get("seam")
+            e.seam, e.span = q.get("seam"), tuple(q.get("span", ()))
         course = q.get("course")
         if course not in (None, *COURSE):
             self.say(n, f"course {course} is not one of {', '.join(COURSE)}", typed=True)
@@ -887,6 +890,17 @@ def inside(poly, x, y) -> bool:
     return hit
 
 
+def crosses(a: tuple, b: tuple) -> bool:
+    """Two straight lines, each its two ends first, cross."""
+    turn = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return turn(a[0], a[1], b[0]) * turn(a[0], a[1], b[1]) < 0 and turn(b[0], b[1], a[0]) * turn(b[0], b[1], a[1]) < 0
+
+
+def through(a: tuple, x, y, w, h) -> bool:
+    """A straight line runs through a box."""
+    return crosses(a, ((x, y), (x + w, y + h))) or crosses(a, ((x + w, y), (x, y + h)))
+
+
 @dataclass
 class Item:
     key: str
@@ -919,7 +933,7 @@ class Solver:
         self.poly = [(x * grow, y * grow) for x, y in plan.outline]
         self.close = plan.runs in ("none", "mixed") and "length" not in relax   # its layouts may stand wall to wall
         self.pad = 0 if self.close else plan.pad
-        self.course, self.rough = None, {}
+        self.course, self.rough, self.wild = None, {}, False
         near = .499 if plan.shaped else 0               # wholly inside its shape, whatever the slant of an edge
         self.cell_in = [[all(inside(self.poly, (i + .5 + a - cx) * SQ + self.ox, (cy - j - .5 - b) * SQ + self.oy)
                              for a in {near, -near} for b in {near, -near})
@@ -952,6 +966,9 @@ class Solver:
         self.failed: list[str] = []
         self.length_error = 0
         self.crossed = 0
+        self.over = {k: {(math.floor(self.gw / 2 + (x - self.ox) / SQ), math.floor(self.gh / 2 - (y - self.oy) / SQ)) for x, y in spots}
+                     for k, spots in plan.over.items() if k in plan.rooms}   # the squares under or over what a room's stair meets
+        self.crossings, self.spots, self.crosses = {}, {}, {}   # each border end's squares, the place in the region each stands for, and the one taken, by line
         self.went: dict[int, str] = {}                   # a way to another block, by its line: the room and wall it leaves by
         self.crossable: set[str] = set()                 # clefts: passages cross them
         self.cleft: set[tuple[int, int]] = set()
@@ -1030,6 +1047,19 @@ class Solver:
         self.door_pairs = {frozenset(e.target for e in r.ends[:2]) for r in p.routes + self.inner
                            if r.kind == "door" and all(e.target in p.rooms for e in r.ends[:2])}
         ties: dict[str, list[tuple[str, Route]]] = {it.key: [] for it in items}
+        self.gates: dict[tuple[int, int], set] = {}      # the square inside each crossing to another block, and the rooms that may stand on it
+        self.pulls: dict[str, list] = {it.key: [] for it in items}   # the crossings each item has a way to, and the room it leaves by
+        for r in p.routes:
+            for e in r.ends:
+                if e.seam and not (e.target in p.rooms or e.target in p.layouts or e.target == ANY):
+                    sqs = [w[0] for w in self.resolve(e, None)[1]]
+                    for o in r.ends:
+                        if o is not e:
+                            mine = {o.target} if o.target in p.rooms else {q.key for q in p.layouts[o.target].rooms} if o.target in p.layouts else set()
+                            if len(sqs) == 1:
+                                self.gates.setdefault(sqs[0], set()).update(k for k in mine if p.rooms[k].shape not in CURVED)
+                            if mine:
+                                self.pulls[owner_of[o.target]].append((o.target if o.target in p.rooms else None, sqs, r))
         for r in p.routes + self.inner:
             keys = [owner_of.get(e.target) for e in r.ends]
             for a in keys:
@@ -1039,10 +1069,11 @@ class Solver:
         fixed = [it for it in items if it.origin is not None]
         rest = [it for it in items if it.origin is None]
         self.rng.shuffle(rest)
-        rest.sort(key=lambda it: (it.key not in first, it.facing is None and "facing" not in self.relax,
+        rest.sort(key=lambda it: (it.key not in first, not set(it.rooms) & self.plan.under, it.facing is None and "facing" not in self.relax,
                                   -len(ties[it.key]) - it.w * it.h / 50))
-        anchors = fixed + [x for x in rest if x.key in first] + \
-            [x for x in rest if x.key not in first and x.facing and "facing" not in self.relax]
+        lead = lambda x: x.key in first or bool(set(x.rooms) & self.plan.under)
+        anchors = fixed + [x for x in rest if lead(x)] + \
+            [x for x in rest if not lead(x) and x.facing and "facing" not in self.relax]
         order, seen = [], set()
         for it in anchors + rest:                       # anchors first, then outward along the ways from them
             if it.key in seen:
@@ -1055,7 +1086,9 @@ class Solver:
                 seen.add(x.key)
                 order.append(x)
                 queue += [y for y in rest if y.key not in seen and any(b == y.key for b, _ in ties[x.key])]
+        self.wants = {k: sum(r.kind != "door" for _, r in v) + len(self.pulls[k]) for k, v in ties.items()}
         placed: list[Item] = []
+        self.strung: list[tuple] = []                    # each way between two items placed, as a straight line, and what it joins
         cx, cy = self.gw / 2, self.gh / 2
         f = sum(p.fill) / 2
         spare = sum(map(sum, self.cell_in)) - sum(it.w * it.h for it in items)
@@ -1085,6 +1118,9 @@ class Solver:
             it.at = (best[1], best[2])
             if it.origin is not None and it.at != cands[0]:
                 self.missed.append(f"{it.key} moved {SQ * (abs(it.at[0] - cands[0][0]) + abs(it.at[1] - cands[0][1]))} ft from its xyz")
+            mid, spots = (it.at[0] + it.w / 2, it.at[1] + it.h / 2), {o.key: (o.at[0] + o.w / 2, o.at[1] + o.h / 2) for o in placed}
+            self.strung += [(mid, spots[b], {it.key, b}) for b, _ in ties[it.key] if b in spots] + \
+                [(mid, min(((x + .5, y + .5) for x, y in sqs), key=lambda q: math.dist(q, mid)), {it.key}) for _, sqs, _ in self.pulls[it.key]]
             placed.append(it)
             for k, (dx, dy) in it.rooms.items():
                 r = p.rooms[k]
@@ -1099,13 +1135,16 @@ class Solver:
             r = self.plan.rooms[k]
             for a in range(r.w):
                 for b in range(r.h):
-                    if not self.ok(i + dx + a, j + dy + b) or (i + dx + a, j + dy + b) in self.cleft:
+                    sq = (i + dx + a, j + dy + b)
+                    if not self.ok(*sq) or sq in self.cleft or k not in self.gates.get(sq, (k,)):
                         return False
         for o in placed:
             joined = any(b == o.key and r.kind == "door" for b, r in ties[it.key])
-            pad = 0 if joined else self.pad
+            bare = self.close and not joined and (not self.plan.corridors and not any(b == o.key for b, _ in ties[it.key]) or any(
+                len(x.rooms) == 1 and self.plan.rooms[k].shape in CURVED for x in (it, o) for k in x.rooms))   # wall to wall where no door will be: a passage's room instead
+            pad = 0 if joined else max(1, self.plan.pad) if bare else self.pad
             if i < o.at[0] + o.w + pad and o.at[0] < i + it.w + pad and j < o.at[1] + o.h + pad and o.at[1] < j + it.h + pad:
-                if not (joined or it.origin is not None and o.origin is not None) or self.overlaps(it, i, j, o, self.pad):   # two given places may lie in one another's hollows
+                if not (joined or it.origin is not None and o.origin is not None) or self.overlaps(it, i, j, o, max(1, self.plan.pad) if bare else self.pad):   # two given places may lie in one another's hollows
                     return False
         return True
 
@@ -1123,6 +1162,25 @@ class Solver:
                         return True
         return False
 
+    def clear(self, r: Room, i, j, boxes) -> int:
+        """How many passages could leave a room, were its box to stand at (i, j) and these boxes stand too: two side by side need
+        a square between."""
+        free = {q for q in self.sides(r, i, j) if self.ok(*q) and self.owner.get(q, ("",))[0] != "room" and not any(
+            x <= q[0] < x + w and y <= q[1] < y + h for x, y, w, h in boxes)}
+        out = 0
+        for a, b in sorted(free):
+            if (a - 1, b) not in free and (a, b - 1) not in free:
+                n = 1
+                while (a + n, b) in free or (a, b + n) in free:
+                    n += 1
+                out += (n + 1) // 2
+        return out
+
+    def sides(self, r: Room, i, j) -> list[tuple[int, int]]:
+        """The squares outside a room's doors, were its box to stand at (i, j)."""
+        return [(i + n, j - 1 if f == "north" else j + r.h) if f in ("north", "south") else (i - 1 if f == "west" else i + r.w, j + n)
+                for f in FACING for n in opens(r, f)]
+
     def score(self, it: Item, i, j, placed, ties, f) -> float:
         s = 0.0
         byk = {o.key: o for o in placed}
@@ -1135,6 +1193,35 @@ class Solver:
             dx, dy = item.rooms[k]
             r = self.plan.rooms[k]
             return at[0] + dx, at[1] + dy, r.w, r.h, k
+        if self.plan.shaped and len(self.pulls) <= 16:  # a way drawn straight that would cross another, or run through a room
+            mid = (i + it.w / 2, j + it.h / 2)
+            mine = [(mid, (byk[b].at[0] + byk[b].w / 2, byk[b].at[1] + byk[b].h / 2), {it.key, b}) for b, _ in ties[it.key] if b in byk] + \
+                [(mid, min(((x + .5, y + .5) for x, y in sqs), key=lambda q: math.dist(q, mid)), {it.key}) for _, sqs, _ in self.pulls[it.key]]
+            s += 6 * sum(not a[2] & b[2] and crosses(a, b) for a in mine for b in self.strung)
+            s += 6 * sum(o.key not in a[2] and through(a, o.at[0], o.at[1], o.w, o.h) for a in mine for o in placed)
+            s += 6 * sum(it.key not in b[2] and through(b, i, j, it.w, it.h) for b in self.strung)
+        for k in self.plan.under - set(it.rooms):        # ground a room with a stair will want
+            if k in self.over and self.owner_of.get(k) not in byk:
+                s += 4 * sum(i + dx <= gx < i + dx + self.plan.rooms[q].w and j + dy <= gy < j + dy + self.plan.rooms[q].h
+                             for q, (dx, dy) in it.rooms.items() for gx, gy in self.over[k])
+        for k, sqs in self.over.items():                # over or under the room its stair meets
+            if k in it.rooms and sqs:
+                dx, dy = it.rooms[k]
+                w, h = self.plan.rooms[k].w, self.plan.rooms[k].h
+                s += 20 * min(max(0, gx - i - dx - w + 1, i + dx - gx) + max(0, gy - j - dy - h + 1, j + dy - gy) for gx, gy in sqs)
+        for k, sqs, r in self.pulls[it.key]:       # near where its way crosses into the next block
+            dx, dy = it.rooms[k] if k else (0, 0)
+            w, h = (self.plan.rooms[k].w, self.plan.rooms[k].h) if k else (it.w, it.h)
+            if k and self.plan.rooms[k].shape in CURVED:   # it is met at the middle of a side, never on the border itself
+                d = min(abs(gx - x) + abs(gy - y) for gx, gy in sqs for x, y in self.sides(self.plan.rooms[k], i + dx, j + dy))
+            else:
+                d = min(max(0, gx - i - dx - w + 1, i + dx - gx) + max(0, gy - j - dy - h + 1, j + dy - gy) for gx, gy in sqs)
+            s += -.3 * d if r.length in ("long", "far") and "length" not in self.relax else d
+        if self.plan.shaped and len(self.pulls) <= 16:  # wall enough left clear for each passage, its own and its neighbours'
+            boxes = [(i + dx, j + dy, self.plan.rooms[k].w, self.plan.rooms[k].h) for k, (dx, dy) in it.rooms.items()]
+            for o, (x, y) in [(it, (i, j))] + [(o, o.at) for o in placed if i <= o.at[0] + o.w + 1 and o.at[0] <= i + it.w + 1 and j <= o.at[1] + o.h + 1 and o.at[1] <= j + it.h + 1]:
+                if len(o.rooms) == 1:
+                    s += 15 * max(0, self.wants[o.key] - self.clear(self.plan.rooms[o.key], x, y, () if o is it else boxes))
         for b, r in ties[it.key]:
             o = byk.get(b)
             if o is None:
@@ -1213,7 +1300,7 @@ class Solver:
                     s += 1.5 * math.hypot(i + it.w / 2 - self.mid[0], j + it.h / 2 - self.mid[1])
             else:
                 s += (1 - f) * 0.4 * math.hypot(i + it.w / 2 - self.gw / 2, j + it.h / 2 - self.gh / 2)
-        return s + self.rng.random() * 0.01
+        return s + self.rng.random() * (0.01 if self.seed <= 16 else (self.seed % 16 + 1) / 2)   # later seeds stray farther from the best place
 
     def weave(self) -> list[Route]:
         """The passages the block's `corridors` asks for between its layouts, as they lie: few, the shortest that join
@@ -1279,11 +1366,19 @@ class Solver:
             rs = [r for r in lay.rooms if r.key == lay.entry] if lay.entry and not facing else lay.rooms
             return "layout", self.walls(rs, facing, side, False, outer=facing is not None)
         if e.seam:                                      # where the block beside this one meets it, on the edge between them
-            x, y = p.own(e.seam[0] - p.xyz[0], e.seam[1] - p.xyz[1])
-            at = ((self.gw / 2 + (x - self.ox) / SQ + EDGE) * K, (self.gh / 2 - (y - self.oy) / SQ + EDGE) * K)
+            if (known := self.crossings.get(id(e))) is not None:
+                return "exit", known
             edge = [((i, j), self.wall_point(i, j, vx, vy), (vx, vy)) for i in range(self.gw) for j in range(self.gh)
                     if self.ok(i, j) for vx, vy in FACING.values() if not self.ok(i + vx, j + vy)]
-            return "exit", sorted(edge, key=lambda o: math.dist(o[1], at))[:1]
+            got = {}
+            for spot in e.span or (e.seam,):
+                x, y = p.own(spot[0] - p.xyz[0], spot[1] - p.xyz[1])
+                at = ((self.gw / 2 + (x - self.ox) / SQ + EDGE) * K, (self.gh / 2 - (y - self.oy) / SQ + EDGE) * K)
+                near = min(edge, key=lambda o: math.dist(o[1], at))
+                got.setdefault(near[0], near)
+                self.spots.setdefault((id(e), near[0]), spot)
+            self.crossings[id(e)] = list(got.values())
+            return "exit", self.crossings[id(e)]
         out = []                                        # a way out of the block, at its edge: an end naming this block
         way = facing if e.target == p.bid else self.toward(e.target)   # faces its side; one naming another, that block's
         for i in range(self.gw):
@@ -1522,6 +1617,8 @@ class Solver:
                     if spot not in self.rough:
                         self.rough[spot] = 6 * random.Random(f"{self.seed}:{spot}").random()
                     cost += self.rough[spot]
+                if self.wild and self.deep[nxt[0]][nxt[1]] == 1:   # rough walls would stray over the block's edge
+                    cost += 6
                 own = self.owner.get(nxt)
                 if own and own[0] == "corr" and own[1] not in join:
                     cost += 3 if own[1] in self.crossable else 20
@@ -1650,6 +1747,7 @@ class Solver:
             self.course = None if r.inner or r.own or "course" in self.relax else r.course or p.course
             self.routing, before = id(r), len(self.failed)
             self.slant = r.diagonal and p.diagonals
+            self.wild = r.style == "natural" and p.shaped
             self.route(r, rid)
             if r.spare and len(self.failed) > before:
                 self.failed = self.failed[:before]
@@ -1709,8 +1807,8 @@ class Solver:
         ends = []
         for e in r.ends:                                # an end in a block over or under this one is a stair
             far = p.others.get(e.target)
-            climb = r.stair if r.stair and not here(e) and e.target != p.bid else \
-                ("up" if far[2] > p.xyz[2] else "down") if far and not here(e) and abs(far[2] - p.xyz[2]) > 1e-6 else None
+            climb = ("up" if far[2] > p.xyz[2] else "down") if far and not here(e) and abs(far[2] - p.xyz[2]) > 1e-6 else \
+                r.stair if r.stair and not here(e) and e.target != p.bid else None
             if climb:
                 if inside[0].target == ANY:             # which rooms it joins is picked once both blocks are laid out
                     return
@@ -1759,6 +1857,19 @@ class Solver:
                                            "via": [round(v, 2) for v in list(pt) + out], "width": round(r.width / CELL, 2),
                                            "origin": "plan", "doors": [door(ex), None]})
                     return
+        for e, (_, wx), far in ((a, (kb, wb), b), (b, (ka, wa), a)):   # its wall is the border: a door straight through it
+            for sq, pt, step in sorted(wx, key=lambda w: abs(w[0][0] - sum(v[0][0] for v in wx) / len(wx)) + abs(w[0][1] - sum(v[0][1] for v in wx) / len(wx))) \
+                    if far.seam and len(ends) == 2 and not here(far) else ():
+                own, side = self.owner.get(sq, ("", "")), next(f for f, v in FACING.items() if v == step)
+                if own[0] == "room" and (own[1] == e.target or e.target in p.layouts and own[1] in {q.key for q in p.layouts[e.target].rooms}):
+                    q = p.rooms[own[1]]
+                    if q.shape not in CURVED and (sq[0] - q.at[0] if step[1] else sq[1] - q.at[1]) in opens(q, side):
+                        self.went[r.line], self.crosses[r.line] = f"{q.key}:{side}", self.spots[(id(far), sq)]
+                        self.corridors.append({"id": rid, "from": {"room": rid_of(q.key), "port": [round(v, 2) for v in pt]},
+                                               "to": {"at": [pt[0] + step[0] * K / 2, pt[1] + step[1] * K / 2], "exit": {"text": f"To {far.target}"}},
+                                               "via": [*pt, pt[0] + step[0] * K / 2, pt[1] + step[1] * K / 2], "width": round(r.width / CELL, 2),
+                                               "origin": "plan", "doors": [door(e), None], "way": r.line, "flush": True})
+                        return
         if not wa or not wb:
             self.failed.append(f"{label}: no free wall at {a.target if not wa else b.target}")
             return
@@ -1872,6 +1983,8 @@ class Solver:
             if kind != "exit" and any(x.seam for x in r.ends):
                 self.went[r.line] = f"{self.owner_room(sq, step)}:{next(f for f, v in FACING.items() if v == step)}"
             if kind == "exit":
+                if e.seam:
+                    self.crosses[r.line] = self.spots[(id(e), sq)]
                 x, y = centre(sq)
                 return {"at": [x + step[0] * K / 2, y + step[1] * K / 2],
                         "exit": {"text": f"To {e.target}" if e.target != self.plan.bid else "Out"}}, None
@@ -1891,8 +2004,10 @@ class Solver:
         bends.append(pts[-1])
         bends = [b for k, b in enumerate(bends) if not k or b != bends[k - 1]]
         via = [v for p in bends for v in p]
+        rim = [q for q in path if self.deep[q[0]][q[1]] == 1 and q not in ((path[0],) if a[0] == "exit" else (path[-1],) if b[0] == "exit" else ())]
+        rough = r.style == "natural" and not (rim and self.plan.shaped)   # along the block's edge its walls are smooth, and stay inside
         c = {"id": rid, "from": f, "to": t, "via": via, "width": round(r.width / CELL, 2), "origin": "plan",
-             "doors": [df, dt], **({"way": r.line} if any(x.seam for x in r.ends) else {}), **({"style": "natural"} if r.style == "natural" else {})}
+             "doors": [df, dt], **({"way": r.line} if any(x.seam for x in r.ends) else {}), **({"style": "natural"} if rough else {})}
         if r.label:
             c["label"] = r.label
         return c
@@ -2179,7 +2294,7 @@ def dungeon_file(s: Solver, title: str | None = None, look: bool = True) -> dict
          "grid": {"show": True, "size": K, "sub": True, "clip": "floor"},
          "style": {"hatch": "full", "wall": 1.5}, "scale": {"perCell": CELL, "unit": "ft"},
          "numbers": False, "scaleBar": True, "compass": False, "furniture": {"place": "outside"},
-         "rooms": rooms, "corridors": [{k: v for k, v in c.items() if k != "way"} for c in s.corridors],
+         "rooms": rooms, "corridors": [{k: v for k, v in c.items() if k not in ("way", "flush")} for c in s.corridors],
          "connections": [{"a": rid_of(a), "b": rid_of(b), "at": [round(mid[0], 2), round(mid[1], 2)],
                           "kind": d if d in DOORS and d != "none" else "open", "origin": "plan"} for a, b, d, mid in s.links],
          "overlay": {"labels": [], "symbols": []}, "bounds": bounds}
@@ -2232,54 +2347,74 @@ def solve(lines: list[kdl.Node], bid: str, seeds: int = 16, others: dict | None 
     """The best attempt at a block's plan. Where its `fill` is one share, its ready layouts are stretched, or shrunk, until what is
     carved comes near it, and the solve nearest all its plan asks is kept."""
     s, said = attempt(lines, bid, seeds, others, pins, only, met)
-    if s is None or s.plan.aim is None or not s.plan.shaped or only or s.failed or s.level or "stretch" in s.plan.head.props:
+    if s is None or s.plan.aim is None or not s.plan.shaped or only or s.failed or "stretch" in s.plan.head.props:
         return s, said
-    best, low, high = s, 0, None
-    way = steps = 1 if s.plan.aim > s.carved() else -1
+    best, low, high, relax, level = s, s.plan.stretched, None, s.relax, s.level
+    way = 1 if s.plan.aim > s.carved() else -1
+    leap, steps = way, low + way
     for _ in range(9):
-        s, _ = attempt(lines, bid, min(seeds, 6), others, pins, None, met, steps)
+        s, _ = attempt(lines, bid, min(seeds, 6), others, pins, None, met, steps, relax, level)
         off = (s.plan.aim - s.carved()) * way
         if rank(s) < rank(best):
             best = s
-        if s.failed or s.crossed > best.crossed or off < 0 or abs(s.plan.stretched) < abs(steps):
+        if s.failed or s.crossed > best.crossed or off < 0 or s.plan.stretched != steps:
             high = steps
         else:
             low = steps
         if abs(off) < .015 and best is s or high is not None and abs(high - low) < 2:
             break
-        steps = int((low + high) / 2) if high is not None else steps * 2 + way
+        leap *= 2
+        steps = int((low + high) / 2) if high is not None else low + leap
     return best, said
 
 
 def attempt(lines: list[kdl.Node], bid: str, seeds: int = 16, others: dict | None = None, pins: dict | None = None,
-            only: int | None = None, met: dict | None = None, steps: int | None = None) -> tuple[Solver | None, list[str]]:
+            only: int | None = None, met: dict | None = None, steps: int | None = None, relax: frozenset = frozenset(), level: int = 0) -> tuple[Solver | None, list[str]]:
     """The best solve of a block's plan as it stands: over seeds, then down the ladder of goals set aside until every
     way routes and each stair to a block already laid out (met) finds two rooms; with the plan's own problems. Given `steps`,
-    its rooms stretched by them, and no goal set aside."""
+    its rooms stretched by them, and only the goals of `relax` set aside."""
     best, lacks = None, lambda s: stairs({**met, bid: s}, lines)[1] if met else 0
     try:
         first = Plan(bid, lines, others, pins)
     except ValueError as e:
         return None, [str(e)]
+    stood = {k: v for s in (met or {}).values() if s and s.plan.xyz[2] != first.xyz[2] for k, v in standing(s).items()}
+    over, under = {}, set()
+    for a, b in [q for n in lines if n.name == "Route" and len(e := [w.split(":")[0] for w in words(n.props.get("ends"))]) == 2 for q in (e, e[::-1])]:
+        if a in first.rooms and b in stood:
+            x, y, w, h = stood[b]
+            under.add(a)
+            over[a] = [(x - w / 2 + SQ * (i + .5), y - h / 2 + SQ * (j + .5)) for i in range(int(w // SQ)) for j in range(int(h // SQ))]
+        elif a in first.rooms and (n := next((n for n in lines if n.name == "Design" and n.props.get("outline") and
+                                              b in [str(n.args[0])] + words(n.props.get("locations")) and str(n.args[0]) != bid), None)):
+            far = Plan(str(n.args[0]), [n])
+            if far.xyz[2] != first.xyz[2]:
+                held = ground(far)
+                over[a] = [(x * SQ / 2, y * SQ / 2) for x, y in held if all((x + 2 * i, y + 2 * j) in held for i, j in STEPS8)]
     gave = words(first.head.props.get("gave"))
-    rungs = [(frozenset(gave), None)] if only and gave else [(frozenset(), steps)] if steps is not None else ladder(first)
+    rungs = [(frozenset(gave), None)] if only and gave else [(frozenset(relax), steps)] if steps is not None else ladder(first)
+    if seeds >= 16:                                     # a small block's solve is quick, and its few rooms want more tries
+        seeds = max(seeds, min(64, 480 // max(1, len(first.rooms))))
     easy = not (first.runs or first.course or first.head.props.get("pack"))   # nothing asked that one solve may do better than another
     tried: set = set()
-    for level, (relax, shrunk) in enumerate(rungs):
+    for level, (relax, shrunk) in enumerate(rungs, start=level):
         if best and best.unplaced and not relax & {"fill", "size", "shape", "grow"}:
             continue                                    # no room for a room: only smaller ones help
         if shrunk and steps is None and (had := (relax, Plan(bid, lines, others, pins, 1, relax, shrunk).stretched)) in tried | {(relax, 0)}:
             continue                                    # nothing left to shrink
         elif shrunk and steps is None:
             tried.add(had)
-        for seed in [only] if only else range(1, (min(seeds, 6) if shrunk and steps is None else seeds) + 1):
-            s = Solver(Plan(bid, lines, others, pins, seed, relax, shrunk), seed, set(relax)).solve()
+        for seed in [only] if only else range(1, (max(6, seeds // 3) if shrunk and steps is None else seeds) + 1):
+            p = Plan(bid, lines, others, pins, seed, relax, shrunk)
+            p.under = under
+            p.over = {k: [p.own(x - p.xyz[0], y - p.xyz[1]) for x, y in spots] for k, spots in over.items()}
+            s = Solver(p, seed, set(relax)).solve()
             s.lacks, s.level = lacks(s), level
             if best is None or rank(s) < rank(best):
                 best = s
             if not s.failed and not s.missed and not s.crossed and not s.lacks and (easy or s.score_of()[2] < .03):
                 break
-        if not best.failed:
+        if not best.failed and (not best.lacks or relax >= {"side", "facing"}):
             break
     if best.relax:
         best.notes.append("to keep every room on its ground and every way routed: " + ", ".join(SAID[k] for k in SAID if k in best.relax))
@@ -2520,6 +2655,46 @@ def seams(lines: list, heads: dict, faults: dict) -> None:
             if at := point(n.props.get("at")):          # where the plan asks for it, as near as they meet
                 (x, y), (vx, vy) = min(sorted(shared), key=lambda s: math.dist([(c + v) * SQ / 2 for c, v in zip(*s)], at))
             n.props["seam"] = ((x + vx) * SQ / 2, (y + vy) * SQ / 2)
+            if not n.props.get("at"):                   # the first of the two solved takes whichever suits it
+                n.props["span"] = [((sx + ux) * SQ / 2, (sy + uy) * SQ / 2) for (sx, sy), (ux, uy) in clear]
+
+
+def hold(lines: list, s: Solver) -> None:
+    """Each way to a block beside this one, held where this solve crosses their border, for the other to meet."""
+    for n in lines:
+        if n.name == "Route" and n.line in s.crosses and "span" in n.props:
+            n.props["seam"] = s.crosses[n.line]
+            del n.props["span"]
+
+
+def lay(lines: list, blocks: list[str], met: dict, one) -> tuple[dict, list]:
+    """Every block solved by `one`, floor by floor, each meeting those before it; and the lines, with where each way crosses.
+    A block that had to let goals go to fit round its neighbours is tried before them, and the better order kept."""
+    out, floors = {}, defaultdict(list)
+    for n in lines:
+        if n.name == "Design" and n.args and str(n.args[0]) in blocks:
+            floors[([float(v) for v in str(n.props.get("xyz", "0")).split(",")] + [0.0] * 3)[2]].append(str(n.args[0]))
+    for order in floors.values():
+        best, tried = None, []
+        while order not in tried and len(tried) < 4:
+            tried.append(order)
+            ls = [node(n.name, n.line, n.args, n.props) if n.name == "Route" else n for n in lines]
+            got = {}
+            for b in order:
+                got[b] = one(b, ls, {**met, **{k: s for k, (s, _) in {**out, **got}.items() if s}})
+                if got[b][0]:
+                    hold(ls, got[b][0])
+            ss = [s for s, _ in got.values() if s]
+            total = tuple(map(sum, zip(*((len(s.failed), s.lacks, s.crossed, s.level, s.score_of()[2]) for s in ss))))
+            if best is None or total < best[0]:
+                best = (total, got, ls)
+            worst = max(ss, key=lambda s: (len(s.failed), s.lacks, s.crossed, s.level), default=None)
+            if worst is None or not (worst.failed or worst.lacks or worst.level):
+                break
+            order = [worst.plan.bid] + [b for b in order if b != worst.plan.bid]
+        out.update(best[1])
+        lines = best[2]
+    return out, lines
 
 
 def standing(s: Solver) -> dict[str, tuple]:
@@ -2561,10 +2736,14 @@ def stairs(done: dict[str, Solver], lines: list) -> tuple[dict[int, tuple[str, s
     for i, n in enumerate(lines):
         ends = [e.split(":")[0] for e in words(n.props.get("ends"))] if n.name == "Route" else []
         sides = [block.get(e) for e in ends]
-        if len(ends) != 2 or None in sides or not set(ends) & set(done):
+        if len(ends) != 2 or None in sides:
             continue
         a, b = (done[x] for x in sides)
         if a.plan.xyz[2] == b.plan.xyz[2]:
+            continue
+        if not set(ends) & set(done):                   # two rooms the plan names: they stand one over the other, or do not
+            at, bt = standing(a), standing(b)
+            none += ends[0] not in at or ends[1] not in bt or overlap(at[ends[0]], bt[ends[1]]) < SQ
             continue
         at, bt, ca, cb = standing(a), standing(b), quiets[sides[0]], quiets[sides[1]]
         pairs = [(ca[x] + cb[y] - overlap(at[x], bt[y]) / 20, x, y) for x in at for y in bt
@@ -2612,8 +2791,11 @@ def levels(done: list[Solver]) -> dict[float, dict]:
             for x in m["connections"]:
                 x["at"] = move(x["at"])
             crossing = {c["id"]: c["way"] for c in s.corridors if "way" in c}
+            flush = {c["id"] for c in s.corridors if "flush" in c}
             for c in m["corridors"]:
                 way = crossing.get(c["id"])
+                if c["id"] in flush:
+                    c["via"] = c["via"][:2]
                 c["id"], c["via"] = f"b{n}{c['id']}", move(c["via"])
                 if way is not None and "exit" in c["to"]:
                     legs[c["id"]] = way
@@ -2632,6 +2814,7 @@ def levels(done: list[Solver]) -> dict[float, dict]:
             whole["cols"] = max(whole["cols"], math.ceil(max(m["bounds"][::2]) + EDGE * K))
             whole["rows"] = max(whole["rows"], math.ceil(max(m["bounds"][1::2]) + EDGE * K))
         open_: dict[int, dict] = {}
+        joined: dict[str, str] = {}
         for c in list(whole["corridors"]):              # the two legs of a way, met at the border
             if (way := legs.get(c["id"])) is None:
                 continue
@@ -2642,6 +2825,14 @@ def levels(done: list[Solver]) -> dict[float, dict]:
             back = [v for k in range(len(c["via"]) - 2, -1, -2) for v in c["via"][k:k + 2]]
             first["via"], first["to"], first["doors"][1] = first["via"] + back, c["from"], c["doors"][0]
             whole["corridors"].remove(c)
+            joined[c["id"]] = first["id"]
+            if len(first["via"]) == 4 and math.dist(first["via"][:2], first["via"][2:]) < K / 2:   # two rooms back to back on the border: a door
+                whole["corridors"].remove(first)
+                whole["connections"].append({"a": first["from"]["room"], "b": first["to"]["room"], "at": first["via"][:2],
+                                             "kind": first["doors"][0] or "open", "origin": "plan"})
+        for c in whole["corridors"]:                    # a passage that joined a leg now part of the other block's
+            if c["to"].get("corridor") in joined:
+                c["to"]["corridor"] = joined[c["to"]["corridor"]]
         whole.pop("bounds")
         whole["id"] = f"{ss[0].plan.bid.split('.')[0]}-level"
         out[z] = whole
@@ -3008,7 +3199,11 @@ def settle_ways(code: str, bid: str, s: Solver) -> None:
         ends = words(n.props["ends"])
         if n.line in s.went and bid in ends:
             text[k] = name(text[k], [s.went[n.line] if e == bid else e for e in ends])
-        elif i in picked:
+        if n.line in s.crosses and " at=" not in text[k]:   # and where it crosses their border, for the other to meet
+            text[k] += ' at="{:g},{:g}"'.format(*s.crosses[n.line])
+        if n.line in s.went and bid in ends:
+            continue
+        if i in picked:
             a, b = picked[i]
             z = [next(t.plan.xyz[2] for t in met.values() if c in t.plan.rooms) for c in (a, b)]
             text[k] = name(text[k], [a, b], "up" if z[1] > z[0] else "down")
@@ -3075,13 +3270,16 @@ def main(argv=None) -> int:
     bad, done = 0, []
     whole = lines if a.file else with_brief(lines_of(where), a.code)
     met = {} if a.file else {b: s for b in planned(whole) if b not in blocks and (s := kept(a.code, b, a.code))}
-    for b in blocks:
-        if not a.file:
-            met = blocks_met([n for n in whole if n.name == "Route" and b in str(n.props.get("ends"))], {**met, b: None}, a.code)
-            met.pop(b)
-        held = None if a.file else accepted(lines, b)   # an approved plan keeps the places it was approved with
-        s, problems = solve(lines, b, a.seeds, others_of(lines), held[0], only=held[1]) if held else \
-            solve(lines, b, a.seeds, others_of(lines), None if a.file or a.free else pins_of(lines, b), met=met)
+    if not a.file:
+        met = blocks_met([n for n in whole if n.name == "Route" and any(b in str(n.props.get("ends")) for b in blocks)], {**met, **dict.fromkeys(blocks)}, a.code)
+        met = {b: s for b, s in met.items() if s}
+
+    def one(b, ls, met):
+        held = None if a.file else accepted(ls, b)      # an approved plan keeps the places it was approved with
+        return solve(ls, b, a.seeds, others_of(ls), held[0], only=held[1]) if held else \
+            solve(ls, b, a.seeds, others_of(ls), None if a.file or a.free else pins_of(ls, b), met=met)
+    got, lines = lay(lines, blocks, met, one)
+    for b, (s, problems) in got.items():
         for x in problems:
             print(f"  plan: {x}")
         if s is None:
@@ -3129,6 +3327,13 @@ def main(argv=None) -> int:
             print(f"  the way {' to '.join(ends)}: {' to '.join(rooms)}")
         elif len(ends) == 2 and all(e in met for e in ends):
             print(f"  the way {' to '.join(ends)}: no room of one stands over or under a room of the other")
+            bad += 1
+    home = {k: t for t in met.values() for k in t.plan.rooms}
+    for i, n in enumerate(lines):                       # a stair between two rooms the plan names
+        ends = [e.split(":")[0] for e in words(n.props.get("ends"))] if n.name == "Route" else []
+        if len(ends) == 2 and all(e in home for e in ends) and home[ends[0]].plan.xyz[2] != home[ends[1]].plan.xyz[2] and (
+                any(e not in standing(home[e]) for e in ends) or overlap(*(standing(home[e])[e] for e in ends)) < SQ):
+            print(f"  the stair {' to '.join(ends)}: the two do not stand one over the other")
             bad += 1
     for z, m in levels(done).items():
         f = out / f"level{z:+g}.json"

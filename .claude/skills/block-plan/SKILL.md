@@ -34,11 +34,12 @@ Route X.a ends="X.a, X.b"
    `straight` or `winding`; and `style`, built or natural. Few keeps its layouts strangers with one way between them, many lets a party
    come at any from any side. Neighbours that differ in these feel like different places.
 3. Arrange two to four layouts in it from the table, by how they play, and the odd `Room` between. Leave a layout its
-   place and its `turn` unless one matters: they are fitted to the block's shape. A `Room` line for one of a pattern's codes changes that
+   place and its `turn` unless one matters: they are fitted to the block's shape. Where a small block has several ways over
+   its border, state rooms and `door` routes in place of a layout: they can shift to meet the ways. A `Room` line for one of a pattern's codes changes that
    room, and a `Route` joins two layouts or rooms in a way of its own.
 4. Join the blocks, one `Route` a way. On one level the way crosses their shared border, from whichever layout is nearest;
    between levels it is a stair between two rooms that stand one over the other. `accept` writes the rooms
-   it chose into the line; name a room to choose it, and `at` for where it crosses the border. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
+   and the crossing it chose into the line; name a room, or `at`, to choose them. A way in from outside names its room: `ends="X.1:south, X.a:south"`.
 5. `python3 tools/diagram.py [Code …]` draws and counts the blocks before anything is solved. Every block wants two ways
    out, every level two ways to others, and the whole a loop that climbs one stair and comes down by another. Mark a way
    `locked` or `secret` and see what still goes round it. Mend the diagram, then solve: the maps draw these same lines.
@@ -141,7 +142,7 @@ level. `examples/passages.md` is one set of rooms under four sets of preferences
    `python3 tools/design.py solve [Code]` solves the region's and draws it.
 2. Read the report: `UNROUTED` and `goal missed` lines say what to change - a larger outline, a facing that
    fights another, a length the ground cannot give. A note says which goals were set aside to route every way.
-3. Show the user the drawing; `python3 tools/design.py accept [Code]` writes the `Place`, `Link` and `Part` lines.
+3. Show the user the drawing; `python3 tools/design.py accept [Code]` writes the `Place`, `Link` and `Part` lines of every block.
    Once approved the plan is solved again exactly as accepted, and `python3 tools/design.py apply [Code]` writes its
    places into the tables at 4a.
 4. A stair's room is held over the room it meets on a placed level. Plan the first level of a chain with `--free`,

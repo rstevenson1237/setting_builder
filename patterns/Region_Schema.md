@@ -134,7 +134,7 @@ node Route {                // a plan: a way between two or more ends, opening w
   ends text                 // "end, end, ...": each a location, a layout, this block (its edge), a location of another block, or - between two
                             // blocks - a block, for whichever of its rooms suits, which accept then writes in its place; then
                             // ":facing" - the wall it leaves by, a layout's or block's outermost on that side - then ":side", its half
-  at point opt              // a way to a block beside this one: where it crosses their border, from the region's origin; unset, the middle
+  at point opt              // a way to a block beside this one: where it crosses their border, from the region's origin; unset, where the first of the two solved finds best, which accept writes
   length run opt            // the Design's runs where unset, else short; long, as long as fits; of its first two ends
   kind Link_Kind opt        // door: through a wall the first two ends share, set against one another; passage where unset
   door Door_Kind list opt   // the door at each end: one for all, or one an end
