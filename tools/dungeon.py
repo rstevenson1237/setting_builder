@@ -319,7 +319,13 @@ def problems(region, block: kdl.Node) -> list[tuple[str, Path, str]]:
     least = plan.Plan.fill_of(head.props.get("fill"))[0]
     if "-" not in str(head.props.get("fill", "-")):     # one share counts the passages too, which the tables do not measure
         least /= 2
-    if covered < least * room:
+    if "height" in head.props:                          # the block's roof, which none of its rooms passes
+        roof = float(head.props["height"])
+        for c in at:
+            z = (space.point_of(dress[c].props.get("xyz")) or [0, 0, 0])[2] or 0.0
+            if z < 0 or z + float(dress[c].props.get("height", 0)) > roof:
+                out.append(("error", region.dir / "Dressing.md", f"{c} stands outside its block's floor and roof, {roof:g} feet apart (step 4a)"))
+    if "outline" in head.props and covered < least * room:
         out.append(("error", path, f"{bid}'s rooms cover {covered / room:.0%} of its ground, under its design's fill of {least:.0%}"))
     points, drawn = space.compass(), walks(region.code)
     for n in region.files.get("Connections", []):

@@ -91,7 +91,7 @@ def report(c: Place) -> list[str]:
         for b in (b for b in c.plans if c.z(b) == z):
             mine, p = [w for w in c.ways if b in w.sides], c.plans[b]
             who = c.head[b].get("who")
-            out.append(f"  {b}: {len(p.rooms)} rooms in {', '.join(c.made[b]) or 'no layout'}; {f'{p.aim:.0%}' if p.aim else f'{p.fill[0]:.0%}-{p.fill[1]:.0%}'} full, {'spread evenly' if p.pack == 'even' else f'packed to the {p.pack}'}, "
+            out.append(f"  {b}: {len(p.rooms)} rooms in {', '.join(c.made[b]) or 'no layout'}; {f'{p.aim:.0%}' if p.aim else f'{p.fill[0]:.0%}-{p.fill[1]:.0%}'} full, {'spread evenly' if p.pack == 'even' else f'packed to the {p.pack}'}, {f'passages {p.runs}, ' if p.runs else ''}"
                        f"{p.corridors or 'only stated'} {p.style} corridors{f', turned {p.angle:g} degrees' if p.angle else ''}{f'; {who}' if who else ''}; {len(mine)} way(s) out{look(len(mine) > 1)}")
     lost = set(c.plans) - c.reached()
     if lost:

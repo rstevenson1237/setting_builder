@@ -16,7 +16,7 @@ A region's level is blocks fitted together, a block is layouts arranged on its g
 pattern that plays well. Each is decided at its own size: ways between blocks on the diagram, everything else in the block.
 
 ```kdl
-Design X.a xyz="0,0,0" outline="poly -200,150 0,150 0,0 100,0 100,-150 -200,-150" fill="45%" pack=even corridors=some who="Snake People" locations="X.1, X.2, …"
+Design X.a xyz="0,0,0" outline="poly -200,150 0,150 0,0 100,0 100,-150 -200,-150" fill="45%" pack=even corridors=some runs=mixed course=winding who="Snake People" locations="X.1, X.2, …"
 Layout X.a id=chapel pattern=chapel-hall turn=90 locations="X.1, X.2, X.3, X.4, X.5, X.6, X.7, X.8"
 Layout X.a id=cells pattern=cell-block locations="X.9, X.10, X.11, X.12, X.13"
 Room X.14 width=30 length=30
@@ -28,12 +28,13 @@ Route X.a ends="X.a, X.b"
    wrapped round another's corner or let into its side. `angle` turns all a block holds, so it meets its neighbour askew;
    its facings, and the `xyz` of its rooms, turn with it.
 2. Say what each block is: `who` holds it; `fill`, how much of it is carved, `50%` for half
-   rock, which its ready layouts are stretched to meet; `pack`, whether they gather to the `centre`, to the `edges` round a core of
+   rock, which its ready layouts are stretched or shrunk to meet; `pack`, whether they gather to the `centre`, to the `edges` round a core of
    rock, or `even`ly; `corridors`, few, some or
-   many, and `style`, built or natural. Few keeps its layouts strangers with one way between them, many lets a party
+   many; `runs`, how far they go - `none`, its layouts wall to wall with a door between, `short`, `long`, or `mixed`; `course`,
+   `straight` or `winding`; and `style`, built or natural. Few keeps its layouts strangers with one way between them, many lets a party
    come at any from any side. Neighbours that differ in these feel like different places.
 3. Arrange two to four layouts in it from the table, by how they play, and the odd `Room` between. Leave a layout its
-   place unless one matters: they are spread over the block's shape. A `Room` line for one of a pattern's codes changes that
+   place and its `turn` unless one matters: they are fitted to the block's shape. A `Room` line for one of a pattern's codes changes that
    room, and a `Route` joins two layouts or rooms in a way of its own.
 4. Join the blocks, one `Route` a way. On one level the way crosses their shared border, from whichever layout is nearest;
    between levels it is a stair between two rooms that stand one over the other. `accept` writes the rooms
@@ -64,11 +65,30 @@ the ones other rooms depend on first, and a `Route` to `P.a:[side]` for each wal
 
 ## Solving
 
-Every place, facing, side and length is a goal. The solver keeps a plan that routes every way over one that meets
-a goal, and says each goal it missed: read the report before showing the map. A way that finds no path first gives up
+One thing is certain: a block with an `outline` stays inside it, on its floor and under its `height`. All else is a
+preference, and the solver keeps the plan that comes nearest them: every room placed, every way routed, then what the block
+asks, weighed in the order of its `keep`. Where not all of it fits it lets go from the last of that order back, and says what
+it let go and what it fell short of: read the report before showing the map.
+
+| `keep`, unless a Design says other | What the solver may do with it |
+|---|---|
+| `shape` | square off a curved room, or make a long one nearer square: last of all |
+| `size` | make a room smaller than its Room line states |
+| `fill` | stretch or shrink ready layouts and rooms of no stated size, a row of squares at a time |
+| `runs` | set layouts wall to wall, near or far apart, and choose which neighbours to join |
+| `pack` | gather to the centre, to the edges or evenly |
+| `course` | turn a passage where it saves ground, or send it round |
+| `place` | move and turn layouts and rooms, and drop a facing or side: first of all |
+
+`keep="runs, size"` puts those first and leaves the rest in order. A Route's own `length` and `course` overrule the block's, and
+a pattern's own passages stay as the pattern draws them. A room that finds no ground whatever gives way is reported: the block is too small for it.
+
+A block alone on its level, or a simple dungeon, states no `outline`: its rooms and ways take the ground they need, `runs` and
+`course` still hold, and its map is cut to what it took.
+
+A way that finds no path first gives up
 its own walls, then joins a passage from its other end where that joins no room the way does not (never at a door
-or on a spoke), then is routed first and every way again; only then does the whole plan set its goals aside - sides,
-facings, lengths, then passages that cross. A block keeps to its `outline` whatever gives way; one that states none grows. A level of many rooms wants a block no larger than
+or on a spoke), then is routed first and every way again; only then does the whole plan let its goals go. A level of many rooms wants a block no larger than
 its fill asks: spare ground spreads the areas to the edges and lengthens every passage.
 
 ## The lines
@@ -77,7 +97,7 @@ All sizes and places are feet; x east, y north of the parent's centre. Rooms sta
 
 - `Design` - the block: `xyz` its place in the region (z its floor), `outline` its ground (`rect W L`, `circle R`,
   `poly …`), `fill` the share to carve, `facing`/`side` where it keeps to, `width` its passages (5 or 10),
-  `angle`, `pack`, `corridors`, `style` and `who` as above.
+  `angle`, `pack`, `corridors`, `runs`, `course`, `keep`, `style` and `who` as above, `height` its floor to its roof.
   `fill`, `pad` and the other settings come from the region's `design` line in `BRIEF.md` where the Design states
   none; the drawn level comes as near the brief's `footprint` as a readable layout allows, and the validator warns
   where it misses by more than a square or a tenth.
@@ -112,7 +132,7 @@ Passages run on the 10 ft squares, straight or on the diagonal where that is sho
 corner; `diagonals=no` on the Design, or `diagonal=no` on a Route, keeps them to straight runs.
 
 The examples in `examples/` and the patterns in `layouts/` are each solved by the validator: start from the one closest to the
-level. `examples/interlocking.md` is five blocks locked together on two levels, and `examples/askew.md` five round a great room, one turned to it.
+level. `examples/passages.md` is one set of rooms under four sets of preferences, `examples/interlocking.md` five blocks locked together on two levels, and `examples/askew.md` five round a great room, one turned to it.
 
 ## Order
 
