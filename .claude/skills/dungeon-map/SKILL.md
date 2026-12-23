@@ -1,6 +1,6 @@
 ---
 name: dungeon-map
-description: Make dungeon and lair maps for tabletop RPGs with artgen — a single room (rectangular, round, octagonal, cave-like or any polygon, with exits, a number and a name) or a whole complex of rooms joined by corridors and doors, generated from a seed or laid out by hand. Black and white, hatched rock, thick walls, with an optional 10 ft grid and 5 ft sub-grid, room numbers, labels and symbols (stairs, pillars, altars, traps, chests…). Renders SVG and PNG. Use when the user wants a dungeon, lair, cave, crypt, tomb, keep interior, room or encounter-area map, or wants to change, key or export one.
+description: Make dungeon and lair maps for tabletop RPGs with artgen — a single room (rectangular, round, octagonal, cave-like or any polygon, with exits, a number and a name) or a whole complex of rooms joined by corridors and doors, generated from a seed or laid out by hand. Also open-air rooms, flooded rooms and ships (a hull round the decks, open water). Black and white, hatched rock, thick walls, with an optional 10 ft grid and 5 ft sub-grid, room numbers, labels and symbols (stairs, pillars, altars, traps, chests…). Renders SVG and PNG. Use when the user wants a dungeon, lair, cave, crypt, tomb, keep interior, room or encounter-area map, or wants to change, key or export one.
 ---
 
 # Dungeon maps
@@ -25,7 +25,7 @@ node tools/artgen/artgen-maps.js dungeon new <id> --rooms 10 --size 40x30 --titl
 node tools/artgen/artgen-maps.js dungeon new <id> --empty --size 30x24                                                     # by hand
 node tools/artgen/artgen-maps.js dungeon render <id>         # SVG + PNG; open the PNG and look at it
 ```
-Room shapes: `rect circle octagon cave poly`. Exits on a single room run off the map edge; give each side a door kind
+Room shapes: `rect circle octagon hexagon cave poly`. Exits on a single room run off the map edge; give each side a door kind
 after a colon (`n:locked`), `:none` for an open passage (default: a plain door), and a note after another colon
 (`n:door:Up to the keep`) to fade the exit out under a boxed note saying where it leads.
 
@@ -79,6 +79,29 @@ with `--route around`. A corridor opens into a room wherever it meets it. Walls 
 (room and room, room and corridor), except where one runs into the other; `connect` puts a door or an opening in it (dense layouts: rooms side by side, no corridors). Door kinds: `door secret locked portcullis arch double` (or `none`). Gen keeps labels and symbols but
 replaces every room and corridor: if the user wants "the same dungeon but …", edit — don't regenerate.
 
+### Open air, water and ships
+```
+node tools/artgen/artgen-maps.js dungeon room <id> set r4 --fill open            # under the sky (a terrace, a court, a roofless hall): paler, flecked ground in a low double wall
+node tools/artgen/artgen-maps.js dungeon room <id> set r2 --flooded on           # water over the floor of an indoor or open room (off: dry again)
+node tools/artgen/artgen-maps.js dungeon style <id> --rock water                 # open water round the rooms in place of rock: a ship, an island
+node tools/artgen/artgen-maps.js dungeon update <id> --hulls '[{"bow":"n"}]'     # a ship's outline round every room, its bow north (n|e|s|w); [] removes it
+node tools/artgen/artgen-maps.js dungeon update <id> --hulls '[{"bow":"e","rooms":["r1","r2"]},{"bow":"e","rooms":["r3","r4"]}]'   # several decks on one sheet
+node tools/artgen/artgen-maps.js dungeon fit <id> --margin 2                     # after adding a hull: the bow runs several cells past the rooms
+```
+- `fill: "open"` changes only the look: the room keeps its walls, doors, passages and checks. For ground with **no** walls (a fort's
+  plan over a terrain map) use `--fill yard`.
+- A hull is solid between its line and the rooms, in the rock's colour. `inset` is the cells it stands clear of the rooms, `thickness` its
+  line's width, and `poly` your own line in place of the drawn one. `check` warns of a hull off the sheet and of a room outside it (`[outside-hull]`).
+- Water stops at the level's `bounds`: on a ship remove a `bounds` drawn for the rooms alone (`update --bounds none`).
+- `style.palette` sets the colours: `water` (flooded rooms and open water) and `open`.
+
+A terrain map under the rooms (a fort, a cave mouth) is the file's `underlay`, written in `dungeon.json`: `"underlay": {"map": "../../maps/vale/map.json",
+"origin": [12,20], "scale": 0.01, "layers": {"rivers": false, "contours": false}}`. `origin` is the map point at the sheet's top-left, `scale` the map
+units in one cell, and `layers` leaves out `terrain`, `rivers`, `roads` or `contours`.
+
+Natural passages keep a wall between them and the rooms and passages they run beside. `check` reports `corridor-along-wall` where
+`style --shared-walls rooms` or `off` lets the floors run together: use `on`, or move the passage.
+
 ## 3. Grid, numbers, labels and symbols (the follow-up layers)
 ```
 node tools/artgen/artgen-maps.js dungeon grid <id> --size 10 --unit ft --sub on [--clip floor|all]   # a line every 10 ft, a fainter one every square; on the floor (default) or everywhere
@@ -92,12 +115,17 @@ node tools/artgen/artgen-maps.js dungeon room <id> set r3 --href "https://wiki.e
 node tools/artgen/artgen-maps.js dungeon overlay <id> rm label 2 | clear symbols
 ```
 Rooms are numbered in file order on a black badge (`style --number-style plain`: bold numerals on the floor); set a room's own number or name with `room set`; a number can be a key: `room set r9 --number 15a` (shown as written, no place in the numbering). Doors can be squares with a jamb each side: `style --door-glyph square`. A room's number and name move
-off a symbol or another room's label to a clear spot by its walls; `room set <rid> --label-at n|s|w|e|c` holds them.
-A stair or a way out inside a room: `room set <rid> --exits '[{"kind":"stairs-down","side":"n","text":"Down to the crypt"}]'`.
+off a symbol or another room's label to a clear spot in the room, by a wall first, then get smaller, then stand on the rock beside the
+room with a leader; `room set <rid> --label-at n|s|w|e|c` holds them. `render --json` lists a label that found no place under
+`unplaced`, and `check` warns: move a symbol or give a `--label-at`. Look at the size it will be printed at (`--fit`): a crowded room is where labels move.
+The legend (`style --legend on`) names the symbols used, locked, secret and barred doors, and open and flooded rooms. A player copy with
+secret doors in it therefore says so in its legend too.
+A stair or a way out inside a room: `room set <rid> --exits '[{"kind":"stairs-down","side":"n","text":"Down to the crypt"}]'` (kinds: `stairs-up stairs-down shaft-up shaft-down arrow`; a shaft is a ladder or a rope between levels).
 Solid ground instead of hatching: `style --rock solid --rock-color #bdbdbd`; heavier walls between rooms: `style --partition 2` (one wall: `connect … --weight`; every wall of one room: `room set <rid> --partition 0.4`).
 A look to start from: `style --preset dark` (solid dark rock, a one-cell grid, plain numerals, vanishing outer walls) or `--preset blueprint`; colours with `--ink-color --wall-color --floor-color --grid-color --rock-color` (#rrggbb).
 Edging along a room's walls: `room set <rid> --edge wavy [--edge-sides n,w]`. A line with no floor (a ring of dashes, an illusory wall): `ring <id> add circle --at 11.5,11.5 --r 4.4 [--line solid] [--dash 0.5,0.3]` (or `add poly --points …`; `rm <i>`).
 New symbols: `spiral-stair pit-filled pool-filled arch-stair curved-arrow`; `symbol <id> stairs --at 20,10 --scale-x 0.8 --scale-y 4` draws one stair run, `symbol <id> curved-arrow --at 5,5 --sweep -90` turns the other way.
+Rooms set at an angle (as `poly` rooms): `update --grids '[{"rooms":["g1","g2"],"angle":30}]'` turns the grid with them, on their floor and in the corridors between them; the rest of the map keeps its square grid. `"at":[x,y]` sets where two main lines cross (default: the first corner of the first room).
 The level's own outline and rock or shafts inside it: `update --bounds x,y,… --areas '[{"points":[…],"kind":"void","label":"Shaft"}]'`.
 
 ## 4. Render and hand over
@@ -149,6 +177,7 @@ The **map direction** (`art/map-direction.json`) fixes the theme of each kind of
 - **Read at a glance.** Clear room shapes, straight corridors, few bends. If it looks busy, use fewer rooms, larger
   spacing, or fewer loops.
 - **Numbers sit in open floor,** not on a symbol: move a symbol rather than the number.
+- **Say what is open or wet:** a court drawn as an indoor room, or a flooded deck drawn dry, misleads the table: set `fill` and `flooded`.
 - **Few symbols:** what the players interact with (stairs, altars, traps, treasure), not every chair.
 - **Short labels;** key details belong in the adventure text, keyed by room number.
 - Don't hand-edit the SVG: change `dungeon.json` (or use the commands) and re-render.

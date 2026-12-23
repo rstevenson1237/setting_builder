@@ -1,29 +1,29 @@
 {
-  "version": "0.14.0",
-  "build": "c659e8f",
+  "version": "0.16.0",
+  "build": "099ab89",
   "modules": {
-    "core": "0.14.0",
-    "maps": "0.14.0"
+    "core": "0.16.0",
+    "maps": "0.15.0"
   },
   "files": {
     ".claude/commands/artgen-image.md": "1367b7b955e4183f",
     ".claude/commands/artgen-report.md": "d146ac6e9a6e7e16",
     ".claude/commands/artgen-upstream.md": "5ea07c711a9f4909",
-    "tools/artgen/VERSION": "065582655aacd6fc",
+    "tools/artgen/VERSION": "aa037454b5e83205",
     "tools/artgen/fonts/AlegreyaSans-Bold.ttf": "13883398da53d847",
     "tools/artgen/fonts/AlegreyaSans-Italic.ttf": "1b14be0cfa4e195e",
     "tools/artgen/fonts/AlegreyaSans-Regular.ttf": "9baa653a3d8a210a",
     "tools/artgen/fonts/OFL.txt": "0677891e6a143f29",
-    "tools/artgen/package.json": "e8950ffa1dc35735",
+    "tools/artgen/package.json": "e0c8175c9ea59be1",
     "tools/artgen/resvg.wasm": "22bf6e9f9a100d97",
-    ".claude/commands/artgen-dungeon.md": "50139c2798033427",
+    ".claude/commands/artgen-dungeon.md": "1b9aeab66331b58a",
     ".claude/commands/artgen-map.md": "e9761c50c8dde955",
     ".claude/commands/artgen-settlement.md": "c2cbb814a69662a7",
-    ".claude/skills/dungeon-design/SKILL.md": "a172f13b493f8487",
-    ".claude/skills/dungeon-map/SKILL.md": "7ed5be250c4d564b",
-    ".claude/skills/settlement-map/SKILL.md": "eab6d71b75e26a30",
-    ".claude/skills/terrain-map/SKILL.md": "c5510ec0d25d8206",
-    "tools/artgen/artgen-maps.js": "5926aef28944b691"
+    ".claude/skills/dungeon-design/SKILL.md": "058555d0d34604ce",
+    ".claude/skills/dungeon-map/SKILL.md": "efe1804f303df154",
+    ".claude/skills/settlement-map/SKILL.md": "1e449bbd60cad6eb",
+    ".claude/skills/terrain-map/SKILL.md": "72ad63c37779027e",
+    "tools/artgen/artgen-maps.js": "eff6c5a25b27ef51"
   },
   "sources": {
     ".claude/commands/artgen-image.md": "packages/artgen-dist/content/core/commands/image.md",
