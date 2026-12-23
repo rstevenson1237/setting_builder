@@ -3,7 +3,8 @@
    browsers only as an exported file. Pages mark where each tool goes:
      section.ref-notes[data-location]   a location's notes (location pages)
      a.location-row[data-location]      a count of its notes (region pages)
-     #referee-app[data-view]            "referee" (the campaign log) or "party" (the character sheets) */
+     #referee-app[data-view]            "referee" (the campaign log) or "party" (the character sheets
+                                        and the screen that creates each character) */
 (function () {
   "use strict";
 
@@ -12,12 +13,13 @@
   var ROOT = (body.getAttribute("data-cites") || "cites.json").replace(/cites\.json$/, "");
   var DICE = ["d4", "d6", "d8", "d10", "d12"];
   var POOLS = [["combat", "Combat"], ["skill", "Skill"], ["magic", "Magic"]];
+  var WORN = 5, CARRIED = 10;       // the wt a character may wear and carry
 
   // -------------------------------------------------------------------------
   // The store
   // -------------------------------------------------------------------------
 
-  function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [] }; }
+  function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [], drafts: {} }; }
 
   function load() {
     var data = blank();
@@ -126,6 +128,52 @@
     }
     return names;
   }
+
+  // -------------------------------------------------------------------------
+  // Tooltips: one box, shown beside what is hovered, focused or tapped
+  // -------------------------------------------------------------------------
+
+  var tipBox = null, touched = false;      // a tap's tooltip stays until the next tap or scroll
+  document.addEventListener("pointerdown", function (e) { touched = e.pointerType === "touch"; hideTip(); }, true);
+  function hideTip() { if (tipBox) { tipBox.hidden = true; } }
+
+  function showTip(node, title, words) {
+    if (!tipBox) {
+      tipBox = h("div", { class: "ref-tip", role: "tooltip", hidden: true });
+      body.appendChild(tipBox);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") { hideTip(); } });
+      window.addEventListener("scroll", hideTip, { passive: true });
+    }
+    tipBox.replaceChildren(h("strong", {}, title), h("div", {}, words));
+    tipBox.hidden = false;
+    var at = node.getBoundingClientRect(), box = tipBox.getBoundingClientRect();
+    var left = Math.max(8, Math.min(at.left, document.documentElement.clientWidth - box.width - 8));
+    var above = at.bottom + box.height + 14 > window.innerHeight && at.top > box.height + 14;
+    tipBox.style.left = left + "px";
+    tipBox.style.top = (above ? at.top - box.height - 6 : at.bottom + 6) + "px";
+  }
+
+  // Gives a node a tooltip; a node with no words to show is left as it is.
+  function tip(node, title, words) {
+    if (!words) { return node; }
+    function show() { showTip(node, title, words); }
+    node.addEventListener("mouseenter", show);
+    node.addEventListener("mouseleave", function () { if (!touched) { hideTip(); } });
+    node.addEventListener("focusin", show);
+    node.addEventListener("focusout", hideTip);
+    node.addEventListener("click", show);
+    var control = node.matches("button, input") ? node : node.querySelector("input");
+    if (control) { control.setAttribute("aria-description", words); }
+    return node;
+  }
+
+  // A word of the rules, underlined where a tooltip explains it.
+  function term(label, words, title) {
+    return words ? tip(h("button", { type: "button", class: "ref-term" }, label), title || label, words) : h("span", {}, label);
+  }
+
+  // What a feature's kind means: "Talent — Prayer" is a Talent.
+  function kindTip(kind) { return rules.tips[{ Skill: "Skills" }[kind] || kind.split(" ")[0]]; }
 
   // -------------------------------------------------------------------------
   // Notes: a location's, and the campaign log's, each stamped with the in-game day
@@ -282,35 +330,18 @@
   // The party: a list of characters, and each one's sheet
   // -------------------------------------------------------------------------
 
-  var classes = [];
+  var classes = [], rules = {};
   var dataNode = document.getElementById("class-data");
-  if (dataNode) { try { classes = JSON.parse(dataNode.textContent); } catch (e) { classes = []; } }
+  if (dataNode) { var given = JSON.parse(dataNode.textContent); classes = given.classes; rules = given.rules; }
   function classOf(c) { return classes.filter(function (k) { return k.class === c.class; })[0] || null; }
-
-  function newCharacter(name) {
-    var k = classes.filter(function (x) { return x.class === name; })[0];
-    var c = {
-      id: uid(), class: name, name: "", title: "", ancestry: "", trait: "", background: "", level: 1, xp: 0,
-      dice: {}, weapons: ["", "", ""], armor: "", armorType: { L: false, H: false, S: false },
-      wounds: 0, madness: 0, luck: 0,
-      features: k ? k.features.map(function (f) { return { name: f.name + (f.kind ? " (" + f.kind + ")" : ""), text: f.text }; }) : [],
-      conditions: [], worn: [], carried: [], free: [], coins: 0, notes: []
-    };
-    POOLS.forEach(function (p) { c.dice[p[0]] = { size: k ? k.dice[p[0]] : "d6", pool: 1, ready: 1 }; });
-    store.party.push(c);
-    save();
-    return c;
-  }
 
   function drawParty(app) {
     var m = location.hash.match(/^#(new|c)=(.+)$/);
-    if (m && m[1] === "new") {
-      var made = newCharacter(decodeURIComponent(m[2]));
-      history.replaceState(null, "", "#c=" + made.id);
-      m = ["", "c", made.id];
-    }
-    var c = m && store.party.filter(function (x) { return x.id === m[2]; })[0];
-    if (c) { drawSheet(app, c); } else { drawRoster(app); }
+    var k = m && m[1] === "new" && classOf({ class: decodeURIComponent(m[2]) });
+    var c = m && m[1] === "c" && store.party.filter(function (x) { return x.id === m[2]; })[0];
+    hideTip();
+    document.querySelector("#content > h1").hidden = !!k;      // the creation screen has its class's title
+    if (k) { drawCreator(app, k); } else if (c) { drawSheet(app, c); } else { drawRoster(app); }
     window.scrollTo(0, 0);
   }
 
@@ -335,14 +366,18 @@
         h("span", {}, [k ? k.class : c.class, "level " + c.level, c.title].filter(Boolean).join(" · ")),
         h("span", { class: "hint" }, "Wounds " + c.wounds + " · Madness " + c.madness + " · Luck used " + c.luck + " of " + c.level));
     })) : h("p", { class: "hint" }, "No characters yet.");
+    var drafts = classes.filter(function (k) { return store.drafts[k.class]; });
     app.replaceChildren(
       h("p", { class: "hint" }, "The party's sheets, kept in this browser only. A player can be handed a copy as a file, ",
         "but a copy does not follow later changes in either browser."),
       list,
       h("section", { class: "doc-section" },
         h("h2", {}, "New character"),
+        drafts.length ? h("p", {}, "Unfinished: ", drafts.map(function (k, i) {
+          return [i ? ", " : "", h("a", { href: "#new=" + k.class }, (store.drafts[k.class].details.name || "a new character") + " (" + k.class + ")")];
+        })) : null,
         h("div", { class: "ref-row" }, pick, button("Make", function () {
-          location.hash = "#c=" + newCharacter(pick.value).id;
+          location.hash = "#new=" + pick.value;
         }, "ref-btn ref-primary"), button("Add from a file…", function () { file.click(); }), file)));
   }
 
@@ -362,7 +397,9 @@
     return row;
   }
 
-  function field(label, input) { return h("label", { class: "ref-field" }, h("span", {}, label), input); }
+  function field(label, input, words) {
+    return h("label", { class: "ref-field" }, tip(h("span", {}, label), label, words), input);
+  }
 
   function text(c, key, opts) {
     return h("input", Object.assign({ class: "ref-input", value: c[key] || "", oninput: function (e) { c[key] = e.target.value; save(); } }, opts || {}));
@@ -372,24 +409,251 @@
     return h("datalist", { id: id }, options.map(function (o) { return h("option", { value: o }); }));
   }
 
+  // -------------------------------------------------------------------------
+  // Creating a character: the class playbook's choices, in its order. What is chosen is kept as
+  // a draft until it is made into a sheet, one draft a class.
+  // -------------------------------------------------------------------------
+
+  function drawCreator(app, k) {
+    var d = store.drafts[k.class] || { details: {}, dice: k.dice, features: {}, own: {}, looks: {}, blanks: {}, background: "", gear: {} };
+    var open = h("p", { class: "hint", role: "status" });
+
+    function changed() {
+      store.drafts[k.class] = d;
+      save();
+      drawOpen();
+    }
+
+    function drawOpen() {
+      var left = [];
+      if (!d.details.name) { left.push("name"); }
+      k.features.forEach(function (f) {
+        if (f.pick && (d.features[f.name] || []).length < f.pick) { left.push(f.name.toLowerCase()); }
+        if (f.write && !d.features[f.name]) { left.push(f.name.toLowerCase()); }
+        if (f.own && !d.own.name) { left.push("your first feature"); }
+      });
+      k.looks.forEach(function (l) { if (!d.looks[l.name]) { left.push(l.name.toLowerCase()); } });
+      if (!d.background) { left.push("background"); }
+      k.gear.forEach(function (g) { if ((d.gear[g.name] || []).length < g.check) { left.push(g.name.toLowerCase()); } });
+      open.textContent = left.length ? "Still open: " + left.join(", ") + "." : "Every choice is made.";
+    }
+
+    function detail(key, label, opts) {
+      return field(label, h("input", Object.assign({ class: "ref-input", value: d.details[key] || "",
+        oninput: function (e) { d.details[key] = e.target.value; changed(); } }, opts || {})));
+    }
+
+    // A list to tick: `max` of its options, each {name, text, title, tip}. A name ending in a blank is written into.
+    function ticks(label, options, max, chosen, set) {
+      var group = uid();
+      var boxes = [];
+      function limit() {
+        if (max > 1) { boxes.forEach(function (b) { b.disabled = !b.checked && chosen.length >= max; }); }
+      }
+      var list = h("div", { class: "ref-ticks", role: max > 1 ? "group" : "radiogroup", "aria-label": label }, options.map(function (o) {
+        var blank = / ?___$/.test(o.name);
+        var box = h("input", { type: max > 1 ? "checkbox" : "radio", name: group, checked: chosen.indexOf(o.name) >= 0, onchange: function () {
+          if (max === 1) { chosen = [o.name]; }
+          else if (box.checked) { chosen = chosen.concat(o.name); }
+          else { chosen = chosen.filter(function (n) { return n !== o.name; }); }
+          limit();
+          set(chosen);
+          changed();
+        } });
+        boxes.push(box);
+        return tip(h("label", { class: "ref-tick" }, box, h("span", {}, o.text ? h("b", {}, o.name) : o.name.replace(/ ?___$/, ""), o.text ? ": " + o.text : null,
+          blank ? h("input", { class: "ref-blank", value: d.blanks[label] || "", "aria-label": o.name.replace(/ ?___$/, ""), oninput: function (e) {
+            d.blanks[label] = e.target.value;
+            if (!box.checked) { box.click(); } else { changed(); }
+          } }) : null)), o.title || o.name, o.tip);
+      }));
+      limit();
+      return list;
+    }
+
+    // -- Action Dice: one of each size, or as the class lets them be swapped
+    var diceNames = { combat: "Combat", skill: "Skill", magic: "Magic" };
+    var orders = [["d6", "d6", "d6"], ["d8", "d6", "d4"], ["d8", "d4", "d6"], ["d6", "d8", "d4"], ["d4", "d8", "d6"], ["d6", "d4", "d8"], ["d4", "d6", "d8"]];
+    function die(p) { return term(p[1] + " " + d.dice[p[0]], rules.tips[p[1]], p[1]); }
+    var diceLine = h("p", { class: "ref-inline" });
+    function drawDice() { diceLine.replaceChildren.apply(diceLine, POOLS.map(die)); }
+    drawDice();
+    var swap = k.swap ? h("select", { class: "ref-input ref-swap", "aria-label": "Swap Action Dice", onchange: function (e) {
+      var o = orders[e.target.value];
+      d.dice = { combat: o[0], skill: o[1], magic: o[2] };
+      drawDice(); changed();
+    } }, orders.map(function (o, i) {
+      return h("option", { value: i, selected: POOLS.every(function (p, n) { return d.dice[p[0]] === o[n]; }) },
+        POOLS.map(function (p, n) { return p[1] + " " + o[n]; }).join(", "));
+    })) : null;
+
+    // -- Features, with what each asks its player to settle
+    var features = k.features.map(function (f) {
+      var ask = null;
+      if (f.pick) {
+        ask = ticks(f.name, f.from.map(function (o) {
+          return { name: o, tip: rules.cantrips[o] || rules.cantrips[o.replace(/s$/, "")] };
+        }), f.pick, d.features[f.name] || [], function (v) { d.features[f.name] = v; });
+        ask.classList.add("ref-many");
+      } else if (f.write) {
+        var id = "ref-" + f.write.replace(/\W/g, "-");
+        var offered = f.write === "creature type" ? Object.keys(rules.creatures) : f.write === "weapon" ? weaponsOf(k) : [];
+        ask = [h("input", { class: "ref-input", value: d.features[f.name] || "", list: offered.length ? id : null,
+          placeholder: "Which " + f.write + "?", "aria-label": f.name + ": " + f.write,
+          oninput: function (e) { d.features[f.name] = e.target.value; changed(); } }), datalist(id, offered)];
+      } else if (f.own) {
+        ask = [h("input", { class: "ref-input", value: d.own.name || "", placeholder: "Name your first feature", "aria-label": "Your first feature",
+          oninput: function (e) { d.own.name = e.target.value; changed(); } }),
+          h("textarea", { class: "ref-text ref-small", rows: 2, value: d.own.text || "", placeholder: "What it does", "aria-label": "What your first feature does",
+            oninput: function (e) { d.own.text = e.target.value; changed(); } })];
+      }
+      return h("div", { class: "ref-feature" },
+        h("div", {}, h("b", {}, term(f.name, f.text)), " ", h("em", {}, term(f.kind, kindTip(f.kind)))), ask);
+    });
+
+    // -- The sheet of choices
+    function part(title, words) {
+      return h("section", { class: "ref-choice" }, h("h3", {}, term(title, words)), Array.prototype.slice.call(arguments, 2));
+    }
+    var looks = part("Physical Characteristics", null, k.looks.map(function (l) {
+      return [h("h4", {}, l.name), ticks(l.name, l.options.map(function (o) { return { name: o }; }), 1,
+        d.looks[l.name] ? [d.looks[l.name]] : [], function (v) { d.looks[l.name] = v[0]; })];
+    }));
+    var languages = part("Languages", null, k.languages.map(function (l) {
+      return / ?___$/.test(l) ? detail("language", l.replace(/: ?___$/, "")) : h("p", {}, "✓ " + l);
+    }));
+    var backgrounds = part("Background", rules.tips.Background, h("p", {}, k.backgroundPrompt),
+      ticks("Background", k.backgrounds.map(function (b) {
+        return { name: b.name, text: b.text, title: "Start with", tip: b.trinket };
+      }), 1, d.background ? [d.background] : [], function (v) { d.background = v[0]; }));
+
+    hideTip();
+    drawOpen();
+    app.replaceChildren(
+      h("p", { class: "breadcrumb" }, h("a", { href: "#" }, "Party"), " / New " + k.class),
+      h("div", { class: "ref-booklet" },
+        h("h1", {}, k.title),
+        h("p", {}, h("em", {}, k.tagline)),
+        h("p", { class: "ref-inline" }, term("About " + k.title.replace(/^The/, "the"), k.intro.join("\n\n")),
+          k.page ? h("a", { href: ROOT + k.page }, "Playbook") : null),
+        h("h2", {}, "Creating Your Character"),
+        h("div", { class: "ref-two" },
+          part("Starting Action Dice", rules.tips["Action Dice"], h("p", { class: "hint" }, "One of each"), diceLine, swap),
+          part("Starting Status", null, h("p", { class: "ref-inline" },
+            ["Wounds", "Madness", "Luck"].map(function (s) { return term(s + (s === "Luck" ? " used" : "") + " 0 of 1", rules.tips[s], s); }),
+            term("Level 1", rules.tips.Level, "Level"), h("span", {}, "XP 0")))),
+        part("Character Details", null, h("div", { class: "ref-two" },
+          ["name", "title", "ancestry", "trait"].map(function (key) {
+            return detail(key, key, { placeholder: rules.details[key] });
+          }))),
+        part("Class Features", rules.tips.Features, h("div", { class: "ref-two" }, features),
+          k.rolled.length ? h("p", { class: "ref-inline ref-later" }, h("em", {}, "Rolled for at each level gained:"),
+            k.rolled.map(function (f) { return term(f.name, f.text); })) : null),
+        h("div", { class: "ref-two" }, h("div", {}, languages, looks), backgrounds),
+        part("Starting Equipment", rules.tips.Equipment, h("p", { class: "ref-inline" }, h("em", {}, "Everyone starts with:"),
+          rules.start.items.map(function (s) { return term(s.name, s.note); }), h("span", {}, rules.start.coins + " silver pieces"))),
+        h("div", { class: "ref-two" }, k.gear.map(function (g) {
+          return part(g.name + " (check " + ["one", "two", "three"][g.check - 1] + ")", null,
+            ticks(g.name, g.options.map(function (o) {
+              return { name: o.name, tip: o.marks.map(function (m) { return rules.tips[m]; }).join("\n") };
+            }), g.check, d.gear[g.name] || [], function (v) { d.gear[g.name] = v; }));
+        })),
+        h("div", { class: "ref-row ref-done" },
+          button("Create character", function () {
+            var c = createCharacter(k, d);
+            delete store.drafts[k.class];
+            store.party.push(c);
+            save();
+            history.replaceState(null, "", "#c=" + c.id);
+            drawParty(app);
+          }, "ref-btn ref-primary"),
+          guarded("Start over", "Clear every choice?", function () {
+            delete store.drafts[k.class]; save(); drawCreator(app, k);
+          }), open)));
+  }
+
+  function weaponsOf(k) {
+    return [].concat.apply([], k.gear.map(function (g) {
+      return [].concat.apply([], g.options.map(function (o) { return o.weapons; }));
+    })).filter(function (w, i, all) { return all.indexOf(w) === i; });
+  }
+
+  // The sheet a draft makes: every choice in its place, and every item in the equipment.
+  function createCharacter(k, d) {
+    var details = d.details;
+    function said(l) {      // a look as chosen, its blank filled
+      return (d.looks[l.name] || "").replace(/ ?___$/, function () { return d.blanks[l.name] ? " " + d.blanks[l.name].trim() : ""; });
+    }
+    var background = k.backgrounds.filter(function (b) { return b.name === d.background; })[0];
+    var options = [].concat.apply([], k.gear.map(function (g) {
+      return g.options.filter(function (o) { return (d.gear[g.name] || []).indexOf(o.name) >= 0; });
+    }));
+    var c = {
+      id: uid(), class: k.class, name: details.name || "", title: details.title || "", ancestry: details.ancestry || "",
+      trait: details.trait || "",
+      languages: k.languages.map(function (l) { return /___$/.test(l) ? (details.language || "").trim() : l.replace(/ \(.*/, ""); }).filter(Boolean).join(", "),
+      build: said(k.looks[0]), mark: said(k.looks[1]),
+      background: background ? background.name + ": " + background.text : "", trinket: background ? background.trinket : "",
+      level: 1, xp: 0, dice: {}, weapons: [], armor: "", armorType: { L: false, H: false, S: false },
+      wounds: 0, madness: 0, luck: 0,
+      features: k.features.map(function (f) {
+        var chose = d.features[f.name];
+        var first = f.pick && chose && chose.length ? "Chosen: " + chose.join(", ") + "\n"
+          : f.write && chose ? f.write[0].toUpperCase() + f.write.slice(1) + ": " + chose + "\n" : "";
+        return { name: f.name + (f.kind ? " (" + f.kind + ")" : ""), text: first + f.text };
+      }),
+      conditions: [], worn: [], carried: [], free: [], coins: rules.start.coins, notes: []
+    };
+    if (d.own.name || d.own.text) { c.features.push({ name: d.own.name || "", text: d.own.text || "" }); }
+    POOLS.forEach(function (p) { c.dice[p[0]] = { size: d.dice[p[0]], pool: 1, ready: 1 }; });
+
+    options.forEach(function (o) {
+      c.weapons = c.weapons.concat(o.weapons);
+      c.armor = [c.armor, o.armor].filter(Boolean).join(", ");
+      o.marks.forEach(function (m) { c.armorType[m] = true; });
+    });
+    while (c.weapons.length < 3) { c.weapons.push(""); }
+
+    // Armor is worn, then arms while the worn limit holds them; the rest is carried.
+    var room = WORN;
+    var armored = options.filter(function (o) { return o.armor; });
+    var packed = armored.concat(options.filter(function (o) { return !o.armor; })).concat([{ items: k.given }, background || { items: [] }], rules.start.items);
+    packed.forEach(function (from) {
+      from.items.forEach(function (it) {
+        var line = { qty: String(it.qty), item: it.item, wt: it.wt ? String(it.wt) : "" };
+        if (!it.wt) { c.free.push(line); }
+        else if (it.wear && it.wt <= room) { room -= it.wt; c.worn.push(line); }
+        else { c.carried.push(line); }
+      });
+    });
+    return c;
+  }
+
   function drawSheet(app, c) {
-    var k = classOf(c) || { class: c.class, title: c.class, features: [], rolled: [], backgrounds: [], gear: [], xp: [] };
+    hideTip();
+    var k = classOf(c) || { class: c.class, title: c.class, features: [], rolled: [], backgrounds: [], gear: [] };
     function redraw() { save(); drawSheet(app, c); }
-    var nextXp = k.xp[c.level];             // the XP the next level asks
+    var nextXp = rules.xp[c.level];         // the XP the next level asks
     var canLevel = c.level < 9 && nextXp !== undefined && c.xp >= nextXp;
-    var gearOptions = [].concat.apply([], k.gear.map(function (g) { return g.options; }));
+    var gearOptions = [].concat.apply([], k.gear.map(function (g) {
+      return [].concat.apply([], g.options.map(function (o) { return o.items.map(function (it) { return it.item; }); }));
+    }));
 
     // -- Record
     var record = h("section", { class: "ref-sheet-part" },
       h("h2", {}, "Character Record"),
       h("div", { class: "ref-grid" },
-        field("Name", text(c, "name", { placeholder: "How do you call yourself?" })),
-        field("Title", text(c, "title", { placeholder: "How do others see you?" })),
-        field("Ancestry", text(c, "ancestry", { placeholder: "Your people and their language" })),
-        field("Trait", text(c, "trait", { placeholder: "What your ancestors gave you" })),
-        field("Background", text(c, "background", { list: "ref-backgrounds", placeholder: "What drove you to adventure?" }))),
-      datalist("ref-backgrounds", k.backgrounds),
-      h("div", { class: "ref-line" }, h("span", { class: "ref-label" }, "Level"),
+        field("Name", text(c, "name")),
+        field("Title", text(c, "title")),
+        field("Ancestry", text(c, "ancestry"), rules.tips.Ancestry),
+        field("Trait", text(c, "trait"), rules.details.trait),
+        field("Languages", text(c, "languages")),
+        field("Background", text(c, "background", { list: "ref-backgrounds" }), rules.tips.Background),
+        field("Trinket", text(c, "trinket")),
+        field("Build", text(c, "build")),
+        field("Distinguishing feature", text(c, "mark"))),
+      datalist("ref-backgrounds", k.backgrounds.map(function (b) { return b.name + ": " + b.text; })),
+      h("div", { class: "ref-line" }, h("span", { class: "ref-label" }, term("Level", rules.tips.Level)),
         pips(9, c.level, 0, function (v) { c.level = Math.max(1, v); redraw(); }, "Level")),
       h("div", { class: "ref-line" }, h("span", { class: "ref-label" }, "XP"),
         h("input", { type: "number", min: 0, class: "ref-num ref-wide", value: c.xp, "aria-label": "XP", onchange: function (e) {
@@ -401,11 +665,11 @@
     // -- Action dice: the pool's size, how many are ready, and the die
     var pool = POOLS.reduce(function (n, p) { return n + c.dice[p[0]].pool; }, 0);
     var dice = h("section", { class: "ref-sheet-part" },
-      h("h2", {}, "Action Dice"),
+      h("h2", {}, term("Action Dice", rules.tips["Action Dice"])),
       POOLS.map(function (p) {
         var d = c.dice[p[0]];
         return h("div", { class: "ref-line" },
-          h("span", { class: "ref-label" }, p[1]),
+          h("span", { class: "ref-label" }, term(p[1], rules.tips[p[1]])),
           pips(6, d.ready, d.pool, function (v) { d.ready = Math.min(v, d.pool); redraw(); }, p[1] + " dice ready"),
           h("span", { class: "hint" }, d.ready + " of " + d.pool + " ready "),
           button("+ die", function () { if (d.pool < 6) { d.pool++; d.ready++; redraw(); } }),
@@ -429,9 +693,9 @@
         field("Armor", text(c, "armor", { list: "ref-gear" }))),
       h("div", { class: "ref-line" }, h("span", { class: "ref-label" }, "Armor type"),
         [["L", "Light 4+"], ["H", "Heavy 6+"], ["S", "Shield"]].map(function (t) {
-          return h("label", { class: "ref-check" }, h("input", { type: "checkbox", checked: c.armorType[t[0]], onchange: function (e) {
+          return tip(h("label", { class: "ref-check" }, h("input", { type: "checkbox", checked: c.armorType[t[0]], onchange: function (e) {
             c.armorType[t[0]] = e.target.checked; save();
-          } }), " " + t[1]);
+          } }), " " + t[1]), t[1], rules.tips[t[0]]);
         })));
 
     // -- Status: each measured against the level
@@ -439,7 +703,7 @@
       h("h2", {}, "Status"),
       [["wounds", "Wounds"], ["madness", "Madness"], ["luck", "Luck used"]].map(function (s) {
         return h("div", { class: "ref-line" },
-          h("span", { class: "ref-label" }, s[1]),
+          h("span", { class: "ref-label" }, term(s[1], rules.tips[s[1].split(" ")[0]])),
           pips(9, c[s[0]], c.level, function (v) { c[s[0]] = v; redraw(); }, s[1]),
           h("span", { class: c[s[0]] > c.level ? "ref-warn" : "hint" }, c[s[0]] + " of " + c.level + " maximum"));
       }));
@@ -481,9 +745,9 @@
     function weigh() {
       var sum = function (list) { return list.reduce(function (n, it) { return n + (parseFloat(it.wt) || 0); }, 0); };
       var worn = sum(c.worn), carried = sum(c.carried) + Math.floor((c.coins || 0) / 100);
-      var over = worn > 5 || carried > 10;
-      totals.replaceChildren("Worn " + worn + " / 5 wt · Carried " + carried + " / 10 wt",
-        over ? h("span", { class: "ref-warn" }, " · Encumbered") : null);
+      var over = worn > WORN || carried > CARRIED;
+      totals.replaceChildren("Worn " + worn + " / " + WORN + " wt · Carried " + carried + " / " + CARRIED + " wt",
+        over ? h("span", { class: "ref-warn" }, " · Encumbered") : "");
     }
     function items(list, label, hasWt) {
       return h("div", { class: "ref-items" },
@@ -501,7 +765,7 @@
         button("Add", function () { list.push({ qty: "1", item: "", wt: hasWt ? "1" : "" }); redraw(); }));
     }
     var equipment = h("section", { class: "ref-sheet-part" },
-      h("h2", {}, "Equipment"),
+      h("h2", {}, term("Equipment", rules.tips.Equipment)),
       h("div", { class: "ref-two" }, items(c.worn, "Worn", true), items(c.carried, "Carried", true)),
       items(c.free, "Non-encumbering", false),
       h("div", { class: "ref-line" }, h("span", { class: "ref-label" }, "Coins"),

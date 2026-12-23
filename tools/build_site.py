@@ -387,8 +387,9 @@ def build_campaign(setting: sc.Setting, out: Path) -> None:
 def build_playbooks(setting: sc.Setting, out: Path) -> None:
     """class/: each class playbook as its printed sheets."""
     for page, name, path in playbook_pages():
+        article = "an" if path.stem[0] in "AEIOU" else "a"
         links = (f'<p class="playbook-links"><a href="{rel_asset(page, playbook_pdf(page))}" download>⬇ Playbook (PDF)</a>'
-                 f' · <a href="{rel_asset(page, "party.html")}#new={path.stem}">Make a {html.escape(path.stem)} on the Party page</a></p>')
+                 f' · <a href="{rel_asset(page, "party.html")}#new={path.stem}">Make {article} {html.escape(path.stem)}</a></p>')
         body = f'{links}<div class="playbook">{playbooks.render(path)}</div>'
         write_page(out, page, page_shell(setting, page, name, body, extra_styles=["assets/playbook.css"],
                                          main_class="page playbook-page"))
@@ -396,7 +397,7 @@ def build_playbooks(setting: sc.Setting, out: Path) -> None:
 
 def build_referee(setting: sc.Setting, out: Path) -> None:
     """The referee's pages, drawn in the browser by assets/referee.js from what it keeps there.
-    party.html carries each class as data, for its character sheets."""
+    party.html carries each class and the rules its tooltips explain as data, for its character sheets."""
     import json
 
     for page, name in REFEREE_PAGES:
@@ -404,7 +405,7 @@ def build_referee(setting: sc.Setting, out: Path) -> None:
         if page == "party.html":
             classes = [playbooks.sheet_data(path) | {"page": href, "pdf": playbook_pdf(href)}
                        for href, _, path in playbook_pages()]
-            data = json.dumps(classes).replace("</", "<\\/")
+            data = json.dumps({"classes": classes, "rules": playbooks.rules_data()}).replace("</", "<\\/")
             data = f'<script type="application/json" id="class-data">{data}</script>'
         body = (f'<h1>{name}</h1><div id="referee-app" data-view="{page[:-5]}">'
                 '<p class="hint">This page needs JavaScript; what it holds is kept in this browser.</p></div>' + data)
