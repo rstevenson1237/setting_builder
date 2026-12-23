@@ -16,7 +16,7 @@ You serve the Old Faith, the primal truth that existed before gods gave themselv
 
 **Beast Tongue** *(Minor)*: Advantage on reactions when encountering wild animals. Communicate intent and basic concepts with any natural creature without a roll.
 
-### Roll for each level gained
+### Roll d6 for each level gained
 
 - **Nature Cantrips** *(Talent)*: Choose 2 cantrips from the following list. Additional cantrips may be learned through Training Downtime. • Purify Water • Stabilize Wounds • Kindle Fire • Speak with Plants • Mend • Chill • Locate Animal • Wither
 - **Plantcraft** *(Talent — Prayer)*: Call upon natural growth to entangle, obscure, or create barriers. On a Success, the effect holds for the scene. On a Complication, the effect is partial or short-lived and the die is lost. On a Failure, the die is lost and the land does not answer.
@@ -64,7 +64,7 @@ How did nature claim you?
 ## Armament (check one):
 
 - Gnarled staff and stone knife
-- Wooden shield and club
+- Wooden shield and club Ⓢ
 - Sickle and mistletoe
 - Bone spear and fetishes
 - Living wood quarterstaff

@@ -18,7 +18,7 @@ You walk the boundary between civilization and wilderness, and read stories writ
 
 **Favored Enemy** *(Minor)*: Choose one creature type from the Creature Types list. Advantage on Combat and Tracking rolls against that type. Additional types may be added by selecting this feature again on level up.
 
-### Roll for each level gained
+### Roll d6 for each level gained
 
 - **Hunter's Mark** *(Skill)*: Designate a quarry. Advantage on all rolls to find, follow, or engage that target until they are brought down or you rest.
 - **Animal Companion** *(Talent — Summon Companion)*: Bond with a beast of up to 2 Action Dice that fights and scouts alongside you. If killed, advance one level before bonding again.

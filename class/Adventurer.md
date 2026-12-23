@@ -54,14 +54,14 @@ What drove you to adventure?
 
 - Club and sling with 20 stones
 - Dagger and throwing knives (3)
-- Shortsword and wooden shield
+- Shortsword and wooden shield Ⓢ
 - Spear and javelin
 - Staff and knife
 - Light crossbow with 20 bolts
 
 ## Additional Gear (check two):
 
-- Ⓛ Leather armor (flexible protection)
+- Leather armor (flexible protection) Ⓛ
 - Thieves' tools (picks and probes)
 - Lantern with 2 flasks oil
 - Grappling hook

@@ -1,5 +1,14 @@
 # Class Playbook
 
+## Steps
+
+1. Read what your class does and its Class Features.
+2. Note your Action Dice on the Character Record.
+3. Choose your Ancestry and the Trait it gives you.
+4. Choose a Background and the keepsake you carry from it.
+5. Choose your Armament and gear.
+6. Give yourself a Name and a Title.
+
 ## Starting Action Dice
 
 These ACTION DICE are the essential stats of your character and define how they interact with the world through physical prowess, trained abilities, and supernatural attunement.
@@ -12,20 +21,24 @@ These ACTION DICE are the essential stats of your character and define how they 
 - LEVEL:	*1*
 - XP: 	*0*
 
+Exceeding your maximum Wounds means Death. At level 1, that is your second Wound.
+
 ## Character Details
 
-- NAME: 	*How you call yourself?*
-- TITLE:	*How others see you in the world?*
-- ANCESTRY:	*Whom are your people and what Language do they speak?*
-- TRAIT:	*What special ability have you inherited from your Ancestors?*
+- NAME: 	*What do you call yourself?*
+- TITLE:	*How do others see you?*
+- ANCESTRY:	*What people do you come from and what is their language?*
+- TRAIT:	*What special ability do they pass on to you?*
+
+A Trait might be Darkvision (see 60' without light, in shades of gray), Keen Eyed (Advantage while searching), Nimble (Advantage on difficult movement) or Iron Constitution (Advantage on Tests of Constitution).
 
 ## Character Advancement
 
-As you spend treasure on downtime activities like carousing, training, and research, you accumulate experience points. When you have earned enough experience and then rest in safety, you advance in level.
+As you spend treasure on downtime activities - Carousing, Philanthropy, Training and Research - you accumulate experience points. When you have earned enough experience and then rest in safety, you advance in level. Only one level may be gained at each rest.
 - Your maximum Wounds, Madness, and Luck increase
 - Luck Used resets to 0, Wounds and Madness are permanent.
 - You roll for a new Class Feature, rolling again for one you already have. Once you have them all, create a new one with the Referee.
-- You add one new Action Die of your choice to your pools.
+- You add one new Action Die of your choice to your pools, up to a maximum of 6 in any one category.
 
 | Level | Experience Required |
 | --- | --- |

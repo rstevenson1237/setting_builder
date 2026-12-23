@@ -20,7 +20,7 @@ You are divine will made flesh, bound by a sacred oath that grants power in exch
 
 **Aura of Protection** *(Minor)*: Allies within close range gain Advantage on Tests of Sanity while the Paladin stands firm and unbroken.
 
-### Roll for each level gained
+### Roll d6 for each level gained
 
 - **Smite** *(Stance)*: Channel divine wrath into a weapon blow. Roll both your Combat Die and Magic Die simultaneously and add the results together. The combined total determines the outcome. Both dice are subject to normal loss on a Complication or Failure.
 - **Divine Challenge** *(Stance)*: Call out a single opponent — both parties are committed to the duel. The target cannot engage others while the Paladin holds them. The Paladin cannot disengage without losing 1 Combat Die.

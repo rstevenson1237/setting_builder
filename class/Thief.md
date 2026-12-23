@@ -18,7 +18,7 @@ You take what others cannot protect and go where others cannot follow. While war
 
 **Find & Remove Traps** *(Skill)*: Detect and disarm mechanical hazards before they trigger. Requires Thieves' Tools.
 
-### Roll for each level gained
+### Roll d6 for each level gained
 
 - **Hide in Shadows** *(Skill)*: Without obvious cover, find an exact position and remain unseen while stationary.
 - **Climb Sheer Surfaces** *(Skill)*: Scale walls and difficult surfaces. Success = 12' of vertical movement. Complication = unsure footing, no progress. Failure = foothold lost, Test of Fate against falling.

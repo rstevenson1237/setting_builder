@@ -8,7 +8,7 @@ class/<Class>.md is what one class's booklet says and no other does:
 
   # The <Class>              its title, then its tagline and opening paragraphs
   ## Starting Action Dice …  one line naming Combat dN, Skill dN and Magic dN
-  ## Class Features          its features, then optionally `### Roll for each level gained`
+  ## Class Features          its features, then optionally `### Roll d6 for each level gained`
                              and a list of the features rolled for
   ## Languages, ## Physical Characteristics, ## Background
   two more sections          the arms and gear to check, side by side
@@ -28,7 +28,7 @@ from __future__ import annotations
 import html
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +37,7 @@ SHARED = CLASSES / "Playbook.md"
 HANDBOOK = CLASSES / "Players_Handbook.md"
 
 SECTIONS = ["Starting Action Dice", "Class Features", "Languages", "Physical Characteristics", "Background"]
-SHARED_SECTIONS = ["Starting Action Dice", "Starting Status", "Character Details", "Character Advancement",
+SHARED_SECTIONS = ["Steps", "Starting Action Dice", "Starting Status", "Character Details", "Character Advancement",
                    "Starting Equipment"]
 DICE = re.compile(r"Combat (d\d+), Skill (d\d+), Magic (d\d+)")
 PIPS = {chr(0x2460 + i): str(i + 1) for i in range(9)} | {"Ⓛ": "L", "Ⓗ": "H", "Ⓢ": "S"}
@@ -255,6 +255,7 @@ def render(path: Path) -> str:
     dice_name = next(s.name for s in sections if s.name.startswith("Starting Action Dice"))
     features = own["Class Features"]
     rolled = next((s for s in sections if s.level == 3), None)
+    numbered = [replace(b, text=f"{n}. {b.text}") for n, b in enumerate(rolled.blocks, 1)] if rolled else []
     gear = sections[sections.index(own["Background"]) + 1:]
     gear = [s for s in gear if s.level == 2]
 
@@ -263,15 +264,14 @@ def render(path: Path) -> str:
         sheet(f"<h1>{inline(title)}</h1>"
               f'<div class="intro">{blocks_html(intro.blocks)}</div>'
               "<h2>Creating Your Character</h2>"
-              f'<h3 class="flush">{inline(dice_name)}</h3>{blocks_html(own[dice_name].blocks)}'
+              f'{blocks_html(shared["Steps"].blocks)}'
+              f'<h3>{inline(dice_name)}</h3>{blocks_html(own[dice_name].blocks)}'
               f'<div class="lead">{blocks_html(shared["Starting Action Dice"].blocks)}</div>'
               + "".join(f"<h3>{inline(n)}</h3>" + blocks_html(shared[n].blocks, "dash tabbed")
                         for n in ("Starting Status", "Character Details"))),
-        sheet(f'<h2 class="light">Character Advancement</h2>'
-              f'<div class="advancement">{blocks_html(shared["Character Advancement"].blocks)}</div>'),
         sheet(f"<h3>Class Features</h3><div class=\"spaced\">{blocks_html(features.blocks)}</div>"
               + (f'<div class="box"><p class="caption">{inline(rolled.name)}</p>'
-                 f'{blocks_html(rolled.blocks, "check")}</div>' if rolled else "")),
+                 f'{blocks_html(numbered, "check")}</div>' if rolled else "")),
         sheet('<div class="columns">' + column([own["Languages"], own["Physical Characteristics"]])
               + column([own["Background"]]) + "</div>"
               + f'<h3>Starting Equipment</h3>{blocks_html(shared["Starting Equipment"].blocks)}'
@@ -279,6 +279,8 @@ def render(path: Path) -> str:
         record(dice_of(sections)),
         equipment(),
         notes(),
+        sheet(f'<h2 class="light">Character Advancement</h2>'
+              f'<div class="advancement">{blocks_html(shared["Character Advancement"].blocks)}</div>'),
     ] + handbook()
     return finish(sheets)
 
@@ -344,8 +346,8 @@ def check() -> list[tuple[Path, str]]:
             problems.append((path, "a playbook opens with one # title, then its tagline"))
         if not DICE.search(" ".join(b.text for b in named(sections)[heads[0]].blocks)):
             problems.append((path, f"'{heads[0]}' names no 'Combat dN, Skill dN, Magic dN'"))
-        if [s.name for s in sections if s.level == 3] not in ([], ["Roll for each level gained"]):
-            problems.append((path, "its only ### is 'Roll for each level gained', under Class Features"))
+        if [s.name for s in sections if s.level == 3] not in ([], ["Roll d6 for each level gained"]):
+            problems.append((path, "its only ### is 'Roll d6 for each level gained', under Class Features"))
     for path, needs in ((SHARED, SHARED_SECTIONS), (HANDBOOK, [])):
         if not path.exists():
             problems.append((path, "missing"))

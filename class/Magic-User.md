@@ -16,7 +16,7 @@ You have glimpsed the secret patterns that shape reality and learned to twist th
 
 **Magical Tome** *(Special)*: Start with a Magical Tome holding one spell, agreed with the Referee. You already own it and may cast the spell with Ritual Casting.
 
-### Roll for each level gained
+### Roll d6 for each level gained
 
 - **Familiar Bond** *(Minor)*: A small magical creature — cat, raven, toad, serpent, or similar — enters your service. Share its senses at will. If the familiar is killed, immediately Test Sanity.
 - **Craft Scroll** *(Minor)*: Bind a single known spell into a scroll during Downtime. Any character may attempt to activate it with a Magic Die roll.
