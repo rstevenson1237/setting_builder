@@ -2,7 +2,7 @@
 
 ```kdl
 Dressing E.1 obvious="Paved road under vines, running straight east" former="a snake empire's highway" condition="vine-choked" ambiance="dripping, whistling birds, cicadas" layout="paved road, vine canopy, carved kerbs, side trails" mark="Tuuzesh" left="The Snake People Raise the Pyramid"
-Dressing E.2 obvious="Leaning carved gate-tower hung with moss" former="a town's east gate" condition="leaning" ambiance="creaking stone, falling moss" width=60 length=60 layout="tower, gate arch, tumbled wall, stair" left="The Tribes Rise"
+Dressing E.2 obvious="Leaning carved gate-tower hung with moss" former="a town's west gate" condition="leaning" ambiance="creaking stone, falling moss" width=60 length=60 layout="tower, gate arch, tumbled wall, stair" left="The Tribes Rise"
 Dressing E.3 obvious="Scorched stalls and tumbled stone round a square" former="a snake empire's market" condition="burned" ambiance="dry rustle, flies, silence" width=400 length=300 layout="square, stalls, collapsed arcades, fire-black walls" left="The Tribes Rise"
 Dressing E.4 obvious="Fallen serpent statues in a hushed court" former="a temple forecourt" condition="hushed" ambiance="faint hissing, dripping" width=200 length=200 layout="court, fallen statues, broken colonnade, dry fountain" left="The Tribes Rise"
 Dressing E.5 obvious="Trampled camp round a fire, sentries watching" condition="watched" ambiance="crackling fire, murmured orders" width=200 length=150 layout="fire ring, lean-tos, road barrier, sentry stakes" mark="Tuuzesh"

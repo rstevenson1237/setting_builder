@@ -21,8 +21,8 @@ built, so a region states only where it differs.
 
 The maps are asked for here. `setting` holds a `sheet` per terrain map: its name, `square`
 (a distance), `extent` (`"W by H unit"`), `regions`, the codes it holds, and optionally `ground`,
-the terrain it is wherever no region's ground reaches, or `land=island`, one generated island in a sea,
-its land shared among its regions; a DANGEROUS region is on none.
+the terrain it is wherever no region's ground reaches, or `land=island`, land in a sea, whose coast, regions and
+landforms are designed first, in `setting/Terrain.md` (step 3b); a DANGEROUS region is on none.
 A region on a sheet may hold one `ground` line, a terrain its area must have - at least 80% of it, or the `share` it
 states - optionally a `height`
 its area stands at (a distance or `"N-M unit"` above the sea), then prose the writing reads and the solver does not, and `place` lines: another region on a sheet
@@ -32,9 +32,8 @@ feet; without one, the regions state their places from a point of their own. A W
 is also the elevation its locations keep to. `maps` holds one `look` line
 per map kind, how every map of that kind is drawn; a key a line leaves out keeps today's drawing.
 
-A `river` line holds location codes on the region's home sheet, source first: a river runs through each in turn and
-into the sea past the last. A `wall` line holds them in order along a wall, drawn on the sheet through each and on
-to the region's edge past both ends. A `hollow` line holds one, and the `depth` its floor lies below the ground round it.
+A `wall` line holds location codes in order along a wall, drawn on the sheet through each and on to the region's edge
+past both ends.
 A `design` line in a region asks for its blocks to be designed before their tables are written (step 3e); a
 DANGEROUS region's always are. It holds `fill`, the share of a block's ground its rooms cover; `pad`, the ground
 kept clear round each room; and `footprint`, the block's ground round its centre - a distance for a square, or
@@ -158,14 +157,14 @@ region A rating=SAFE die=d6 locations=12 {
 }
 
 region B rating=WILD die=d8 locations=9 {
-  ground marsh height="0-400 feet" "mangrove and reed swamp, black channels, hummocks and drowned trees"
+  ground marsh height="0-300 feet" share="60%" "mangrove and reed swamp, black channels, hummocks and drowned trees"
   place A north-east "6-9 miles"
   outline "The southern swamps: the lizard men's enclaves on hummocks in the mangroves, the war's ground between them and the southern villages, and the channels the raiding parties use. Small lairs of leeches, crocodiles and worse sit between the enclaves."
   target Location.type Lair="3+" Natural="2+"
 }
 
 region C rating=WILD die=d8 locations=10 {
-  ground sand height="0-200 feet" "beaches, sea cliffs and caves, and the western reef awash with broken hulls"
+  ground scrub height="0-500 feet" share="40%" "beaches, sea cliffs and caves, and the western reef awash with broken hulls"
   place D south-west "7-10 miles"
   outline "The wreck coast: the western shore and its reef, where the mer people hold sea caves and the wrecks of a dozen ships, the pirates keep an anchorage in a cove, and the treasure hunters have a beach camp. The way into the drowned galleon is here."
   target Location.type Lair="2+" Ruin="3+"
@@ -174,14 +173,12 @@ region C rating=WILD die=d8 locations=10 {
 
 region D rating=WILD die=d10 locations=12 {
   ground forest height="400-2000 feet" "jungle-covered hills, ridges and ravines, grassy clearings where the dinosaurs graze"
-  river "D.8 D.4"
   outline "The hill jungle: the island's centre, where cave men hunt from caves in the ridges and dinosaurs graze the clearings and hunt the trails. No village claims it; a party crossing between the shores crosses it. Small and medium lairs of fantastic beasts and humanoids are scattered through it, and the way into the troglodytes' warren is here."
   target Location.type Lair="4+" Natural="2+"
 }
 
 region E rating=WILD die=d8 locations=9 {
-  ground forest "low jungle under a closed canopy, vine-choked ruins of the snake people's towns, a slow brown river"
-  river "E.6 E.8"
+  ground forest height="200-600 feet" "low jungle under a closed canopy, vine-choked ruins of the snake people's towns, a slow brown river"
   place D east "5-8 miles"
   outline "The eastern jungle: forbidden ground, the overgrown towns of the snake people's empire around the stepped pyramid, which stands over the canopy and is seen from the hills. Boundary posts carved with serpents mark its edge, where guides turn back. Cult patrols and bound men walk its roads, and small lairs fill the ruins. The way into the pyramid is here."
   target Location.type Ruin="3+" Lair="2+"
@@ -192,12 +189,10 @@ region F rating=SAFE die=d6 locations=10 {
   place D north "14-18 miles"
   outline "The northern villages: two villages at a river mouth and a hunters' camp up the river, smaller and warier than the south. Fish, hill guides and word of the hill jungle are had here, at a higher price for anyone who has come from the south."
   design footprint="500 feet"
-  river "D.10 F.1 F.3"
 }
 
 region G rating=WILD die=d6 locations=8 {
-  ground scrub "windward headlands of scrub and grass above cliffs, the rim of an old volcanic crater"
-  hollow "G.6" depth="300 feet"
+  ground scrub height="0-1200 feet" share="60%" "windward headlands of scrub and grass above cliffs, the rim of an old volcanic crater"
   place F south-west "6-9 miles"
   outline "The northern headlands: the island's windward corner, with a crater rim, sea-bird cliffs and the treasure hunters' second landing. Small lairs of flying beasts and a humanoid band's camp hold the high ground."
   target Location.type Lair="2+" Landmark="2+"

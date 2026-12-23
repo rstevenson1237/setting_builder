@@ -217,14 +217,46 @@ def check_quest_truths(diag: Diagnostics, schema):
                                              f"what is so - owed to step 4d")
 
 
-def check_rivers(diag: Diagnostics, brief, codes: set[str]):
-    """A BRIEF.md river, wall or hollow is at locations the tables hold."""
+def check_walls(diag: Diagnostics, brief, codes: set[str]):
+    """A BRIEF.md wall is at locations the tables hold."""
     for code, region in brief.regions.items():
         for n in region.children:
-            if n.name in ("river", "wall", "hollow") and n.args:
+            if n.name == "wall" and n.args:
                 for c in str(n.args[0]).split():
                     if c not in codes:
-                        diag.error(tables.BRIEF, f"line {n.line}: region {code} {n.name} names {c}, which no Locations.md holds - step 3b")
+                        diag.error(tables.BRIEF, f"line {n.line}: region {code} wall names {c}, which no Locations.md holds - step 3d")
+
+
+def check_terrain(diag: Diagnostics, schema, brief):
+    """Terrain.md's design against its schema, the ground it lays out and what must be seen from where; and every ready
+    landform of the terrain-design skill, its slots on the ground they say."""
+    import maps
+    import terrain
+    for path, msg in terrain.landform_problems(schema):
+        diag.error(path, msg)
+    path = SETTING / terrain.FILE
+    if not path.exists():
+        if any("land" in n.props for n in brief.sheets.values()):
+            diag.warn(path, "missing - not built yet, owed to step 3b")
+        return
+    found = terrain.problems(SETTING, brief)
+    for level, msg in found:
+        if level != "note":
+            (diag.error if level == "error" else diag.warn)(path, msg)
+    if any(level == "error" for level, _ in found):
+        return
+    drawn = {(d["Sheet"], d["Region"]): d["Way in"] for d in sc.read_tables(SETTING / "Sheets.md")[0].dicts()} \
+        if (SETTING / "Sheets.md").exists() else {}
+    for name in brief.sheets:
+        file = SETTING / f"{name}.json"
+        if (t := terrain.load(name)) is None or not file.exists():
+            continue
+        held = [r for r in json.loads(file.read_text()).get("require", []) if r["id"] in {q["id"] for q in t.requirements()}]
+        if held != t.requirements() or any(drawn.get((name, c)) != str(n.props["in"]) for c, n in t.areas.items()):
+            diag.warn(file, "is not the ground Terrain.md lays out now: run `python3 tools/maps.py place` - owed to step 3b")
+            continue
+        for _, msg in terrain.seen(t, file):
+            diag.error(path, msg)
 
 
 def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
@@ -1774,7 +1806,8 @@ def main() -> int:
     check_lengths(diag, schema)
     check_reversals(diag, setting)
     check_judgement_outputs(diag, setting.codes)
-    check_rivers(diag, brief, setting.codes)
+    check_walls(diag, brief, setting.codes)
+    check_terrain(diag, schema, brief)
     check_quest_truths(diag, schema)
     check_stops_along(diag, setting)
 

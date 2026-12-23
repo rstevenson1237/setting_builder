@@ -4,7 +4,7 @@ Sheets of The Isle of the Serpent Crown
 |---|---|---|---|
 | Island A | Island | A | 13,42 |
 | Island B | Island | B | 18,35 |
-| Island C | Island | C | 10,32 |
+| Island C | Island | C | 8,33 |
 | Island D | Island | D | 14,26 |
 | Island E | Island | E | 19,27 |
 | Island F | Island | F | 12,13 |

@@ -1,6 +1,6 @@
 ---
 name: setting-maps
-description: How this framework draws its maps with artgen - the sheets, each region's ground, a DANGEROUS block as a dungeon and a SAFE or WILD block as a settlement - all built from the tables by tools/maps.py, and what it writes into each artgen file and why. Use when a step places regions, writes Ground.md, applies a design or draws maps; when a map looks wrong or the validator reports one; when changing tools/maps.py, plan.py or dungeon.py; when something artgen draws should be reported upstream; or when upgrading artgen.
+description: How this framework draws its maps with artgen - the sheets, each region's ground (an island's is designed first, by the terrain-design skill), a DANGEROUS block as a dungeon and a SAFE or WILD block as a settlement - all built from the tables by tools/maps.py, and what it writes into each artgen file and why. Use when a step places regions, writes Ground.md, applies a design or draws maps; when a map looks wrong or the validator reports one; when changing tools/maps.py, plan.py or dungeon.py; when something artgen draws should be reported upstream; or when upgrading artgen.
 ---
 
 # Maps
@@ -13,6 +13,7 @@ the converter, then built again.
 
 | Step | Command | Writes |
 |---|---|---|
+| 3b | `python3 tools/terrain.py solve [--out DIR]` (the `terrain-design` skill) | each landform's `at` and `turn` in `setting/Terrain.md`, and the design's drawing |
 | 3b | `python3 tools/maps.py place` | `setting/Sheets.md`, `setting/[Sheet].json`, each region's `outline`, a WILD region's `elevation` |
 | 3b, 3g | `python3 tools/maps.py ground` | each placed region's `Ground.md` |
 | 3e | `python3 tools/design.py solve`, `accept` (the `block-design` and `block-plan` skills) | a designed block's places, in `Design.md`; `apply` writes a SAFE or WILD location's into `Locations.md` |
@@ -20,7 +21,7 @@ the converter, then built again.
 | 3b, 3g, 4a | `python3 tools/space.py settle` | the `xyz` each region, block and location owes, from the master map's centre at the sea |
 | any | `python3 tools/maps.py draw [--out DIR]` | `setting/region/[Code]/[Block].json`, and the SVGs with `--out`: each sheet, each WILD region's and each block's; a DANGEROUS region's planned blocks of one floor are one map, `[Code].json` |
 
-A request `place` or `map check` reports unmet goes to `BRIEF.md`, not to a new seed. The
+A request `place` or `map check` reports unmet goes to `BRIEF.md` or `setting/Terrain.md`, not to a new seed. The
 validator and both builders' `--check` run every map through artgen; their findings name the
 step that fixes them.
 
@@ -74,15 +75,14 @@ region's code - and each WILD region as its stretch of the sheet with its own lo
 is shown by its block maps.
 
 A sheet with a `ground` is painted that terrain, then each region's ground over its area, with no generated river.
-A sheet with `land=island` is artgen's island at each seed tried: its land is read back, the regions placed on it, the
-land half a square in from the coast shared among them by nearness for their size along wandering borders, and each region's
-ground asked for over its share, which is its outline; a terrain asked for over the sea would raise land there.
-A region's `hollow` line digs its location's ground down by its depth; its `wall` line is drawn on the shown sheet
-(`maps.edge` carries it to the region's edge). A region's outline reaches over the water to each of its places that
+A sheet with `land=island` is its `setting/Terrain.md` alone (`terrain.Terrain.requirements`): the sea, each region's
+ground, each landform's pieces, then the heights and the rivers, each asked for as an artgen `require`, so the seed gives only
+the shapes between. artgen lays water first and land over it, and a height asked for over water raises land there, so no
+height reaches the sea. A region's outline is the ground the design gives it.
+A region's `wall` line is drawn on the shown sheet (`maps.edge` carries it to the region's edge). A region's outline reaches over the water to each of its places that
 lies there, as a wreck on a reef. A settlement's underlay is its sheet with no river, road or contour (`maps.bare`):
-at a mile a square each would be wider than the place.
-A region's `river` line is a stream required through the named locations' marks, bent between them
-(`maps.meander`) and carried into the sea past the last.
+at a mile a square each would be wider than the place. Its shore is the sheet's own, so a village by
+the water has its Block's `xyz` set by that shore.
 An underground region's edge is not drawn: the engine has no cavern wall (image_tools#66).
 
 ## When artgen is wrong

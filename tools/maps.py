@@ -12,10 +12,8 @@ place    Reads BRIEF.md's `sheet` lines and each region's `ground` and `place` l
          and at each location, where no other region's ground meets it - on a sheet in
          miles, over one outline round them all, each Route a road through its stops, and
          no snow or desert; on a sheet with a `ground`, that terrain wherever no region's reaches,
-         and no river; on a sheet with land=island, one island artgen generates, each region's way
-         in on its land and its ground over its share of it, half a square in from the coast; a region whose ground
-         is water or deep, on the sea and over its share of the water near it, half a square out. A `hollow` line
-         digs the ground at its location down by its depth. Every location is a keyed mark on its home sheet; one a
+         and no river; on a sheet with land=island, the ground setting/Terrain.md lays out
+         (tools/terrain.py), each region's way in where it states it. Every location is a keyed mark on its home sheet; one a
          DANGEROUS region opens from is a cave mouth keyed with that region too. Writes
          `setting/[Sheet].json` per sheet and `setting/Sheets.md`, each region's area as its
          outline in Regions.md and a WILD region's ground height as its elevation, and the place
@@ -48,6 +46,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -55,6 +54,7 @@ import kdl                      # noqa: E402,F401
 import site_common as sc        # noqa: E402
 import space                    # noqa: E402
 import tables                   # noqa: E402
+import terrain                  # noqa: E402
 
 ARTGEN = Path(__file__).resolve().parent / "artgen" / "artgen-maps.js"
 BUILD = hashlib.sha256(ARTGEN.read_bytes()).hexdigest()   # the build itself: VERSION outlives many builds
@@ -78,27 +78,24 @@ BEARING_SLACK = 15              # degrees either side of a compass point
 SYNCED_MAP = ("edits", "require", "overlay")   # kept by artgen's map sync, hand entries and all
 REGIONAL = {"land": "inland", "sea": 0.0, "moisture": 0.6, "roughness": 0.3, "relief": 0.2, "rivers": 2,
             "simplify": 3, "feature": 40}  # broad country, few rivers and no sea, for a sheet in miles
-ISLAND = {**REGIONAL, "land": "island", "sea": 0.55, "moisture": 0.8, "roughness": 0.4, "relief": 0.5, "rivers": 3, "feature": 8}   # a sheet with land=island: the sea round one island
-SEA = ("water", "deep")          # the grounds a region on an island's sea may ask
+ISLAND = {**REGIONAL, "sea": 0.4, "moisture": 0.7, "roughness": 0.4, "relief": 0.5, "rivers": 0, "feature": 6, "simplify": 1}   # a sheet with land=island: Terrain.md gives every square its ground
+SEA = ("water", "deep")
 LAGOON_REACH = 2                # squares: a lagoon has land this near on seven of its eight sides, and is a square or more
 MEANDER_STEP = 2               # squares between a river's bends
 MEANDER_SWING = 0.3             # how far a bend swings aside, as a share of the bend's length
 CREEK_MOST = 4                  # squares: a river this long or shorter is a creek
 NEAREST = 2                     # of each lake, lagoon, reef and cliff, the ones nearest a region's way in its Ground.md names
 REEF_MOST = 3                   # squares: a piece of land apart from the island this small or smaller is a reef
-ISLAND_STEP = 2                 # an island's land is read, and shared among its regions, in squares this many to a sheet's square
-ISLAND_BLEND = 2                # squares over which a region's ground fades, inside an island's coast
-BORDER_WAVE = 0.3              # how far a border between two regions on an island wanders, as a share of their reach
-BORDER_WARP = 2.5               # and how far, in squares, the ground is pushed about before it is shared, so no border runs straight
+ISLAND_STEP = 2                 # a sheet's water and landforms are read in squares this many to a sheet's square
 HEADROOM = 1.25                 # the highest ground a sheet draws, over the highest a region's ground asks for
 CONTOURS = 20                   # contour lines from sea level to a raised sheet's highest ground
 TEMPERED = {"snow": "rock", "desert": "scrub"}   # what a sheet in miles draws in their place
 TEMPER_STEP = 3                 # squares between the points a sheet's ground is tempered at
 TEMPER_TRIES = 3
+AT_ONCE = min(4, os.cpu_count() or 1)   # seeds tried side by side
 SEEDS = 8                       # terrain seeds tried before a requirement is called unmet
 LOCAL_SQUARE_FEET = 60          # a sheet this fine or finer draws as a local map
 MARK_GAP = 2                    # squares between two ways in
-HOLLOW_REACH = 0.6              # squares from a hollow's location to its rim
 KEY_GAP = 0.8                   # squares east of a location's mark to its key
 
 
@@ -119,7 +116,7 @@ class Sheet:
         self.per_cell = float(str(node.props["square"]).split()[0])
         self.at: dict[str, tuple[int, int]] = {}
         self.ground = str(node.props["ground"]) if "ground" in node.props else None   # wherever no region's ground reaches
-        self.land = str(node.props["land"]) if "land" in node.props else None        # island: artgen's coast, the regions within it
+        self.land = str(node.props["land"]) if "land" in node.props else None        # island: its ground is Terrain.md's
         self.seed = 0
 
 
@@ -158,11 +155,9 @@ class Request:
 
 
 def solve(sheet: Sheet, radius: dict[str, float], requests: list[Request],
-          spread: dict[str, list[tuple[float, float]]], land: set | None = None, sea: set = frozenset()) -> list[str]:
+          spread: dict[str, list[tuple[float, float]]]) -> list[str]:
     """Positions for sheet.codes, in sheet.at, meeting every request, keeping the areas
-    apart and every located place on the sheet - and, given an island's land, its way in,
-    its located places and most of its area on it, or for a region in `sea`, off it. A region
-    no request names is centred. Returns what is unmet, empty when all is met."""
+    apart and every located place on the sheet. A region no request names is centred. Returns what is unmet, empty when all is met."""
     rng = random.Random(1)
     codes = sheet.codes
     reach = {c: [p for p in spread.get(c, [])] + [(sx * radius[c], sy * radius[c]) for sx in (-1, 1) for sy in (-1, 1)]
@@ -181,13 +176,6 @@ def solve(sheet: Sheet, radius: dict[str, float], requests: list[Request],
             for b in codes[i + 1:]:
                 gap = max(SEPARATION * (radius[a] + radius[b]), MARK_GAP)
                 c += max(0.0, gap - math.dist(at[a], at[b]))
-        if land is not None:
-            for code in codes:
-                x, y = at[code]
-                home = (lambda px, py: not on_land(land, px, py)) if code in sea else (lambda px, py: on_land(land, px, py))
-                c += sum(4 for dx, dy in [(0, 0)] + spread.get(code, []) if not home(x + dx, y + dy))
-                c += sum(0.5 for k in range(8) if not home(x + 0.7 * radius[code] * math.cos(k * math.pi / 4),
-                                                           y + 0.7 * radius[code] * math.sin(k * math.pi / 4)))
         return c
 
     best, best_cost = None, math.inf
@@ -209,7 +197,7 @@ def solve(sheet: Sheet, radius: dict[str, float], requests: list[Request],
         if now < 1e-6:
             break
     for c in codes:
-        if land is None and not any(c in (q.code, q.of) for q in requests):
+        if not any(c in (q.code, q.of) for q in requests):
             best[c] = ((lo[c][0] + hi[c][0]) / 2, (lo[c][1] + hi[c][1]) / 2)
     at = {c: (round(x), round(y)) for c, (x, y) in best.items()}
     strain = lambda at: sum(q.strain(at[q.code], at[q.of]) for q in requests)
@@ -243,94 +231,7 @@ def solve(sheet: Sheet, radius: dict[str, float], requests: list[Request],
                 lines = [str(q.node.line) for q in requests if {q.code, q.of} == {a, b}]
                 out.append(f"{'line ' + ', '.join(lines) + ': ' if lines else ''}{a} and {b} cannot lie apart "
                            f"on {sheet.name}: their places leave no room")
-    if land is not None:
-        out += [f"{c}'s way in is {'on land' if c in sea else 'in the sea'} on {sheet.name}" for c in codes
-                if on_land(land, *sheet.at[c]) == (c in sea)]
     return out
-
-
-def on_land(land: set, x: float, y: float) -> bool:
-    """A point of the sheet on an island's land, read in ISLAND_STEP squares."""
-    return (math.floor(x * ISLAND_STEP), math.floor(y * ISLAND_STEP)) in land
-
-
-def land_cells(sheet: Sheet, seed: int) -> set[tuple[int, int]]:
-    """The land of an island sheet at a seed, before any region asks for its ground, in ISLAND_STEP squares."""
-    with tempfile.TemporaryDirectory() as tmp:
-        base = Path(tmp) / f"{sheet.name}.json"
-        base.write_text(json.dumps({"id": sheet.name, "version": 1, "preset": "regional", "seed": seed,
-                                    "cols": sheet.cols, "rows": sheet.rows, "gen": dict(ISLAND),
-                                    "topo": {"maxElevation": 600, "interval": 50, "majorEvery": 4, "unit": "ft"},
-                                    "edits": [], "require": [], "overlay": {"labels": [], "symbols": []}}))
-        cells = [(x, y) for y in range(sheet.rows * ISLAND_STEP) for x in range(sheet.cols * ISLAND_STEP)]
-        got = facts(base, "--at", *[f"{(x + 0.5) / ISLAND_STEP:g},{(y + 0.5) / ISLAND_STEP:g}" for x, y in cells])["points"]
-    return {c for c, p in zip(cells, got) if p["terrain"] not in ("water", "deep")}
-
-
-def island_areas(sheet: Sheet, land: set, radius: dict, spread: dict, seed: int, sea: set = frozenset()) -> dict[str, list[float]]:
-    """Each region's area on an island, as a poly on the sheet: the land a step in from the coast,
-    each square to the region nearest it for its size - from its way in or a located place - along a
-    wandering border, its largest piece. A region in `sea` shares the water a step out from the coast
-    the same way, no farther than its reach. Returns each area as its ground is asked over, and as its
-    outline: the same, out to the coast and over the water to each of its places that lies there."""
-    side = ((1, 0), (-1, 0), (0, 1), (0, -1))
-    inner = {(x, y) for x, y in land if all((x + dx, y + dy) in land for dx, dy in side)}
-    water = {(x, y) for x in range(sheet.cols * ISLAND_STEP) for y in range(sheet.rows * ISLAND_STEP)
-             if (x, y) not in land and all((x + dx, y + dy) not in land for dx, dy in side)}
-    codes = [c for c in sheet.codes if radius[c]]
-    rng = random.Random(seed)
-    wave = {c: [(rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), rng.uniform(0, 2 * math.pi)) for _ in range(3)] for c in codes}
-    warp = [[(rng.uniform(-1, 1) * f, rng.uniform(-1, 1) * f, rng.uniform(0, 2 * math.pi)) for f in (0.15, 0.3, 0.6)] for _ in "xy"]
-    reach = {c: [sheet.at[c]] + [(sheet.at[c][0] + dx, sheet.at[c][1] + dy) for dx, dy in spread.get(c, [])] for c in codes}
-
-    def far(c, x, y):
-        x, y = (x + BORDER_WARP * sum(math.sin(fx * x + fy * y + ph) / (i + 1) for i, (fx, fy, ph) in enumerate(warp[0])) / 1.8,
-                y + BORDER_WARP * sum(math.sin(fx * x + fy * y + ph) / (i + 1) for i, (fx, fy, ph) in enumerate(warp[1])) / 1.8)
-        d = min(math.dist((x, y), p) for p in reach[c]) / radius[c]
-        return d * (1 + BORDER_WAVE * sum(math.sin(fx * x + fy * y + ph) for fx, fy, ph in wave[c]) / 3)
-
-    own = {c: set() for c in codes}
-    for cells, mine in ((inner, [c for c in codes if c not in sea]), (water, [c for c in codes if c in sea])):
-        for x, y in cells if mine else ():
-            near = min(mine, key=lambda c: far(c, (x + 0.5) / ISLAND_STEP, (y + 0.5) / ISLAND_STEP))
-            if near not in sea or min(math.dist(((x + 0.5) / ISLAND_STEP, (y + 0.5) / ISLAND_STEP), q)
-                                      for q in reach[near]) <= radius[near]:
-                own[near].add((x, y))
-    shore = {c: set(cells) for c, cells in own.items()}   # and out to the coast: each coastal square its nearest owner's
-    edge = [q for q in land - inner]
-    for _ in range(2):
-        for q in edge:
-            if not any(q in v for v in shore.values()):
-                by = next((c for n in ((q[0] + dx, q[1] + dy) for dx, dy in side) for c in codes
-                           if c not in sea and n in shore[c]), None)
-                if by:
-                    shore[by].add(q)
-
-    for c in codes:                                       # and out over the water to each of its places that lies there
-        mine = [(x + 0.5, y + 0.5) for x, y in shore[c]]
-        for px, py in ((p[0] * ISLAND_STEP, p[1] * ISLAND_STEP) for p in reach[c][1:]) if c not in sea and mine else ():
-            if (math.floor(px), math.floor(py)) in land:
-                continue
-            qx, qy = min(mine, key=lambda q: math.dist((px, py), q))     # a strip from its nearest shore out to it
-            n = math.ceil(math.dist((px, py), (qx, qy)) * 2) + 1
-            strip = {(math.floor(qx + (px - qx) * i / n + dx), math.floor(qy + (py - qy) * i / n + dy))
-                     for i in range(n + 1) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
-            shore[c] |= {q for q in strip if q not in land and not any(q in v for o, v in shore.items() if o != c)}
-
-    def poly(cells: set) -> list[float] | None:
-        pieces, left = [], set(cells)
-        while left:
-            pieces.append(piece(left, min(left)))
-            left -= pieces[-1]
-        if not pieces:
-            return None
-        most = max(pieces, key=len)
-        return [v / ISLAND_STEP for v in cell_outline(unpinched(most, max(most, key=lambda q: sum(n in most for n in (
-            (q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1))))))]
-
-    asked = {c: p for c in codes if (p := poly(own[c]))}
-    reach = {c: p for c in codes if (p := poly(shore[c]))}
-    return asked, reach
 
 
 def unpinched(cells: set, start: tuple[int, int]) -> set:
@@ -387,8 +288,7 @@ def artgen(*args) -> subprocess.CompletedProcess:
 
 def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, spread: dict,
              marks: list[tuple[float, float, str, str]], walled: dict[str, tuple[str, list[float]]],
-             routes: dict[str, list[list[tuple[float, float]]]], areas: dict[str, list[float]] | None = None,
-             rivers: dict[str, list[list[str]]] | None = None, hollows: list[tuple[str, float]] = ()) -> dict:
+             routes: dict[str, list[list[tuple[float, float]]]], design: "terrain.Terrain | None" = None) -> dict:
     local = sheet.square <= LOCAL_SQUARE_FEET
     circles = []                                  # (id, x, y, r, terrain): each area's ground
     for code in sheet.codes:
@@ -420,12 +320,12 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
         for i, line in enumerate(lines):
             m["require"].append({"id": f"{code}-route-{i + 1}", "kind": "path", "path": "road", "origin": "tables",
                                  "points": [round(v, 1) for p in line for v in p], "tolerance": 1})
-    at = {label.split()[0]: (x, y) for x, y, _, label in marks}
-    for code, lines in (rivers or {}).items():    # a region's river through the places it names, source first, into the sea
-        for i, line in enumerate(lines):
-            if len(pts := [at[c] for c in line if c in at]) >= 2:
-                m["require"].append({"id": f"{code}-river-{i + 1}", "kind": "path", "path": "stream", "origin": "tables",
-                                     "points": [v for p in meander(pts, seed + i) for v in p], "tolerance": 1, "delta": True})
+    if design:                                    # an island: every square's ground is its design's
+        m["require"] += design.requirements()
+        circles, blend = [], 0.5
+        high = max([h[1] for g in design.ground.values() if (h := g[4])], default=0)
+    else:
+        blend, high = BLEND, 0
     for x, y, kind, label in marks:
         m["overlay"]["symbols"].append({"kind": kind, "x": x, "y": y, "origin": "tables"})
         m["overlay"]["labels"].append({"text": label, "x": round(x + KEY_GAP, 1), "y": y, "kind": "place", "origin": "tables"})
@@ -439,15 +339,10 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
             m["require"].append({"id": f"{bid}-walls", "kind": "terrain", "origin": "tables", "area": {"poly": poly},
                                  "terrain": str(ground.args[0]), "share": WALLED_SHARE})
             if span := tables.SPAN_RE.fullmatch(str(ground.props.get("height", ""))):   # and at its region's height
-                low, high = (feet(f"{v} {span.group(3)}") for v in (span.group(1), span.group(2) or span.group(1)))
+                low, top = (feet(f"{v} {span.group(3)}") for v in (span.group(1), span.group(2) or span.group(1)))
                 m["require"].append({"id": f"{bid}-walls-height", "kind": "height", "origin": "tables", "area": {"poly": poly},
-                                     "low": round(low), "high": round(high), "blend": BLEND})
+                                     "low": round(low), "high": round(top), "blend": blend})
         m["require"].append({"id": f"{bid}-walls-clear", "kind": "clear", "origin": "tables", "area": {"poly": poly}})
-    if areas is not None:                         # on an island, each region's ground over its share of the land
-        m["require"] += [{"id": f"{code}-ground", "kind": "terrain", "origin": "tables", "terrain": c[4], "area": {"poly": areas[code]},
-                          "share": ground_share(regions, code), "blend": ISLAND_BLEND}
-                         for c in circles if c[0].endswith("-ground") and (code := c[0][:-len("-ground")]) in areas]
-        circles = []
     if not local:                                 # on a sheet in miles, one outline round the way in and every location
         for code in dict.fromkeys(c[0].split("-")[0] for c in circles):   # in the sheet's order: a later one wins
             own = [c for c in circles if c[0].split("-")[0] == code]
@@ -457,6 +352,7 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
                                                         for _, x, y, *_ in own for a in range(8)])},
                                  "share": ground_share(regions, code), "blend": BLEND})
         circles = []
+    tallest = high
     for r in [r for r in m["require"] if r["kind"] == "terrain" and r["id"].endswith("-ground")]:
         ground = next(c for c in regions[r["id"][:-len("-ground")]].children if c.name == "ground")
         if "height" in ground.props:              # its ground's height over the same area, the contours raised to hold it
@@ -464,9 +360,10 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
                          for v in (span.group(1), span.group(2) or span.group(1)))
             m["require"].append({"id": r["id"][:-len("-ground")] + "-height", "kind": "height", "origin": "tables",
                                  "area": r["area"], "low": round(low), "high": round(high), "blend": r.get("blend", BLEND)})
-            if not local and high > m["topo"]["maxElevation"]:
-                top = math.ceil(high * HEADROOM / 100) * 100
-                m["topo"].update(maxElevation=top, interval=max(50, round(top / CONTOURS / 50) * 50), majorEvery=5)
+            tallest = max(tallest, high)
+    if not local and tallest > m["topo"]["maxElevation"]:
+        top = math.ceil(tallest * HEADROOM / 100) * 100
+        m["topo"].update(maxElevation=top, interval=max(50, round(top / CONTOURS / 50) * 50), majorEvery=5)
     if sheet.ground:                              # the sheet's ground everywhere, each region's own painted over its area
         whole = {"poly": [0, 0, sheet.cols, 0, sheet.cols, sheet.rows, 0, sheet.rows]}
         m["edits"] = [{"op": "paint", "terrain": sheet.ground, "shape": whole, "origin": "tables"}]
@@ -482,10 +379,6 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
         if c[0].endswith("-ground") or not clash(c):
             m["require"].append({"id": c[0], "kind": "terrain", "origin": "tables", "area": {"circle": list(c[1:4])},
                                  "terrain": c[4], "share": GROUND_SHARE})
-    for loc, depth in hollows:                    # a hollow dug at a location, its floor that far below the ground round it
-        if loc in at and "topo" in m:
-            m["edits"].append({"op": "elevate", "amount": round(-depth / m["topo"]["maxElevation"], 3),
-                               "shape": {"circle": [*at[loc], HOLLOW_REACH]}, "origin": "tables"})
     return m
 
 
@@ -548,31 +441,34 @@ def draw_sheet(sheet: Sheet, target: Path, build, keep: bool = False) -> tuple[l
     first = kept["seed"] if kept else 1
     seeds = [first] if keep and kept else [first] + [s for s in range(1, SEEDS + 1) if s != first]
     best = None
-    with tempfile.TemporaryDirectory() as tmp:
-        for seed in seeds:
-            fresh = Path(tmp) / f"{sheet.name}.json"
-            made = build(seed)                       # a map, or a map and what placing it left unmet
-            made, placed = made if isinstance(made, tuple) else (made, [])
-            fresh.write_text(json.dumps(made, indent=1))
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(AT_ONCE) as pool:
+        def tried(seed) -> tuple[list[str], int, str | None]:
+            fresh = Path(tmp) / f"{sheet.name}-{seed}.json"
+            fresh.write_text(json.dumps(build(seed), indent=1))
             if kept:
-                joined = Path(tmp) / "joined.json"
+                joined = Path(tmp) / f"joined-{seed}.json"
                 built = json.loads(fresh.read_text())    # what sync leaves alone follows the tables too
                 joined.write_text(json.dumps({**kept, **{k: v for k, v in built.items() if k not in SYNCED_MAP}}))
                 done = artgen("map", "sync", "--file", joined, "--from", fresh, "--origin", "tables")
                 if done.returncode:
-                    return [f"artgen cannot sync {sheet.name}: {done.stderr.strip() or done.stdout.strip()}"], seed
+                    return [f"artgen cannot sync {sheet.name}: {done.stderr.strip() or done.stdout.strip()}"], seed, None
                 fresh = joined
-            if sheet.square > LOCAL_SQUARE_FEET and not sheet.ground:
+            if sheet.square > LOCAL_SQUARE_FEET and not sheet.ground and not sheet.land:
                 temper(fresh)
             done = artgen("map", "check", "--file", fresh, "--json")
             report = json.loads(done.stdout) if done.stdout.strip().startswith("{") else None
             if report is None:
-                return [f"artgen cannot read {sheet.name}: {(done.stderr or done.stdout).strip()}"], seed
+                return [f"artgen cannot read {sheet.name}: {(done.stderr or done.stdout).strip()}"], seed, None
             errors = [f"{e['path']}: {e['message']}" for e in report["errors"]]
-            unmet = placed + errors + [r["text"] for r in report["requirements"] if not r["met"]]
-            if best is None or len(unmet) < len(best[0]):
-                best = (unmet, seed, fresh.read_text())
-            if not unmet:
+            return errors + [r["text"] for r in report["requirements"] if not r["met"]], seed, fresh.read_text()
+
+        for i in range(0, len(seeds), AT_ONCE):          # a few at once, the first of them to meet everything taken
+            for got in pool.map(tried, seeds[i:i + AT_ONCE]):
+                if got[2] is None:
+                    return got[:2]
+                if best is None or len(got[0]) < len(best[0]):
+                    best = got
+            if not best[0]:
                 break
         target.write_text(best[2])
     return best[0], best[1]
@@ -618,10 +514,19 @@ def place(brief_path: Path, setting: Path, reseed: bool = False) -> int:
         asks = [Request(c, p, sheet.square) for c in sheet.codes
                 for p in brief.regions[c].children if p.name == "place" and str(p.args[0]) in sheet.codes]
         target = setting / f"{sheet.name}.json"
-        sea = {c for c in sheet.codes if (g := next((n for n in brief.regions[c].children if n.name == "ground"), None))
-               is not None and g.args and str(g.args[0]) in SEA}         # a region whose ground is the sea
         held = ins.get(sheet.name) if set(ins.get(sheet.name, {})) == set(sheet.codes) else None
-        if sheet.land != "island":
+        design = None
+        if sheet.land == "island":
+            if (design := terrain.load(sheet.name, setting, brief_path)) is None:
+                unmet.append(f"{sheet.name}: its ground is designed first, in {setting / terrain.FILE} (the terrain-design skill)")
+                continue
+            if bad := [msg for level, msg in terrain.problems(setting, brief, brief_path) if level == "error"]:
+                unmet += [f"{terrain.FILE}: {msg}" for msg in bad]
+                continue
+            sheet.at = {c: tuple(int(v) if v == int(v) else v for v in terrain.pairs(design.areas[c].props["in"])[0]) for c in sheet.codes}
+            unmet += [f"line {q.node.line}: region {q.code} place {q.of} {q.node.args[1]} {q.node.args[2]!r} is unmet on {sheet.name}: "
+                      f"{q.said(sheet.at[q.code], sheet.at[q.of])}" for q in asks if q.miss(sheet.at[q.code], sheet.at[q.of]) > 0.5]
+        else:
             if held:
                 sheet.at = dict(held)
             else:
@@ -629,30 +534,17 @@ def place(brief_path: Path, setting: Path, reseed: bool = False) -> int:
         walled = {bid: (c, box) for c in sheet.codes if home[c] == sheet.name and world and c in world.regions
                   and world.regions[c].rating.upper() == "SAFE"
                   for bid, b in drawn_blocks(world.regions[c]).items() if (box := enclosure(world.regions[c], b)[2])}
-        placed = {}
 
-        def build(seed, s=sheet):                       # marks and routes stand where the regions do
-            missed, areas = [], None
-            if s.land == "island":                      # an island: its regions placed on the land this seed makes
-                land = land_cells(s, seed)
-                if held and all(on_land(land, *held[c]) != (c in sea) for c in s.codes):
-                    s.at = dict(held)
-                else:
-                    missed = solve(s, rad, asks, spread, land, sea)
-                areas, shores = island_areas(s, land, rad, spread, seed, sea)
-                placed[seed] = (dict(s.at), shores)
+        def build(seed, s=sheet, design=design):         # marks and routes stand where the regions do
             marks = location_marks(world, s, home) if world else []
             routes = {c: lines for c in s.codes if s.square > LOCAL_SQUARE_FEET and home[c] == s.name
                       and world and c in world.regions and (lines := route_lines(world.regions[c], s))}
-            rivers = {c: [str(n.args[0]).split() for n in brief.regions[c].children if n.name == "river" and n.args]
-                      for c in s.codes if home[c] == s.name}
-            hollows = [(str(n.args[0]), feet(str(n.props["depth"]))) for c in s.codes if home[c] == s.name
-                       for n in brief.regions[c].children if n.name == "hollow" and n.args]
-            return map_file(s, seed, brief.regions, rad, home, spread, marks, walled, routes, areas, rivers, hollows), missed
+            return map_file(s, seed, brief.regions, rad, home, spread, marks, walled, routes, design)
 
-        problems, sheet.seed = draw_sheet(sheet, target, build, keep=held is not None)
-        if sheet.seed in placed:
-            sheet.at = placed[sheet.seed][0]
+        problems, sheet.seed = draw_sheet(sheet, target, build, keep=held is not None and design is None)
+        shores = design.outlines() if design else {}
+        if design:
+            unmet += [f"{terrain.FILE}: {msg}" for _, msg in terrain.seen(design, target)]
         for p in problems:
             ground = brief.regions.get(p.split("-")[0])
             node = next((c for c in ground.children if c.name == "ground"), None) if ground else None
@@ -660,8 +552,7 @@ def place(brief_path: Path, setting: Path, reseed: bool = False) -> int:
         for code in sheet.codes:
             x, y = sheet.at[code]
             table.append(f"| {sheet.name} {code} | {sheet.name} | {code} | {x},{y} |")
-            if sheet.seed in placed and code in placed[sheet.seed][1]:   # its share of the island, in feet east and north of its way in
-                poly = placed[sheet.seed][1][code]
+            if poly := shores.get(code):                 # its share of the island, in feet east and north of its way in
                 outlines[code] = "poly " + " ".join(f"{round((px - x) * sheet.square)},{round((y - py) * sheet.square)}"
                                                     for px, py in zip(poly[0::2], poly[1::2]))
             elif area[code]:
@@ -763,13 +654,12 @@ def location_marks(world, sheet: Sheet, home: dict) -> list[tuple[float, float, 
 
 
 def route_lines(region, sheet: Sheet) -> list[list[tuple[float, float]]]:
-    """Each Route of a region as squares on its sheet: from the way in through its stops in
-    order. A route with fewer than two placed points is left out."""
+    """Each Route of a region as squares on its sheet: through its stops in order. A route with fewer than two placed points is left out."""
     x, y = sheet.at[region.code]
     lines: dict[str, list[tuple[float, float]]] = {}
     for n in region.files.get("Stops", []):
         if n.args and (o := space.offset(region, n)) is not None:
-            lines.setdefault(str(n.args[0]), [(x, y)]).append((x + o[0] / sheet.square, y - o[1] / sheet.square))
+            lines.setdefault(str(n.args[0]), []).append((x + o[0] / sheet.square, y - o[1] / sheet.square))
     return [line for line in lines.values() if len(line) > 1]
 
 
@@ -854,6 +744,12 @@ def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[
         for kind, pieces in shapes(sheet, file).items():           # the lakes, lagoons, reefs and cliffs nearest it
             near = sorted(pieces, key=lambda cells: min(math.dist(q, (x, y)) for q in cells))[:NEAREST]
             lines += [line for cells in near if (line := seen(kind, cells, None))]
+        if (design := terrain.load(sheet.name, setting, brief_path)):
+            for slot, (sx, sy, n) in design.slots().items():
+                if slot.startswith(f"{code}."):
+                    e, north = (sx - x) * cell, (y - sy) * cell
+                    lines.append(f'Site {code} slot="{slot.split(".", 1)[1]}" bearing="{compass(e, -north)}" '
+                                 f'distance="{said(math.hypot(e, north))}" takes="{n.props["takes"]}"')
         located = world.regions[code].locations() if code in world.regions else {}
         spots = {}
         for loc, node in located.items():
@@ -1014,6 +910,7 @@ BUILDING_KINDS = ("house", "cottage", "shop", "inn", "tavern", "smithy", "temple
                   "warehouse", "keep", "tower", "gatehouse", "barracks", "manor", "ruin")   # artgen's settlement buildings
 GHOST = "square"                # the area another region's block is drawn as where it breaks this one's ground
 TOWN_GROUND = {"sand": "sand", "desert": "sand", "rock": "stone", "snow": "snow"}   # a settlement's ground by its region's terrain
+SHORE_LINE = 2                  # px, a shore's line on a settlement's map
 UNSIZED = 20                    # feet, a place's side where its Dressing states none
 
 
@@ -1118,7 +1015,7 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
          "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [wall] if walled else [], "buildings": [], "areas": [], "trees": [],
          "props": [], "overlay": {"labels": [], "symbols": []}}
     if ground:
-        m["underlay"] = {"map": os.path.relpath(bare(sheet), region.dir), "origin": [round(lo[0] / square, 2), round(lo[1] / square, 2)],
+        m["underlay"] = {"map": os.path.relpath(bare(sheet), region.dir), "origin": [round(lo[0] / square, 4), round(lo[1] / square, 4)],
                          "scale": step / square}
     for c in inside:
         (x, y), (w, h) = cell(at[c][0] - size[c][0] / 2, at[c][1] - size[c][1] / 2), size[c]
@@ -1652,7 +1549,10 @@ def render_fresh(kind: str, file: Path, fit: str, *extra) -> str | None:
         svgs = sorted(Path(tmp).glob("*.svg"))
         if not svgs:
             return None
-        return svgs[0].read_text()
+        svg = svgs[0].read_text()
+        if kind == "settlement":     # the ground beneath it scales its shores with its squares: a line a village wide
+            svg = re.sub(r'(fill-rule="evenodd" stroke="[^"]*" stroke-width=")([\d.]+)', lambda s: f"{s[1]}{min(float(s[2]), SHORE_LINE):g}", svg)
+        return svg
 
 
 def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:

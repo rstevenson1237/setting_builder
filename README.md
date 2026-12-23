@@ -64,7 +64,7 @@ Read these rather than a description of them.
   setting for a new build takes its judgement checks with it, rather than leaving them
   behind to bias the next one.
 - `.claude/` - Claude Code settings, skills and commands: this repo's `setting-maps`,
-  `block-design` and `block-plan`, and artgen's map skills and `/artgen-*` commands, installed with `tools/artgen/`.
+  `terrain-design`, `block-design` and `block-plan`, and artgen's map skills and `/artgen-*` commands, installed with `tools/artgen/`.
 - `archive/` - the previous location-level patterns, templates and tools, the `layouts/` drawn for the
   retired layout engine, and closed `plans/`, held for review against this build. Read by no step.
 - `plans/` - proposals for framework changes not yet made: one folder per change, holding
@@ -95,8 +95,9 @@ Read these rather than a description of them.
   - `diagram.py` - the blocks of one or more DANGEROUS regions as a diagram, read from their `Design.md` before it is solved: which joins which on a level and between levels, the loops they make, and any block with one way in.
   - `dungeon.py` - what the validator reports of a DANGEROUS block: its map read back through `dungeon check` and `dungeon facts`, held to the tables' ways.
   - `space.py` - the dry fire: every region, block and location at a point in one space from the master map's centre at the sea, x east, y north, z up, in feet, and what does not fit - unplaced things, overlaps, things outside their parent's outline, and ways whose climb, bearing or distance disagree with where their ends lie. `from` states one place from another; `section` draws the whole from the side, which the site's home page and the PDF embed.
+  - `terrain.py` - step 3b: an island sheet's ground, `Terrain.md`, solved and drawn before any location is written: landforms placed by preference, the ways between regions counted, what must be seen checked, and a slot for each location the ground suits.
   - `maps.py` - draws maps from the setting through artgen. `place` puts each region on its sheets
-    from `BRIEF.md`'s `sheet`, `ground` and `place` lines and writes `setting/Sheets.md` and each region's `outline` and `xyz`. `ground` writes each
+    from `BRIEF.md`'s `sheet`, `ground` and `place` lines, or `setting/Terrain.md`, and writes `setting/Sheets.md` and each region's `outline` and `xyz`. `ground` writes each
     region's `Ground.md`; `draw` builds each block's map from its tables, never committed, and renders sheets, regions, blocks and cuts to SVG,
     which the site and PDF builders embed.
   - `kdl.py` - the KDL subset the location tables are written in.
@@ -117,6 +118,7 @@ python3 tools/space.py [--only REGION]      # the dry fire: every place in the s
 python3 tools/space.py settle [REGION]      # write each xyz a thing owes where its sheet, joins or design give it
 python3 tools/space.py from CODE to CODE     # how far, which way and how far up or down one place lies from another
 python3 tools/space.py section --out F.svg  # the setting from the side: every block floor to roof, every way between two
+python3 tools/terrain.py solve|check|slots         # step 3b: an island's ground designed, checked, its places for locations listed
 python3 tools/design.py solve|accept|apply|check CODE   # step 3e: a block's design solved, accepted, applied to the tables, held to them
 python3 tools/plan.py solve --file F.md [BLOCK]   # a plan tried outside the setting
 python3 tools/diagram.py CODE [CODE ...] [--out F.svg]   # how a place's blocks join, on a level and between levels
