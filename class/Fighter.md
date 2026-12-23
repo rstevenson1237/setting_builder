@@ -2,11 +2,9 @@
 
 *Professional Warrior in a World of War*
 
-You live by the sword, and someday you'll die by it - but not today. While others dabble in combat, you've made violence your profession. Every scar teaches a lesson, every battle hones your edge. You understand war not as chaos but as a craft to be mastered through discipline, technique, and the will to survive.
-
-The fallen empire left countless battlefields and more being born each day. Lords need soldiers, merchants need guards, and everyone needs protection from what lurks in the ruins. Your blade is your trade, your skill your currency. Whether you fight for gold, glory, or simple survival, you know that in this broken world, those who can't fight serve those who can.
-
 You might play a Fighter if you want to: • Excel at combat through training and experience • Protect your companions when violence erupts • Navigate the warrior's world of honor and pragmatism • Build your legend one battle at a time
+
+You live by the sword, and someday you'll die by it - but not today. You've made violence your profession, a craft to be mastered through discipline, technique, and the will to survive. Lords need soldiers, merchants need guards, and everyone needs protection from what lurks in the ruins. Whether you fight for gold, glory, or simple survival, every scar teaches a lesson and every battle hones your edge.
 
 ## Starting Action Dice (one of each)
 
@@ -20,7 +18,7 @@ You might play a Fighter if you want to: • Excel at combat through training an
 
 ### Roll for each level gained
 
-- **Iron Hide** *(Minor)*: Advantage on Tests of Constitution. On a Complication, suffer no Wound — only the die is lost.
+- **Iron Hide** *(Minor)*: Advantage on Tests of Constitution. On a Complication, the die is kept.
 - **Hold the Line** *(Stance)*: Declare a chokepoint. Opponents cannot pass without making an opposing Combat roll. On a tie, both are held.
 - **Second Wind** *(Stance)*: Once per encounter, when all Combat Dice are spent, immediately recover 1 Combat Die.
 - **Leadership** *(Stance)*: Command a formation — roll one Combat Die with +1 per additional participant up to current level. If the Leader reaches 0 Combat Dice, the formation breaks and each participant loses 1 die.
@@ -65,11 +63,11 @@ What drove you to adventure?
 
 ## Armament (check one):
 
-- Longsword and shield
+- Longsword and shield Ⓢ
 - Greatsword (two-handed)
 - Battle axe and hand axe
 - Spear and shortsword
-- Mace and shield
+- Mace and shield Ⓢ
 - Twin shortswords
 
 ## Tools of the Trade (check two):

@@ -2,11 +2,9 @@
 
 *Nature's Shape-Shifting Guardian*
 
-You serve the Old Faith, the primal truth that existed before gods gave themselves names and men built their first walls. Where clerics channel divinity through prayer, you become one with nature itself, taking the forms of beasts and commanding the elements. You've learned the first language - the one spoken by wind and wolf, stone and stream. Civilization calls you primitive, but you know they're the children, playing with fire in a house they don't understand.
-
-The empire fell because it forgot the oldest contracts, the agreements made with the land itself. Now nature reclaims its due with interest, and only those who remember the proper offerings can travel safely. You walk between forms as easily as others change clothes, becoming predator or prey as needed. Your magic doesn't impose order on chaos - it reveals the patterns that were always there, waiting for someone wise enough to see.
-
 You might play a Druid if you want to: • Transform into beasts and back again • Command nature's raw power • Preserve the ancient ways and wild places • Reject civilization's comfortable lies
+
+You serve the Old Faith, the primal truth that existed before gods gave themselves names and men built their first walls. Where clerics channel divinity through prayer, you become one with nature itself, taking the forms of beasts and commanding the elements. The empire fell because it forgot the agreements made with the land itself. Now nature reclaims its due with interest, and only those who remember the proper offerings can travel safely.
 
 ## Starting Action Dice (one of each)
 
@@ -14,7 +12,7 @@ You might play a Druid if you want to: • Transform into beasts and back again 
 
 ## Class Features
 
-**Wild Shape** *(Talent — Transformation)*: Take the form and physical capabilities of a beast you have directly encountered. While transformed, use the beast's Action Dice for physical actions. The transformation ends when those dice are spent or at will.
+**Wild Shape** *(Talent — Transformation)*: Take the form and physical capabilities of a beast you have directly encountered. Your Action Dice are unchanged by the form. Leaving the form is free, and Combat Dice lost while in it remain lost.
 
 **Beast Tongue** *(Minor)*: Advantage on reactions when encountering wild animals. Communicate intent and basic concepts with any natural creature without a roll.
 
@@ -66,7 +64,7 @@ How did nature claim you?
 ## Armament (check one):
 
 - Gnarled staff and stone knife
-- Wooden shield and club
+- Wooden shield and club Ⓢ
 - Sickle and mistletoe
 - Bone spear and fetishes
 - Living wood quarterstaff

@@ -2,11 +2,9 @@
 
 *Shadow Walker and Treasure Finder*
 
-You take what others cannot protect and go where others cannot follow. While warriors crash through problems and mages reshape them, you slip around them entirely. The world is full of locks, walls, and guards - but also shadows, windows, and human weakness. You've trained yourself to exploit them all. In the ruins of the old empire, the greatest treasures lie behind the cleverest traps, and you wouldn't have it any other way.
-
-Some call you a criminal, but you know better. In this fallen world, ownership is just a matter of who's currently holding something. The real crime would be letting all that treasure rot in tombs when it could be bringing you comfort. Whether you steal for necessity, profit, or the sheer thrill of it, you've turned larceny into an art form.
-
 You might play a Thief if you want to: • Bypass obstacles through stealth and cunning • Disarm traps and pick locks that stop others • Strike from shadows when combat erupts • Navigate the underworld of crime and opportunity
+
+You take what others cannot protect and go where others cannot follow. While warriors crash through problems and mages reshape them, you slip around them entirely. In the ruins of the old empire, the greatest treasures lie behind the cleverest traps, and you wouldn't have it any other way. Some call you a criminal, but you know that ownership is just a matter of who's currently holding something.
 
 ## Starting Action Dice (one of each)
 

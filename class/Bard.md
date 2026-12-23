@@ -2,11 +2,9 @@
 
 *Wandering Performer and Song Mage*
 
-You know that words have power, songs can reshape reality, and stories determine who lives forever. While others study dusty tomes or swing heavy swords, you've learned that a well-timed tale can open more doors than any key, and the right song can make heroes from cowards or reduce tyrants to tears. Your instrument is both livelihood and weapon, your voice carries magic older than written spells, and your presence transforms any gathering from mundane to memorable.
-
-The fallen empire's songs are half-forgotten, their meaning lost but their power remains. You collect these fragments like others collect gold, piecing together ballads that once toppled kingdoms and lullabies that could calm dragons. In taverns and throne rooms alike, you trade entertainment for secrets, weaving yourself into the stories that shape the world. Every performance is both art and magic, every audience both opportunity and danger.
-
 You might play a Bard if you want to: • Weave magic through music and tales • Influence others through performance and charm • Know everyone and hear everything • Support allies while confounding enemies
+
+You collect the fallen empire's half-forgotten songs, piecing together ballads that once toppled kingdoms and lullabies that could calm dragons. Your instrument is both livelihood and weapon, and your voice carries magic older than written spells. In taverns and throne rooms alike, you trade entertainment for secrets, weaving yourself into the stories that shape the world.
 
 ## Starting Action Dice (one of each)
 
@@ -14,7 +12,7 @@ You might play a Bard if you want to: • Weave magic through music and tales �
 
 ## Class Features
 
-**Songs** *(Talent)*: Magical vocalizations affecting all who can hear. A single roll begins the effect; it continues as long as singing is the Bard's entire declared action. Starting songs: *Song of Inspiration* — allies gain Advantage on their next roll; *Song of Fascination* — audience is held and no hostile action is possible while the song continues. Knowing a song renders a target immune to its effects.
+**Songs** *(Talent)*: Magical vocalizations affecting all who can hear. A single roll begins the effect; it continues as long as singing is the Bard's entire declared action. Starting songs: *Song of Inspiration* — allies gain Advantage on Tests of Sanity; *Song of Fascination* — audience is held and no hostile action is possible while the song continues. Knowing a song renders a target immune to its effects.
 
 **Legend Lore** *(Skill)*: Recall histories, identify artifacts, or surface weaknesses of powerful creatures and figures. On a Success, the Referee provides a true and useful piece of lore. On a Complication, the lore is partial or uncertain and the die is lost.
 
@@ -23,11 +21,11 @@ You might play a Bard if you want to: • Weave magic through music and tales �
 ### Roll for each level gained
 
 - **Song of Unmaking** *(Talent — Songs)*: Use music offensively. On a Success, a target loses concentration, a spell fizzles, or morale breaks. On a Complication, the effect is partial and the die is lost.
-- **Song of Lament** *(Talent — Songs)*: A mournful tune that saps the will of enemies. On a Success, all hostile creatures within earshot roll their next action with Disadvantage. On a Complication, only one target is affected and the die is lost.
-- **Fascinate** *(Talent)*: Captivate an audience through performance, story, or wit. Hostility is suspended for the duration. Any aggressive act by the party immediately breaks the effect. On a Complication, one hostile creature is not affected.
+- **Song of Lament** *(Talent — Songs)*: A mournful tune that saps the will of enemies. Opponents who hear it have Disadvantage on Strike Blows while the song continues. On a Complication, the song takes hold but the die is lost.
+- **Battle Hymn** *(Talent — Songs)*: A rousing tune for the fight. Allies who hear it add +1 to Opposed rolls in Encounter Initiative while the song continues. On a Complication, the song takes hold but the die is lost.
 - **Underworld Contacts** *(Minor)*: In any settlement, locate a fence, rumor broker, or door-opener. Advantage on Interaction, Commerce, and Recruitment rolls with the underworld and criminal elements.
 - **Read Languages** *(Skill)*: Decipher unfamiliar scripts, ciphers, and obscure dialects with time and concentration.
-- **Inspire** *(Minor)*: Before a roll, a word of encouragement allows one ally to reroll a failed die, keeping the better result. Usable once per rest.
+- **Inspire** *(Minor)*: After an ally fails a roll, a word of encouragement allows them to reroll the die, keeping the better result. Usable once per rest.
 
 ## Languages
 

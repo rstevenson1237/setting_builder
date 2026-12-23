@@ -21,6 +21,7 @@ Players_Handbook.md the sheets every booklet ends with. Each is Markdown: `**bol
 In the handbook `---` starts a sheet and `***` rules off what follows at the sheet's foot. A
 section whose lines run on without a blank line between is set close, as a run of short
 rules; elsewhere a blank line is a paragraph's space, and `>` indents a line.
+Nothing stops a sheet running over its foot, so look at the drawn sheets after a change.
 """
 from __future__ import annotations
 
@@ -36,8 +37,7 @@ SHARED = CLASSES / "Playbook.md"
 HANDBOOK = CLASSES / "Players_Handbook.md"
 
 SECTIONS = ["Starting Action Dice", "Class Features", "Languages", "Physical Characteristics", "Background"]
-SHARED_SECTIONS = ["Starting Action Dice", "Starting Status", "Character Details", "Character Advancement",
-                   "Starting Equipment"]
+SHARED_SECTIONS = ["Starting Action Dice", "Starting Status", "Character Details", "Starting Equipment"]
 DICE = re.compile(r"Combat (d\d+), Skill (d\d+), Magic (d\d+)")
 PIPS = {chr(0x2460 + i): str(i + 1) for i in range(9)} | {"Ⓛ": "L", "Ⓗ": "H", "Ⓢ": "S"}
 
@@ -230,7 +230,7 @@ def handbook() -> list[str]:
             head = f"<h3>{inline(s.name)}</h3>" if s.level >= 2 and n == 0 else ""
             if not blocks and not head:
                 continue
-            content = blocks_html(blocks)
+            content = blocks_html(blocks).replace("<table>", '<table class="rules">')
             if mark == "foot":
                 body.append(f'<div class="closing"><hr>{content}</div>')
             else:
@@ -266,8 +266,6 @@ def render(path: Path) -> str:
               f'<div class="lead">{blocks_html(shared["Starting Action Dice"].blocks)}</div>'
               + "".join(f"<h3>{inline(n)}</h3>" + blocks_html(shared[n].blocks, "dash tabbed")
                         for n in ("Starting Status", "Character Details"))),
-        sheet(f'<h2 class="light">Character Advancement</h2>'
-              f'<div class="advancement">{blocks_html(shared["Character Advancement"].blocks)}</div>'),
         sheet(f"<h3>Class Features</h3><div class=\"spaced\">{blocks_html(features.blocks)}</div>"
               + (f'<div class="box"><p class="caption">{inline(rolled.name)}</p>'
                  f'{blocks_html(rolled.blocks, "check")}</div>' if rolled else "")),
@@ -309,7 +307,7 @@ def sheet_data(path: Path) -> dict:
     own = named(sections)
     rolled = next((s for s in sections if s.level == 3), None)
     gear = [s for s in sections[sections.index(own["Background"]) + 1:] if s.level == 2]
-    xp = [int(r.text.strip("|").split("|")[1].replace(",", "")) for r in named(read(SHARED))["Character Advancement"].blocks
+    xp = [int(r.text.strip("|").split("|")[1].replace(",", "")) for r in named(read(HANDBOOK))["Character Advancement"].blocks
           if r.kind == "row" and r.text.strip("|").split("|")[1].strip().replace(",", "").isdigit()]
     return {
         "class": path.stem,
@@ -345,7 +343,7 @@ def check() -> list[tuple[Path, str]]:
             problems.append((path, f"'{heads[0]}' names no 'Combat dN, Skill dN, Magic dN'"))
         if [s.name for s in sections if s.level == 3] not in ([], ["Roll for each level gained"]):
             problems.append((path, "its only ### is 'Roll for each level gained', under Class Features"))
-    for path, needs in ((SHARED, SHARED_SECTIONS), (HANDBOOK, [])):
+    for path, needs in ((SHARED, SHARED_SECTIONS), (HANDBOOK, ["Character Advancement"])):
         if not path.exists():
             problems.append((path, "missing"))
             continue

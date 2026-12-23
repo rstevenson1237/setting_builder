@@ -2,11 +2,9 @@
 
 *Oath-Sworn Champion of Justice*
 
-You are more than a warrior, more than a priest - you are divine will made flesh, bound by sacred oaths that grant power in exchange for unwavering dedication. Where fighters master technique and clerics channel faith, you embody righteousness itself. Your sword serves justice, your shield protects innocence, and your very presence makes evil things flinch. The weight of your oath defines you, transforming mortal flesh into an instrument of divine purpose.
-
-The fallen empire left countless wrongs to right and innocents to protect. Tyrants rule through fear, monsters prey on the weak, and ancient evils stir in forgotten places. Your oath demands you face them all, not for gold or glory, but because it is right. Every choice tests your dedication, every temptation threatens your power, and every victory proves that mortals can embody divine ideals.
-
 You might play a Paladin if you want to: • Combine martial prowess with divine magic • Live by a strict code that grants power • Stand as beacon of hope in dark places • Smite evil with righteous fury
+
+You are divine will made flesh, bound by a sacred oath that grants power in exchange for unwavering dedication. Your sword serves justice, your shield protects innocence, and your very presence makes evil things flinch. Tyrants rule through fear, monsters prey on the weak, and ancient evils stir in forgotten places. Your oath demands you face them all, not for gold or glory, but because it is right.
 
 ## Starting Action Dice (one of each)
 
@@ -14,9 +12,11 @@ You might play a Paladin if you want to: • Combine martial prowess with divine
 
 ## Class Features
 
-**Lay on Hands** *(Minor)*: Restore 1 Combat Die through devoted touch. This is an act of faith, not a magical working — no die roll required. The Magic Die limit does not apply.
+**Lay on Hands** *(Minor)*: Restore 1 Combat Die through devoted touch. This is an act of faith, not a magical working — no die roll required. Each person may be restored once between rests.
 
 **Detect Evil** *(Talent)*: Concentrate to sense supernatural corruption, malice, or undead within 60'. On a Success, direction and intensity are revealed. On a Complication, a vague presence is sensed and the die is lost.
+
+**Armored Faith** *(Minor)*: Heavy armor gives your Prayers and Detect Evil Disadvantage instead of preventing them.
 
 **Aura of Protection** *(Minor)*: Allies within close range gain Advantage on Tests of Sanity while the Paladin stands firm and unbroken.
 

@@ -2,11 +2,9 @@
 
 *Divine Servant in Godless Ruins*
 
-You carry the light of faith into darkness, bringing divine will to a world that has forgotten the gods. While others rely on steel or sorcery, you wield the power of belief itself. Your prayers can heal the wounded, ward off evil, and turn the hungry dead. In the ruins of the old empire, where ancient evils stir, your faith stands as both sword and shield.
-
-The gods speak through you - or perhaps you speak for them in their silence. Either way, divine power flows when you call upon it. You walk between the mortal and divine, serving as bridge and guardian. Whether your faith springs from ancient tradition or personal revelation, you know that without the gods' servants, darkness would swallow all.
-
 You might play a Cleric if you want to: • Channel divine power through faith and prayer • Stand against undead and supernatural evil • Heal and protect your companions • Navigate the mysteries of divine will
+
+You carry the light of faith into the ruins of the old empire, where ancient evils stir. Your prayers can heal the wounded, ward off evil, and turn the hungry dead. The gods speak through you - or perhaps you speak for them in their silence. Either way, divine power flows when you call upon it, and without the gods' servants, darkness would swallow all.
 
 ## Starting Action Dice (one of each)
 
@@ -14,9 +12,9 @@ You might play a Cleric if you want to: • Channel divine power through faith a
 
 ## Class Features
 
-**Turn Undead** *(Talent — Prayer)*: Channel divine authority against undead. On a Success, undead of equal or lesser level flee or are destroyed. On a Complication, they are held at bay but the die is lost.
+**Turn Undead** *(Talent — Prayer)*: Channel divine authority against undead. On a Success, undead with Action Dice up to your level flee or are destroyed. On a Complication, they are held at bay but the die is lost.
 
-**Armor of Faith** *(Minor)*: Conviction manifests as resilience. Advantage on Tests of Constitution and Tests of Sanity when wearing heavy armor.
+**Armor of Faith** *(Minor)*: Conviction manifests as resilience. Advantage on Tests of Constitution and Tests of Sanity when wearing heavy armor. Heavy armor gives your Prayers and Detect Evil Disadvantage instead of preventing them.
 
 ### Roll for each level gained
 
@@ -67,7 +65,7 @@ What called you to serve?
 
 - Mace and holy symbol
 - Staff and prayer beads
-- Hammer and shield (with holy device)
+- Hammer and shield (with holy device) Ⓢ
 - Blessed sword
 - Ceremonial flail
 - Walking stick and sling

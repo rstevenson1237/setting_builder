@@ -145,7 +145,7 @@
 - Only one level may be gained at each rest
 - On advancing:
   - Current level increases by 1
-  - Roll for one additional FEATURE
+  - Roll for one additional FEATURE, rolling again for one already gained. Once every FEATURE on the table is gained, the player creates a new one with the Referee's approval
   - Add one additional Action Die of the players choice up to a maximum of 6 in any one category (Combat, Skill or Magic)
   - Status Maximums are raised to the new Level
   - Luck Used resets to 0
@@ -717,13 +717,13 @@ Quality+Material+Enchantment+Type
 
 - Firing a missile weapon with precision.
 - With a round to concentrate a single target may be fired upon accurately
-- When firing into combat the target will be chosen at random
+- When firing into a melee the target will be chosen at random, otherwise the player chooses any target they can see
 - In Encounter Initiative (under playtest) the roll is Opposed by the target's action, as with Strike Blows, and the lower roll loses the die they rolled
 - Outside Encounter Initiative (under playtest):
 
 | Outcome | Result |
 | --- | --- |
-| SUCCESS | a target rolled at random must Test Constitution or be BLOODIED. |
+| SUCCESS | the target must Test Constitution or be BLOODIED. |
 | COMPLICATION | the target suffers the same Test of Constitution but the Skill Die is lost. |
 | FAILURE | the target is missed and the projectile is lost. |
 
@@ -1077,7 +1077,7 @@ Quality+Material+Enchantment+Type
 7. When defender has no Combat dice remaining: next successful attack causes a WOUND, or DEATH if Maximum Wounds is exceeded
 
 - When striking blows, any opponent within the same melee may be targeted.
-- When firing a ranged attack, the target can be any visible to the player.
+- When firing a ranged attack, the target can be any visible to the player, but is chosen at random when firing into a melee.
 - This continues by One Minute Rounds until resolved by participants fleeing, surrendering or falling in battle
 
 ### Tracking Time

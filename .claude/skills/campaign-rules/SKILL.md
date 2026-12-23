@@ -36,6 +36,8 @@ Check each against the change, and change what it says about the rule:
 | `setting/Procedures.md` | The Campaign Playbook: house rules citing the rule each adjusts, its own tables, Conditions, coin, time and the Danger die |
 | `templates/setting/Procedures.md` | The Playbook's template, including the Tracker line's fixed wording |
 | `setting/LocalProcedures.md` and `templates/setting/LocalProcedures.md` | Place-bound procedures, each extending one rule |
+| `class/Players_Handbook.md` | The players' summary of the moves, Tests, combat, Status, Conditions and the experience table, one sheet between each `---` |
+| `class/Playbook.md`, `class/*.md` | Character creation and features that name a move or Test |
 | `patterns/Common_Schema.md`, `patterns/*_Schema.md` | `Damage_Type`, `Test` and a hazard's `tests` (a Lethal Test's severity) |
 | `templates/region/Location.md` | The `(Test of ...)` citation forms a hazard writes |
 | `setting/region/*/*.md` | Hazards' Test citations and any rule a location restates |

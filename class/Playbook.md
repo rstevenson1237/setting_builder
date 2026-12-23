@@ -14,30 +14,10 @@ These ACTION DICE are the essential stats of your character and define how they 
 
 ## Character Details
 
-- NAME: 	*How you call yourself?*
-- TITLE:	*How others see you in the world?*
-- ANCESTRY:	*Whom are your people and what Language do they speak?*
-- TRAIT:	*What special ability have you inherited from your Ancestors?*
-
-## Character Advancement
-
-As you spend treasure on downtime activities like carousing, training, and research, you accumulate experience points. When you have earned enough experience and then rest in safety, you advance in level.
-- Your maximum Wounds, Madness, and Luck increase
-- Luck Used resets to 0, Wounds and Madness are permanent.
-- You roll for a new Class Feature.
-- You add one new Action Die of your choice to your pools.
-
-| Level | Experience Required |
-| --- | --- |
-| 1 | 0 |
-| 2 | 2,000 |
-| 3 | 4,000 |
-| 4 | 8,000 |
-| 5 | 16,000 |
-| 6 | 32,000 |
-| 7 | 64,000 |
-| 8 | 128,000 |
-| 9 | 256,000 |
+- NAME: 	*What do you call yourself?*
+- TITLE:	*How do others see you?*
+- ANCESTRY:	*What people do you come from and what is their language?*
+- TRAIT:	*What special ability do they pass on to you?*
 
 ## Starting Equipment
 
