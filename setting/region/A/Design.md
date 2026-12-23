@@ -6,7 +6,7 @@ Naloni, the canoe-makers' and guides' village, stands two miles south along the 
 looking down on it. Tiwani, the fishers' village, stands on the east coast round the fish stores.
 
 ```kdl
-Design A.a locations="A.10, A.2, A.4, A.5, A.9, A.11, A.12" slot="lagoon.head" xyz="-1943,-208" outline="poly -350,-240 -350,240 290,240 290,-240" seed=23 score="100"
+Design A.a locations="A.10, A.2, A.4, A.5, A.9, A.11, A.12" slot="lagoon.head" xyz="-1943,-208" outline="poly -350,-240 -350,240 290,240 290,-240" seed=23 score="100" approved="2026-12-23"
 Layout A.a id=landing pattern=waterfront locations="A.2, A.5, A.4" facing=west from=west homes=6
 Layout A.a id=chiefs pattern=compound locations="A.10, A.11, A.9" from=landing to=east
 Layout A.a id=homes pattern=homes from=landing homes=10

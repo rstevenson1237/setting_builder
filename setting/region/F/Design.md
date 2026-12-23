@@ -5,7 +5,7 @@ landing, the headland track and the river trail all come in under the eyes of on
 east bank, a bridge away. The hunters' camp is on a bluff up the river, outside both stockades, over the trail to the hills.
 
 ```kdl
-Design F.a locations="F.9, F.1, F.2, F.3, F.4, F.5, F.7, F.10" slot="mouth.head" xyz="-250,1700" outline="poly -200,245 150,245 160,40 150,-190 190,-330 150,-430 0,-430 0,-190 -200,-190" seed=1 score="100"
+Design F.a locations="F.9, F.1, F.2, F.3, F.4, F.5, F.7, F.10" slot="mouth.head" xyz="-250,1700" outline="poly -200,245 150,245 160,40 150,-190 190,-330 150,-430 0,-430 0,-190 -200,-190" seed=1 score="100" approved="2026-12-23"
 Layout F.a id=quay pattern=market-green locations="F.5, F.4, F.9" from=north to="F.1" homes=7
 Layout F.a id=track pattern=homes from=quay to="F.2" homes=5
 Street F.a id=crossing kind=lane from=quay to="F.b"
@@ -27,7 +27,7 @@ Plot F.a kind=scrub outline="poly 40,-300 130,-285 200,-320 235,-380 190,-440 80
 Plot F.a kind=garden outline="rect 170 35" xyz="-120,-250"
 Plot F.a kind=garden outline="rect 170 35" xyz="-120,-300"
 Plot F.a kind=garden outline="rect 170 35" xyz="-120,-350"
-Design F.b locations="F.8, F.6" slot="mouth.head" xyz="180,1720" outline="poly -120,170 150,170 160,-150 -110,-150 -120,0" seed=19 score="100"
+Design F.b locations="F.8, F.6" slot="mouth.head" xyz="180,1720" outline="poly -120,170 150,170 160,-150 -110,-150 -120,0" seed=19 score="100" approved="2026-12-23"
 Layout F.b id=yards pattern=workshop-row locations="F.8, F.6" from=north to="F.a" homes=7
 Fill F.b locations="F.8" width=50 length=25
 Fill F.b locations="F.6" width=40 length=25
