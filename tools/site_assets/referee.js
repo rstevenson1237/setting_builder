@@ -4,8 +4,9 @@
      section.ref-notes[data-location]   a location's notes (location pages)
      a.location-row[data-location]      a count of its notes (region pages)
      #referee-app[data-view]            "referee" (the campaign log), "party" (the character sheets
-                                        and the screen that creates each character) or
-                                        "party-treasure" (what the party took, shared out onto the sheets)
+                                        and the screen that creates each character),
+                                        "party-treasure" (what the party took, shared out onto the sheets) or
+                                        "hirelings" (who was sought, who was hired and what they are owed)
    app.js fires "cite-shown" when a citation's box shows an entry; a treasure's gains a Take
    button, lore a Found button and a creature a Vanquished button. */
 (function () {
@@ -22,7 +23,8 @@
   // The store
   // -------------------------------------------------------------------------
 
-  function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [], drafts: {}, marks: {}, treasure: [], split: { mode: "even", out: {}, amounts: {} } }; }
+  function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [], drafts: {}, marks: {}, treasure: [], split: { mode: "even", out: {}, amounts: {} },
+    hirelings: [], repute: {} }; }
 
   function load() {
     var data = blank();
@@ -262,10 +264,24 @@
   // The campaign log: the day, the log, every location's notes, and the backup
   // -------------------------------------------------------------------------
 
-  function drawReferee(app) {
-    var dayOut = h("strong", { class: "ref-day" }, store.day);
-    function setDay(d) { store.day = Math.max(1, d); dayOut.textContent = store.day; save(); drawLog(); }
+  // The in-game day with its buttons, and whose wages have run out by it.
+  function dayRow(onchange) {
+    var dayOut = h("strong", { class: "ref-day" }), due = h("p", {});
+    function show() {
+      var owed = store.hirelings.filter(function (w) { return w.status === "hired" && w.as === "hireling" && !isPaid(w); });
+      dayOut.textContent = store.day;
+      due.replaceChildren(owed.length ? h("span", { class: "ref-warn" }, "⚠ Not paid for today: " + owed.map(calledHand).join(", ") + ". ") : "",
+        owed.length && !document.querySelector('#referee-app[data-view="hirelings"]') ? h("a", { href: ROOT + "hirelings.html" }, "Pay them") : "");
+      due.hidden = !owed.length;
+    }
+    function setDay(d) { store.day = Math.max(1, d); save(); show(); onchange(); }
+    show();
+    return h("div", {}, h("div", { class: "ref-row" },
+      button("−", function () { setDay(store.day - 1); }), h("span", {}, "Day "), dayOut,
+      button("+", function () { setDay(store.day + 1); })), due);
+  }
 
+  function drawReferee(app) {
     var log = h("div");
     function drawLog() {
       log.replaceChildren(
@@ -312,14 +328,13 @@
 
     app.replaceChildren(
       h("p", { class: "hint" }, "Everything on this page, the notes on each location and the ",
-        h("a", { href: ROOT + "party.html" }, "Party"), "'s sheets and its ",
-        h("a", { href: ROOT + "party-treasure.html" }, "Treasure"), " are kept in this browser only. ",
+        h("a", { href: ROOT + "party.html" }, "Party"), "'s sheets, ",
+        h("a", { href: ROOT + "party-treasure.html" }, "Treasure"), " and ",
+        h("a", { href: ROOT + "hirelings.html" }, "Hirelings"), " are kept in this browser only. ",
         "Export a backup to keep them safe or to move them to another browser."),
       h("section", { class: "doc-section" },
         h("h2", {}, "In-game day"),
-        h("div", { class: "ref-row" },
-          button("−", function () { setDay(store.day - 1); }), h("span", {}, "Day "), dayOut,
-          button("+", function () { setDay(store.day + 1); })),
+        dayRow(drawLog),
         h("p", { class: "hint" }, "New notes are stamped with this day.")),
       h("section", { class: "doc-section" }, h("h2", {}, "Log"), log),
       h("section", { class: "doc-section" }, h("h2", {}, "Location notes"), places),
@@ -713,6 +728,264 @@
   }
 
   // -------------------------------------------------------------------------
+  // Hirelings and recruits: sought with the Recruitment move, then hired. Each is { id, status, as,
+  // name, note, from, day } with status "found", "hired" or "gone". A hireling (as "hireling") adds
+  // { job, fee, per, danger, paidTo }: the fee is for a "day", a "month" or a "task", and paidTo is
+  // the last day paid for. A recruit (as "recruit") adds { class, share, sheet }: once their sheet is
+  // made, their share is kept on it.
+  // -------------------------------------------------------------------------
+
+  var MONTH = 30;           // the days a month's wage covers
+  var DANGER = 10;          // how many times the fee a hireling asks to step into danger
+  var UNPAID = 0;           // a paidTo before the first day
+  var hiring = { wages: [], regions: [], classes: [] };
+  var hireNode = document.getElementById("hire-data");
+  if (hireNode) { hiring = JSON.parse(hireNode.textContent); }
+
+  function calledHand(w) { return w.name || (w.as === "hireling" && w.job ? "Unnamed " + w.job.toLowerCase() : "Unnamed"); }
+  function sheetOf(w) { return store.party.filter(function (c) { return c.id === w.sheet; })[0]; }
+  function isRecruit(c) { return store.hirelings.some(function (w) { return w.sheet === c.id && w.status === "hired"; }); }
+  function isPaid(w) { return w.per === "task" ? w.paidTo > UNPAID : w.paidTo >= store.day; }
+  function price(w) { return w.fee * (w.danger ? DANGER : 1); }
+
+  // Puts an agreed share on a sheet. An even split would ignore it, so coin is then split by shares.
+  function agreeShare(c, share) {
+    c.share = share;
+    if (share !== 1 && store.split.mode === "even") { store.split.mode = "shares"; }
+  }
+
+  function logged(text) { store.log.push({ id: uid(), day: store.day, at: today(), text: text }); }
+
+  function wageOf(job) {      // the first figure of the job's wage, or null
+    var found = hiring.wages.filter(function (w) { return w.job.toLowerCase() === job.trim().toLowerCase(); })[0];
+    return found ? parseInt(found.wage.replace(/,/g, ""), 10) || null : null;
+  }
+
+  // Who pays: a character, whose sheet the coin leaves, or nobody whose coin is tracked here.
+  function payerSelect(chosen, set) {
+    var select = h("select", { class: "ref-input", "aria-label": "Paid by", onchange: function (e) { set(e.target.value); } },
+      store.party.map(function (c) { return h("option", { value: c.id }, (c.name || "Unnamed " + c.class) + " (" + cn(c.coins || 0) + ")"); }),
+      h("option", { value: "" }, "Coin not on a sheet"));
+    select.value = chosen;
+    return select;
+  }
+
+  // Takes coin from the payer's sheet, or says why it can't.
+  function spend(payer, sum) {
+    var c = store.party.filter(function (x) { return x.id === payer; })[0];
+    if (!c) { return true; }
+    if ((c.coins || 0) < sum) { notice((c.name || "Unnamed") + " has only " + cn(c.coins || 0) + " of the " + cn(sum) + "."); return false; }
+    c.coins -= sum;
+    return true;
+  }
+
+  var hirePayer = null, seek = { region: 0, coin: 100, rolled: "" };      // as last set on this page
+
+  function drawHirelings(app) {
+    function redraw() { save(); drawHirelings(app); }
+    if (hirePayer === null || (hirePayer && !store.party.some(function (c) { return c.id === hirePayer; }))) {
+      hirePayer = store.party.length ? store.party[0].id : "";
+    }
+    function paidBy() { return h("label", {}, "Paid by ", payerSelect(hirePayer, function (v) { hirePayer = v; redraw(); })); }
+    function those(status, as) { return store.hirelings.filter(function (w) { return w.status === status && (!as || w.as === as); }); }
+
+    function add(from) {
+      store.hirelings.push({ id: uid(), status: "found", as: "hireling", name: "", note: "", from: from, day: store.day,
+        job: "", fee: 0, per: "day", danger: false, paidTo: UNPAID, class: hiring.classes[0] || "", share: 1, sheet: "" });
+    }
+
+    // -- Recruitment: a die for each 100 cn, each success finding one person
+    function search() {
+      var region = hiring.regions[seek.region], sides = +region.die.slice(1), dice = Math.floor(number(seek.coin) / 100);
+      if (!dice) { notice("Recruitment rolls one die for each 100 cn spent."); return; }
+      var rolls = (seek.rolled.match(/\d+/g) || []).map(Number);
+      if (rolls.length && (rolls.length !== dice || rolls.some(function (r) { return r < 1 || r > sides; }))) {
+        notice(cn(dice * 100) + " rolls " + dice + " " + region.die + ": type that many results, or none to roll here.");
+        return;
+      }
+      if (!spend(hirePayer, dice * 100)) { return; }
+      while (rolls.length < dice) { rolls.push(1 + Math.floor(Math.random() * sides)); }
+      var found = rolls.filter(function (r) { return r >= 4; }).length;
+      var failed = !found && rolls.indexOf(1) >= 0;
+      for (var i = 0; i < found; i++) { add(region.name); }
+      if (failed) { store.repute[region.code] = store.day + 6; }
+      var said = "Recruitment in " + region.name + ": " + cn(dice * 100) + ", rolled " + rolls.join(", ") + " on " + region.die + ". " +
+        (found ? found + " found." : failed ? "Nobody found, and a bad reputation until day " + (store.day + 6) + "." : "Nobody suitable found.");
+      logged(said);
+      seek.rolled = "";
+      redraw();
+      notice(said);
+    }
+    function shunned() {
+      var region = hiring.regions[seek.region];
+      return region && store.repute[region.code] >= store.day ? store.repute[region.code] : 0;
+    }
+    var region = h("select", { class: "ref-input", "aria-label": "Region", onchange: function (e) { seek.region = +e.target.value; redraw(); } },
+      hiring.regions.map(function (r, i) { return h("option", { value: i }, r.name + " (" + r.die + ")"); }));
+    region.value = seek.region;
+    var seeking = hiring.regions.length ? h("div", { class: "ref-seek" },
+      h("div", { class: "ref-row" }, h("label", {}, "In ", region),
+        h("label", {}, h("input", { type: "number", min: 100, step: 100, class: "ref-num", value: seek.coin, "aria-label": "Coin spent", oninput: function (e) { seek.coin = e.target.value; } }), " cn"),
+        paidBy()),
+      h("div", { class: "ref-row" },
+        h("input", { class: "ref-input", value: seek.rolled, placeholder: "Rolled at the table? Type the dice: 5, 2", "aria-label": "Dice rolled at the table", oninput: function (e) { seek.rolled = e.target.value; } }),
+        guarded("Seek", function () { return shunned() ? "Bad reputation until day " + shunned() + ". Seek anyway?" : ""; }, search, "ref-btn ref-primary")),
+      shunned() ? h("p", { class: "ref-warn" }, "⚠ A bad reputation here until day " + shunned() + ".") : null) : null;
+
+    // -- The fields each card is made of
+    function typed(w, key, label, attrs) {
+      return h("input", Object.assign({ class: "ref-input", value: w[key], placeholder: label, "aria-label": label,
+        oninput: function (e) { w[key] = e.target.value; save(); } }, attrs));
+    }
+    function job(w) {
+      return typed(w, "job", "Hired as", { list: "ref-jobs", onchange: function () {
+        var wage = wageOf(w.job);
+        if (wage !== null) { w.fee = w.per === "month" ? wage * MONTH : wage; }
+        redraw();
+      } });
+    }
+    function fee(w) {
+      var per = h("select", { class: "ref-input", "aria-label": "Paid by the", onchange: function (e) {
+        if (e.target.value === "month") { w.fee *= MONTH; } else if (w.per === "month") { w.fee = Math.round(w.fee / MONTH); }
+        if (e.target.value === "task" || w.per === "task") { w.paidTo = UNPAID; }
+        w.per = e.target.value;
+        redraw();
+      } }, ["day", "month", "task"].map(function (p) { return h("option", { value: p }, "a " + p); }));
+      per.value = w.per;
+      return h("span", { class: "ref-row" }, h("input", { type: "number", min: 0, class: "ref-num", value: w.fee, "aria-label": "Fee in cn", onchange: function (e) {
+        w.fee = Math.round(number(e.target.value)); redraw();
+      } }), "cn", per);
+    }
+    function share(w) {
+      var c = sheetOf(w);
+      return h("label", {}, "Shares of treasure ", h("input", { type: "number", min: 0, step: "any", class: "ref-num", value: c ? shareOf(c) : w.share, onchange: function (e) {
+        w.share = number(e.target.value);
+        if (c) { agreeShare(c, w.share); }
+        redraw();
+      } }));
+    }
+    function leave(w, label, ask) {
+      return guarded(label, ask, function () {
+        if (w.status === "found") { store.hirelings.splice(store.hirelings.indexOf(w), 1); }
+        else {
+          w.status = "gone";
+          w.left = store.day;
+          if (sheetOf(w)) { store.split.out[w.sheet] = true; }
+          logged(handLine(w) + " left the party's service.");
+        }
+        delete store.drafts["recruit:" + w.id];
+        redraw();
+      });
+    }
+    function handLine(w) {
+      var c = w.as === "recruit" && sheetOf(w);
+      return (c && c.name || calledHand(w)) + " (" + (w.as === "recruit" ? "recruit, " + (c ? c.class : w.class) : w.job || "hireling") + ")";
+    }
+
+    // -- Found, and not yet hired
+    function foundCard(w) {
+      var as = h("select", { class: "ref-input", "aria-label": "Joins as", onchange: function (e) { w.as = e.target.value; redraw(); } },
+        h("option", { value: "hireling" }, "Hireling, for a wage"), h("option", { value: "recruit" }, "Recruit, for a share"));
+      as.value = w.as;
+      var klass = h("select", { class: "ref-input", "aria-label": "Class", onchange: function (e) { w.class = e.target.value; save(); } },
+        hiring.classes.map(function (k) { return h("option", { value: k }, k); }));
+      klass.value = w.class;
+      return h("div", { class: "ref-hand" },
+        h("div", { class: "ref-row" }, typed(w, "name", "Name"), as),
+        h("div", { class: "ref-row" }, w.as === "hireling" ? [job(w), fee(w)] : [klass, share(w)]),
+        typed(w, "note", "Notes"),
+        h("div", { class: "ref-row" },
+          button("Hire", function () {
+            w.status = "hired";
+            w.day = store.day;
+            logged("Hired " + handLine(w) + (w.as === "hireling" ? " at " + cn(w.fee) + " a " + w.per : " for " + w.share + (w.share === 1 ? " share" : " shares") + " of treasure") + ".");
+            redraw();
+          }, "ref-btn ref-primary"),
+          leave(w, "Turn away", "Turn away?"),
+          h("span", { class: "hint" }, w.from ? "Found in " + w.from + ", day " + w.day : "Added on day " + w.day)));
+    }
+
+    // -- Hirelings, paid in advance
+    function pay(w, count) {
+      if (w.per === "task") { w.paidTo = store.day; return; }
+      w.paidTo = Math.max(store.day - 1, w.paidTo) + count * (w.per === "month" ? MONTH : 1);
+    }
+    function hirelingCard(w) {
+      var count = h("input", { type: "number", min: 1, class: "ref-num", value: 1, "aria-label": "How many " + w.per + "s to pay", oninput: function () { label(); } });
+      function many() { return w.per === "task" ? 1 : Math.max(1, Math.floor(number(count.value))); }
+      var go = button("", function () {
+        if (!spend(hirePayer, price(w) * many())) { return; }
+        pay(w, many());
+        redraw();
+      }, "ref-btn" + (isPaid(w) ? "" : " ref-primary"));
+      function label() { go.textContent = "Pay " + cn(price(w) * many()); }
+      label();
+      var state = isPaid(w) ? h("span", {}, w.per === "task" ? "Paid for the task" : "Paid through day " + w.paidTo)
+        : h("span", { class: "ref-warn" }, w.paidTo > UNPAID ? "⚠ Pay ran out after day " + w.paidTo : "⚠ Not paid yet");
+      return h("div", { class: "ref-hand" },
+        h("div", { class: "ref-row" }, typed(w, "name", "Name"), job(w)),
+        h("div", { class: "ref-row" }, fee(w),
+          h("label", { class: "ref-check" }, h("input", { type: "checkbox", checked: w.danger, onchange: function (e) { w.danger = e.target.checked; redraw(); } }), " into danger, ×" + DANGER)),
+        h("div", { class: "ref-row" }, state,
+          w.per === "task" && isPaid(w) ? null : h("span", { class: "ref-row ref-pay" }, w.per === "task" ? null : h("label", {}, count, " " + w.per + "s"), go)),
+        typed(w, "note", "Notes: their task, their mood, what they carry"),
+        h("div", { class: "ref-row" }, leave(w, w.per === "task" ? "Task done" : "Let go", "Leaves the party?"), h("span", { class: "hint" }, "Hired on day " + w.day)));
+    }
+    var hands = those("hired", "hireling"), owed = hands.filter(function (w) { return !isPaid(w); });
+    var bill = owed.reduce(function (n, w) { return n + price(w); }, 0);
+
+    // -- Recruits, on sheets of their own
+    function recruitCard(w) {
+      var c = sheetOf(w);
+      return h("div", { class: "ref-hand" },
+        h("div", { class: "ref-row" }, c ? h("strong", {}, h("a", { href: ROOT + "party.html#c=" + c.id }, c.name || "Unnamed")) : typed(w, "name", "Name"),
+          h("span", {}, c ? c.class + " · level " + c.level : w.class), share(w)),
+        c ? null : h("p", {}, h("a", { class: "ref-btn ref-primary", href: ROOT + "party.html#new=" + encodeURIComponent(w.class) + "&for=" + w.id }, store.drafts["recruit:" + w.id] ? "Finish their sheet" : "Make their sheet")),
+        typed(w, "note", "Notes: what was promised, what they want"),
+        h("div", { class: "ref-row" }, leave(w, "Let go", "Leaves the party?"), h("span", { class: "hint" }, "Hired on day " + w.day)));
+    }
+    var recruits = those("hired", "recruit"), found = those("found"), gone = those("gone");
+
+    app.replaceChildren(
+      h("p", { class: "hint" }, "Hirelings are paid for a task and recruits adventure for a share. Kept in this browser, and in the ",
+        h("a", { href: ROOT + "referee.html" }, "Campaign Log"), "'s backup."),
+      h("datalist", { id: "ref-jobs" }, hiring.wages.map(function (w) { return h("option", { value: w.job }, w.wage + " a day"); })),
+      h("section", { class: "doc-section" }, h("h2", {}, "In-game day"), dayRow(function () { drawHirelings(app); })),
+      h("section", { class: "doc-section" },
+        h("h2", {}, "Recruitment"),
+        h("p", { class: "hint" }, "One die for each 100 cn, and each success finds one person. With no success, a 1 brings a bad reputation for the week."),
+        seeking,
+        found.map(foundCard),
+        h("div", { class: "ref-row" }, button("Add someone without a roll", function () { add(""); redraw(); }))),
+      h("section", { class: "doc-section" },
+        h("h2", {}, "Hirelings"),
+        hands.length ? h("div", { class: "ref-row ref-seek" }, paidBy(), owed.length > 1 ? button("Pay everyone due: " + cn(bill), function () {
+          if (!spend(hirePayer, bill)) { return; }
+          owed.forEach(function (w) { pay(w, 1); });
+          redraw();
+        }, "ref-btn ref-primary") : null) : h("p", { class: "hint" }, "Nobody is hired for a wage."),
+        hands.map(hirelingCard)),
+      h("section", { class: "doc-section" },
+        h("h2", {}, "Recruits"),
+        recruits.length ? h("p", { class: "hint" }, "The ", h("a", { href: ROOT + "party-treasure.html" }, "Treasure"), " page pays these shares when coin is shared by fixed shares.")
+          : h("p", { class: "hint" }, "Nobody is recruited for a share."),
+        recruits.map(recruitCard)),
+      gone.length ? h("section", { class: "doc-section" },
+        h("h2", {}, "Moved on"),
+        h("ul", { class: "ref-plain" }, gone.slice().reverse().map(function (w) {
+          return h("li", { class: "ref-row" }, h("span", {}, handLine(w), h("span", { class: "hint" }, " · left on day " + w.left + (w.note ? " · " + w.note : ""))),
+            button("Take back", function () {
+              w.status = "hired";
+              w.day = store.day;
+              if (sheetOf(w)) { delete store.split.out[w.sheet]; }
+              logged("Took back " + handLine(w) + ".");
+              redraw();
+            }),
+            guarded("✕", "Forget them?", function () { store.hirelings.splice(store.hirelings.indexOf(w), 1); redraw(); }));
+        }))) : "");
+  }
+
+  // -------------------------------------------------------------------------
   // The party: a list of characters, and each one's sheet
   // -------------------------------------------------------------------------
 
@@ -722,12 +995,13 @@
   function classOf(c) { return classes.filter(function (k) { return k.class === c.class; })[0] || null; }
 
   function drawParty(app) {
-    var m = location.hash.match(/^#(new|c)=(.+)$/);
+    var m = location.hash.match(/^#(new|c)=([^&]+)(?:&for=(.+))?$/);
+    var recruit = m && m[3] && store.hirelings.filter(function (w) { return w.id === m[3] && !sheetOf(w); })[0];
     var k = m && m[1] === "new" && classOf({ class: decodeURIComponent(m[2]) });
     var c = m && m[1] === "c" && store.party.filter(function (x) { return x.id === m[2]; })[0];
     hideTip();
     document.querySelector("#content > h1").hidden = !!k;      // the creation screen has its class's title
-    if (k) { drawCreator(app, k); } else if (c) { drawSheet(app, c); } else { drawRoster(app); }
+    if (k) { drawCreator(app, k, recruit); } else if (c) { drawSheet(app, c); } else { drawRoster(app); }
     window.scrollTo(0, 0);
   }
 
@@ -749,7 +1023,7 @@
       var k = classOf(c);
       return h("a", { class: "ref-card", href: "#c=" + c.id },
         h("strong", {}, c.name || "Unnamed"),
-        h("span", {}, [k ? k.class : c.class, "level " + c.level, c.title].filter(Boolean).join(" · ")),
+        h("span", {}, [k ? k.class : c.class, "level " + c.level, c.title, isRecruit(c) && "recruit"].filter(Boolean).join(" · ")),
         h("span", { class: "hint" }, "Wounds " + c.wounds + " · Madness " + c.madness + " · Luck used " + c.luck + " of " + c.level));
     })) : h("p", { class: "hint" }, "No characters yet.");
     var drafts = classes.filter(function (k) { return store.drafts[k.class]; });
@@ -797,15 +1071,16 @@
 
   // -------------------------------------------------------------------------
   // Creating a character: the class playbook's choices, in its order. What is chosen is kept as
-  // a draft until it is made into a sheet, one draft a class.
+  // a draft until it is made into a sheet, one draft a class and one for each recruit.
   // -------------------------------------------------------------------------
 
-  function drawCreator(app, k) {
-    var d = store.drafts[k.class] || { details: {}, dice: k.dice, features: {}, own: {}, looks: {}, blanks: {}, background: "", gear: {} };
+  function drawCreator(app, k, recruit) {
+    var draft = recruit ? "recruit:" + recruit.id : k.class;
+    var d = store.drafts[draft] || { details: recruit ? { name: recruit.name } : {}, dice: k.dice, features: {}, own: {}, looks: {}, blanks: {}, background: "", gear: {} };
     var open = h("p", { class: "hint", role: "status" });
 
     function changed() {
-      store.drafts[k.class] = d;
+      store.drafts[draft] = d;
       save();
       drawOpen();
     }
@@ -947,14 +1222,15 @@
         h("div", { class: "ref-row ref-done" },
           button("Create character", function () {
             var c = createCharacter(k, d);
-            delete store.drafts[k.class];
+            delete store.drafts[draft];
             store.party.push(c);
+            if (recruit) { recruit.sheet = c.id; agreeShare(c, recruit.share); }
             save();
             history.replaceState(null, "", "#c=" + c.id);
             drawParty(app);
           }, "ref-btn ref-primary"),
           guarded("Start over", "Clear every choice?", function () {
-            delete store.drafts[k.class]; save(); drawCreator(app, k);
+            delete store.drafts[draft]; save(); drawCreator(app, k, recruit);
           }), open)));
   }
 
@@ -1226,7 +1502,7 @@
   var app = document.getElementById("referee-app");
   if (app) {
     var view = app.getAttribute("data-view");
-    var draw = function () { ({ referee: drawReferee, party: drawParty, "party-treasure": drawTreasure })[view](app); };
+    var draw = function () { ({ referee: drawReferee, party: drawParty, "party-treasure": drawTreasure, hirelings: drawHirelings })[view](app); };
     draw();
     redrawers.push(draw);
     if (view === "party") { window.addEventListener("hashchange", draw); }
