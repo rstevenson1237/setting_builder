@@ -15,6 +15,8 @@ through the files below in the same pull request.
   COMPLICATION, FAILURE and other game terms, `SUCCESS means ...` in class moves, ` - ` between a
   name and its effect, commas rather than semicolons, US spelling. Compare new lines with the
   text around them before committing.
+- Reference data is a pipe table, a move's outcomes an `Outcome | Result` table, and a sequence
+  numbered steps; `tools/campaign.py check` holds each table's widths.
 - Each major section opens with one italic paragraph of box text straight under its heading:
   the Referee's reason for the section. `tools/campaign.py check` holds it there.
 - Write only what the author has stated or approved. Text drafted to fill a gap is listed for

@@ -332,9 +332,31 @@ def build_tables(setting: sc.Setting, out: Path) -> None:
 
 def campaign_html(lines: list[tuple[campaign.Line, str]]) -> str:
     """A chapter's lines: each heading one level down from the file's, anchored by the name a
-    `(Rule: Name)` citation gives it, and bullets nested by their tiers."""
+    `(Rule: Name)` citation gives it, bullets nested by their tiers, steps numbered and tables as tables."""
     out, depth = [], -1
-    for line, name in lines:
+    rows: list[str] = []
+    steps: list[str] = []
+    for i, (line, name) in enumerate(lines):
+        nxt = lines[i + 1][0].kind if i + 1 < len(lines) else ""
+        if line.kind == "row":
+            rows.append(line.text)
+            if nxt != "row":
+                out.append("</li></ul>" * (depth + 1))
+                depth = -1
+                for table in campaign.tables([campaign.Line("row", 0, r) for r in rows]):
+                    head = "".join(f"<th>{html.escape(c)}</th>" for c in table[0])
+                    body = "".join("<tr>" + "".join(f"<td>{html.escape(c)}</td>" for c in r) + "</tr>" for r in table[1:])
+                    out.append(f'<div class="table-scroll"><table class="data-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+                rows = []
+            continue
+        if line.kind == "step":
+            steps.append(line.text.split(" ", 1)[1] if " " in line.text else "")
+            if nxt != "step":
+                out.append("</li></ul>" * (depth + 1))
+                depth = -1
+                out.append("<ol>" + "".join(f"<li>{html.escape(t)}</li>" for t in steps) + "</ol>")
+                steps = []
+            continue
         if line.kind == "bullet":
             if line.level > depth:
                 out.append("<ul><li>" * (line.level - depth))

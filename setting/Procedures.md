@@ -163,11 +163,11 @@ A hireling is paid in advance, by the day or the task (Rule: Hirelings).
 | Craftsman, unique | 5000 cn |
 
 ## Downtime and Upkeep
-- **Experience** - each cn spent on downtime is 1 xp, and a level is taken only at rest in a village (Rule: Level).
-- **Carousing** - at a village longhouse or the pirates' anchorage, at the spend the region's Difficulty die sets; the table below gives the effect (Rule: Downtime - Carousing).
-- **Philanthropy** - a gift to a village's chiefs or the guides' hall, 1000 cn for each of the faction's Action Dice (Rule: Downtime - Philanthropy).
-- **Training** - from a master in a village, 1000 cn for each of the trainee's levels (Rule: Downtime - Training).
-- **Research** - only at the Chiefs' House's carvings or with a sage, at the spend the region's Difficulty die sets (Rule: Downtime - Research).
+- **Experience** - each cn spent on a Downtime move, times its multiplier, is 1 xp, and a level is taken only at rest in a village (Rule: Level).
+- **Carousing** - at a village longhouse or the pirates' anchorage, at the spend the region's Difficulty die sets; the table below gives the effect (Rule: Carousing).
+- **Philanthropy** - a gift to a village's chiefs or the guides' hall, 1000 cn for each of the faction's Action Dice (Rule: Philanthropy).
+- **Training** - from a master in a village, 1000 cn for each of the trainee's levels (Rule: Training).
+- **Research** - only at the Chiefs' House's carvings or with a sage, at the spend the region's Difficulty die sets (Rule: Research).
 - **Upkeep** - 50 cn a month for each character, paid on the first day of the month spent in a village, for a sleeping place and a share of the cooking fire (Rule: Value).
 - **Tithes** - a character sworn to a faction pays it a tenth of the coin they bring back (Rule: Value).
 
