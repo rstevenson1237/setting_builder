@@ -6,8 +6,8 @@
      #referee-app[data-view]            "referee" (the campaign log), "party" (the character sheets
                                         and the screen that creates each character) or
                                         "party-treasure" (what the party took, shared out onto the sheets)
-   app.js fires "cite-shown" when a citation's box shows an entry; a treasure's gains a Take
-   button, lore a Found button and a creature a Vanquished button. */
+   app.js fires "cite-shown" when a citation's box shows an entry; a treasure's or key's gains a
+   Take button, lore a Found button and a creature a Vanquished button. */
 (function () {
   "use strict";
 
@@ -363,9 +363,11 @@
   function notesAt(where) { return where ? store.notes[where] || [] : store.log; }
   function takenText(take) {
     var finds = store.treasure.filter(function (f) { return f.take === take; });
-    return finds.length ? "Treasure taken" + (finds[0].from ? " (" + finds[0].from + ")" : "") + ": " + finds.map(function (f) {
-      return f.item + " (" + (f.value === null ? "value unknown" : cn(f.value)) + ", " + f.wt + " wt)";
-    }).join("; ") : "";
+    if (!finds.length) { return ""; }
+    var from = finds[0].from, itself = from === from.split(":")[0] + ": " + finds[0].item;      // "Key: The Scale Seal"
+    return (itself ? from.split(":")[0] + " taken" : "Treasure taken" + (from ? " (" + from + ")" : "")) + ": " + finds.map(function (f) {
+      return f.item + (f.value === null && !f.wt ? "" : " (" + (f.value === null ? "value unknown" : cn(f.value)) + ", " + f.wt + " wt)");
+    }).join("; ");
   }
 
   // Changes finds taken together, and their note with them unless the referee has rewritten it.
@@ -423,6 +425,7 @@
   // What a click marks besides treasure. A `once` entry is one thing wherever it is cited, so its
   // mark strikes every citation and its own entry; a Bestiary creature's strikes the one citation.
   var MARKED = {
+    "Keys": { once: true, take: "Take key" },      // taken as treasure is, and still cited at its door
     "Lore": { once: true, act: "Mark as found", done: "Found", note: "Lore found" },
     "Named Creatures": { once: true, act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" },
     "Bestiary": { act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" }
@@ -457,6 +460,13 @@
   document.querySelectorAll(".registry-card[data-table]").forEach(function (card) {
     var kind = MARKED[card.getAttribute("data-table")], title = card.getAttribute("data-title");
     if (!kind || !kind.once) { return; }
+    if (kind.take) {
+      loadFinds().then(function (tables) {
+        openBoxes.push(takeBar(card, card.getAttribute("data-table"), title, { where: "", key: card.getAttribute("data-table") + ": " + title }));
+        openBoxes[openBoxes.length - 1].offer(tables[card.getAttribute("data-table")][title], false);
+      }).catch(function () { /* no data: the card stays a plain entry */ });
+      return;
+    }
     var bar = h("div", { class: "ref-take" }), at = { where: "", key: card.getAttribute("data-table") + ": " + title };
     card.appendChild(bar);
     openBoxes.push({ draw: function () {
@@ -467,17 +477,22 @@
 
   function markTaken() {
     var keys = Object.assign({}, store.marks);
-    store.treasure.forEach(function (f) { if (f.cite) { keys[f.cite] = true; } });
+    store.treasure.forEach(function (f) { if (f.cite) { keys[f.cite] = f; } });
     document.querySelectorAll("a.cite").forEach(function (a) {
       if (a.closest(".cite-box")) { return; }
-      (a.closest(".notation") || a).classList.toggle("ref-taken", !!keys[citeOf(a).key]);
+      // A key is struck through where it was found; at its door, the citation says who has it.
+      var at = citeOf(a), by = keys[at.key], node = a.closest(".notation") || a;
+      var held = !!by && a.getAttribute("data-table") === "Keys" && at.where !== by.where;
+      node.classList.toggle("ref-taken", !!by && !held);
+      node.classList.toggle("ref-held", held);
+      if (held) { node.setAttribute("data-held", (by.done || "the party") + " has it"); }
     });
     openBoxes.forEach(function (b) { b.draw(); });
   }
 
   document.addEventListener("cite-shown", function (e) {
     var d = e.detail, kind = MARKED[d.table];
-    if (kind) {
+    if (kind && !kind.take) {
       var at = citeOf(d.link), bar = d.box.querySelector(".ref-take") || d.box.appendChild(h("div", { class: "ref-take" }));
       openBoxes = openBoxes.filter(function (b) { return b.box !== d.box; });
       var drawn = { box: d.box, draw: function () { drawMark(bar, kind, at, d.key + (d.count > 1 ? " x" + d.count : "")); } };
@@ -490,34 +505,47 @@
       if (!finds) { return; }
       var open = openBoxes.filter(function (b) { return b.box === d.box; })[0];
       if (!open) {
-        var at = citeOf(d.link), bar = h("div", { class: "ref-take" });
-        d.box.appendChild(bar);
-        open = { box: d.box, draw: function () {
-          var taken = at.key && !d.link.closest(".cite-box") ? takenFrom(at.key) : [];
-          var waiting = taken.filter(function (f) { return !f.done; });
-          d.box.classList.toggle("ref-took", taken.length > 0);
-          if (!taken.length) {
-            bar.replaceChildren(button("Take treasure", function () {
-              takeFinds(open.finds, open.from, at.where, d.link.closest(".cite-box") ? "" : at.key);
-              notice("Added to the Treasure page.");
-            }, "ref-btn ref-primary"));
-            return;
-          }
-          bar.replaceChildren(
-            h("div", {}, "Taken on day " + taken[0].day + " (" + taken[0].from + "):"),
-            h("ul", {}, taken.map(function (f) { return h("li", {}, f.item, f.done ? h("span", { class: "hint" }, " · to " + f.done) : null); })),
-            h("div", { class: "ref-row" },
-              h("a", { class: "ref-btn", href: ROOT + "party-treasure.html" }, "Share it out"),
-              waiting.length ? guarded("Put it back", "Put it back?", function () { putBack(waiting); })
-                : button("Clear the mark", function () { taken.forEach(function (f) { f.cite = ""; }); save(); redrawAll(); })));
-        } };
+        var at = citeOf(d.link);
+        if (d.link.closest(".cite-box")) { at.key = ""; }      // cited within a box: nothing on the page to strike
+        open = takeBar(d.box, d.table, d.key, at);
         openBoxes.push(open);
       }
-      open.finds = finds;
-      open.from = d.link.getAttribute("data-cite") === "roll" ? d.table + ", rolled " + d.key : d.table.replace(/s$/, "") + ": " + d.key;
-      open.draw();
+      open.key = d.key;
+      open.offer(finds, d.link.getAttribute("data-cite") === "roll");
     }).catch(function () { /* no data: the box stays a plain citation */ });
   });
+
+  // The foot of a box or card that offers its finds to be taken or, once taken, says so and offers
+  // them back. A find that names its own place (a key's `at`) is noted there, wherever it is taken from.
+  function takeBar(box, table, key, at) {
+    var bar = box.appendChild(h("div", { class: "ref-take" })), finds = [], from = "";
+    var isKey = !!(MARKED[table] || {}).take;
+    var self = { box: box, key: key, offer: function (offered, rolled) {
+      finds = offered;
+      from = rolled ? table + ", rolled " + self.key : table.replace(/s$/, "") + ": " + self.key;
+      self.draw();
+    }, draw: function () {
+      var taken = at.key ? takenFrom(at.key) : [];
+      var waiting = taken.filter(function (f) { return !f.done; });
+      box.classList.toggle("ref-took", taken.length > 0 && !isKey);      // a key's box still says what it opens
+      if (box.matches(".registry-card")) { box.querySelector("h3").classList.toggle("ref-taken", taken.length > 0); }
+      if (!taken.length) {
+        bar.replaceChildren(button(isKey ? MARKED[table].take : "Take treasure", function () {
+          takeFinds(finds, from, isKey ? finds[0].at : at.where, at.key);
+          notice("Added to the Treasure page.");
+        }, "ref-btn ref-primary"));
+        return;
+      }
+      bar.replaceChildren(
+        h("div", {}, "Taken on day " + taken[0].day + " (" + taken[0].from + "):"),
+        h("ul", {}, taken.map(function (f) { return h("li", {}, f.item, f.done ? h("span", { class: "hint" }, " · to " + f.done) : null); })),
+        h("div", { class: "ref-row" },
+          h("a", { class: "ref-btn", href: ROOT + "party-treasure.html" }, "Share it out"),
+          waiting.length ? guarded("Put it back", "Put it back?", function () { putBack(waiting); })
+            : button("Clear the mark", function () { taken.forEach(function (f) { f.cite = ""; }); save(); redrawAll(); })));
+    } };
+    return self;
+  }
 
   function findForm(where) {
     var item = h("input", { class: "ref-input", placeholder: "What was found", "aria-label": "Treasure" });
@@ -707,7 +735,7 @@
       shared.length ? h("section", { class: "doc-section" },
         h("h2", {}, "Shared out"),
         h("ul", {}, shared.slice().reverse().map(function (f) {
-          return h("li", {}, f.item + " (" + cn(f.value || 0) + ")", h("span", { class: "hint" }, " · to " + f.done + (f.where ? " · from " + f.where : "")));
+          return h("li", {}, f.item + (f.value ? " (" + cn(f.value) + ")" : ""), h("span", { class: "hint" }, " · to " + f.done + (f.where ? " · from " + f.where : "")));
         }))) : "");
     if (store.party.length) { tally(); }
   }

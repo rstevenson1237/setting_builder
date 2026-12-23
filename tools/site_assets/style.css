@@ -997,6 +997,7 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 /* Treasure: a citation taken from, its box, and the page that shares it out. */
 .ref-taken { text-decoration: line-through; opacity: 0.6; }
 .ref-taken a.cite { text-decoration: line-through; }
+.ref-held::after { content: " ✓ " attr(data-held); font-weight: 600; font-size: 0.9em; }
 .ref-take { margin-top: 0.6rem; }
 .ref-take ul { margin: 0.2rem 0; }
 .ref-took .cite-box-body, .ref-took .cite-box-title, .ref-took .cite-box-actions > button:first-child:not(:last-child) { display: none; }
