@@ -1149,7 +1149,7 @@ def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) ->
 
 
 # Treasures whose entries give no value or weight, by the field that says what each does.
-UNPRICED = {"Unique Treasures": "Description", "Magical Tomes": "Teaches"}
+UNPRICED = {"Unique Treasures": "Description", "Magical Tomes": "Teaches", "Keys": "Feature"}
 
 
 def finds(t: SettingTable, e: Entry) -> list[dict]:
@@ -1164,7 +1164,7 @@ def finds(t: SettingTable, e: Entry) -> list[dict]:
                  "note": " ".join(s.rstrip(".") + "." for s in said if s not in ("", "-")),
                  "secret": quality == "cursed" or "Does" in types}]
     if t.name in UNPRICED:
-        return [{"item": e.title, "value": None, "wt": 1, "note": f.get(UNPRICED[t.name], ""), "secret": True}]
+        return [{"item": e.title, "value": None, "wt": 0 if t.name == "Keys" else 1, "at": f.get("Found at", ""), "note": f.get(UNPRICED[t.name], ""), "secret": True}]
     out = []
     for name, kind in types.items():
         for find in tb.finds_of(f.get(name, "")) if kind == "finds" else []:
