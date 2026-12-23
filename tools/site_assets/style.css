@@ -1014,7 +1014,7 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
   .ref-finds { min-width: 0; width: 100%; display: block; }
   .ref-finds tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) auto; gap: 0.2rem; margin-bottom: 0.8rem; }
   .ref-finds tr:has(th) { display: none; }
-  .ref-finds tr td { width: auto; padding: 0; }
+  .ref-finds tr td { width: auto !important; padding: 0; }
   .ref-finds tr td:first-child { grid-column: 1 / -1; }
   .ref-split :is(td, th) { padding-right: 0.5rem; }
   form.ref-row > .ref-input { flex-basis: 100%; }
