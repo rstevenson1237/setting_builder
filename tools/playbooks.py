@@ -37,8 +37,7 @@ SHARED = CLASSES / "Playbook.md"
 HANDBOOK = CLASSES / "Players_Handbook.md"
 
 SECTIONS = ["Starting Action Dice", "Class Features", "Languages", "Physical Characteristics", "Background"]
-SHARED_SECTIONS = ["Steps", "Starting Action Dice", "Starting Status", "Character Details", "Character Advancement",
-                   "Starting Equipment"]
+SHARED_SECTIONS = ["Steps", "Starting Action Dice", "Starting Status", "Character Details", "Starting Equipment"]
 DICE = re.compile(r"Combat (d\d+), Skill (d\d+), Magic (d\d+)")
 PIPS = {chr(0x2460 + i): str(i + 1) for i in range(9)} | {"Ⓛ": "L", "Ⓗ": "H", "Ⓢ": "S"}
 
@@ -279,8 +278,6 @@ def render(path: Path) -> str:
         record(dice_of(sections)),
         equipment(),
         notes(),
-        sheet(f'<h2 class="light">Character Advancement</h2>'
-              f'<div class="advancement">{blocks_html(shared["Character Advancement"].blocks)}</div>'),
     ] + handbook()
     return finish(sheets)
 
@@ -312,7 +309,7 @@ def sheet_data(path: Path) -> dict:
     own = named(sections)
     rolled = next((s for s in sections if s.level == 3), None)
     gear = [s for s in sections[sections.index(own["Background"]) + 1:] if s.level == 2]
-    xp = [int(r.text.strip("|").split("|")[1].replace(",", "")) for r in named(read(SHARED))["Character Advancement"].blocks
+    xp = [int(r.text.strip("|").split("|")[1].replace(",", "")) for r in named(read(HANDBOOK))["Character Advancement"].blocks
           if r.kind == "row" and r.text.strip("|").split("|")[1].strip().replace(",", "").isdigit()]
     return {
         "class": path.stem,
@@ -348,7 +345,7 @@ def check() -> list[tuple[Path, str]]:
             problems.append((path, f"'{heads[0]}' names no 'Combat dN, Skill dN, Magic dN'"))
         if [s.name for s in sections if s.level == 3] not in ([], ["Roll d6 for each level gained"]):
             problems.append((path, "its only ### is 'Roll d6 for each level gained', under Class Features"))
-    for path, needs in ((SHARED, SHARED_SECTIONS), (HANDBOOK, [])):
+    for path, needs in ((SHARED, SHARED_SECTIONS), (HANDBOOK, ["Character Advancement"])):
         if not path.exists():
             problems.append((path, "missing"))
             continue

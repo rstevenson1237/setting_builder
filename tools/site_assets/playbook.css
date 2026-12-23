@@ -22,7 +22,6 @@
 
 .sheet h1 { font-size: 24pt; font-weight: 600; }
 .sheet h2 { font-size: 14pt; font-weight: 500; margin-top: 10pt; }
-.sheet h2.light { font-weight: 400; color: #434343; }
 .sheet h3 { font-size: 12pt; font-weight: 400; margin-top: 10pt; }
 .sheet b { font-weight: 700; }
 .sheet em { font-style: italic; }
@@ -36,7 +35,6 @@
 .sheet .intro .next { margin-top: 1.305em; }
 .sheet .spaced .next, .sheet .spaced + h3 { margin-top: 12pt; }
 .sheet .small .next { margin-top: 10pt; }
-.sheet .advancement > :is(ul, table) { margin-top: 4pt; }
 
 .sheet .columns { display: grid; grid-template-columns: 172.8pt 172.8pt; column-gap: 7.2pt; margin-top: 10pt; }
 
@@ -72,10 +70,6 @@
 
 .sheet table { border-collapse: collapse; table-layout: fixed; }
 .sheet td, .sheet th { text-align: left; vertical-align: top; }
-.sheet .advancement table { width: 158.7pt; }
-.sheet .advancement th:first-child { width: 39.1pt; }
-.sheet .advancement th { padding: 5pt; height: 25.8pt; box-sizing: border-box; font-weight: 700; }
-.sheet .advancement td { padding: .7pt; }
 .sheet table.rules { width: 100%; margin: 8pt 0; table-layout: auto; border-top: 1pt solid #000; border-bottom: 1pt solid #000; font-size: 9.5pt; }
 .sheet table.rules th { font-weight: 700; border-bottom: .5pt solid #000; }
 .sheet table.rules :is(td, th) { padding: 1.2pt 8pt 1.2pt 0; }
