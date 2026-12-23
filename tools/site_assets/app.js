@@ -490,6 +490,11 @@
     head.appendChild(actions);
     box.appendChild(head);
     box.appendChild(body);
+    // Tells referee.js which row or entry the box now shows, so treasure can be taken from it,
+    // lore marked as found and creatures as vanquished.
+    var shown = function (key, count) {
+      document.dispatchEvent(new CustomEvent("cite-shown", { detail: { link: a, box: box, table: table, key: key, count: count } }));
+    };
 
     if (kind === "roll") {
       var rows = data.roll[table] || {};
@@ -499,6 +504,7 @@
         var row = rows[String(n)] || rows[keys[(n - 1) % keys.length]];
         label.textContent = table + " - rolled " + n + " on d" + die;
         body.innerHTML = fromRoot(row || "");
+        shown(row === rows[String(n)] ? String(n) : keys[(n - 1) % keys.length]);
       };
       actions.appendChild(button("Roll again", "Roll again", function () { rollDie(die).then(show); }));
       show(between(1, die));
@@ -513,8 +519,10 @@
           var count = range ? between(+range[1], +range[2]) : parseInt(spec, 10) || 1;
           label.textContent = title + " x" + count + (range ? " (rolled from " + spec + ")" : "");
           body.appendChild(creatureTracker(title, card.ad, count));
+          shown(title, count);
         } else {
           label.textContent = table + ": " + title;
+          shown(title);
         }
       };
       render();

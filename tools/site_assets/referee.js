@@ -3,8 +3,11 @@
    browsers only as an exported file. Pages mark where each tool goes:
      section.ref-notes[data-location]   a location's notes (location pages)
      a.location-row[data-location]      a count of its notes (region pages)
-     #referee-app[data-view]            "referee" (the campaign log) or "party" (the character sheets
-                                        and the screen that creates each character) */
+     #referee-app[data-view]            "referee" (the campaign log), "party" (the character sheets
+                                        and the screen that creates each character) or
+                                        "party-treasure" (what the party took, shared out onto the sheets)
+   app.js fires "cite-shown" when a citation's box shows an entry; a treasure's or key's gains a
+   Take button, lore a Found button and a creature a Vanquished button. */
 (function () {
   "use strict";
 
@@ -19,7 +22,7 @@
   // The store
   // -------------------------------------------------------------------------
 
-  function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [], drafts: {} }; }
+  function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [], drafts: {}, marks: {}, treasure: [], split: { mode: "even", out: {}, amounts: {} } }; }
 
   function load() {
     var data = blank();
@@ -73,13 +76,15 @@
   }
 
   // A button that asks once more before it acts: the first press arms it, the second acts.
-  function guarded(label, ask, act) {
+  // `ask` may be a function; where it returns nothing, the first press acts.
+  function guarded(label, ask, act, cls) {
     var b = button(label, function () {
-      if (b.getAttribute("data-armed")) { act(); return; }
+      var question = typeof ask === "function" ? ask() : ask;
+      if (!question || b.getAttribute("data-armed")) { act(); return; }
       b.setAttribute("data-armed", "1");
-      b.textContent = ask;
+      b.textContent = question;
       setTimeout(function () { b.removeAttribute("data-armed"); b.textContent = label; }, 4000);
-    }, "ref-btn ref-danger");
+    }, (cls || "ref-btn") + " ref-danger");
     return b;
   }
 
@@ -213,6 +218,7 @@
         button("Add note", function () {
           var text = area.value.trim();
           if (!text) { area.focus(); return; }
+          area.value = "";
           add({ id: uid(), day: parseInt(day.value, 10) || store.day, at: today(), text: text });
           save();
         }, "ref-btn ref-primary")));
@@ -220,8 +226,10 @@
 
   function drawLocationNotes(section) {
     var code = section.getAttribute("data-location");
+    var byHand = h("details", { class: "ref-by-hand" }, h("summary", {}, "Add treasure found here"), findForm(code));
     function draw() {
       var notes = store.notes[code] || [];
+      var typed = section.querySelector(".ref-note-form > .ref-text");      // kept across a redraw
       section.replaceChildren(
         h("h2", {}, "Referee notes"),
         h("p", { class: "hint" }, "What the party did here and what it changed. Kept in this browser; back it up from the ",
@@ -230,7 +238,8 @@
         noteForm("What happened at " + code + "?", function (note) {
           (store.notes[code] = store.notes[code] || []).push(note);
           draw();
-        }));
+        }), byHand);
+      if (typed) { section.querySelector(".ref-note-form > .ref-text").value = typed.value; }
     }
     section.hidden = false;
     draw();
@@ -303,7 +312,8 @@
 
     app.replaceChildren(
       h("p", { class: "hint" }, "Everything on this page, the notes on each location and the ",
-        h("a", { href: ROOT + "party.html" }, "Party"), "'s sheets are kept in this browser only. ",
+        h("a", { href: ROOT + "party.html" }, "Party"), "'s sheets and its ",
+        h("a", { href: ROOT + "party-treasure.html" }, "Treasure"), " are kept in this browser only. ",
         "Export a backup to keep them safe or to move them to another browser."),
       h("section", { class: "doc-section" },
         h("h2", {}, "In-game day"),
@@ -324,6 +334,410 @@
             store = blank(); save(); drawReferee(app);
           })),
         h("p", { class: "hint" }, "Restoring replaces everything kept here with the file's contents.")));
+  }
+
+  // -------------------------------------------------------------------------
+  // Treasure: taken from a citation, a table or by hand, noted where it was found, and kept until it
+  // is shared out. A find is { id, take, cite, where, from, item, value, wt, note, secret, tell, to,
+  // day, done }: `take` joins what was taken together to its note, `cite` strikes its citation
+  // through, `to` is a character's id or "coin", and `done` says who had it once shared out.
+  // -------------------------------------------------------------------------
+
+  var COIN = "coin";
+  // This page's path from the site's root.
+  var PAGE = location.pathname.slice(new URL(ROOT || "./", location.href).pathname.length);
+  var openBoxes = [];
+  var citesLoad = null;
+  function loadFinds() {
+    citesLoad = citesLoad || fetch(ROOT + "cites.json").then(function (r) { return r.json(); }).then(function (data) { return data.finds || {}; });
+    return citesLoad;
+  }
+
+  function number(v) { var n = parseFloat(v); return n > 0 ? n : 0; }
+  function cn(n) { return Math.round(n).toLocaleString() + " cn"; }
+  function isCoin(item) {      // coin alone, not coin mixed with plate or bars
+    var thing = item.split(",")[0];
+    return /\b(coins?|gold pieces|cn)\b/i.test(thing) && !/\band\b/i.test(thing);
+  }
+
+  function notesAt(where) { return where ? store.notes[where] || [] : store.log; }
+  function takenText(take) {
+    var finds = store.treasure.filter(function (f) { return f.take === take; });
+    if (!finds.length) { return ""; }
+    var from = finds[0].from, itself = from === from.split(":")[0] + ": " + finds[0].item;      // "Key: The Scale Seal"
+    return (itself ? from.split(":")[0] + " taken" : "Treasure taken" + (from ? " (" + from + ")" : "")) + ": " + finds.map(function (f) {
+      return f.item + (f.value === null && !f.wt ? "" : " (" + (f.value === null ? "value unknown" : cn(f.value)) + ", " + f.wt + " wt)");
+    }).join("; ");
+  }
+
+  // Changes finds taken together, and their note with them unless the referee has rewritten it.
+  function changeTake(find, change) {
+    var before = takenText(find.take);
+    change();
+    var after = takenText(find.take), notes = notesAt(find.where);
+    notes.slice().forEach(function (n) {
+      if (n.id !== find.take || n.text !== before) { return; }
+      if (after) { n.text = after; } else { notes.splice(notes.indexOf(n), 1); }
+    });
+    if (find.where && !notes.length) { delete store.notes[find.where]; }
+    save();
+  }
+
+  function takeFinds(finds, from, where, cite) {
+    var take = uid();
+    finds.forEach(function (f) {
+      store.treasure.push({ id: uid(), take: take, cite: cite || "", where: where || "", from: from,
+        item: f.item[0].toUpperCase() + f.item.slice(1), value: f.value, wt: f.wt, note: f.note || "", secret: !!f.secret, tell: !f.secret,
+        to: isCoin(f.item) ? COIN : "", day: store.day, done: "" });
+    });
+    var note = { id: take, day: store.day, at: today(), text: takenText(take) };
+    if (where) { (store.notes[where] = store.notes[where] || []).push(note); } else { store.log.push(note); }
+    save();
+    redrawAll();
+  }
+
+  function putBack(finds) {
+    finds.forEach(function (f) {
+      changeTake(f, function () { store.treasure.splice(store.treasure.indexOf(f), 1); });
+    });
+    redrawAll();
+  }
+
+  // Where a citation stands: its page's location, or the location that opens its line on a region's
+  // page. The same treasure cited on both has one key, so taking it strikes it through on both.
+  function citeOf(link) {
+    var section = document.querySelector("section.ref-notes[data-location]");
+    var line = link.closest("li, td, p, tr"), scope = document;
+    var where = section ? section.getAttribute("data-location") : "";
+    if (!where && line) {
+      where = (line.textContent.trim().match(/^[A-Z]+\.\d+\b/) || [""])[0];
+      if (where) { scope = line; }
+    }
+    var what = [link.getAttribute("data-table"), link.getAttribute("data-title")].filter(Boolean).join(": ");
+    if ((MARKED[link.getAttribute("data-table")] || {}).once) { return { where: where, key: what }; }
+    var alike = Array.prototype.filter.call(scope.querySelectorAll("a.cite"), function (a) {
+      return !a.closest(".cite-box") && a.getAttribute("data-table") === link.getAttribute("data-table") && a.getAttribute("data-title") === link.getAttribute("data-title");
+    });
+    return { where: where, key: [where || PAGE, what, Math.max(0, alike.indexOf(link))].join("|") };
+  }
+  function takenFrom(key) { return store.treasure.filter(function (f) { return f.cite === key; }); }
+
+  // What a click marks besides treasure. A `once` entry is one thing wherever it is cited, so its
+  // mark strikes every citation and its own entry; a Bestiary creature's strikes the one citation.
+  var MARKED = {
+    "Keys": { once: true, take: "Take key" },      // taken as treasure is, and still cited at its door
+    "Lore": { once: true, act: "Mark as found", done: "Found", note: "Lore found" },
+    "Named Creatures": { once: true, act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" },
+    "Bestiary": { act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" }
+  };
+  // The button that marks an entry, or once marked its day and an undo.
+  // What lore says goes into its note, read from the box or card the button stands in.
+  function drawMark(bar, kind, at, text) {
+    var says = Array.prototype.filter.call(bar.parentNode.querySelectorAll("th"), function (th) { return th.textContent === "Text"; })[0];
+    if (says) { text += "\n" + says.nextElementSibling.textContent; }
+    var mark = store.marks[at.key];
+    if (!mark) {
+      bar.replaceChildren(button(kind.act, function () {
+        var note = { id: uid(), day: store.day, at: today(), text: kind.note + ": " + text };
+        store.marks[at.key] = { note: note.id, where: at.where, text: note.text, day: note.day };
+        if (at.where) { (store.notes[at.where] = store.notes[at.where] || []).push(note); } else { store.log.push(note); }
+        save(); redrawAll();
+        notice(kind.done + ": added to the " + (at.where ? "notes at " + at.where : "Campaign Log") + ".");
+      }, "ref-btn ref-primary"));
+      return;
+    }
+    bar.replaceChildren(h("div", { class: "ref-row" }, h("strong", {}, kind.done + " on day " + mark.day), button("Undo", function () {
+      var notes = notesAt(mark.where);
+      var note = notes.filter(function (n) { return n.id === mark.note && n.text === mark.text; })[0];
+      if (note) { notes.splice(notes.indexOf(note), 1); }      // a note the referee rewrote stays
+      if (mark.where && !notes.length) { delete store.notes[mark.where]; }
+      delete store.marks[at.key];
+      save(); redrawAll();
+    })));
+  }
+
+  // An entry's own card, on the page of its table.
+  document.querySelectorAll(".registry-card[data-table]").forEach(function (card) {
+    var kind = MARKED[card.getAttribute("data-table")], title = card.getAttribute("data-title");
+    if (!kind || !kind.once) { return; }
+    if (kind.take) {
+      loadFinds().then(function (tables) {
+        openBoxes.push(takeBar(card, card.getAttribute("data-table"), title, { where: "", key: card.getAttribute("data-table") + ": " + title }));
+        openBoxes[openBoxes.length - 1].offer(tables[card.getAttribute("data-table")][title], false);
+      }).catch(function () { /* no data: the card stays a plain entry */ });
+      return;
+    }
+    var bar = h("div", { class: "ref-take" }), at = { where: "", key: card.getAttribute("data-table") + ": " + title };
+    card.appendChild(bar);
+    openBoxes.push({ draw: function () {
+      card.querySelector("h3").classList.toggle("ref-taken", !!store.marks[at.key]);
+      drawMark(bar, kind, at, title);
+    } });
+  });
+
+  function markTaken() {
+    var keys = Object.assign({}, store.marks);
+    store.treasure.forEach(function (f) { if (f.cite) { keys[f.cite] = f; } });
+    document.querySelectorAll("a.cite").forEach(function (a) {
+      if (a.closest(".cite-box")) { return; }
+      // A key is struck through where it was found; at its door, the citation says who has it.
+      var at = citeOf(a), by = keys[at.key], node = a.closest(".notation") || a;
+      var held = !!by && a.getAttribute("data-table") === "Keys" && at.where !== by.where;
+      node.classList.toggle("ref-taken", !!by && !held);
+      node.classList.toggle("ref-held", held);
+      if (held) { node.setAttribute("data-held", (by.done || "the party") + " has it"); }
+    });
+    openBoxes.forEach(function (b) { b.draw(); });
+  }
+
+  document.addEventListener("cite-shown", function (e) {
+    var d = e.detail, kind = MARKED[d.table];
+    if (kind && !kind.take) {
+      var at = citeOf(d.link), bar = d.box.querySelector(".ref-take") || d.box.appendChild(h("div", { class: "ref-take" }));
+      openBoxes = openBoxes.filter(function (b) { return b.box !== d.box; });
+      var drawn = { box: d.box, draw: function () { drawMark(bar, kind, at, d.key + (d.count > 1 ? " x" + d.count : "")); } };
+      openBoxes.push(drawn);
+      drawn.draw();
+      return;
+    }
+    loadFinds().then(function (tables) {
+      var finds = (tables[d.table] || {})[d.key];
+      if (!finds) { return; }
+      var open = openBoxes.filter(function (b) { return b.box === d.box; })[0];
+      if (!open) {
+        var at = citeOf(d.link);
+        if (d.link.closest(".cite-box")) { at.key = ""; }      // cited within a box: nothing on the page to strike
+        open = takeBar(d.box, d.table, d.key, at);
+        openBoxes.push(open);
+      }
+      open.key = d.key;
+      open.offer(finds, d.link.getAttribute("data-cite") === "roll");
+    }).catch(function () { /* no data: the box stays a plain citation */ });
+  });
+
+  // The foot of a box or card that offers its finds to be taken or, once taken, says so and offers
+  // them back. A find that names its own place (a key's `at`) is noted there, wherever it is taken from.
+  function takeBar(box, table, key, at) {
+    var bar = box.appendChild(h("div", { class: "ref-take" })), finds = [], from = "";
+    var isKey = !!(MARKED[table] || {}).take;
+    var self = { box: box, key: key, offer: function (offered, rolled) {
+      finds = offered;
+      from = rolled ? table + ", rolled " + self.key : table.replace(/s$/, "") + ": " + self.key;
+      self.draw();
+    }, draw: function () {
+      var taken = at.key ? takenFrom(at.key) : [];
+      var waiting = taken.filter(function (f) { return !f.done; });
+      box.classList.toggle("ref-took", taken.length > 0 && !isKey);      // a key's box still says what it opens
+      if (box.matches(".registry-card")) { box.querySelector("h3").classList.toggle("ref-taken", taken.length > 0); }
+      if (!taken.length) {
+        bar.replaceChildren(button(isKey ? MARKED[table].take : "Take treasure", function () {
+          takeFinds(finds, from, isKey ? finds[0].at : at.where, at.key);
+          notice("Added to the Treasure page.");
+        }, "ref-btn ref-primary"));
+        return;
+      }
+      bar.replaceChildren(
+        h("div", {}, "Taken on day " + taken[0].day + " (" + taken[0].from + "):"),
+        h("ul", {}, taken.map(function (f) { return h("li", {}, f.item, f.done ? h("span", { class: "hint" }, " · to " + f.done) : null); })),
+        h("div", { class: "ref-row" },
+          h("a", { class: "ref-btn", href: ROOT + "party-treasure.html" }, "Share it out"),
+          waiting.length ? guarded("Put it back", "Put it back?", function () { putBack(waiting); })
+            : button("Clear the mark", function () { taken.forEach(function (f) { f.cite = ""; }); save(); redrawAll(); })));
+    } };
+    return self;
+  }
+
+  function findForm(where) {
+    var item = h("input", { class: "ref-input", placeholder: "What was found", "aria-label": "Treasure" });
+    var value = h("input", { type: "number", min: 0, class: "ref-num", placeholder: "Value", "aria-label": "Value in cn" });
+    var wt = h("input", { type: "number", min: 0, step: "any", class: "ref-num", placeholder: "Weight", "aria-label": "Weight in wt" });
+    return h("form", { class: "ref-row", onsubmit: function (e) {
+      e.preventDefault();
+      var name = item.value.trim();
+      if (!name) { item.focus(); return; }
+      var coins = Math.round(number(value.value));
+      takeFinds([{ item: name, value: coins, wt: wt.value === "" && isCoin(name) ? Math.floor(coins / 100) : number(wt.value) }], "", where);
+      item.value = value.value = wt.value = "";
+      notice("Added to the Treasure page.");
+    } }, item, h("label", {}, value, " cn"), h("label", {}, wt, " wt"), h("button", { type: "submit", class: "ref-btn ref-primary" }, "Add treasure"));
+  }
+
+  // What each character in the split gets of `pot` coins, in whole coins. Coins left by the rounding
+  // go one each from the top of the list; fixed amounts may leave coins over.
+  function splitCoins(pot) {
+    var split = store.split, sharing = store.party.filter(function (c) { return !split.out[c.id]; }), got = {};
+    if (split.mode === "amounts") {
+      sharing.forEach(function (c) { got[c.id] = Math.floor(number(split.amounts[c.id])); });
+      return got;
+    }
+    var share = function (c) { return split.mode === "even" ? 1 : shareOf(c); };
+    sharing = sharing.filter(function (c) { return share(c) > 0; });
+    var total = sharing.reduce(function (n, c) { return n + share(c); }, 0), left = pot;
+    sharing.forEach(function (c) { got[c.id] = Math.floor(pot * share(c) / total); left -= got[c.id]; });
+    sharing.forEach(function (c) { if (left > 0) { got[c.id]++; left--; } });
+    return got;
+  }
+  // A character's share of coin is kept on their sheet: 1 unless it says otherwise.
+  function shareOf(c) { return c.share === undefined ? 1 : number(c.share); }
+
+  function drawTreasure(app) {
+    var split = store.split;
+    var waiting = store.treasure.filter(function (f) { return !f.done; });
+    var shared = store.treasure.filter(function (f) { return f.done; });
+    var known = {};
+    store.party.forEach(function (c) { known[c.id] = c; });
+    waiting.forEach(function (f) { if (f.to !== COIN && !known[f.to]) { f.to = ""; } });
+    function redraw() { save(); drawTreasure(app); }
+    function called(c) { return c.name || "Unnamed " + c.class; }
+
+    // What sharing out as now set would do: the coins, and each character's load after it.
+    function plan() {
+      var pot = waiting.reduce(function (n, f) { return n + (f.to === COIN ? f.value || 0 : 0); }, 0);
+      var got = splitCoins(pot);
+      var given = store.party.reduce(function (n, c) { return n + (got[c.id] || 0); }, 0);
+      return { pot: pot, given: given, each: store.party.map(function (c) {
+        var items = waiting.filter(function (f) { return f.to === c.id; }), coins = got[c.id] || 0;
+        var after = carriedBy(c, weightOf(items), coins);
+        return { c: c, items: items, coins: coins, now: carriedBy(c), after: after, over: after > CARRIED && (items.length > 0 || coins > 0) };
+      }) };
+    }
+
+    var cells = {}, summary = h("p", { class: "ref-totals", role: "status" });
+    function tally() {
+      var p = plan();
+      p.each.forEach(function (x) {
+        cells[x.c.id].coins.textContent = cn(x.coins);
+        cells[x.c.id].items.textContent = x.items.length || "–";
+        cells[x.c.id].load.replaceChildren(x.now + " → " + x.after + " / " + CARRIED + " wt",
+          x.over ? h("div", { class: "ref-warn" }, "⚠ Over by " + tidy(x.after - CARRIED) + " wt: Encumbered") : "");
+      });
+      summary.replaceChildren("Coin to share: " + cn(p.pot),
+        p.given > p.pot ? h("span", { class: "ref-warn" }, " · the amounts come to " + cn(p.given - p.pot) + " more than that")
+          : p.pot > p.given ? h("span", { class: "hint" }, " · " + cn(p.pot - p.given) + " stays here") : "");
+      return p;
+    }
+
+    var rows = waiting.map(function (f) {
+      function edit(key, attrs, read) {
+        return h("input", Object.assign({ class: "ref-input", value: f[key] === null ? "" : f[key], onchange: function (e) {
+          changeTake(f, function () { f[key] = read(e.target.value); });
+          tally();
+        } }, attrs));
+      }
+      var goes = h("select", { class: "ref-input", "aria-label": "Goes to", onchange: function (e) {
+        f.to = e.target.value;
+        save();
+        var over = tally().each.filter(function (x) { return x.c.id === f.to && x.over; })[0];
+        if (over) { notice("⚠ That is more than " + called(over.c) + " can carry: " + over.after + " of " + CARRIED + " wt."); }
+      } },
+        h("option", { value: "" }, "Not assigned"),
+        h("option", { value: COIN }, isCoin(f.item) ? "Shared as coin" : "Sold, shared as coin"),
+        store.party.map(function (c) { return h("option", { value: c.id }, called(c)); }));
+      goes.value = f.to;
+      return h("tr", {},
+        h("td", {}, edit("item", { "aria-label": "Treasure" }, function (v) { return v.trim() || f.item; }),
+          h("div", { class: "hint" }, f.where ? [h("a", { href: locationHref(f.where) }, f.where), " · "] : null, (f.from ? f.from + " · " : "") + "day " + f.day),
+          f.note ? h("div", { class: "ref-find-note" }, f.note, " ",
+            h("label", { class: "ref-check" }, h("input", { type: "checkbox", checked: f.tell, onchange: function (e) { f.tell = e.target.checked; save(); } }), " write this on the sheet")) : null),
+        h("td", {}, edit("value", { type: "number", min: 0, placeholder: "?", "aria-label": "Value in cn" }, function (v) { return v === "" ? null : Math.round(number(v)); })),
+        h("td", {}, edit("wt", { type: "number", min: 0, step: "any", "aria-label": "Weight in wt" }, number)),
+        h("td", {}, goes),
+        h("td", {}, guarded("✕", "Put back?", function () { putBack([f]); })));
+    });
+
+    var asked = split.mode === "shares" ? "Shares" : split.mode === "amounts" ? "Amount" : "";
+    var people = store.party.map(function (c) {
+      var cell = cells[c.id] = { coins: h("td"), items: h("td"), load: h("td") };
+      return h("tr", {},
+        h("td", {}, h("a", { href: ROOT + "party.html#c=" + c.id }, called(c))),
+        h("td", {}, h("input", { type: "checkbox", checked: !split.out[c.id], "aria-label": called(c) + " shares the coin", onchange: function (e) {
+          if (e.target.checked) { delete split.out[c.id]; } else { split.out[c.id] = true; }
+          redraw();
+        } })),
+        asked ? h("td", {}, h("input", { type: "number", min: 0, step: split.mode === "shares" ? "any" : 1, class: "ref-num", disabled: !!split.out[c.id],
+          value: split.mode === "shares" ? shareOf(c) : split.amounts[c.id] || 0, "aria-label": asked + " for " + called(c),
+          oninput: function (e) {
+            if (split.mode === "shares") { c.share = number(e.target.value); } else { split.amounts[c.id] = Math.floor(number(e.target.value)); }
+            save(); tally();
+          } })) : null,
+        cell.coins, cell.items, cell.load);
+    });
+
+    var mode = h("select", { class: "ref-input", "aria-label": "How coin is shared", onchange: function (e) { split.mode = e.target.value; redraw(); } },
+      [["even", "Evenly"], ["shares", "By fixed shares"], ["amounts", "By fixed amounts"]].map(function (m) { return h("option", { value: m[0] }, m[1]); }));
+    mode.value = split.mode;
+
+    var shareOut = guarded("Share out onto the sheets", function () {
+      var over = plan().each.filter(function (x) { return x.over; }).map(function (x) { return called(x.c); });
+      return over.length ? "⚠ Over capacity: " + over.join(", ") + ". Share out anyway?" : "";
+    }, function () {
+      var p = plan();
+      var unpriced = waiting.filter(function (f) { return f.to === COIN && f.value === null; })[0];
+      if (unpriced) { notice("Set what " + unpriced.item + " sold for first."); return; }
+      if (p.given > p.pot) { notice("The fixed amounts come to more than the coin there is."); return; }
+      if (!p.given && !p.each.some(function (x) { return x.items.length; })) { notice("Nothing is assigned yet."); return; }
+      p.each.forEach(function (x) {
+        x.items.forEach(function (f) {
+          var line = { qty: "1", item: f.item + (f.value ? " (" + cn(f.value) + ")" : ""), wt: f.wt ? String(f.wt) : "" };
+          (f.wt ? x.c.carried : x.c.free).push(line);
+          if (f.note && f.tell) { x.c.notes.push({ ref: f.where || "", text: f.item + ": " + f.note }); }
+          f.done = called(x.c);
+        });
+        x.c.coins = (x.c.coins || 0) + x.coins;
+      });
+      if (p.given) {
+        var paid = p.each.filter(function (x) { return x.coins; }).map(function (x) { return called(x.c) + " " + cn(x.coins); }).join(", ");
+        waiting.forEach(function (f) { if (f.to === COIN) { f.done = paid; } });
+        if (p.pot > p.given) {
+          var rest = p.pot - p.given;
+          store.treasure.push({ id: uid(), take: "", cite: "", where: "", from: "left from the last share", item: "Coin", value: rest,
+            wt: Math.floor(rest / 100), note: "", secret: false, tell: false, to: COIN, day: store.day, done: "" });
+        }
+        split.amounts = {};
+      }
+      redraw();
+      notice("Shared out onto the party's sheets.");
+    }, "ref-btn ref-primary");
+
+    // -- Rolling on a treasure table that no page cites
+    var table = h("select", { class: "ref-input", "aria-label": "Table" });
+    var roller = h("div", { class: "ref-row", hidden: true }, table, button("Roll", function () {
+      loadFinds().then(function (tables) {
+        var keys = Object.keys(tables[table.value]), key = keys[Math.floor(Math.random() * keys.length)];
+        takeFinds(tables[table.value][key], table.value + ", rolled " + key);
+        notice("Rolled " + key + ": " + tables[table.value][key][0].item + ".");
+      });
+    }));
+    loadFinds().then(function (tables) {
+      var rolled = Object.keys(tables).filter(function (t) { return /^\d+$/.test(Object.keys(tables[t])[0]); });
+      append(table, rolled.map(function (t) { return h("option", { value: t }, t); }));
+      roller.hidden = !rolled.length;
+    }).catch(function () { /* no data: treasure can still be added by hand */ });
+
+    app.replaceChildren(
+      h("p", { class: "hint" }, "Treasure the party has taken and not yet shared out. To take a treasure, open its citation on any page and press Take treasure: ",
+        "the citation is struck through and the find is noted at its location."),
+      h("section", { class: "doc-section" },
+        h("h2", {}, "To share out"),
+        rows.length ? h("div", { class: "table-scroll" }, h("table", { class: "ref-table ref-finds" },
+          h("tr", {}, h("th", {}, "Treasure"), h("th", {}, "Value (cn)"), h("th", {}, "wt"), h("th", {}, "Goes to"), h("th", {})), rows))
+          : h("p", { class: "hint" }, "Nothing is waiting."),
+        h("h3", {}, "Add treasure"), roller, findForm("")),
+      h("section", { class: "doc-section" },
+        h("h2", {}, "The party"),
+        store.party.length ? [
+          h("div", { class: "ref-line" }, h("span", { class: "ref-label" }, "Share coin"), h("div", {}, mode)),
+          summary,
+          h("div", { class: "table-scroll" }, h("table", { class: "ref-table ref-split" },
+            h("tr", {}, h("th", {}, "Character"), h("th", {}, "In"), asked ? h("th", {}, asked) : null, h("th", {}, "Coin"), h("th", {}, "Items"), h("th", {}, "Carried")), people)),
+          h("div", { class: "ref-row" }, shareOut)
+        ] : h("p", { class: "hint" }, "No characters yet. Make them on the ", h("a", { href: ROOT + "party.html" }, "Party"), " page.")),
+      shared.length ? h("section", { class: "doc-section" },
+        h("h2", {}, "Shared out"),
+        h("ul", {}, shared.slice().reverse().map(function (f) {
+          return h("li", {}, f.item + (f.value ? " (" + cn(f.value) + ")" : ""), h("span", { class: "hint" }, " · to " + f.done + (f.where ? " · from " + f.where : "")));
+        }))) : "");
+    if (store.party.length) { tally(); }
   }
 
   // -------------------------------------------------------------------------
@@ -629,6 +1043,11 @@
     return c;
   }
 
+  // The wt a character carries: their carried items, and 1 for every 100 coins.
+  function weightOf(list) { return list.reduce(function (n, it) { return n + (parseFloat(it.wt) || 0); }, 0); }
+  function carriedBy(c, wt, coins) { return tidy(weightOf(c.carried) + (wt || 0) + Math.floor(((c.coins || 0) + (coins || 0)) / 100)); }
+  function tidy(n) { return Math.round(n * 100) / 100; }
+
   function drawSheet(app, c) {
     hideTip();
     var k = classOf(c) || { class: c.class, title: c.class, features: [], rolled: [], backgrounds: [], gear: [] };
@@ -743,8 +1162,7 @@
     // -- Equipment: what is worn (5 wt) and carried (10 wt, coins at 1 wt a hundred), and what weighs nothing
     var totals = h("p", { class: "ref-totals" });
     function weigh() {
-      var sum = function (list) { return list.reduce(function (n, it) { return n + (parseFloat(it.wt) || 0); }, 0); };
-      var worn = sum(c.worn), carried = sum(c.carried) + Math.floor((c.coins || 0) / 100);
+      var worn = weightOf(c.worn), carried = carriedBy(c);
       var over = worn > WORN || carried > CARRIED;
       totals.replaceChildren("Worn " + worn + " / " + WORN + " wt · Carried " + carried + " / " + CARRIED + " wt",
         over ? h("span", { class: "ref-warn" }, " · Encumbered") : "");
@@ -826,20 +1244,23 @@
   // -------------------------------------------------------------------------
 
   var redrawers = [];
+  function redrawAll() { redrawers.forEach(function (f) { f(); }); }
   document.querySelectorAll("section.ref-notes[data-location]").forEach(function (s) { redrawers.push(drawLocationNotes(s)); });
   markLocationRows();
   redrawers.push(markLocationRows);
+  markTaken();
+  redrawers.push(markTaken);
 
   var app = document.getElementById("referee-app");
   if (app) {
     var view = app.getAttribute("data-view");
-    var draw = view === "party" ? function () { drawParty(app); } : function () { drawReferee(app); };
+    var draw = function () { ({ referee: drawReferee, party: drawParty, "party-treasure": drawTreasure })[view](app); };
     draw();
     redrawers.push(draw);
     if (view === "party") { window.addEventListener("hashchange", draw); }
   }
 
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY) { store = load(); redrawers.forEach(function (f) { f(); }); }
+    if (e.key === KEY) { store = load(); redrawAll(); }
   });
 })();
