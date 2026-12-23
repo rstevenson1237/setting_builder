@@ -1035,8 +1035,8 @@ def render_inline(text: str, setting: Setting, resolver: LinkResolver, current_p
             t = cites.get(m.group(1).strip().lower())
             if t and any(e.title == title for e in t.entries):
                 href = resolver.href("entry", t.name, title, current_page)
-                return protect(f"({html.escape(m.group(1), quote=False)}: <a href=\"{href}\"{cite_attrs('entry', t.name, title)}>"
-                               f"{html.escape(title, quote=False)}</a>)")
+                return protect(f"<span class=\"notation\">({html.escape(m.group(1), quote=False)}: <a href=\"{href}\"{cite_attrs('entry', t.name, title)}>"
+                               f"{html.escape(title, quote=False)}</a>)</span>")
             return m.group(0)
         s = re.sub(r'\(([A-Z][A-Za-z ]*):\s*([^)]+)\)', cite_sub, s)
 
@@ -1045,8 +1045,8 @@ def render_inline(text: str, setting: Setting, resolver: LinkResolver, current_p
             if not t or t.kind != "roll":
                 return m.group(0)
             href = resolver.href("table", t.name, current_page)
-            return protect(f"(<a href=\"{href}\"{cite_attrs('roll', t.name, die=m.group(2)[1:])}>"
-                           f"{html.escape(t.name, quote=False)}</a>, {m.group(2)})")
+            return protect(f"<span class=\"notation\">(<a href=\"{href}\"{cite_attrs('roll', t.name, die=m.group(2)[1:])}>"
+                           f"{html.escape(t.name, quote=False)}</a>, {m.group(2)})</span>")
         s = ROLL_CITE_RE.sub(roll_sub, s)
 
         def bestiary_sub(m):
@@ -1057,7 +1057,7 @@ def render_inline(text: str, setting: Setting, resolver: LinkResolver, current_p
                 count = prefix.rsplit(",", 1)[-1].strip()
                 attrs = cite_attrs("creature", "Bestiary", title, count=count if re.fullmatch(r"\d+(-\d+)?", count) else "")
                 linked = f"<a href=\"{href}\"{attrs}>{html.escape(title, quote=False)}</a>"
-                return protect(f"({html.escape(prefix, quote=False)}, Bestiary: {linked})")
+                return protect(f'<span class="notation">({html.escape(prefix, quote=False)}, Bestiary: {linked})</span>')
             return m.group(0)
         s = BESTIARY_CITE_RE.sub(bestiary_sub, s)
 
@@ -1148,12 +1148,41 @@ def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) ->
     return title, rows
 
 
+# Treasures whose entries give no value or weight, by the field that says what each does.
+UNPRICED = {"Unique Treasures": "Description", "Magical Tomes": "Teaches"}
+
+
+def finds(t: SettingTable, e: Entry) -> list[dict]:
+    """What a party taking this entry gains: each find's name, value in cn and weight in wt, a note
+    of what it does, and whether that note is the referee's to keep until the party learns it."""
+    f = dict(e.fields)
+    types = {m.name: m.type for m in t.members}
+    if {"Item", "Value", "Wt"} <= types.keys():
+        quality = f.get("Quality", "")
+        said = [f"{quality.capitalize()} quality" if quality not in ("", "normal") else ""] + [f.get(k, "") for k in ("Effect", "Does", "Tell")]
+        return [{"item": f["Item"], "value": int(f["Value"].replace(",", "")), "wt": int(f["Wt"]),
+                 "note": " ".join(s.rstrip(".") + "." for s in said if s not in ("", "-")),
+                 "secret": quality == "cursed" or "Does" in types}]
+    if t.name in UNPRICED:
+        return [{"item": e.title, "value": None, "wt": 1, "note": f.get(UNPRICED[t.name], ""), "secret": True}]
+    out = []
+    for name, kind in types.items():
+        for find in tb.finds_of(f.get(name, "")) if kind == "finds" else []:
+            if m := tb.FIND_RE.fullmatch(find):
+                out.append({"item": find.rpartition(" (")[0], "value": int(m.group(1).replace(",", "")),
+                            "wt": int(m.group(2).replace(",", "")), "note": "", "secret": False})
+    return out
+
+
 def cite_data(setting: Setting, render) -> dict:
     """What a citation opens, by table: an entry table's cards, a roll table's rows by number.
-    `render` draws a field's text with links relative to the site root."""
-    out: dict = {"entry": {}, "roll": {}}
+    `render` draws a field's text with links relative to the site root. `finds` holds what taking
+    each treasure adds to the referee's Treasure page."""
+    out: dict = {"entry": {}, "roll": {}, "finds": {}}
     dice = lambda t: next((m.name for m in t.members if m.type == "dice"), None)
     for t in setting.tables:
+        if held := {(dict(e.fields).get("#", "") if t.kind == "roll" else e.title): f for e in t.entries if (f := finds(t, e))}:
+            out["finds"][t.name] = held
         if t.kind == "roll":
             rows = {}
             for e in t.entries:
@@ -1228,7 +1257,8 @@ def table_html(t: SettingTable, render, title: str = "", heading: str = "h2", se
     cards = []
     for e in t.entries:
         title, rows = entry_card(t, e, render)
-        cards.append(f'<article class="registry-card" id="{anchor_id("entry", t.name, e.title)}">'
+        cards.append(f'<article class="registry-card" id="{anchor_id("entry", t.name, e.title)}" '
+                     f'data-table="{html.escape(t.name)}" data-title="{html.escape(e.title)}">'
                      f'<h3>{title}</h3><table class="kv-table">{rows}</table></article>')
     empty = '<p class="hint">Nothing recorded yet.</p>' if not cards else ""
     gloss = glossary_html(t, str(table_props(t.name)["glossary"]), render, setting) \

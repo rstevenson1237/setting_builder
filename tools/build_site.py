@@ -60,7 +60,7 @@ def playbook_pdf(page: str) -> str:
 
 
 # The referee's pages: kept in the browser that opens them (assets/referee.js), never in setting/.
-REFEREE_PAGES = [("referee.html", "Campaign Log"), ("party.html", "Party")]
+REFEREE_PAGES = [("referee.html", "Campaign Log"), ("party.html", "Party"), ("party-treasure.html", "Treasure")]
 
 
 def nav_links(setting: sc.Setting) -> list[tuple[str, str]]:
