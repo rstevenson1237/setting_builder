@@ -64,9 +64,9 @@ the tables' ways. The location cuts are `render --room CODE --margin N`.
 **A SAFE or WILD block** (`maps.settlement_map`): `kind: castle` with the block's own walls where it has them, rather than
 the engine's; each location as a `buildings[]`, `areas[]`, `water[]` or `roads[]` entry by its type and the words of its
 name, a Gate as the wall's gate; the home sheet's terrain map as the `underlay`, and the region's ground as the
-settlement's. With an approved design (`maps.design_layout`): its streets as its seed laid them, and each `Fabric`
-line's unkeyed buildings along them (`maps.fabric`), laid by the framework because the engine fills round no
-building already placed (image_tools#67). A block of another region that stands through the region's ground (`maps.breaking`), as
+settlement's. With an approved design (`maps.laid_map`): its wall, gates, streets, places and homes as its seed laid them (`tools/settlement.py`), its `Plot`s as
+the ground in place of the underlay, and each `Fabric` line with a `share` along its streets (`maps.fabric`), laid by the framework because the engine fills round no
+building already placed (image_tools#67). Designed blocks within `maps.NEIGHBOURS` of one another are one map, `[Code].json`, a lane joining the gates each opens toward the other. A block of another region that stands through the region's ground (`maps.breaking`), as
 the pyramid's tip through the sand, is an open `square` with its code, which the design's streets and fabric keep off.
 
 **What is shown** (`maps.view`): a sheet file keeps every mark, but the site shows a sheet with its regions alone - each

@@ -90,7 +90,8 @@ Read these rather than a description of them.
     installed with artgen's map skills and commands by the `artgen-dist` installer's `maps` module;
     `MANIFEST.json` records the release and every installed file. How the framework uses it, what it
     writes into each file and why, and how to upgrade it: the `setting-maps` skill.
-  - `design.py` - step 3e: a block's `Design` solved and drawn, one solve accepted into `Design.md`, an approved design's places applied to the tables, and the design held to them. A DANGEROUS block is handed to `plan.py`; a SAFE or WILD block is laid out as a settlement by artgen over several seeds, each scored.
+  - `design.py` - step 3e: a block's `Design` solved and drawn, one solve accepted into `Design.md`, an approved design's places applied to the tables, and the design held to them. A DANGEROUS block is handed to `plan.py`; a SAFE or WILD block to `settlement.py`.
+  - `settlement.py` - a SAFE or WILD block's settlement: its design lines and ready layouts written out as artgen's layout graph, each seed scored on what the design states, and the accepted seed laid out again for its map.
   - `plan.py` - a DANGEROUS block's plan: its layouts, rooms and routes placed on 10 ft squares and every route run between them, each place, facing, side and length a goal given up, and reported, before a way is left unrouted; the solve's map, and the places and ways `accept` writes.
   - `diagram.py` - the blocks of one or more DANGEROUS regions as a diagram, read from their `Design.md` before it is solved: which joins which on a level and between levels, the loops they make, and any block with one way in.
   - `dungeon.py` - what the validator reports of a DANGEROUS block: its map read back through `dungeon check` and `dungeon facts`, held to the tables' ways.

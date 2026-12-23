@@ -81,6 +81,7 @@ Coined here:
 - Vakomano = vako + mano - the red swamp
 - Naloni = nalo + -ni - the tree place
 - Tiwani = tiwa + -ni - the white place
+- Kewini = kewi + -ni - the vine place
 - Nguhahuna = nguha + huna - the fire of the dead
 
 ## The Serpent Speech

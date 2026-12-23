@@ -199,7 +199,7 @@ folder Safe type=Safe_Type {
   Blocks Block Void opt                            // Void: ground in a Block that no location takes, drawn as open ground
   Connections Way
   Ground Ground Feature Site At                         // written by code
-  Design Design Fill Tie Street Fabric Void Place opt
+  Design Design Layout Fill Plot Street Tie Fabric Watch Void Place opt
   top Inn Merchant Bank Market Authority Temple Gate   // reached from the region itself, so never joined to one another
   join Secret Inn Merchant Bank Market Authority Temple Gate gate=Secret   // the only type that connects within its region, and the Way into it carries a Secret
 }

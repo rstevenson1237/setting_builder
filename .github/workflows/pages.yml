@@ -23,6 +23,7 @@ on:
       - "tools/kdl.py"
       - "tools/schema_graph.py"
       - "tools/maps.py"
+      - "tools/settlement.py"
       - "tools/dungeon.py"
       - "tools/space.py"
       - "tools/artgen/**"

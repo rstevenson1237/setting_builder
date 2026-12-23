@@ -18,7 +18,7 @@ each region, by rating, beside its tables:
 - its `design`, `setting/region/[Code]/Design.md`, for a DANGEROUS region and any region whose `BRIEF.md` node
   has a `design` line: what its blocks are to look like, written at step 3e from `Locations.md`, before any other table.
   Each block is one `Design`, then the lines that state it - in DANGEROUS a plan's `Layout`, `Room`, `Route` and
-  `Void`; in SAFE and WILD `Fill`, `Tie`, `Street`, `Fabric` and `Void` - and, once solved, a `Place` for each location and,
+  `Void`; in SAFE and WILD `Layout`, `Fill`, `Plot`, `Street`, `Tie`, `Fabric`, `Watch` and `Void` - and, once solved, a `Place` for each location and,
   in DANGEROUS, a `Link` for each way inside the block and a `Part` for each of its rooms no location
   holds. Once the user approves a design, the tables are written to agree with it.
 
@@ -70,7 +70,8 @@ enum Layout_Links auto none   // auto: its arrangement joins its rooms; none: on
 
 node Design {               // a block's design, opening with its id
   locations location list   // every location of the block; Locations.md holds exactly these
-  xyz point opt             // its centre from its region's origin, as Blocks.md's
+  xyz point opt             // its centre from its region's origin, as Blocks.md's; with a slot, from that
+  slot string opt           // a settlement: the slot of Terrain.md it stands at, [landform].[slot]
   outline outline opt       // the ground its rooms fill and never leave; unset, they lie as they please round xyz and the outline is the hull of what they hold;
                             // its drawing comes as near BRIEF.md's footprint as a readable layout allows
   fill string opt           // the share of the outline carved, rooms and passages, the rest rock: "N%", which a plan's ready layouts
@@ -96,9 +97,11 @@ node Design {               // a block's design, opening with its id
   who entry Bestiary Factions "Named Creatures" list opt   // a plan: who holds it and what lives there
   diagonals Yes_No opt      // a plan: no, and no passage runs on the diagonal; yes where unset
 }
-node Layout {               // a plan: a group of rooms set against one another, placed in the block as one, opening with the block's id
+node Layout {               // a plan: a group of rooms set against one another, placed in the block as one, opening with the block's id;
+                            // a settlement: places set along a street of the layout's own name, which takes only `id`, `pattern`,
+                            // `locations`, `facing`, `from`, `to` and `homes`
   id tag                    // its name, which a Room and a Route cite
-  pattern tag opt           // a ready layout of the block-plan skill's layouts/, for its arrange and Room lines
+  pattern tag opt           // a ready layout: of the block-plan skill's layouts/, for its arrange and Room lines; a settlement's, of block-design's
   turn number opt           // 0, 90, 180 or 270: the pattern turned that far clockwise; unset, however it lies best
   locations location list opt   // the locations that take the pattern's rooms, in its order; its last rooms are left out where they run short
   arrange Arrange opt       // cluster where unset; a spine's or ring's first room (or entry) is its hall or hub
@@ -117,6 +120,9 @@ node Layout {               // a plan: a group of rooms set against one another,
   depth feet opt            // court: from the yard to the outer wall; 20 where unset
   sweep number opt          // radial: the degrees its rooms spread over; 360 where unset
   bearing number opt        // radial: degrees clockwise from north at the middle of the sweep; 0 where unset
+  from text opt             // a settlement: where its street starts and ends, as a Street's
+  to text opt
+  homes number opt          // a settlement: the unkeyed buildings along its street; its pattern's count where unset
 }
 node Room {                 // a plan: one location, opening with its code, or rooms no location holds, opening with the block's id
   layout tag opt            // the layout it is part of; the block's own where unset
@@ -145,24 +151,45 @@ node Route {                // a plan: a way between two or more ends, opening w
   line Route_Line opt       // a cleft, laid before the rooms, which keep off it, and crossed by passages; up to 20 ft wide
   label string opt          // a note; a cleft's, at each edge
 }
-node Fill {                 // SAFE and WILD: locations as buildings the solver places, each the kind its type gives
+enum Plot_Kind sea lake pond river stream beach field garden orchard wood scrub marsh graveyard paddock square yard rubble
+node Fill {                 // SAFE and WILD: locations as buildings the solver places, each the kind its type gives; the block's first stands at its centre
   locations location list
   width feet opt            // each one's across and along; 20 where unset
   length feet opt
+  shape Room_Shape opt      // rect where unset; round and octagon are drawn as such
+  xyz point opt             // its centre from its block's: a place it must stand at, as a Secret does; unset, where its street, its ties and the ground suit
+  facing Facing opt         // a Gate: the side of the wall it is cut in; unset, a place of its own, as a landing is
+  outside Yes_No opt        // yes: beyond the wall
 }
-node Tie {                  // SAFE and WILD: one location a bearing and distance from another, which the solver holds
+node Plot {                 // SAFE and WILD: the settlement's own ground, drawn in place of its sheet's; no building or wall stands in its water
+  kind Plot_Kind
+  outline outline opt       // what it fills, feet round its xyz
+  xyz point opt
+  line text opt             // a river's or stream's middle, "x,y x,y ..."
+  width feet opt            // a river's or stream's; 20 where unset
+}
+node Tie {                  // SAFE and WILD: how one location lies from another, which the solver weighs: a bearing, a distance or both
   from location
   to location
-  bearing Compass
-  distance distance
+  bearing Compass opt
+  distance distance opt
 }
 node Street {               // SAFE and WILD: a street, the buildings it runs past in order from its start
-  past location list
+  id tag opt
+  past text opt             // "code, code, ...", each with ":left" or ":right" where the side matters
   kind gloss opt            // a road kind; a street where unset
+  from text opt             // where it starts and ends: a Gate with a facing; a street; a location; a Facing, for a gate no location holds
+  to text opt               // on that side; or another block, for a gate toward it and a way on to that block's own
 }
 node Fabric {               // SAFE and WILD: what stands between the keyed places, drawn and never keyed, opening with the block's id
   kind gloss                // a building kind: ruin, house, ...
-  share percent             // the share of each street's front it lines, laid out from the design's seed
+  share percent opt         // the share of each street's front it lines, laid once the rest stands; or
+  count number opt          // how many, laid out with the rest along `street`
+  street tag opt
+}
+node Watch {                // SAFE and WILD: who sees what - from one location an open line to each other, no building between
+  from location
+  to location list
 }
 node Void {                 // ground within the block that no location or way takes; in DANGEROUS the block's Rock
   what gloss                // what fills it, written on its map
@@ -173,6 +200,7 @@ node Place {                // opening with a location code: where the solver pu
   xyz point drawn
   outline outline opt drawn // a "poly" where no shape draws the room
   shape Room_Shape opt drawn
+  angle number opt drawn    // a settlement's: degrees clockwise its building is turned
 }
 node Part {                 // opening with a location code: one of its rooms no table addresses - a plan's room no location holds,
                             // given to the location it opens off; its write-up holds it, and nothing outside the location leads to it

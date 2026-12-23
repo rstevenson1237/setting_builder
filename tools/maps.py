@@ -848,8 +848,15 @@ def designed(region) -> set[str]:
 def drawn_blocks(region) -> dict[str, kdl.Node]:
     """What is drawn for a region, each as a Block of the locations its map holds: a DANGEROUS region's blocks as
     dungeons, those with approved plans on one floor together as one map, named for the region; a SAFE or WILD region's
-    as settlements. Region and location maps are paused."""
+    as settlements, those with approved designs in reach of one another together as one. Region and location maps are paused."""
     blocks = blocks_of(region)
+    if region.rating.upper() in ("SAFE", "WILD") and len(blocks) > 1:
+        ready = {b: space.point_of(n.props.get("xyz")) for b, n in blocks.items() if b in designed(region)}
+        near = {b for b, p in ready.items() for o, q in ready.items() if b != o and p and q and math.dist(p[:2], q[:2]) <= NEIGHBOURS}
+        if len(near) > 1:
+            node = kdl.Node("Block", min(blocks[b].line for b in near))
+            node.args, node.props = [region.code], {"name": "", "locations": ", ".join(str(blocks[b].props["locations"]) for b in blocks if b in near)}
+            return {region.code: node, **{b: n for b, n in blocks.items() if b not in near}}
     if region.rating.upper() != "DANGEROUS" or len(blocks) < 2:
         return blocks if region.rating.upper() in ENGINE else {}
     import plan
@@ -887,6 +894,7 @@ def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
 
 # -- blocks: a SAFE region's enclosure, its buildings where its locations stand ----------
 
+NEIGHBOURS = 1000               # feet between two settlement blocks' centres drawn on one sheet
 TOWN_CELLS = (5, 10, 20)        # feet to a settlement's cell, the finest that fits
 MAX_TOWN = 240                  # cells across a settlement, artgen's limit
 TOWN_EDGE = 12                  # cells of ground beyond the wall
@@ -976,7 +984,10 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     """The artgen settlement file for a SAFE or WILD region's block: each location a building at its
     place, with its footprint; a Market an open yard; a Gate a way through the wall drawn
     round the rest; a road out of each gate along its Way to another region. Its region's
-    home sheet is the ground beneath it."""
+    home sheet is the ground beneath it. A block with an approved design is drawn as its design laid it (`laid_map`)."""
+    laid = {b: s for b in members_of(region, block) if (s := settlement_of(region, b))}
+    if laid:
+        return laid_map(region, laid), []
     code, bid = region.code, str(block.args[0])
     locs = region.locations()
     at, size, box, problems = enclosure(region, block)
@@ -1048,21 +1059,11 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
             m["areas"].append({"kind": VOID_GROUND, "points": [c for x, y in space.polygon(shape, centre[0], centre[1])
                                                               for c in cell(x, -y)],
                                "label": str(v.props.get("what", "")), "origin": "tables"})
-    clear, kept = dict(at), dict(size)                    # what fabric keeps clear of
     for b, poly in breaking(code):                        # another region's block standing through this one's ground
         m["areas"].append({"kind": GHOST, "points": [v for x, y in poly for v in cell(x, -y)], "origin": "tables"})
         xs, ys = [x for x, _ in poly], [-y for _, y in poly]
-        clear[b], kept[b] = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2), (max(xs) - min(xs), max(ys) - min(ys))
-        x, y = cell(*clear[b])
+        x, y = cell((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
         m["overlay"]["labels"].append({"text": b, "x": x, "y": y, "kind": "name", "origin": "tables"})
-    streets = design_streets(region, bid, at)
-    for kind, line in streets:                            # an approved design's streets, as its seed laid them
-        m["roads"].append({"kind": kind, "points": [v for p in line for v in cell(*p)], "origin": "tables"})
-    for i, b in enumerate(fabric(region, bid, clear, kept, streets)):   # and what stands between its places
-        (x, y), w, h = cell(b["x"] - b["w"] / 2, b["y"] - b["h"] / 2), b["w"] / step, b["h"] / step
-        if 0 <= x and x + w <= cols and 0 <= y and y + h <= rows:
-            m["buildings"].append({"id": f"fabric-{i + 1}", "kind": b["kind"], "shape": "rect", "x": x, "y": y, "w": round(w, 1), "h": round(h, 1),
-                                   "angle": b["angle"], "number": False, "origin": "tables"})
     for c in gates:
         x, y = cell(*at[c])
         m["overlay"]["labels"].append({"text": c, "x": x, "y": round(y - 2, 1), "kind": "note", "origin": "tables"})
@@ -1078,6 +1079,139 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
                                "points": [x, y, round(far[0], 1), round(far[1], 1)], "label": f"to {b}",
                                "origin": "tables"})
     return m, problems
+
+
+def members_of(region, block: kdl.Node) -> list[str]:
+    """The region's blocks a drawn block holds: itself, or each block drawn with it."""
+    mine = {m.strip() for m in str(block.props["locations"]).split(",")}
+    return [b for b, n in blocks_of(region).items() if mine & {m.strip() for m in str(n.props["locations"]).split(",")}]
+
+
+def settlement_of(region, bid: str):
+    """A block's approved design as its seed laid it (`settlement.Laid`), or None."""
+    import settlement
+    return settlement.approved(region, bid) if bid in designed(region) else None
+
+
+PLOT_AREA = {"beach": "yard"}   # a Plot's kind the engine has no area of, and the one it is drawn as
+PLOT_WATER = ("sea", "lake", "pond", "river", "stream")
+
+
+def settlement_draft(region, bid: str, laid) -> dict:
+    """A design as one seed lays it, drawn before it is accepted."""
+    return laid_map(region, {bid: laid})
+
+
+def laid_map(region, laid: dict) -> dict:
+    """The artgen settlement file of one design, or of the blocks drawn on one sheet: each block's ground, wall, streets
+    and buildings as its seed laid them, in the frame of the region's way in. Where a design states its own ground
+    (`Plot`) that is the ground; else its region's home sheet lies beneath."""
+    import settlement
+    code, locs = region.code, region.locations()
+    every = region.files.get("Design", [])
+    blocks = blocks_of(region)
+    base = {}
+    for b in laid:                                        # each block's centre, east and north of the way in
+        at = space.point_of(blocks[b].props.get("xyz")) if b in blocks else None
+        base[b] = tuple((at or settlement.place_of(region, every, b) or (0.0, 0.0))[:2])
+    put = lambda b, p: (p[0] + base[b][0], -(p[1] + base[b][1]))    # feet east and south of the way in
+    plots = [(b, n) for b, s in laid.items() for n in s.st.plots]
+    reach = [put(b, p) for b, s in laid.items() for part in (s.st.ground, s.wall, *s.boxes.values(), *s.areas.values()) for p in part]
+    reach += [put(b, p) for b, n in plots if "outline" in n.props and str(n.props["kind"]) not in PLOT_WATER + ("beach",) for p in settlement.shape_of(n)]
+    across = max(max(v) - min(v) for v in zip(*reach))
+    step = next((c for c in TOWN_CELLS if (across + 2 * TOWN_EDGE * TOWN_CELLS[0]) / c <= MAX_TOWN), TOWN_CELLS[-1])
+    lo = [math.floor(min(v) / step) * step - TOWN_EDGE * step for v in zip(*reach)]
+    hi = [max(v) + TOWN_EDGE * step for v in zip(*reach)]
+    cols, rows = (math.ceil((hi[i] - lo[i]) / step) for i in (0, 1))
+    cell = lambda p: (round((p[0] - lo[0]) / step, 2), round((p[1] - lo[1]) / step, 2))
+    flat = lambda b, pts: [v for p in pts for v in cell(put(b, p))]
+    name = code if len(laid) > 1 else next(iter(laid))
+    m = {"id": name.replace(".", "-"), "version": 1, "kind": "village", "seed": 1, "cols": cols, "rows": rows,
+         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": 2, "sub": False},
+         "scale": {"perCell": step, "unit": "ft"}, "numbers": False, "scaleBar": True, "compass": True,
+         "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [], "buildings": [], "areas": [], "trees": [],
+         "props": [], "overlay": {"labels": [], "symbols": []}}
+    row = sheet_rows(tables.SETTING).get(code)
+    sheet = tables.SETTING / f"{row['sheet']}.json" if row else None
+    if not plots and sheet and sheet.exists():
+        ground = json.loads(sheet.read_text())
+        square = feet(f"{ground['scale']['perCell']} {dict((v, k) for k, v in UNIT.items())[ground['scale']['unit']]}")
+        m["underlay"] = {"map": os.path.relpath(bare(sheet), region.dir), "scale": step / square,
+                         "origin": [round(row[k] + lo[i] / square, 4) for i, k in enumerate("xy")]}
+    for b, n in plots:
+        kind, i = str(n.props["kind"]), f"plot-{len(m['water']) + len(m['areas']) + 1}"
+        if kind in ("river", "stream"):
+            m["water"].append({"id": i, "kind": kind, "points": flat(b, settlement.points(n.props["line"])), "curve": "smooth",
+                               "width": round(float(n.props.get("width", 20)) / step, 1), "origin": "tables"})
+        elif kind in PLOT_WATER:
+            m["water"].append({"id": i, "kind": kind, "points": flat(b, settlement.shape_of(n)), "curve": "none", "origin": "tables"})
+        else:
+            m["areas"].append({"id": i, "kind": PLOT_AREA.get(kind, kind), "points": flat(b, settlement.shape_of(n)), "origin": "tables"})
+    clear, streets = {}, []
+    for b, poly in breaking(code):                        # another region's block standing through this one's ground
+        pts = [(x, -y) for x, y in poly]
+        m["areas"].append({"kind": GHOST, "points": [v for p in pts for v in cell(p)], "origin": "tables"})
+        mid = tuple((min(v) + max(v)) / 2 for v in zip(*pts))
+        clear[b] = (mid, tuple(max(v) - min(v) for v in zip(*pts)))
+        m["overlay"]["labels"].append({"text": b, **dict(zip("xy", cell(mid))), "kind": "name", "origin": "tables"})
+    for b, s in laid.items():
+        said = str(blocks[b].props.get("wall", "")) if b in blocks else "palisade"
+        if s.wall:
+            towers = next((t for t in ("round", "square") if b in blocks and t in str(blocks[b].props.get("towers", ""))), None)
+            kind = next((k for k in WALL if k in said), "curtain")
+            m["walls"].append({"id": f"wall-{b[-1]}", "kind": kind, "points": flat(b, s.wall), "closed": True, "origin": "tables",
+                               **({"towers": {"shape": towers}} if towers else {}),
+                               "gates": [{"at": list(cell(put(b, p))), "kind": "gatehouse" if kind == "curtain" else "gate"} for p in s.gate.values()]})
+        for kind, line in s.streets:
+            m["roads"].append({"kind": kind, "points": flat(b, line), "curve": "smooth", "origin": "tables"})
+            streets.append((kind, [put(b, p) for p in line]))
+        for c, box in s.boxes.items():
+            if c not in s.st.size:
+                continue
+            w, h = (v / step for v in s.st.size[c])
+            x, y = cell(put(b, s.at[c]))
+            named = next((NAMED[k] for k in NAMED if k in str(locs[c].props.get("name", "")).split()), None)
+            wild = region.rating.upper() == "WILD" and str(locs[c].props.get("type")) == "Ruin"
+            shape = settlement.SHAPES.get(str(s.st.fill[c].get("shape")), "rect")
+            m["buildings"].append({"id": c.replace(".", "-"), "kind": "ruin" if wild else named or BUILDING.get(str(locs[c].props.get("type")), "house"),
+                                   "shape": shape, "x": round(x - w / 2, 2), "y": round(y - h / 2, 2), "w": round(w, 1), "h": round(h, 1),
+                                   **({"angle": s.angle[c]} if s.angle.get(c) else {}), "label": c, "origin": "tables"})
+            clear[c] = (put(b, s.at[c]), s.st.size[c])
+        for c, poly in s.areas.items():
+            m["areas"].append({"kind": "market" if str(locs[c].props.get("type")) == "Market" else "yard", "points": flat(b, poly), "label": c, "origin": "tables"})
+            clear[c] = (put(b, s.at[c]), s.st.size[c])
+        for i, h in enumerate(s.homes, 1):
+            x, y = cell(put(b, h["at"]))
+            m["buildings"].append({"id": f"home-{b[-1]}{i}", "kind": h["kind"], "shape": "rect", "x": round(x - h["w"] / step / 2, 2), "y": round(y - h["h"] / step / 2, 2),
+                                   "w": round(h["w"] / step, 1), "h": round(h["h"] / step, 1), "angle": h["angle"], "number": False, "origin": "tables"})
+        for v in (n for n in s.st.lines if n.name == "Void"):   # open ground: nothing stands on it
+            m["areas"].append({"kind": VOID_GROUND, "points": flat(b, settlement.shape_of(v)), "label": str(v.props.get("what", "")), "origin": "tables"})
+        for c in s.st.gates:
+            x, y = cell(put(b, s.at[c]))
+            dx, dy = TOWARD[s.st.gates[c]]
+            m["overlay"]["labels"].append({"text": c, "x": round(x + 3 * dx, 1), "y": round(y + 3 * dy, 1), "kind": "note", "origin": "tables"})
+        for other in (o for o in s.gate if o in laid and b < o and b in laid[o].gate):   # the way from one block's gate to the next's
+            m["roads"].append({"kind": "lane", "points": flat(b, [s.gate[other]]) + flat(other, [laid[other].gate[b]]), "origin": "tables"})
+    for b, s in laid.items():
+        lines = [n for n in s.st.lines if n.name == "Fabric" and "share" in n.props]
+        for i, h in enumerate(fabric(lines, int(s.st.node.props.get("seed", 1)), {k: v[0] for k, v in clear.items()}, {k: v[1] for k, v in clear.items()}, streets), 1):
+            x, y = cell((h["x"], h["y"]))
+            w, l = h["w"] / step, h["h"] / step
+            if w / 2 <= x <= cols - w / 2 and l / 2 <= y <= rows - l / 2:
+                m["buildings"].append({"id": f"fabric-{b[-1]}{i}", "kind": h["kind"], "shape": "rect", "x": round(x - w / 2, 2), "y": round(y - l / 2, 2), "w": round(w, 1),
+                                       "h": round(l, 1), "angle": h["angle"], "number": False, "origin": "tables"})
+    compass = list(tables.Schema().setting_enums["Compass"])
+    gates = {c: put(b, s.at[c]) for b, s in laid.items() for c in s.at if str(locs[c].props.get("type")) == "Gate"}
+    for n in region.files.get("Connections", []):        # a road out of each gate to another region
+        a, b = str(n.args[0]) if n.args else "", str(n.props.get("to", ""))
+        if a in gates and b.split(".")[0] != code and "bearing" in n.props:
+            r = math.radians(compass.index(str(n.props["bearing"])) * 22.5)
+            x, y = cell(gates[a])
+            run = min(max(v, 0.0) for v in ((((cols if math.sin(r) > 0 else 0) - x) / math.sin(r)) if abs(math.sin(r)) > 1e-6 else 1e9,
+                                            ((y - (0 if math.cos(r) > 0 else rows)) / math.cos(r)) if abs(math.cos(r)) > 1e-6 else 1e9))
+            m["roads"].append({"kind": "path", "points": [x, y, round(x + math.sin(r) * run, 1), round(y - math.cos(r) * run, 1)], "label": f"to {b}",
+                               "origin": "tables"})
+    return m
 
 
 def bare(sheet: Path) -> Path:
@@ -1108,50 +1242,11 @@ SETBACK = 5                     # feet from a street's edge to the fabric along 
 KEEP_CLEAR = 10                 # feet kept clear round each location
 
 
-def design_layout(region, bid: str):
-    """An approved SAFE or WILD design laid out at its seed: its graph and artgen's settlement file, kept under
-    .maps-cache. None where the block has no approved design."""
-    import design
-    g = design.groups(region).get(bid)
-    if not g or not g["design"].props.get("approved") or "seed" not in g["design"].props:
-        return None, None
-    st = design.Settle(region, bid)
-    if st.graph is None:
-        return None, None
-    seed = int(g["design"].props["seed"])
-    kept = CACHE / (hashlib.sha256((json.dumps(st.graph, sort_keys=True) + BUILD + str(seed)).encode()).hexdigest() + ".layout.json")
-    if not kept.exists():
-        with tempfile.TemporaryDirectory() as tmp:
-            if isinstance(st.run(seed, Path(tmp)), str):
-                return st, None
-            CACHE.mkdir(exist_ok=True)
-            kept.write_text((Path(tmp) / f"seed-{seed}.json").read_text())
-    return st, json.loads(kept.read_text())
-
-
-def design_streets(region, bid: str, at: dict) -> list[tuple[str, list[tuple[float, float]]]]:
-    """Each street of a block's approved design, as its seed laid it: its kind, and its points in feet east and south
-    of the way in, the frame `at` holds each location's place in."""
-    st, f = design_layout(region, bid)
-    first = st.locations[0] if st else None
-    b = next((b for b in (f or {}).get("buildings", []) if b.get("id") == str(first).replace(".", "-")), None)
-    if b is None or first not in at:
-        return []
-    k = f["scale"]["perCell"]
-    cx, cy = b["x"] + b["w"] / 2, b["y"] + b["h"] / 2
-    return [(r.get("kind", "street"), [(at[first][0] + (r["points"][i] - cx) * k, at[first][1] + (r["points"][i + 1] - cy) * k)
-                                       for i in range(0, len(r["points"]), 2)])
-            for r in f["roads"] if r.get("origin") == "graph"]
-
-
-def fabric(region, bid: str, at: dict, size: dict, streets: list) -> list[dict]:
-    """The unkeyed buildings a design's `Fabric` lines stand along its streets: on each side of each street, a lot every
+def fabric(lines: list, seed: int, at: dict, size: dict, streets: list) -> list[dict]:
+    """The unkeyed buildings a design's `Fabric` lines with a `share` stand along its streets: on each side of each street, a lot every
     FABRIC_LOT feet, built on at the line's share, from the design's seed, clear of every location and street. Each is
     its kind, its centre in feet east and south of the way in, its size, and its angle along the street."""
-    import design
-    g = design.groups(region).get(bid)
-    lines = [n for n in (g["lines"] if g and g["design"].props.get("approved") else []) if n.name == "Fabric"]
-    rng = random.Random(int(g["design"].props.get("seed", 1)) if g else 1)
+    rng = random.Random(seed)
     segs = [(a, b) for _, line in streets for a, b in zip(line, line[1:]) if a != b]
     near = lambda p, a, b: math.dist(p, (a[0] + (t := max(0.0, min(1.0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1]))
                                                                   / math.dist(a, b) ** 2))) * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
