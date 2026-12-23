@@ -12,7 +12,7 @@ You carry the light of faith into the ruins of the old empire, where ancient evi
 
 ## Class Features
 
-**Turn Undead** *(Talent — Prayer)*: Channel divine authority against undead. On a Success, undead of equal or lesser level flee or are destroyed. On a Complication, they are held at bay but the die is lost.
+**Turn Undead** *(Talent — Prayer)*: Channel divine authority against undead. On a Success, undead with Action Dice up to your level flee or are destroyed. On a Complication, they are held at bay but the die is lost.
 
 **Armor of Faith** *(Minor)*: Conviction manifests as resilience. Advantage on Tests of Constitution and Tests of Sanity when wearing heavy armor. Heavy armor gives your Prayers and Detect Evil Disadvantage instead of preventing them.
 

@@ -12,9 +12,9 @@ You walk the boundary between civilization and wilderness, and read stories writ
 
 ## Class Features
 
-**Tracking** *(Skill)*: Read signs of passage across any terrain. Choose one terrain type — provide Advantage to Track & Evade moves in that terrain without rolling. When the trail is cold or unknown, roll to find it and continue rolling until an active trail is found.
+**Tracking** *(Skill)*: Read signs of passage across any terrain. Choose one terrain type — provide Advantage to Track or Evade moves in that terrain without rolling. When the trail is cold or unknown, roll to find it and continue rolling until an active trail is found.
 
-**Wilderness Survival** *(Minor)*: Advantage on Forage, Hunt, and Make Camp rolls. A Complication never causes disorientation — only a Failure does.
+**Wilderness Survival** *(Minor)*: Advantage on Forage or Hunt and Make Camp rolls. A Complication on Navigate does not halve your progress.
 
 **Favored Enemy** *(Minor)*: Choose one creature type from the Creature Types list. Advantage on Combat and Tracking rolls against that type. Additional types may be added by selecting this feature again on level up.
 
@@ -24,7 +24,7 @@ You walk the boundary between civilization and wilderness, and read stories writ
 - **Animal Companion** *(Talent — Summon Companion)*: Bond with a beast of up to 2 Action Dice that fights and scouts alongside you. If killed, advance one level before bonding again.
 - **Skirmisher** *(Stance)*: Fight while moving. Disengage from melee, fire a ranged weapon, and reposition in the same round without provoking an opposing roll.
 - **Ambush** *(Minor)*: When the party has not yet been detected, the Ranger may set conditions granting the entire party Advantage on their first Combat roll of the encounter.
-- **Read the Land** *(Minor)*: Advantage on Exploration rolls in Wild Regions. Through careful observation, determine rough population, recent activity, or unusual conditions of an area without rolling.
+- **Read the Land** *(Minor)*: Advantage on Explore in Wild Regions. Through careful observation, determine rough population, recent activity, or unusual conditions of an area without rolling.
 - **Favored Enemy** *(Minor)*: Add one additional creature type to Favored Enemy.
 
 ## Languages

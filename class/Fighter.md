@@ -18,7 +18,7 @@ You live by the sword, and someday you'll die by it - but not today. You've made
 
 ### Roll for each level gained
 
-- **Iron Hide** *(Minor)*: Advantage on Tests of Constitution. On a Complication, suffer no Wound — only the die is lost.
+- **Iron Hide** *(Minor)*: Advantage on Tests of Constitution. On a Complication, the die is kept.
 - **Hold the Line** *(Stance)*: Declare a chokepoint. Opponents cannot pass without making an opposing Combat roll. On a tie, both are held.
 - **Second Wind** *(Stance)*: Once per encounter, when all Combat Dice are spent, immediately recover 1 Combat Die.
 - **Leadership** *(Stance)*: Command a formation — roll one Combat Die with +1 per additional participant up to current level. If the Leader reaches 0 Combat Dice, the formation breaks and each participant loses 1 die.
