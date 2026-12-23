@@ -950,9 +950,27 @@ def designed(region) -> set[str]:
 
 
 def drawn_blocks(region) -> dict[str, kdl.Node]:
-    """The blocks drawn for a region: a DANGEROUS region's as dungeons, a SAFE or WILD region's
+    """What is drawn for a region, each as a Block of the locations its map holds: a DANGEROUS region's blocks as
+    dungeons, those with approved plans on one floor together as one map, named for the region; a SAFE or WILD region's
     as settlements. Region and location maps are paused."""
-    return blocks_of(region) if region.rating.upper() in ENGINE else {}
+    blocks = blocks_of(region)
+    if region.rating.upper() != "DANGEROUS" or len(blocks) < 2:
+        return blocks if region.rating.upper() in ENGINE else {}
+    import plan
+    ready, floors = designed(region) & set(plan.plans_of(region)), {}
+    for bid, b in blocks.items():
+        z = (space.point_of(b.props.get("xyz")) or [0.0, 0.0, 0.0])[2] or 0.0
+        floors.setdefault(z if bid in ready else bid, {})[bid] = b
+    out, several = {}, sum(len(f) > 1 for f in floors.values()) > 1
+    for z, floor in floors.items():
+        if len(floor) < 2:
+            out |= floor
+            continue
+        node = kdl.Node("Block", min(b.line for b in floor.values()))
+        node.args = [f"{region.code}-{list(floors).index(z) + 1}" if several else region.code]
+        node.props = {"name": "", "locations": ", ".join(str(b.props["locations"]) for b in floor.values())}
+        out[str(node.args[0])] = node
+    return out
 
 
 def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
@@ -960,7 +978,8 @@ def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     unable to draw."""
     if region.rating.upper() == "DANGEROUS":
         import plan
-        if str(block.args[0]) in designed(region) & set(plan.plans_of(region)):
+        ready = designed(region) & set(plan.plans_of(region))
+        if str(block.args[0]) in ready or str(block.args[0]) not in blocks_of(region):
             m, problems = plan.block_map(region, block)
             if m is not None:
                 furnish(region, m)
@@ -1776,7 +1795,7 @@ def cut_svg(loc: str, world, fit: str = SITE_FIT, setting: Path = tables.SETTING
     region = world.regions.get(code)
     if region is None:
         return None
-    for bid, block in blocks_of(region).items():
+    for bid, block in drawn_blocks(region).items():
         if loc in [m.strip() for m in str(block.props["locations"]).split(",")]:
             if file := built(code, bid, setting)[0]:          # the room and its parts, labelled with its code and a letter
                 parts = [r["label"] for r in json.loads(file.read_text()).get("rooms", [])

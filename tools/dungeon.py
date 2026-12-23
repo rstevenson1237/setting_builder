@@ -17,7 +17,7 @@ import kdl
 import maps
 import space
 import tables
-from maps import BUILD, CACHE, artgen, blocks_of, built
+from maps import BUILD, CACHE, artgen, built, drawn_blocks
 
 DOOR = {"Open": None, "Archway": None, "Broken": None, "Crude": None, "Ladder": None, "Rope": None, "Chute": None, "Lift": None,
         "Iron": "portcullis"}   # any other a door; a Hatch is drawn as one
@@ -242,7 +242,7 @@ def walks(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], tu
     where its door stands, as `maps.wall_said` reads it out."""
     region = maps.world_for(setting).regions[code]
     compass, out = space.compass(), {}
-    for block in blocks_of(region).values():
+    for block in drawn_blocks(region).values():
         file = built(region.code, str(block.args[0]))[0]
         rooms = {r["label"]: r for r in engine("facts", json.loads(file.read_text())).get("rooms", [])} if file else {}
         for a, b, door_a, door_b, how, _ in passages(region, block) or ():
@@ -262,7 +262,7 @@ def stairs(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], s
     against, as `maps.wall_said` reads it out."""
     region = maps.world_for(setting).regions[code]
     out = {}
-    for block in blocks_of(region).values():
+    for block in drawn_blocks(region).values():
         if not (file := built(region.code, str(block.args[0]))[0]):
             continue
         m = json.loads(file.read_text())
@@ -282,8 +282,8 @@ def stairs(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], s
 def problems(region, block: kdl.Node) -> list[tuple[str, Path, str]]:
     """What is wrong with a block, as (level, file, message). A room is a hall where it is one passage wide and at
     least twice as long, and only there. A block whose plan is approved and applied states its outline, its rooms
-    cover the least of its design's fill, each Connection's `wall` is the one its map draws, no way within it states
-    a bearing or distance, and nothing is wrong with its map (`defects`). A block with no approved plan is
+    cover the least of its design's fill, each Connection's `wall` is the one its map draws, and no way within it states
+    a bearing or distance. A block with no approved plan is
     tools/design.py's to report; where its rooms lie, against its outline and the blocks a stair joins it to, is
     tools/space.py's."""
     import plan
@@ -316,8 +316,16 @@ def problems(region, block: kdl.Node) -> list[tuple[str, Path, str]]:
                if (r := space.outline_value(n.props.get("outline"))) is not None and (xy := space.point_of(n.props.get("xyz")) or [0.0, 0.0]))
     room = area(space.polygon(o, 0, 0)) - rock
     covered = sum(float(dress[c].props["width"]) * float(dress[c].props["length"]) for c in at)
-    least = (plan.Plan.fill_of(head.props.get("fill")) or (0, 0))[0]
-    if covered < least * room:
+    least = plan.Plan.fill_of(head.props.get("fill"))[0]
+    if "-" not in str(head.props.get("fill", "-")):     # one share counts the passages too, which the tables do not measure
+        least /= 2
+    if "height" in head.props:                          # the block's roof, which none of its rooms passes
+        roof = float(head.props["height"])
+        for c in at:
+            z = (space.point_of(dress[c].props.get("xyz")) or [0, 0, 0])[2] or 0.0
+            if z < 0 or z + float(dress[c].props.get("height", 0)) > roof:
+                out.append(("error", region.dir / "Dressing.md", f"{c} stands outside its block's floor and roof, {roof:g} feet apart (step 4a)"))
+    if "outline" in head.props and covered < least * room:
         out.append(("error", path, f"{bid}'s rooms cover {covered / room:.0%} of its ground, under its design's fill of {least:.0%}"))
     points, drawn = space.compass(), walks(region.code)
     for n in region.files.get("Connections", []):
@@ -330,7 +338,14 @@ def problems(region, block: kdl.Node) -> list[tuple[str, Path, str]]:
         if a in at and b in at and ("bearing" in n.props or "distance" in n.props):
             out.append(("error", region.dir / "Connections.md",
                         f"line {n.line}: {a} to {b} states a bearing or distance, which its rooms' places give: take it off"))
-    if mapfile := built(region.code, bid)[0]:
-        for level, d in defects(region, block, json.loads(mapfile.read_text())):
-            out.append((level, path, f"{bid}'s map: {d}"))
     return out
+
+
+def map_problems(region) -> list[tuple[str, Path, str]]:
+    """What is wrong with each map drawn of a region's approved plans (`defects`), as (level, file, message)."""
+    import plan
+    ready = maps.designed(region) & set(plan.plans_of(region))
+    return [(level, region.dir / "Blocks.md", f"{bid}'s map: {d}")
+            for bid, block in drawn_blocks(region).items() if bid in ready or bid not in maps.blocks_of(region)
+            if (mapfile := built(region.code, bid)[0])
+            for level, d in defects(region, block, json.loads(mapfile.read_text()))]

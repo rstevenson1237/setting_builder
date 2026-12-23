@@ -14,7 +14,7 @@ Places:
 - HC.3 - A ring of niches; four to ten captives chained and weeping, and reliefs of the emperor's burial behind them (Lore: The Gallery Reliefs).
 - HC.4 - A narrow passage of stacked bones; the breathing grows louder at its end.
 - HC.5 - A small cold cell; a runed stone box holds a book (Magical Tome: The Hissing Litany).
-- HC.8 - A round pit rimmed with chains and bones, a deep drop into the dark.
+- HC.8 - A round pit rimmed with chains and bones, a deep drop into the dark; one short chain hangs on the wall.
 
 Tables:
 d6 Danger

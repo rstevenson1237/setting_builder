@@ -18,7 +18,7 @@ the converter, then built again.
 | 3e | `python3 tools/design.py solve`, `accept` (the `block-design` and `block-plan` skills) | a designed block's places, in `Design.md`; `apply` writes a SAFE or WILD location's into `Locations.md` |
 | 4a | `python3 tools/design.py apply [Code]`, then `python3 tools/space.py settle [Code]` | each DANGEROUS room's `xyz`, size and shape, each block's `outline` |
 | 3b, 3g, 4a | `python3 tools/space.py settle` | the `xyz` each region, block and location owes, from the master map's centre at the sea |
-| any | `python3 tools/maps.py draw [--out DIR]` | `setting/region/[Code]/[Block].json`, and the SVGs with `--out`: each sheet, each WILD region's and each block's |
+| any | `python3 tools/maps.py draw [--out DIR]` | `setting/region/[Code]/[Block].json`, and the SVGs with `--out`: each sheet, each WILD region's and each block's; a DANGEROUS region's planned blocks of one floor are one map, `[Code].json` |
 
 A request `place` or `map check` reports unmet goes to `BRIEF.md`, not to a new seed. The
 validator and both builders' `--check` run every map through artgen; their findings name the
@@ -36,7 +36,8 @@ step that fixes them.
 
 ## What the framework writes, and why
 
-**A DANGEROUS block's map** (`plan.block_map`) is its approved plan's solve, so a block with none is not drawn:
+**A DANGEROUS block's map** (`plan.block_map`) is its approved plan's solve, so a block with none is not drawn; the
+plans of one floor are drawn together (`maps.drawn_blocks`), each way across a border one passage:
 
 | Key | What, and why |
 |---|---|

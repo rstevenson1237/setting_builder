@@ -60,6 +60,10 @@ enum Plan_Shape rect hall round oval octagon hexagon diamond cave organic apse e
                             // facing; ell, cross and irregular a rect cut back at its corners
 enum Door_Kind door secret locked portcullis arch double open none
 enum Passage_Style built natural   // natural: rough walls
+enum Pack centre edges even   // to the middle; to the walls, rock left in the middle; spread through it
+enum Runs none short long mixed   // how far a way between layouts goes: none, they stand wall to wall, a door between; mixed, some so and some long
+enum Course straight winding
+enum Corridors few some many   // few: the least that join every layout; some: half the rest between neighbours too; many: all of them
 enum Route_Line straight    // a cleft: straight from one edge of its block to another
 enum Stair up down
 enum Yes_No yes no
@@ -68,21 +72,36 @@ enum Layout_Links auto none   // auto: its arrangement joins its rooms; none: on
 node Design {               // a block's design, opening with its id
   locations location list   // every location of the block; Locations.md holds exactly these
   xyz point opt             // its centre from its region's origin, as Blocks.md's
-  outline outline opt       // the ground its rooms fill; unset, they grow out from xyz and the outline is the hull of what they hold;
+  outline outline opt       // the ground its rooms fill and never leave; unset, they lie as they please round xyz and the outline is the hull of what they hold;
                             // its drawing comes as near BRIEF.md's footprint as a readable layout allows
-  fill string opt           // the share of the outline the rooms cover, "N-M%"; unset, BRIEF.md's design line
+  fill string opt           // the share of the outline carved, rooms and passages, the rest rock: "N%", which a plan's ready layouts
+                            // and rooms of no stated size are stretched or shrunk to meet, or "N-M%", which holds them at their size; unset, BRIEF.md's design line
+  pack Pack opt             // a plan: where in the outline its layouts gather; even where it states corridors
+  angle number opt          // a plan: degrees clockwise its rooms and passages are turned, and a rect outline; a poly is stated as it lies
   pad string opt            // "N feet" kept clear round each room, so joined rooms stand twice it apart, a passage between
   hull outline opt drawn    // where it states no outline, the ground the solved rooms and ways hold, which Blocks.md draws
   seed number opt drawn     // the solver's seed for the places below
+  stretch number opt drawn  // the steps its layouts were stretched to meet its fill; below none, shrunk
+  gave text opt drawn       // a plan: the goals its solve set aside
   score string opt drawn    // the engine's score for that seed, out of 100
   approved string opt       // the date the user approved it; only their word sets it
   facing Facing opt         // a plan: the side of the region it keeps to, where it states no xyz
   side Side opt
   width feet opt            // a plan: its passages' width, 5 or 10; 10 where unset
+  corridors Corridors opt   // a plan: how many passages join its layouts, beside its Route lines; unset, the Route lines alone
+  runs Runs opt             // a plan: how far a way between two of its layouts goes, where its Route states no length; short where unset
+  course Course opt         // a plan: how they go, where a Route states none; unset, whichever is shorter
+  keep text opt             // a plan: which of shape, size, fill, runs, pack, course, place it holds to longest, first to last; unset, that order
+  height feet opt           // a plan: floor to roof; no room of it stands higher, and no other block lies between; 10 where unset
+  style Passage_Style opt   // a plan: its passages' walls, where a Route states none; built where unset
+  who entry Bestiary Factions "Named Creatures" list opt   // a plan: who holds it and what lives there
   diagonals Yes_No opt      // a plan: no, and no passage runs on the diagonal; yes where unset
 }
 node Layout {               // a plan: a group of rooms set against one another, placed in the block as one, opening with the block's id
   id tag                    // its name, which a Room and a Route cite
+  pattern tag opt           // a ready layout of the block-plan skill's layouts/, for its arrange and Room lines
+  turn number opt           // 0, 90, 180 or 270: the pattern turned that far clockwise; unset, however it lies best
+  locations location list opt   // the locations that take the pattern's rooms, in its order; its last rooms are left out where they run short
   arrange Arrange opt       // cluster where unset; a spine's or ring's first room (or entry) is its hall or hub
   gap feet opt              // between its rooms; 0, sharing walls, where unset
   xyz point opt             // its centre from the block's; unset, where its routes run best
@@ -112,15 +131,18 @@ node Room {                 // a plan: one location, opening with its code, or r
   label string opt          // a name for a room no location holds
 }
 node Route {                // a plan: a way between two or more ends, opening with the block's id; every goal it states gives way to a route that works
-  ends text                 // "end, end, ...": each a location, a layout, this block (its edge) or a location of another block, then
+  ends text                 // "end, end, ...": each a location, a layout, this block (its edge), a location of another block, or - between two
+                            // blocks - a block, for whichever of its rooms suits, which accept then writes in its place; then
                             // ":facing" - the wall it leaves by, a layout's or block's outermost on that side - then ":side", its half
-  length run opt            // short where unset; long, as long as fits; of its first two ends
+  at point opt              // a way to a block beside this one: where it crosses their border, from the region's origin; unset, where the first of the two solved finds best, which accept writes
+  length run opt            // the Design's runs where unset, else short; long, as long as fits; of its first two ends
   kind Link_Kind opt        // door: through a wall the first two ends share, set against one another; passage where unset
   door Door_Kind list opt   // the door at each end: one for all, or one an end
   width feet opt            // 5 or 10; the Design's where unset
   stair Stair opt           // a way out of the block drawn as a stair in its room; a block over or under is one unasked
   style Passage_Style opt   // built where unset
   diagonal Yes_No opt       // no: this route keeps to straight runs; yes where unset
+  course Course opt         // the Design's where unset
   line Route_Line opt       // a cleft, laid before the rooms, which keep off it, and crossed by passages; up to 20 ft wide
   label string opt          // a note; a cleft's, at each edge
 }
@@ -162,7 +184,7 @@ node Part {                 // opening with a location code: one of its rooms no
   opens string drawn        // the room it opens off: its location, or another of its parts by label
   kind Link_Kind drawn
 }
-node Link {                 // opening with a location code: a way to another location of the block; written by `accept`
+node Link {                 // opening with a location code: a way to another location of the block, or of another block of the region; written by `accept`
   to location drawn
   kind Link_Kind drawn
 }

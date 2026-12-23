@@ -353,9 +353,10 @@ def agree(region, bid: str, g: dict) -> list[tuple[str, str]]:
         if str(n.props.get("kind")) == "door" and a in mine and b in mine and not touching(mine[a], mine[b]):
             out.append(("error", f"the design joins {a} and {b} by a door, and they share no wall - owed to step 3e"))
     stated = {(str(n.args[0]), str(n.props["to"])) for n in ways if str(n.args[0]) in members and str(n.props["to"]) in members}
+    said = {(str(n.args[0]), str(n.props["to"])) for n in ways}      # a way to another block of the region included
     for k, (a, b, _) in wanted.items():
         for x, y in ((a, b), (b, a)):
-            if (x, y) not in stated:
+            if (x, y) not in said:
                 unwritten = not any(c in q for q in stated for c in (x, y))     # neither end has a way yet: owed, not wrong
                 out.append(("warning" if unwritten else "error",
                             f"the design joins {a} and {b}, and Connections.md lacks {x} to {y} - owed to step 3f"))
@@ -410,7 +411,9 @@ def check(world, brief) -> list[tuple[str, Path, str]]:
                 out += [("error" if approved else "warning", path, msg) for msg in stairs_meet(region, bid, g)]
             if approved and region.rating.upper() == "DANGEROUS" and bid in plan.plans_of(region):
                 out += [("warning", path, f"Design {bid}: {m}, the nearest a coherent layout allows - step 3e") for m in plan.goals_missed(region, bid)]
-                out += sized(region, brief, bid, g["design"])
+        for bid, node in maps.drawn_blocks(region).items() if danger else ():
+            if bid in maps.designed(region) or bid not in made:
+                out += sized(region, brief, bid, node)
     return out
 
 
@@ -444,7 +447,7 @@ def sized(region, brief, bid: str, node) -> list[tuple[str, Path, str]]:
     w, h = plan.span(m)
     if all(abs(got - asked) <= max(SIZE_SLACK[0], SIZE_SLACK[1] * asked) for got, asked in ((w, want[0]), (h, want[1]))):
         return []
-    return [("warning", region.dir / "Design.md", f"Design {bid} spans {w:g} by {h:g} feet, where BRIEF.md's footprint asks "
+    return [("warning", region.dir / "Design.md", f"{bid} spans {w:g} by {h:g} feet, where BRIEF.md's footprint asks "
              f"about {want[0]:g} by {want[1]:g}: shape the plan nearer it where the layout stays readable - step 3e")]
 
 
@@ -489,14 +492,14 @@ def main() -> int:
         return 0
     blocks = [str(n.args[0]) for n in region.files.get("Design", []) if n.name == "Design" and n.args]
     bid = args.block or (blocks[0] if len(blocks) == 1 else None)
-    if bid is None:
+    if bid is None and not (danger and blocks):          # a DANGEROUS region's plans are laid out together
         print(f"ERROR: {args.code} holds {'no design' if not blocks else 'designs for ' + ', '.join(blocks) + ': name one'}", file=sys.stderr)
         return 1
     if danger:                                           # a plan is solved by tools/plan.py
-        if bid not in plan.plans_of(region):
-            print(f"ERROR: Design {bid} holds no Room: a DANGEROUS block is designed as a plan (the block-plan skill)", file=sys.stderr)
+        if (bid not in plan.plans_of(region)) if bid else (not plan.plans_of(region)):
+            print(f"ERROR: Design {bid or args.code} holds no Room: a DANGEROUS block is designed as a plan (the block-plan skill)", file=sys.stderr)
             return 1
-        return plan.main([args.command, args.code, bid] + (["--out", str(args.out)] if getattr(args, "out", None) else [])
+        return plan.main([args.command, args.code] + ([bid] if bid else []) + (["--out", str(args.out)] if getattr(args, "out", None) else [])
                          + (["--free"] if args.free else []))
     if args.command == "solve":
         return settle_solve(region, bid, args.seeds, args.keep, args.out)
