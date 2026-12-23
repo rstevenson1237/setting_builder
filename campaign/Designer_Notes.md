@@ -174,7 +174,7 @@
 - Taking a Wound adds one to the count and rolls on a table for a CONDITION, which has limits and can be cured or removed although the count cannot
 - Maximum Wounds is equal to the player's current Level
 - Exceeding the players Maximum Wounds means Death
-- When taking a Wound - roll on d6 table per damage type to determine the CONDITION the wound leaves. On every table 1 is life threatening and requires immediate attention, 2-3 is a severe acute or chronic effect and 4-6 is a modest acute effect or an occasional chronic one. The examples below are a baseline (drafted for review), a setting or the Referee may rule more detailed tables
+- When taking a Wound - roll on d6 table per damage type to determine the CONDITION the wound leaves. On every table 1 is life threatening and requires immediate attention, 2-3 is a severe acute or chronic effect and 4-6 is a modest acute effect or an occasional chronic one. The examples below are a baseline, a setting or the Referee may rule more detailed tables
 
 | d6 | Piercing |
 | --- | --- |
@@ -237,7 +237,7 @@
 - Taking Madness adds one to the count and rolls on a table for a CONDITION, which has limits and can be cured or removed although the count cannot
 - Maximum Madness is equal to the player's current Level
 - Exceeding Maximum Madness means suffering a permanent psychotic break
-- When taking Madness - roll on d6 table to determine the CONDITION the madness leaves. 1 is severe mental distress that only strong magic can lift, 2-3 is a severe acute or chronic effect and 4-6 is a modest acute effect or an occasional chronic one. The example below is a baseline (drafted for review), a setting or the Referee may rule a more detailed table
+- When taking Madness - roll on d6 table to determine the CONDITION the madness leaves. 1 is severe mental distress that only strong magic can lift, 2-3 is a severe acute or chronic effect and 4-6 is a modest acute effect or an occasional chronic one. The example below is a baseline, a setting or the Referee may rule a more detailed table
 
 | d6 | Madness |
 | --- | --- |
@@ -1227,7 +1227,6 @@ Quality+Material+Enchantment+Type
 *Classic modules should run with minimal changes. Each guideline reads one part of a classic module, or one habit of a player who knows those rules, in these procedures.*
 
 - The following guidelines can be useful in running modules meant for classic d&d and providing instruction to players who are familiar with those game rules
-- Everything below Principles was drafted for review in December 2026
 
 ### Principles
 

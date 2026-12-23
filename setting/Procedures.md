@@ -11,99 +11,97 @@ Campaign Playbook of The Isle of the Serpent Crown
 - **Places** - a place is fixed by a compass point and a distance, in its rating's unit (Rule: Regional Modes of Play).
 
 ## Wounds
-A Wound is rolled on its Type's table (Rule: Wounds). Exposure and Suffocation are this setting's own Types, a house rule below.
+A Wound is rolled on its Type's table, 1 the worst and 6 the mildest, and leaves a Condition until its cure (Rule: Wounds). Exposure and Suffocation are this setting's own Types, a house rule below.
 
 ### Piercing
 | d6 | Wound |
 |---|---|
-| 1 | Punctured lung - Disadvantage on every Chase or Flee roll. |
-| 2 | Torn arm - Disadvantage on Strike Blows, and no two-handed weapon. |
-| 3 | Gouged eye - Disadvantage on Fire Missiles and Search. |
-| 4 | Pierced thigh - Disadvantage on Maneuver rolls to run, jump or climb. |
-| 5 | Hole through the hand - drops what it holds whenever a Combat die is lost. |
-| 6 | Never heals clean - the first Condition suffered each day is Bloodied. |
+| 1 | Punctured lung - cannot act and dies at the end of the next Turn unless the wound is bound, then Disadvantage on Chase or Flee until healed by magic. |
+| 2 | Gouged eye - Disadvantage on Fire Missiles and Search until healed by magic. |
+| 3 | Torn arm - Disadvantage on Strike Blows, and no two-handed weapon, until a month's rest in a village. |
+| 4 | Pierced thigh - Disadvantage on Maneuver to run, jump or climb until a week's rest in a village. |
+| 5 | Hole through the hand - drops what it holds whenever a Combat die is lost, until a night's Rest in a village. |
+| 6 | Never heals clean - the first Condition suffered each day is Bloodied, until healed by magic. |
 
 ### Crushing
 | d6 | Wound |
 |---|---|
-| 1 | Cracked ribs - Disadvantage on Feat of Strength. |
-| 2 | Broken arm - one hand useless; a shield or a two-handed weapon, never both. |
-| 3 | Crushed foot - moves at half pace and Disadvantage on Chase or Flee. |
-| 4 | Dented skull - Disadvantage on Tests of Fate. |
-| 5 | Broken jaw - Disadvantage on Interaction, and no spoken Commune. |
-| 6 | Wrenched spine - Disadvantage on Maneuver, and carries no more than 5 wt. |
+| 1 | Caved-in chest - cannot act and dies at the end of the next Turn unless the wound is tended, then Exhausted until a week's rest in a village. |
+| 2 | Wrenched spine - Disadvantage on Maneuver, and carries no more than 5 wt, until healed by magic. |
+| 3 | Broken arm - one hand useless, a shield or a two-handed weapon but never both, until a month's rest in a village. |
+| 4 | Crushed foot - moves at half pace and Disadvantage on Chase or Flee until a week's rest in a village. |
+| 5 | Broken jaw - Disadvantage on Interaction, and no spoken Commune, until a week's rest in a village. |
+| 6 | Cracked ribs - Disadvantage on Feat of Strength until a night's Rest in a village. |
 
 ### Poison
 | d6 | Wound |
 |---|---|
-| 1 | Fever that never lifts - Exhausted after any day's travel. |
-| 2 | Trembling hands - Disadvantage on Fire Missiles and sleight of hand. |
-| 3 | Blackened veins - Disadvantage on Tests of Constitution. |
-| 4 | Clouded sight - Disadvantage on Search and Fire Missiles. |
-| 5 | Weak gut - the first Make Camp roll each night is at Disadvantage. |
-| 6 | Rotting wound - Diseased after every Wound taken later. |
+| 1 | Heart seizes - cannot act and dies at the end of the next Turn unless given an antidote or magic, then Poisoned until a week's rest in a village. |
+| 2 | Rotting wound - Diseased after every Wound taken later, until healed by magic. |
+| 3 | Blackened veins - Disadvantage on Tests of Constitution until a month's rest in a village or an antidote. |
+| 4 | Clouded sight - Disadvantage on Search and Fire Missiles until a week's rest in a village. |
+| 5 | Trembling hands - Disadvantage on Fire Missiles and sleight of hand until a night's Rest. |
+| 6 | Weak gut - the first Make Camp roll each night is at Disadvantage, until a week's rest in a village. |
 
 ### Fire
 | d6 | Wound |
 |---|---|
-| 1 | Scorched lungs - Disadvantage on Chase or Flee, and on Tests against smoke. |
-| 2 | Burned hand - Disadvantage on Strike Blows and Fire Missiles with that hand. |
-| 3 | Scarred face - Disadvantage on Interaction with strangers. |
-| 4 | Seared eyes - Disadvantage on Search and Fire Missiles. |
-| 5 | Blistered feet - moves at half pace and Disadvantage on Maneuver to run. |
-| 6 | Skin that will not take a bandage - Disadvantage on every Test of Constitution against fire. |
+| 1 | Burned to the bone - cannot act and dies at the end of the next Turn unless the burns are dressed, then Exhausted until a week's rest in a village. |
+| 2 | Scorched lungs - Disadvantage on Chase or Flee, and on Tests against smoke, until healed by magic. |
+| 3 | Burned hand - Disadvantage on Strike Blows and Fire Missiles with that hand until a month's rest in a village. |
+| 4 | Seared eyes - Disadvantage on Search and Fire Missiles until a week's rest in a village. |
+| 5 | Blistered feet - moves at half pace and Disadvantage on Maneuver to run until a week's rest in a village. |
+| 6 | Scarred face - Disadvantage on Interaction with strangers until healed by magic. |
 
 ### Frost
 | d6 | Wound |
 |---|---|
-| 1 | Frostbitten fingers - Disadvantage on Fire Missiles and sleight of hand. |
-| 2 | Dead toes - moves at half pace on any ground but a road. |
-| 3 | Chilled to the bone - Exposed after any night without a fire. |
-| 4 | Numbed hand - drops what it holds on any COMPLICATION with that hand. |
-| 5 | Grey lungs - Disadvantage on Chase or Flee. |
-| 6 | Pale and slow - Disadvantage on the first roll of any fight. |
+| 1 | Frozen through - cannot act and dies at the end of the next Turn unless warmed by a fire, then Exhausted until a week's rest in a village. |
+| 2 | Grey lungs - Disadvantage on Chase or Flee until healed by magic. |
+| 3 | Dead toes - moves at half pace on any ground but a road until a month's rest in a village. |
+| 4 | Frostbitten fingers - Disadvantage on Fire Missiles and sleight of hand until a week's rest in a village. |
+| 5 | Numbed hand - drops what it holds on any COMPLICATION with that hand, until a night's Rest by a fire. |
+| 6 | Chilled to the bone - Exposed after any night without a fire, until a week's rest in a village. |
 
 ### Blast
 | d6 | Wound |
 |---|---|
-| 1 | Burst eardrums - Disadvantage on Listen. |
-| 2 | Flash-blind - Blinded until a night's Rest, then Disadvantage on Search. |
-| 3 | Thrown down - Disadvantage on Maneuver to jump or balance. |
-| 4 | Shrapnel in the gut - the first Rest each day restores nothing. |
-| 5 | Shaken - Disadvantage on Tests of Sanity. |
-| 6 | Scattered wits - Disadvantage on Interaction. |
+| 1 | Torn open - cannot act and dies at the end of the next Turn unless the wounds are bound, then Exhausted until a week's rest in a village. |
+| 2 | Flash-blind - Blinded until a week's rest in a village, then Disadvantage on Search until healed by magic. |
+| 3 | Shrapnel in the gut - the first Rest each day restores nothing, until the shrapnel is cut out in a village. |
+| 4 | Burst eardrums - Disadvantage on Listen until a week's rest in a village. |
+| 5 | Thrown down - Prone, and Disadvantage on Maneuver to jump or balance until a night's Rest. |
+| 6 | Shaken - Disadvantage on Tests of Sanity until a night's Rest. |
 
 ### Exposure
 | d6 | Wound |
 |---|---|
-| 1 | Cracked lips and a swollen tongue - Disadvantage on Interaction. |
-| 2 | Wasted muscle - Disadvantage on Feat of Strength, and carries no more than 5 wt. |
-| 3 | Sun-blind - Disadvantage on Search in daylight or lamplight. |
-| 4 | Kidneys gone bad - Parched after any day on less than a full skin. |
-| 5 | Heat-struck - Exhausted after any watch of travel in the sun. |
-| 6 | Hollowed out - the first Rest each day restores nothing without food. |
+| 1 | Collapse - cannot act and dies at the end of the next Turn unless given water and shade, then Exhausted until a week's rest in a village. |
+| 2 | Kidneys gone bad - Parched after any day on less than a full skin, until healed by magic. |
+| 3 | Wasted muscle - Disadvantage on Feat of Strength, and carries no more than 5 wt, until a month's rest in a village. |
+| 4 | Sun-blind - Disadvantage on Search in daylight or lamplight until a week's rest in a village. |
+| 5 | Heat-struck - Exhausted after any watch of travel in the sun, until a week's rest in a village. |
+| 6 | Cracked lips and a swollen tongue - Disadvantage on Interaction until a night's Rest with a full skin drunk. |
 
 ### Suffocation
 | d6 | Wound |
 |---|---|
-| 1 | Torn lungs - Disadvantage on Chase or Flee. |
-| 2 | Water in the chest - Disadvantage on Tests of Constitution against cold and wet. |
-| 3 | Grey spells - Disadvantage on the first roll of any fight. |
-| 4 | Short breath - cannot hold a breath past one Round. |
-| 5 | Ringing ears - Disadvantage on Listen. |
-| 6 | Slow wits - Disadvantage on Tests of Sanity. |
+| 1 | Stopped breath - cannot act and dies at the end of the next Round unless breath is forced back into the lungs, then Exhausted until a week's rest in a village. |
+| 2 | Water in the chest - Disadvantage on Tests of Constitution against cold and wet until healed by magic. |
+| 3 | Torn lungs - Disadvantage on Chase or Flee until a month's rest in a village. |
+| 4 | Short breath - cannot hold a breath past one Round until a week's rest in a village. |
+| 5 | Grey spells - Disadvantage on the first roll of any fight until a week's rest in a village. |
+| 6 | Ringing ears - Disadvantage on Listen until a night's Rest. |
 
 ## Madness
 | d6 | Madness |
 |---|---|
-| 1 | Terror - Frightened of the source, and will not go near it again. |
-| 2 | Fixation - will not leave the place until it has touched or broken what caused this; Disadvantage on every roll elsewhere. |
-| 3 | Whispers - hears a voice no one else does; Disadvantage on Listen and Interaction. |
-| 4 | Struck blind - Blinded until a night's Rest. |
-| 5 | Trusts no one - Disadvantage on every roll that needs a companion's help. |
-| 6 | Speaks the hissing speech unbidden - Disadvantage on Interaction with anyone who knows it not. |
-
-A Madness other than 4 lasts until a cleric lifts it.
+| 1 | Catatonic - cannot act until led to a village, then Disadvantage on every roll until lifted by strong magic. |
+| 2 | Fixation - will not leave the place until it has touched or broken what caused this, Disadvantage on every roll elsewhere, until the fixation is satisfied or lifted by magic. |
+| 3 | Whispers - hears a voice no one else does, Disadvantage on Listen and Interaction until lifted by magic. |
+| 4 | Terror - Frightened of the source until a month's rest in a village. |
+| 5 | Night terrors - the first Rest each night is rolled with Disadvantage until a week's rest in a village. |
+| 6 | Speaks the hissing speech unbidden - Disadvantage on Interaction with anyone who knows it not, until a cleric lifts it. |
 
 ## Conditions
 - **Bloodied** - bleeding; Disadvantage on Strike Blows until the wound is bound; clears on a night's Rest.
