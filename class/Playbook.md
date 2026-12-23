@@ -24,20 +24,20 @@ These ACTION DICE are the essential stats of your character and define how they 
 As you spend treasure on downtime activities like carousing, training, and research, you accumulate experience points. When you have earned enough experience and then rest in safety, you advance in level.
 - Your maximum Wounds, Madness, and Luck increase
 - Luck Used resets to 0, Wounds and Madness are permanent.
-- You roll for a new Class Feature.
+- You roll for a new Class Feature, rolling again for one you already have. Once you have them all, create a new one with the Referee.
 - You add one new Action Die of your choice to your pools.
 
 | Level | Experience Required |
 | --- | --- |
 | 1 | 0 |
-| 2 | 2,000 |
-| 3 | 4,000 |
-| 4 | 8,000 |
-| 5 | 16,000 |
-| 6 | 32,000 |
-| 7 | 64,000 |
-| 8 | 128,000 |
-| 9 | 256,000 |
+| 2 | 1,000 |
+| 3 | 2,000 |
+| 4 | 4,000 |
+| 5 | 8,000 |
+| 6 | 16,000 |
+| 7 | 32,000 |
+| 8 | 64,000 |
+| 9 | 128,000 |
 
 ## Starting Equipment
 

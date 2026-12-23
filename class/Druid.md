@@ -14,7 +14,7 @@ You might play a Druid if you want to: • Transform into beasts and back again 
 
 ## Class Features
 
-**Wild Shape** *(Talent — Transformation)*: Take the form and physical capabilities of a beast you have directly encountered. While transformed, use the beast's Action Dice for physical actions. The transformation ends when those dice are spent or at will.
+**Wild Shape** *(Talent — Transformation)*: Take the form and physical capabilities of a beast you have directly encountered. Your Action Dice are unchanged by the form. Leaving the form is free, and Combat Dice lost while in it remain lost.
 
 **Beast Tongue** *(Minor)*: Advantage on reactions when encountering wild animals. Communicate intent and basic concepts with any natural creature without a roll.
 

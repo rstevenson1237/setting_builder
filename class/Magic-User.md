@@ -16,6 +16,8 @@ You might play a Magic-User if you want to: • Wield reality-bending arcane for
 
 **Cantrip** *(Talent)*: Choose 2 cantrips from the following list. Additional cantrips may be learned through Training Downtime • Prestidigitation • Mage Hand • Light • Friends • Cleanse • Auditory Glamour • Chill Touch • Spark • Whisper
 
+**Magical Tome** *(Special)*: Start with a Magical Tome holding one spell, agreed with the Referee. You already own it and may cast the spell with Ritual Casting.
+
 ### Roll for each level gained
 
 - **Familiar Bond** *(Minor)*: A small magical creature — cat, raven, toad, serpent, or similar — enters your service. Share its senses at will. If the familiar is killed, immediately Test Sanity.
@@ -54,7 +56,7 @@ You might play a Magic-User if you want to: • Wield reality-bending arcane for
 
 What drove you to adventure?
 
-- **Academy:** Formally educated. *Start with student spellbook (3 spells)*
+- **Academy:** Formally educated. *Start with academy seal*
 - **Apprentice:** Learned from master. *Start with master's final letter*
 - **Self-taught:** Found forbidden tome. *Start with dangerous grimoire*
 - **Accident:** Magic found you. *Start with scar from first spell*

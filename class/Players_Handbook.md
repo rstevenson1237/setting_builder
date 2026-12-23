@@ -148,7 +148,7 @@ When the narrative focuses on your individual action rather than the group's col
 **Feat of Strength (Combat):** Attempt superhuman physical effort like bending bars, lifting gates, or moving boulders.
 **Strike Blows (Combat):** Press advantage through physical force in melee.
 **Take Cover (Combat):** Hide behind complete or partial cover.
-**Fire Missiles (Skill):** Take a round to concentrate and shoot a single target, or fire into combat hitting a random participant. In an Encounter the roll is Opposed. Outside one, success makes the target Test Constitution or be Bloodied, complications do the same but lose the die, failure misses and loses the projectile. *(Under playtest)*
+**Fire Missiles (Skill):** Take a round to concentrate and shoot a single target, or fire into a melee hitting a random participant. In an Encounter the roll is Opposed. Outside one, success makes the target Test Constitution or be Bloodied, complications do the same but lose the die, failure misses and loses the projectile. *(Under playtest)*
 **Interaction (Skill):** Deceive, intimidate, persuade, or manipulate someone through conversation.
 **Maneuver (Skill):** Complicated or rapid movement like climbing, jumping, sprinting, balancing, or sleight of hand.
 **Read Magic (Magic):** Decipher magical writing or take ownership of a Magical Tome, with one success for each level of its creator, or invoke the magic of a scroll.

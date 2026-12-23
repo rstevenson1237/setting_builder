@@ -14,9 +14,11 @@ You might play a Paladin if you want to: • Combine martial prowess with divine
 
 ## Class Features
 
-**Lay on Hands** *(Minor)*: Restore 1 Combat Die through devoted touch. This is an act of faith, not a magical working — no die roll required. The Magic Die limit does not apply.
+**Lay on Hands** *(Minor)*: Restore 1 Combat Die through devoted touch. This is an act of faith, not a magical working — no die roll required. Each person may be restored once between rests.
 
 **Detect Evil** *(Talent)*: Concentrate to sense supernatural corruption, malice, or undead within 60'. On a Success, direction and intensity are revealed. On a Complication, a vague presence is sensed and the die is lost.
+
+**Armored Faith** *(Minor)*: Heavy armor gives your Prayers and Detect Evil Disadvantage instead of preventing them.
 
 **Aura of Protection** *(Minor)*: Allies within close range gain Advantage on Tests of Sanity while the Paladin stands firm and unbroken.
 

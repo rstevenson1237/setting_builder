@@ -16,7 +16,7 @@ You might play a Cleric if you want to: • Channel divine power through faith a
 
 **Turn Undead** *(Talent — Prayer)*: Channel divine authority against undead. On a Success, undead of equal or lesser level flee or are destroyed. On a Complication, they are held at bay but the die is lost.
 
-**Armor of Faith** *(Minor)*: Conviction manifests as resilience. Advantage on Tests of Constitution and Tests of Sanity when wearing heavy armor.
+**Armor of Faith** *(Minor)*: Conviction manifests as resilience. Advantage on Tests of Constitution and Tests of Sanity when wearing heavy armor. Heavy armor gives your Prayers and Detect Evil Disadvantage instead of preventing them.
 
 ### Roll for each level gained
 
