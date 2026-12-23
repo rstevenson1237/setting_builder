@@ -150,6 +150,13 @@ def check_plan_examples(diag: Diagnostics):
                 diag.error(f, f"{bid}: {m}")
 
 
+def check_settlement_layouts(diag: Diagnostics):
+    """Every ready layout of the block-design skill lays out whole, alone, at one seed of three."""
+    import settlement
+    for path, msg in settlement.try_layouts():
+        diag.error(path, msg)
+
+
 def check_read_set(diag: Diagnostics, schema):
     if not STEPS_MD.exists():
         return
@@ -1796,6 +1803,7 @@ def main() -> int:
     check_blocks(diag, setting)
     check_designs(diag, setting, brief)
     check_plan_examples(diag)
+    check_settlement_layouts(diag)
     check_hazards(diag, setting, brief)
     check_room_places(diag, setting)
     check_listed_prices(diag, setting)

@@ -23,10 +23,9 @@ at the far end) is given that place, as its `xyz`.
 
 A DANGEROUS block is a plan, following the `block-plan` skill: its density (`fill`), its `pack`, its `corridors`, how they run (`runs`, `course`) and `who` holds it; a `Layout` for each group of rooms set against one
 another, from a `pattern` where one suits; a `Room` for each location, a `Route` for each way with the walls it leaves by and how long it runs, and
-a `Void` for ground no room takes. A SAFE or WILD block is a settlement: a `Fill` for each location's footprint; a
-`Tie` for each place set a bearing and distance from another, from the region's ground and outline; a `Street`
-for each street, the buildings it runs past in order; a `Fabric` for what the seed says stands between them (a
-gridded city's ruins, a town's houses). Its first location stands at the block's centre.
+a `Void` for ground no room takes. A SAFE or WILD block is a settlement: its `slot` or `xyz`; a `Plot` for each water, beach,
+garden or height the seed or a location's name puts there; a `Layout` for each group of places on a street, from a `pattern`; a `Fill` where a place's size, gate or spot
+matters; a `Watch` for each place that must see another; and a `Street`, `Tie` or `Fabric` for what no layout gives. Its first location stands at the block's centre.
 
 `solve` and `accept` write each `Place`, `Link` and `Part` and the seed and score; none of them writes
 `approved`, which is the user's word.

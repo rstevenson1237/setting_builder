@@ -13,7 +13,7 @@ Arrival:
 - F.2 - Track end above the headland; pterodactyl cries carry from the cliffs, and the track leads on along the shore, G.1, toward the treasure hunters' landing.
 - F.3 - Shingle beach with a boat watch and a horn blown for any strange sail; nothing is asked for landing.
 
-Plan: F.9, the council house, stands at the centre, on the quay. A quay runs from the beach F.3 past the fish market F.5 and F.9 to the river trail's head F.1; a lane runs west to the guest house F.4, the net-makers F.6 and the headland track F.2; a lane runs to the boat shed F.8; a path climbs the bluff to the hunters' camp F.7.
+Plan: In Lemuni, on the west bank, a street runs from the beach F.3 past the fish market F.5, the council house F.9 and the guest house F.4 facing it, to the river trail's head F.1, with a lane west to the headland track F.2. A lane east crosses a bridge to Kewini, on the other bank, and the boat shed F.8 and the net-makers F.6. The hunters' camp F.7 stands on a bluff upriver, over the trail.
 
 Places:
 - F.4 - Beds, meals and talk of the hills; a southern token brought in withdraws hospitality.

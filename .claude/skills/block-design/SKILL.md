@@ -20,20 +20,47 @@ says how its lines are written and solved. A SAFE or WILD block is a settlement,
 4. `python3 tools/design.py accept [Code] [Block]` (`--seed N` for a settlement) for the one they pick. It writes
    the places, ways, seed and score. `approved` is the user's word and nothing else sets it.
 5. `python3 tools/design.py apply [Code]` writes an approved design's places into the tables: a SAFE or WILD
-   location's into `Locations.md` now, a DANGEROUS room's into `Dressing.md` at step 4a. Steps 3f and 4a write
+   location's into `Locations.md` now, and its block's into `Blocks.md` once step 3f has written it, a DANGEROUS room's into `Dressing.md` at step 4a. Steps 3f and 4a write
    the rest to agree: `python3 tools/design.py check [Code]` says what still differs and which step owes it.
 
 ## A settlement
 
-- A `Fill` for each location's footprint, a `Tie` for each place a bearing and distance from another, a `Street`
-  for each street with the buildings it runs past; its first location stands at the block's centre. Each
-  building is the kind its location's type gives.
-- A `Fabric` line for what stands between the keyed places: unkeyed buildings of one kind along the streets, at a
-  share of their front, drawn and never keyed.
-- Every place the ties reach from the first, or the tables place by `xyz`, stands where they put it, as does a block
-  of another region through the ground; `solve` lays out the rest and the streets over twelve seeds (`artgen
-  settlement layout`), scores each on the faults the engine reports and how far each tie strays, and the contact
-  sheet shows the best three. Streets that cross are a fault to the engine and a grid to a city.
+Most things done in a safe place need no roll, so nothing in it should be hard to find. Design instead for who sees a stranger arrive, which places
+overlook one another, where each errand is done and where trouble gets in.
+
+```kdl
+Design X.a slot="mouth.head" xyz="-250,0" outline="poly -200,235 150,235 160,-190 -200,-190" locations="X.1, X.2, …"
+Layout X.a id=quay pattern=market-green locations="X.5, X.4, X.1" from=north to="X.2" homes=7
+Street X.a id=crossing kind=lane from=quay to="X.b"
+Fill X.a locations="X.2" width=25 length=25 facing=south
+Watch X.a from="X.5" to="X.3"
+Plot X.a kind=river line="215,700 230,60 300,-700" width=70
+```
+
+1. Cut the place into blocks: a village, a bank of a river, a quarter of a city. Its `slot` is the landform it stands at
+   (`python3 tools/terrain.py slots X`), its `xyz` how far from there; blocks within 1,000 feet are drawn on one sheet.
+2. State its ground before its buildings: a `Plot` for each water, beach, garden or bluff the text names, and an `outline`
+   that keeps off the water and that nothing leaves. Its water lies the way its sheet's does.
+3. Choose layouts from the table, by what they do in play, and give each its locations in the pattern's order. A `Layout` is a street
+   of its own `id`; `from` and `to` join it to a gate, another layout's street or a side of the wall, and `homes` sets how many houses line it.
+4. Add what no layout gives: a `Fill` for a place's size, a Gate's `facing`, or a place `outside` the wall, with its `xyz` where it must stand on one
+   spot; a `Street`; a `Watch` for each open line play relies on; a `Tie`, a bearing or a distance the solver weighs. A `Street` `to` another
+   block, stated in both, is the way between them, a bridge where it crosses water.
+5. Pin as little as possible. The first location stands at the block's centre and a Secret where its `Fill` says; every other place pinned is one the solver cannot move out of the way.
+
+| Pattern | Places | What it gives |
+|---|---|---|
+| `waterfront` | a landing, two on the street above it | strangers by water seen before they step ashore |
+| `market-green` | market, inn, the house that rules | bed, bargains and hearing in one place |
+| `compound` | the house that rules, its guard, its shrine | power, arms and the dead together, no home between |
+| `gate-yard` | a gate, its watch, an inn | a stranger stopped and looked over |
+| `workshop-row` | up to four trades | one walk to buy, hire and mend |
+| `homes` | one, or none | where the people sleep, and who a raid hurts |
+
+`solve` lays out twelve seeds, takes ten from a hundred for each fault the engine reports and for each thing the design states that the layout lacks, and names them:
+a building in the water or across the wall, a `Watch` something blocks. Where no seed holds everything, give the ground more room or
+state less. A city's gridded streets cross, which the engine counts a fault; a `Fabric` with a `share` lines them with buildings once the rest stands.
+A new pattern is a file in `layouts/`: its `Location` types, its lines over `P.1` on, and its street `main`; the validator lays each out alone.
 
 ## When a design changes
 
