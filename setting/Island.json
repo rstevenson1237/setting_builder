@@ -39,8 +39,8 @@
     "labels": [
       {
         "text": "A",
-        "x": 12.2,
-        "y": 46.5,
+        "x": 12.4,
+        "y": 46.7,
         "kind": "region",
         "origin": "tables"
       },
@@ -74,8 +74,8 @@
       },
       {
         "text": "F",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "kind": "region",
         "origin": "tables"
       },
@@ -123,22 +123,22 @@
       },
       {
         "text": "A.6",
-        "x": 11.2,
-        "y": 47,
+        "x": 11.3,
+        "y": 46.9,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "A.7",
-        "x": 11.2,
+        "x": 11.4,
         "y": 47,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "A.8",
-        "x": 16.7,
-        "y": 45.7,
+        "x": 17,
+        "y": 46.1,
         "kind": "place",
         "origin": "tables"
       },
@@ -452,71 +452,71 @@
       },
       {
         "text": "F.1",
-        "x": 15,
-        "y": 9.2,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.2",
-        "x": 14.9,
-        "y": 9.2,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.3",
-        "x": 15,
-        "y": 9.1,
+        "x": 15.5,
+        "y": 9.9,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.4",
-        "x": 15,
-        "y": 9.2,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.5",
-        "x": 15,
-        "y": 9.1,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.6",
-        "x": 15,
-        "y": 9.2,
+        "x": 15.6,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.7",
-        "x": 15,
-        "y": 9.2,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.8",
-        "x": 15,
-        "y": 9.1,
+        "x": 15.6,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.9",
-        "x": 15,
-        "y": 9.2,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
       {
         "text": "F.10",
-        "x": 15,
-        "y": 9.2,
+        "x": 15.5,
+        "y": 10,
         "kind": "place",
         "origin": "tables"
       },
@@ -652,20 +652,20 @@
       },
       {
         "kind": "poi",
-        "x": 10.4,
+        "x": 10.5,
+        "y": 46.9,
+        "origin": "tables"
+      },
+      {
+        "kind": "poi",
+        "x": 10.6,
         "y": 47,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 10.4,
-        "y": 47,
-        "origin": "tables"
-      },
-      {
-        "kind": "poi",
-        "x": 15.9,
-        "y": 45.7,
+        "x": 16.2,
+        "y": 46.1,
         "origin": "tables"
       },
       {
@@ -934,62 +934,62 @@
       },
       {
         "kind": "gate",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "gate",
-        "x": 14.1,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "gate",
-        "x": 14.2,
-        "y": 9.1,
+        "x": 14.7,
+        "y": 9.9,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.1,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.8,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.1,
+        "x": 14.8,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
         "kind": "poi",
-        "x": 14.2,
-        "y": 9.2,
+        "x": 14.7,
+        "y": 10,
         "origin": "tables"
       },
       {
@@ -10737,10 +10737,10 @@
       "blend": 0.5
     },
     {
-      "id": "C-reef-2-sand-1",
+      "id": "C-reef-2-rock-1",
       "kind": "terrain",
       "origin": "tables",
-      "terrain": "sand",
+      "terrain": "rock",
       "area": {
         "poly": [
           4,
@@ -10775,7 +10775,7 @@
       "blend": 0.5
     },
     {
-      "id": "C-reef-2-sand-1-height",
+      "id": "C-reef-2-rock-1-height",
       "kind": "height",
       "origin": "tables",
       "area": {

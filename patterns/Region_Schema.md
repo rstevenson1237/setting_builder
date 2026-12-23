@@ -66,6 +66,7 @@ enum Corridors few some many   // few: the least that join every layout; some: h
 enum Route_Line straight    // a cleft: straight from one edge of its block to another
 enum Stair up down
 enum Yes_No yes no
+enum Bow north east south west
 enum Layout_Links auto none   // auto: its arrangement joins its rooms; none: only routes join its locations
 
 node Design {               // a block's design, opening with its id
@@ -92,6 +93,7 @@ node Design {               // a block's design, opening with its id
   runs Runs opt             // a plan: how far a way between two of its layouts goes, where its Route states no length; short where unset
   course Course opt         // a plan: how they go, where a Route states none; unset, whichever is shorter
   keep text opt             // a plan: which of shape, size, fill, runs, pack, course, place it holds to longest, first to last; unset, that order
+  bow Bow opt               // a plan: the block is a ship: its hull is drawn round its rooms, its bow this way, in open water
   height feet opt           // a plan: floor to roof; no room of it stands higher, and no other block lies between; 10 where unset
   style Passage_Style opt   // a plan: its passages' walls, where a Route states none; built where unset
   who entry Bestiary Factions "Named Creatures" list opt   // a plan: who holds it and what lives there
@@ -178,14 +180,15 @@ node Street {               // SAFE and WILD: a street, the buildings it runs pa
   id tag opt
   past text opt             // "code, code, ...", each with ":left" or ":right" where the side matters
   kind gloss opt            // a road kind; a street where unset
+  crosses text opt          // the streets it may cross at a junction
   from text opt             // where it starts and ends: a Gate with a facing; a street; a location; a Facing, for a gate no location holds
   to text opt               // on that side; or another block, for a gate toward it and a way on to that block's own
 }
 node Fabric {               // SAFE and WILD: what stands between the keyed places, drawn and never keyed, opening with the block's id
   kind gloss                // a building kind: ruin, house, ...
-  share percent opt         // the share of each street's front it lines, laid once the rest stands; or
+  share percent opt         // the share of a street's front it lines round what stands there; or
   count number opt          // how many, laid out with the rest along `street`
-  street tag opt
+  street tag opt            // the street it lines; with a share, unset, every street no other Fabric lines
 }
 node Watch {                // SAFE and WILD: who sees what - from one location an open line to each other, no building between
   from location

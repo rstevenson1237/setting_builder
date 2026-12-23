@@ -56,6 +56,8 @@ node Dressing {
                             // on its place
   height feet opt           // floor to roof, where it matters at the table
   shape Room_Shape opt      // rect where unset
+  open Yes_No opt           // yes: under the sky, as a terrace or a court is
+  flooded Yes_No opt        // yes: water stands over its floor
   layout string
   mark entry Factions list opt   // the faction whose Identity shows here
   left entry History list opt    // the event whose Left mark shows here

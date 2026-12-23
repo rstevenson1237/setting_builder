@@ -1620,8 +1620,6 @@ class Solver:
                     cost += self.rough[spot]
                 if self.wild and self.deep[nxt[0]][nxt[1]] == 1:   # rough walls would stray over the block's edge
                     cost += 6
-                if self.wild and nxt not in goals and self.hugs(nxt):   # and into a room it passes
-                    cost += 4
                 own = self.owner.get(nxt)
                 if own and own[0] == "corr" and own[1] not in join:
                     cost += 3 if own[1] in self.crossable else 20
@@ -2011,9 +2009,7 @@ class Solver:
         bends = [b for k, b in enumerate(bends) if not k or b != bends[k - 1]]
         via = [v for p in bends for v in p]
         rim = [q for q in path if self.deep[q[0]][q[1]] == 1 and q not in ((path[0],) if a[0] == "exit" else (path[-1],) if b[0] == "exit" else ())]
-        cut = [c for p, q in zip(path, path[1:]) if p[0] != q[0] and p[1] != q[1] for c in ((p[0], q[1]), (q[0], p[1]))]
-        beside = [o for q in path[1:-1] + cut for vx, vy in FACING.values() if (o := self.owner.get((q[0] + vx, q[1] + vy))) and o[0] == "room"]
-        rough = r.style == "natural" and not beside and not (rim and self.plan.shaped)   # by the block's edge or a room its walls are smooth, and open neither
+        rough = r.style == "natural" and not (rim and self.plan.shaped)   # by the block's edge its walls are smooth, and stay inside it
         c = {"id": rid, "from": f, "to": t, "via": via, "width": round(r.width / CELL, 2), "origin": "plan",
              "doors": [df, dt], **({"way": r.line} if any(x.seam for x in r.ends) else {}), **({"style": "natural"} if rough else {})}
         if r.label:
@@ -2267,6 +2263,7 @@ def lay_over(s: Solver, m: dict) -> None:
                                                       for side in ("from", "to")}} for c in m["corridors"]]
     for x in m["connections"]:
         x["at"] = turn(x["at"])
+    m["grids"] = [{"rooms": [room["id"] for room in m["rooms"]], "angle": round((s.plan.angle + 45) % 90 - 45, 1), "at": list(put(EDGE * K, EDGE * K))}]
     m["bounds"], m["cols"], m["rows"] = turn(m["bounds"]), (w + 2 * EDGE) * K, (h + 2 * EDGE) * K
 
 
@@ -2796,7 +2793,7 @@ def levels(done: list[Solver], look: bool = True) -> dict[float, dict]:
                 r["x"], r["y"] = r["x"] + dx, r["y"] + dy
                 if "points" in r:
                     r["points"] = move(r["points"])
-            for x in m["connections"]:
+            for x in m["connections"] + m.get("grids", []):
                 x["at"] = move(x["at"])
             crossing = {c["id"]: c["way"] for c in s.corridors if "way" in c}
             flush = {c["id"] for c in s.corridors if "flush" in c}
@@ -2819,6 +2816,8 @@ def levels(done: list[Solver], look: bool = True) -> dict[float, dict]:
             else:
                 for k in ("rooms", "corridors", "connections"):
                     whole[k] += m[k]
+                if "grids" in m:
+                    whole.setdefault("grids", []).extend(m["grids"])
             whole["cols"] = max(whole["cols"], math.ceil(max(m["bounds"][::2]) + EDGE * K))
             whole["rows"] = max(whole["rows"], math.ceil(max(m["bounds"][1::2]) + EDGE * K))
         open_: dict[int, dict] = {}
@@ -3064,7 +3063,14 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     for room in m["rooms"]:                             # a way up or down a rope, ladder, chute or lift is a shaft, not a stair
         for x in room.get("exits", []):
             if (str(room.get("label", "")), x["text"].split()[-1]) in hung:
-                x["kind"], x["text"] = "arrow", x["text"].replace(" to ", " the shaft to ", 1)
+                x["kind"] = x["kind"].replace("stairs", "shaft")
+    dress = {str(n.args[0]): n.props for n in region.files.get("Dressing", []) if n.args}
+    for room in m["rooms"]:                             # a part is as its location is
+        got = dress.get(str(room.get("label", "")).rstrip("abcdefghijklmnopqrstuvwxyz"), {})
+        if str(got.get("open")) == "yes":
+            room["fill"] = "open"
+        if str(got.get("flooded")) == "yes":
+            room["flooded"] = True
     code = lambda rid: rid.replace("-", ".")
     groups: dict[str, set] = {}                         # rooms each network of passages joins
     root = {}
@@ -3091,7 +3097,23 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
         if (shape := space.outline_value(r.props.get("outline"))) is not None:
             m.setdefault("areas", []).append({"points": [v for p in space.polygon(shape, xy[0], xy[1]) for v in cell(*p)],
                                               "kind": "rock", "label": str(r.props.get("what", "")), "origin": "tables"})
+    if bow := next((str(n.props["bow"]) for n in lines if n.name == "Design" and "bow" in n.props and str(n.args[0]) in bids), None):
+        m = afloat(m, bow)
     return m, said + [f for s in solves for f in s.failed]
+
+
+def afloat(m: dict, bow: str) -> dict:
+    """A ship's map: a hull round its rooms, open water round that, on a sheet that holds both, each way off it run through the hull."""
+    import dungeon
+    m = {k: v for k, v in m.items() if k != "bounds"}
+    m = dungeon.fit({**m, "style": {**m["style"], "rock": "water"}, "hulls": [{"bow": bow[0], "origin": "plan"}]}, EDGE * K)
+    for c in m["corridors"]:
+        for e, near in ((c["from"], slice(0, 2)), (c["to"], slice(-2, None))):
+            if "exit" in e:
+                x, y = c["via"][near]
+                bx, by = c["via"][2:4] if near.start == 0 else c["via"][-4:-2]
+                c["via"][near] = e["at"] = [x if x == bx else m["cols"] if x > bx else 0, y if y == by else m["rows"] if y > by else 0]
+    return m
 
 
 def apply(code: str) -> list[str]:

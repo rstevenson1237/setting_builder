@@ -46,7 +46,10 @@ plans of one floor are drawn together (`maps.drawn_blocks`), each way across a b
 | `rooms[]` | Each room where the plan put it, in its shape: `rect`, `circle`, `cave`, `octagon` (`cut` 1/(2+√2), so a square one is regular), `hexagon`, or `points` for any other. `number: false`: the code alone labels a room; a part's label is its location's code and a letter. |
 | `corridors[]` | Each passage along the squares it was routed on, `origin: "plan"`: a branch joins its trunk as `{corridor}`, a way off the map is an `exit` end, and each end's door is the kind the tables' Connection gives it. |
 | `connections[]` | A door or opening where two rooms touch. |
-| `rooms[].exits` | Each stair out of the block, by a wall of its own, with a note naming the way; a Rope, Ladder, Chute or Lift (`plan.SHAFT`) an arrow "the shaft to", with a ladder mark. |
+| `rooms[].exits` | Each stair out of the block, by a wall of its own, with a note naming the way; a Rope, Ladder, Chute or Lift (`plan.SHAFT`) a `shaft-up` or `shaft-down`. |
+| `rooms[].fill`, `flooded` | `open` for a room its Dressing says is `open`, water over one it says is `flooded`. |
+| `hulls`, `style.rock` | A block whose Design states a `bow` is a ship: a hull round its rooms in open water, with no `bounds`, the sheet fitted to it (`plan.afloat`). |
+| `grids` | A block set at an `angle` has its grid turned with it. |
 | `areas[]` | Each `Rock` of the block, as rock. |
 | `overlay.symbols` | `maps.furnish`: a trap inside a room by the door of each way holding a Hazard; each Mystery, Hazard and Reward as the symbol its type names (`maps.MYSTERY_MARK`, `HAZARD_MARK`, `CONTAINER_MARK`), where its `at` and `against` say, else by rule, clear of the rest and of a small room's code. |
 | `legend` | The key of the symbols drawn. |
@@ -65,8 +68,7 @@ the tables' ways. The location cuts are `render --room CODE --margin N`.
 the engine's; each location as a `buildings[]`, `areas[]`, `water[]` or `roads[]` entry by its type and the words of its
 name, a Gate as the wall's gate; the home sheet's terrain map as the `underlay`, and the region's ground as the
 settlement's. With an approved design (`maps.laid_map`): its wall, gates, streets, places and homes as its seed laid them (`tools/settlement.py`), its `Plot`s as
-the ground in place of the underlay, and each `Fabric` line with a `share` along its streets (`maps.fabric`), laid by the framework because the engine fills round no
-building already placed (image_tools#67). Designed blocks within `maps.NEIGHBOURS` of one another are one map, `[Code].json`, a lane joining the gates each opens toward the other. A block of another region that stands through the region's ground (`maps.breaking`), as
+the ground in place of the underlay. Designed blocks within `maps.NEIGHBOURS` of one another are one map, `[Code].json`, a lane joining the gates each opens toward the other. A block of another region that stands through the region's ground (`maps.breaking`), as
 the pyramid's tip through the sand, is an open `square` with its code, which the design's streets and fabric keep off.
 
 **What is shown** (`maps.view`): a sheet file keeps every mark, but the site shows a sheet with its regions alone - each
@@ -80,10 +82,10 @@ ground, each landform's pieces, then the heights and the rivers, each asked for 
 the shapes between. artgen lays water first and land over it, and a height asked for over water raises land there, so no
 height reaches the sea. A region's outline is the ground the design gives it.
 A region's `wall` line is drawn on the shown sheet (`maps.edge` carries it to the region's edge). A region's outline reaches over the water to each of its places that
-lies there, as a wreck on a reef. A settlement's underlay is its sheet with no river, road or contour (`maps.bare`):
-at a mile a square each would be wider than the place. Its shore is the sheet's own, so a village by
+lies there, as a wreck on a reef. A settlement's underlay leaves out the sheet's rivers, roads and contours (`maps.BARE`):
+at a mile a square each lies far from its true line. Its shore is the sheet's own, so a village by
 the water has its Block's `xyz` set by that shore.
-An underground region's edge is not drawn: the engine has no cavern wall (image_tools#66).
+An underground place's rock edge is its Block's `wall="cavern"`.
 
 ## When artgen is wrong
 
@@ -110,5 +112,6 @@ Pin the release tag. The installer replaces the files it installed, keeps any ed
 `CLAUDE.md`, and with `--no-scaffold` makes no `art/` project. Before it, keep the validator's output and a site build
 and the block maps (`maps.py draw --out`); after it, run the validator, `space.py` and both `--check`s, and compare the
 maps. Commit the install alone. Then read the release notes for anything the framework now does round a fault the engine
-fixes, try it without the workaround, and drop the workaround where `check` finds no more. Map caches key on the bundle's
+fixes, try it without the workaround, and drop the workaround where `check` finds no more. A settlement's
+seed may lay it out differently under a new engine: the validator names each place that moved, and the design is solved and accepted again. Map caches key on the bundle's
 hash (`maps.BUILD`), so a new build draws everything again.
