@@ -60,7 +60,8 @@ def playbook_pdf(page: str) -> str:
 
 
 # The referee's pages: kept in the browser that opens them (assets/referee.js), never in setting/.
-REFEREE_PAGES = [("referee.html", "Campaign Log"), ("party.html", "Party"), ("party-treasure.html", "Treasure")]
+REFEREE_PAGES = [("referee.html", "Campaign Log"), ("party.html", "Party"), ("party-treasure.html", "Treasure"),
+                 ("hirelings.html", "Hirelings")]
 
 
 def nav_links(setting: sc.Setting) -> list[tuple[str, str]]:
@@ -395,9 +396,20 @@ def build_playbooks(setting: sc.Setting, out: Path) -> None:
                                          main_class="page playbook-page"))
 
 
+def hire_data(setting: sc.Setting) -> dict:
+    """What Recruitment needs: each hireling's wage in Procedures.md, the SAFE regions with their
+    Difficulty die, and the classes a recruit may have."""
+    wages = next((t for t in sc.read_tables(sc.SETTING / "Procedures.md") if t.header[0] == "Hireling"), None)
+    return {"wages": [{"job": r[0], "wage": r[1]} for r in wages.rows] if wages else [],
+            "regions": [{"code": r.code, "name": r.name, "die": r.die}
+                        for r in setting.regions.values() if r.rating.upper() == "SAFE"],
+            "classes": [path.stem for _, _, path in playbook_pages()]}
+
+
 def build_referee(setting: sc.Setting, out: Path) -> None:
     """The referee's pages, drawn in the browser by assets/referee.js from what it keeps there.
-    party.html carries each class and the rules its tooltips explain as data, for its character sheets."""
+    party.html carries each class and the rules its tooltips explain as data, for its character sheets;
+    hirelings.html carries what Recruitment needs."""
     import json
 
     for page, name in REFEREE_PAGES:
@@ -407,6 +419,8 @@ def build_referee(setting: sc.Setting, out: Path) -> None:
                        for href, _, path in playbook_pages()]
             data = json.dumps({"classes": classes, "rules": playbooks.rules_data()}).replace("</", "<\\/")
             data = f'<script type="application/json" id="class-data">{data}</script>'
+        elif page == "hirelings.html":
+            data = f'<script type="application/json" id="hire-data">{json.dumps(hire_data(setting))}</script>'
         body = (f'<h1>{name}</h1><div id="referee-app" data-view="{page[:-5]}">'
                 '<p class="hint">This page needs JavaScript; what it holds is kept in this browser.</p></div>' + data)
         write_page(out, page, page_shell(setting, page, name, body))
@@ -701,6 +715,8 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
     problems += [f"{path.relative_to(ROOT)}: no page {page}" for page, _, path in playbook_pages()
                  if not (out_dir / page).exists()]
     problems += [f"no page {page}" for page, _ in REFEREE_PAGES if not (out_dir / page).exists()]
+    hire = hire_data(setting)
+    problems += [f"hirelings.html: no {k} to hire with" for k, held in hire.items() if not held]
     cites = json.loads((out_dir / "cites.json").read_text(encoding="utf-8"))
     for t in setting.tables:
         held = cites["roll" if t.kind == "roll" else "entry"].get(t.name, {})
