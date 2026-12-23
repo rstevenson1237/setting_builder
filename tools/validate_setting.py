@@ -981,6 +981,19 @@ def check_hazards(diag: Diagnostics, setting, brief):
                     diag.error(writeup, f"cites {cite}, which no Hazard or Mystery of {code} asks")
 
 
+def check_room_ground(diag: Diagnostics, setting):
+    """A DANGEROUS room its tags or its condition call flooded or roofless is drawn so: its Dressing states `flooded` or `open`."""
+    for region in setting.regions.values():
+        if region.rating.upper() != "DANGEROUS":
+            continue
+        locs = region.locations()
+        for n in (n for n in region.files.get("Dressing", []) if n.args and str(n.args[0]) in locs):
+            called = f"{locs[str(n.args[0])].props.get('tags', '')} {n.props.get('condition', '')}"
+            for word, prop in (("flooded", "flooded"), ("roofless", "open")):
+                if word in called and prop not in n.props:
+                    diag.error(region.dir / "Dressing.md", f"{n.args[0]} is called {word} and its Dressing states no `{prop}`, which its map draws (step 4a)")
+
+
 def check_room_places(diag: Diagnostics, setting):
     """A Mystery, Hazard or Reward that states where it stands - `at`, `against` - is an entry of its location, has
     one spelling for the place, and its write-up reads it out as `maps.place_said` gives it."""
@@ -1806,6 +1819,7 @@ def main() -> int:
     check_settlement_layouts(diag)
     check_hazards(diag, setting, brief)
     check_room_places(diag, setting)
+    check_room_ground(diag, setting)
     check_listed_prices(diag, setting)
     check_outdoor_lore(diag, setting, schema)
     check_numbers(diag, setting, schema)

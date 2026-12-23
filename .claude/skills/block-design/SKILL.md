@@ -57,9 +57,9 @@ Plot X.a kind=river line="215,700 230,60 300,-700" width=70
 | `workshop-row` | up to four trades | one walk to buy, hire and mend |
 | `homes` | one, or none | where the people sleep, and who a raid hurts |
 
-`solve` lays out twelve seeds, takes ten from a hundred for each fault the engine reports and for each thing the design states that the layout lacks, and names them:
-a building in the water or across the wall, a `Watch` something blocks. Where no seed holds everything, give the ground more room or
-state less. A city's gridded streets cross, which the engine counts a fault; a `Fabric` with a `share` lines them with buildings once the rest stands.
+`solve` lays out twelve seeds, takes ten from a hundred for each fault the engine reports, and names them:
+a building in the water or across the wall, a `Watch` something blocks, whatever leaves the `outline`. Where no seed holds everything, give the ground more room or
+state less. A city's gridded streets cross where one `crosses` the other; a `Fabric` with a `share` lines a street with buildings round what stands there.
 A new pattern is a file in `layouts/`: its `Location` types, its lines over `P.1` on, and its street `main`; the validator lays each out alone.
 
 ## When a design changes

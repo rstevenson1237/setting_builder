@@ -39,7 +39,8 @@ then each table in one pass.
 
 Where the schema holds Blocks, each Dressing states the `width` and `length` its block is drawn from, and an
 `outline` where no `shape` draws the room. A DANGEROUS room's `xyz`, `width`, `length` and `shape` are its plan's
-`Place`'s, which `python3 tools/design.py apply` writes.
+`Place`'s, which `python3 tools/design.py apply` writes. One under the sky states `open`, and one with water over its
+floor `flooded`, which its map draws.
 
 Each room gets the entries its type's `rate` line in `BRIEF.md` gives, choosing within a range
 for a reason its tags give, and toward `BRIEF.md`'s targets. The occupants the seed's `who`

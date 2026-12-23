@@ -52,6 +52,20 @@ def engine(command: str, m: dict, *args: str) -> dict:
     return out
 
 
+def fit(m: dict, margin: float) -> dict:
+    """A map with its sheet cut to what it holds, `margin` cells clear round it; kept under .maps-cache."""
+    kept = CACHE / (hashlib.sha256((f"fit {margin}" + json.dumps(m, sort_keys=True) + BUILD).encode()).hexdigest() + ".fit.json")
+    if not kept.exists():
+        with tempfile.TemporaryDirectory() as tmp:
+            (file := Path(tmp) / "block.json").write_text(json.dumps(m))
+            done = artgen("dungeon", "fit", "--file", file, "--margin", margin)
+            if done.returncode:
+                raise SystemExit(f"artgen cannot fit {m['id']}: {(done.stderr or done.stdout).strip()}")
+            CACHE.mkdir(exist_ok=True)
+            kept.write_text(file.read_text())
+    return json.loads(kept.read_text())
+
+
 LOOK_STYLE = {"hatch": "hatch", "rock": "rock", "numbers": "numbers", "doors": "doors", "preset": "preset"}
 LOOK_PALETTE = {"rock-color": "rock", "floor": "floor", "ink": "ink", "grid": "grid", "wall-color": "wall"}
 
@@ -73,7 +87,7 @@ def looked(style: dict) -> dict:
 
 
 FAULTS = ("door-off-wall,through-room,corridors-cross,way-no-passage,reenters-room,port-outside-room,rooms-overlap,"
-          "in-keep-out,outside-bounds,maze-no-route,note-off-floor,marks-overlap,end-in-room,offset-moved,junction-at-bend")
+          "in-keep-out,outside-bounds,outside-hull,corridor-along-wall,maze-no-route,note-off-floor,marks-overlap,end-in-room,offset-moved,junction-at-bend")
 SEEN = ("rooms-merge", "doors-stacked", "label-overlap", "passages-tangle")    # warnings of `check` the validator passes on
 
 

@@ -1,6 +1,6 @@
 ---
 name: settlement-map
-description: Make settlement maps for tabletop RPGs with artgen — a hamlet, village, town, city or castle laid out from plain shapes as a referee's reference, generated from a seed or drawn by hand, and each building's floor plan close up. Roads (highway, street, lane, alley, path, track), water (river, stream, canal, moat, pond, lake, sea) with bridges, walls (curtain, stone, palisade, fence, hedge, drystone, ruined) with towers, gatehouses, gates and drawbridges, buildings (house, inn, smithy, temple, keep, tower, …) with roofs, fields, gardens, woods and squares, trees, and furniture and fixtures in the rooms (beds, tables, hearths, forges, altars, stairs, wells, carts…). Colour or black and white, with a grid; fits a terrain map. Renders SVG and PNG. Use when the user wants a village, town, city, castle, keep, fort, manor, farmstead or market map, a building's interior or floor plan, or wants to change, key or export one.
+description: Make settlement maps for tabletop RPGs with artgen — a hamlet, village, town, city or castle laid out from plain shapes as a referee's reference, generated from a seed or drawn by hand, and each building's floor plan close up. Roads (highway, street, lane, alley, path, track), water (river, stream, canal, moat, pond, lake, sea) with bridges, walls (curtain, stone, palisade, fence, hedge, drystone, ruined, cavern) with towers, gatehouses, gates and drawbridges, buildings (house, inn, smithy, temple, keep, tower, …) with roofs, fields, gardens, woods and squares, trees, and furniture and fixtures in the rooms (beds, tables, hearths, forges, altars, stairs, wells, carts…). Colour or black and white, with a grid; fits a terrain map. Renders SVG and PNG. Use when the user wants a village, town, city, castle, keep, fort, manor, farmstead or market map, a building's interior or floor plan, or wants to change, key or export one.
 ---
 
 # Settlement maps
@@ -35,7 +35,8 @@ node tools/artgen/artgen-maps.js settlement new <id> --empty --size 60x40       
 node tools/artgen/artgen-maps.js settlement render <id>                                                     # SVG + PNG; open the PNG and look at it
 ```
 Over a terrain map the map's rivers, lakes and sea become the settlement's water, its forest becomes woods, and roads
-keep to gentle slopes; the map is drawn under the sheet.
+keep to gentle slopes; the map is drawn under the sheet. `layers` on the file's `underlay` leaves parts of it out:
+`settlement update <id> --underlay '{"map": "../../maps/vale/map.json", "origin": [12,20], "scale": 0.01, "layers": {"rivers": false, "roads": false, "contours": false}}'`.
 
 ### From a list of places: `settlement layout`
 When the places are already decided (a table of buildings with sizes, which street each stands on, how far and which
@@ -52,19 +53,31 @@ node tools/artgen/artgen-maps.js settlement layout <id> --graph town.json [--see
   "ties": [{"a": "market", "b": "temple", "distance": 18}], "wall": {"kind": "palisade", "gap": 3}, "spacing": {"gap": 2, "setback": 1} }
 ```
 - A **building** is `w` cells along its front and `h` back from it; an area kind (`market`, `square`, `yard`, `garden`…)
-  is drawn as open ground. `at` fixes one in place (its top-left, in the graph's frame); `outside` leaves it out of the wall.
+  is drawn as open ground. `at` fixes one in place (its top-left, in the graph's frame); `outside` stands it beyond the wall, by at least the wall's `gap`.
 - A **street** runs past its buildings in order (`past`), each on a side (alternating, or `{id, side: left|right}`),
   facing it and turned with it; it starts and ends at a gate, on another street, or at a building. A building lines
-  the first street that names it.
+  the first street that names it. `crosses: ["other"]` lets it cross that street at a junction (a grid of streets).
+  `fill: {"kind": "house", "share": 0.6}` lines it with unkeyed buildings round what is placed: lots along both sides
+  (or `side: left|right`) at that share of its frontage, `w` × `h` cells each (default the kind's size), left empty
+  where one would crowd a building or stand across a street.
 - **Ties** hold two buildings' centres `distance` cells apart, b on `bearing` (degrees from north) from a: places a
   table gives by bearing and distance. **Spacing** is a target: `gap` to each building's nearest neighbour, `least`
   closer than which is a fault, `setback` from a street's edge.
+- **Water** is written as the settlement file's own, in the graph's frame: `"water": [{"kind": "river", "points": [-90,0, 100,8], "width": 8}]`.
+  Buildings and walls keep out of it, and a street that crosses it gets a bridge.
+- **Sights**: `"sees": [{"from": "watch-house", "to": "landing"}]` keeps buildings off the line between two places (buildings,
+  open areas or gates). A wall is not counted.
+- **Several settlements** on one sheet: `"settlements": [{"id": "west", "at": {"x": -45, "y": 0}, "buildings": […], "streets": […],
+  "gates": […], "wall": {…}}, …]`, with ids unique over the sheet. `at` is about where its middle lies. The graph's own `buildings`
+  and `streets` are then what lies between them: `{"kind": "lane", "from": {"gate": "west-gate"}, "to": {"gate": "east-gate"}, "past": []}`.
 - The **wall** is drawn round what stands inside it, each **gate** at its bearing where its street meets the wall, and
   a road out of each gate to the sheet's edge.
 
 The report lists each building's place in the graph's frame (`places`, with `origin` on the sheet), the gaps, each tie
 against its target, each street, the energy by term and the **faults**: ties a quarter off or 45° off, buildings
-too close or across a street, streets that cross or turn past `bend`. With faults, try other seeds or more `--tries`,
+too close or across a street, an `outside` building the wall reaches, whatever leaves the `footprint` (a side in cells or a
+polygon that buildings, streets and wall stay on), what stands in water or in the way of a sight, streets that cross (not named in `crosses`) or turn past `bend`; each street with a
+`fill` says how many it `filled`. With faults, try other seeds or more `--tries`,
 loosen what cannot all hold, or fix the rest by hand (everything it writes has origin `graph`).
 
 ## 2. Shape the layout
@@ -80,7 +93,7 @@ node tools/artgen/artgen-maps.js settlement road <id> add street --points 0,20,3
 node tools/artgen/artgen-maps.js settlement water <id> add river --points 40,0,38,30,44,60 --width 6             # lines: river stream canal moat; areas: pond lake sea
 node tools/artgen/artgen-maps.js settlement wall <id> add stone --points 5,5,55,5,55,45,5,45 --closed --towers round --tower-every 12
 node tools/artgen/artgen-maps.js settlement wall <id> gate 0 --at 5,25 --kind gatehouse --drawbridge              # gatehouse | gate | postern | opening
-node tools/artgen/artgen-maps.js settlement area <id> add field --points 60,30,78,30,78,44,60,44 --label Barley      # field garden orchard wood scrub marsh graveyard market square yard paddock rubble
+node tools/artgen/artgen-maps.js settlement area <id> add field --points 60,30,78,30,78,44,60,44 --label Barley      # field garden orchard wood scrub marsh graveyard market square yard paddock rubble beach
 node tools/artgen/artgen-maps.js settlement tree <id> scatter tree --area 0,0,20,0,20,12,0,12 --count 25 | tree <id> add boulder --at 12,30
 node tools/artgen/artgen-maps.js settlement prop <id> add well --at 28,22 | prop <id> add cart --at 24,20 --angle 90
 node tools/artgen/artgen-maps.js settlement road|water|wall|area|tree|prop <id> rm <index>                        # indices from settlement show
@@ -88,7 +101,8 @@ node tools/artgen/artgen-maps.js settlement road|water|wall|area|tree|prop <id> 
 Generating again replaces everything the generator wrote (origin `gen`) and keeps what was added by hand: if the user
 wants "the same village but …", edit — don't regenerate. Bridges are drawn on their own where a road crosses water.
 Wall kinds: `curtain` (a castle's thick, crenellated wall), `stone` (a town wall), `palisade`, `fence`, `hedge`,
-`drystone` (a field wall), `ruined`.
+`drystone` (a field wall), `ruined`, `cavern` (an underground settlement's rough rock edge: closed round the settlement,
+everything beyond it is drawn as solid rock).
 
 ## 3. Floor plans
 ```
@@ -133,7 +147,7 @@ it.
 
 ## Check, then look
 `node tools/artgen/artgen-maps.js settlement check <id>` after every round: errors must be fixed; each warning (buildings on each other, in
-water or across a road, a gate far from its wall, furniture outside its building or on other furniture, stairs that
+water (the water of the map under the sheet too), across a road or across a wall, a gate far from its wall, furniture outside its building or on other furniture, stairs that
 meet nothing) is most likely a mistake.
 
 ## 6. Brief, versions, review, and the user's approval

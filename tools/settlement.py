@@ -4,8 +4,8 @@ watches what.
 
 A design's lines (`patterns/Region_Schema.md`, the `block-design` skill) become artgen's settlement graph, laid out by
 `settlement layout` seed by seed. Only the first location and a `Fill` with an `xyz` are pinned; the ground, the streets,
-the ties and the wall decide the rest. Each layout is then held to the design: nothing stands in its water, every gate
-lies on a street, and each `Watch` is an open line. `tools/design.py` solves, accepts and applies a design through this.
+the ties and the wall decide the rest, clear of the water and of each `Watch`; what a layout does not hold the engine
+reports as its faults. `tools/design.py` solves, accepts and applies a design through this.
 All places are feet from the block's centre, x east and y north; an artgen file's run south.
 """
 from __future__ import annotations
@@ -52,30 +52,6 @@ def line_of(name: str, args: list, props: dict, line: int) -> kdl.Node:
     n = kdl.Node(name, line)
     n.args, n.props = list(args), dict(props)
     return n
-
-
-# -- geometry ---------------------------------------------------------------------------
-
-def inside(p: Point, poly: list[Point]) -> bool:
-    return maps.within(poly, *p)
-
-
-def off(p: Point, a: Point, b: Point) -> float:
-    """How far a point lies from a line between two others."""
-    if a == b:
-        return math.dist(p, a)
-    t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / math.dist(a, b) ** 2
-    t = max(0.0, min(1.0, t))
-    return math.dist(p, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
-
-
-def crosses(a: Point, b: Point, c: Point, d: Point) -> bool:
-    turn = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
-    return turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0
-
-
-def edges(poly: list[Point]) -> list[tuple[Point, Point]]:
-    return list(zip(poly, poly[1:] + poly[:1]))
 
 
 # -- the design's lines -------------------------------------------------------------------
@@ -188,9 +164,10 @@ class Settle:
             streets[str(n.props.get("id", f"s{k}"))] = n
         ways, extra = [], {}
         counted = [n for n in mine("Fabric") if "count" in n.props]
-        for n in counted:
+        shared = [n for n in mine("Fabric") if "share" in n.props]
+        for n in counted + [n for n in shared if "street" in n.props]:
             if str(n.props.get("street")) not in streets:
-                said.append((n.line, f"Fabric counts its buildings along a street of the design: {', '.join(streets) or 'it has none'}"))
+                said.append((n.line, f"Fabric stands along a street of the design: {', '.join(streets) or 'it has none'}"))
 
         def end(n, v: str):
             """Where a street starts or ends, as the graph says it."""
@@ -218,12 +195,17 @@ class Settle:
                     said.append((n.line, f"a street runs past the design's buildings, each `code` or `code:left` or `code:right`, not {w}"))
                     continue
                 past.append({"id": c, "side": side} if side else c)
+            lined = next((f for f in shared if str(f.props.get("street")) == i), next((f for f in shared if "street" not in f.props), None))
             for f in (f for f in counted if str(f.props.get("street")) == i):
                 for _ in range(int(f.props["count"])):   # the homes come after the places, along what is left of it
                     homes.append({"id": f"home-{len(homes) + 1}", "w": HOME[0], "h": HOME[1], "kind": str(f.props["kind"])})
                     past.append(homes[-1]["id"])
             ways.append({"id": i, "past": past, **({"kind": str(n.props["kind"])} if "kind" in n.props else {}),
+                         **({"crosses": words(n.props["crosses"])} if "crosses" in n.props else {}),
+                         **({"fill": {"kind": str(lined.props["kind"]), "share": float(str(lined.props["share"]).rstrip("%")) / 100}} if lined else {}),
                          **{k: e for k in ("from", "to") if k in n.props and (e := end(n, str(n.props[k])))}})
+            if lost := [s for s in words(n.props.get("crosses")) if s not in streets]:
+                said.append((n.line, f"a street crosses the design's own, not {', '.join(lost)}"))
         ties = []
         for n in mine("Tie"):
             a, b = str(n.props.get("from")), str(n.props.get("to"))
@@ -284,8 +266,20 @@ class Settle:
                                   for a, b, br, d in ties]
         if ways:
             self.graph["streets"] = ways
+        frame = lambda pts: [round(v, 1) for x, y in pts for v in ((x - west) / k, (north - y) / k)]
+        near = [(self.plots, 0.0, 0.0)]                 # and the water of each block beside it
+        for b, at in placed.items():
+            if b != bid and at and (here := placed.get(bid)) and math.dist(at, here) <= maps.NEIGHBOURS:
+                near.append(([n for n in every if n.name == "Plot" and str(n.args[0]) == b], at[0] - here[0], at[1] - here[1]))
+        water = [{"kind": str(n.props["kind"]), "points": frame([(x + dx, y + dy) for x, y in (points(n.props["line"]) if "line" in n.props else shape_of(n))]),
+                  **({"width": round(float(n.props.get("width", 20)) / k, 1)} if "line" in n.props else {})}
+                 for plots, dx, dy in near for n in plots if str(n.props["kind"]) in WATER]
+        if water:
+            self.graph["water"] = water
+        if self.watches:
+            self.graph["sees"] = [{"from": a, "to": b} for _, a, over in self.watches for b in over]
         if self.ground:
-            self.graph["footprint"] = [round(v, 1) for x, y in self.ground for v in ((x - west) / k, (north - y) / k)]
+            self.graph["footprint"] = frame(self.ground)
 
     def run(self, seed: int) -> "Laid | str":
         """The design laid out at a seed, kept under .maps-cache, or why it failed."""
@@ -327,7 +321,7 @@ class Laid:
             self.boxes[i] = box
             if i in st.size:
                 self.at[i], self.angle[i] = c, a
-            elif i.startswith("home-"):
+            else:                                 # a home, or a building its Fabric lines a street with
                 self.homes.append({"kind": b["kind"], "at": c, "w": w, "h": h, "angle": a})
         self.areas = {}
         for a in m["areas"]:
@@ -341,52 +335,9 @@ class Laid:
         self.at.update({c: self.gate[c] for c in st.gates if c in self.gate})
         self.streets = [(r.get("kind", "street"), line(r["points"])) for r in m["roads"] if r.get("origin") == "graph"]
 
-    def missed(self) -> list[str]:
-        """What the design states that this layout does not hold."""
-        return wet(self.st.plots, self) + self.astray() + [f"line {line}: {a} has no open line to {b}: {' and '.join(hid)} between"
-                                           for line, a, over in self.st.watches for b in over if (hid := self.hides(a, b))]
-
-    def astray(self) -> list[str]:
-        """Each place on the wrong side of the wall, or across it."""
-        if not self.wall:
-            return []
-        out = []
-        for c, poly in {**self.boxes, **self.areas}.items():
-            beyond = c in self.st.fill and str(self.st.fill[c].get("outside")) == "yes"
-            across = any(crosses(*e, *f) for e in edges(poly) for f in edges(self.wall))
-            if across or inside(poly[0], self.wall) == beyond:
-                out.append(f"{c} stands {'across' if across else 'inside' if beyond else 'outside'} the wall")
-        for _, line in self.streets:
-            if any(crosses(*e, *f) and min(math.dist(p, g) for p in e for g in self.gate.values() or [(math.inf, 0)]) > 2 * SIDE
-                   for e in zip(line, line[1:]) for f in edges(self.wall)):
-                out.append("a street runs through the wall where no gate is")
-        return out
-
-    def hides(self, a: str, b: str) -> list[str]:
-        """The buildings that stand between two places."""
-        p, q = self.at[a], self.at[b]
-        return [("a home" if i.startswith("home-") else i) for i, box in self.boxes.items()
-                if i not in (a, b) and any(crosses(p, q, *e) for e in edges(box))]
-
     def score(self) -> int:
-        """Out of 100: ten off for each fault the engine reports, and for each thing the design states and this lacks."""
-        return max(0, 100 - 10 * (len(self.faults) + len(self.missed())))
-
-
-def wet(plots: list[kdl.Node], laid: Laid, shift: Point = (0.0, 0.0)) -> list[str]:
-    """What of a layout stands in the water its design, or a neighbour's `shift` away, states."""
-    along = lambda a, b: [(a[0] + (b[0] - a[0]) * t / 8, a[1] + (b[1] - a[1]) * t / 8) for t in range(8)]
-    out = []
-    for n in (n for n in plots if str(n.props.get("kind")) in WATER):
-        flows = str(n.props["kind"]) in FLOWS
-        pts = [(x + shift[0], y + shift[1]) for x, y in (points(n.props["line"]) if flows else shape_of(n))]
-        half = float(n.props.get("width", 20)) / 2
-        inn = (lambda p: min(off(p, a, b) for a, b in zip(pts, pts[1:])) < half) if flows else (lambda p: inside(p, pts))
-        things = {**laid.boxes, **laid.areas, **({"the wall": laid.wall} if laid.wall else {})}
-        under = [i for i, poly in things.items() if any(inn(p) for e in edges(poly) for p in along(*e))]
-        if under:
-            out.append(f"line {n.line}: the {n.props['kind']} runs under {', '.join(under)}")
-    return out
+        """Out of 100: ten off for each fault the engine reports."""
+        return max(0, 100 - 10 * len(self.faults))
 
 
 def shape_of(n: kdl.Node) -> list[Point]:
@@ -408,20 +359,19 @@ def approved(region, bid: str) -> Laid | None:
 
 
 def faults(region, bid: str) -> list[tuple[str, str]]:
-    """What is wrong with one block's design, as (level, message): its lines, and, where it is approved, what its layout misses."""
+    """What is wrong with one block's design, as (level, message): its lines, and, where it is approved, the
+    engine's faults with its layout, and each `Place` its seed no longer lays where the design states it."""
     st = Settle(region, bid)
     if st.problems:
         return [("error", m) for _, m in st.problems]
     laid = approved(region, bid)
     if laid is None:
         return []
-    out = [("warning", f"{bid}: {m}") for m in laid.missed()]
-    every, here = region.files.get("Design", []), place_of(region, region.files.get("Design", []), bid)
-    for n in (n for n in every if n.name == "Design" and str(n.args[0]) != bid):   # and in a neighbour's water
-        there = place_of(region, every, str(n.args[0]))
-        if here and there:
-            theirs = [p for p in every if p.name == "Plot" and p.args[0] == n.args[0]]
-            out += [("warning", f"{bid}: {m}") for m in wet(theirs, laid, (there[0] - here[0], there[1] - here[1]))]
+    out = [("warning", f"{bid}: {m}") for m in laid.faults]
+    held = {str(n.args[0]): space.point_of(n.props.get("xyz")) for n in region.files["Design"] if n.name == "Place" and n.args}
+    if moved := [c for c in st.locations if held.get(c) and math.dist(held[c][:2], laid.at[c]) > 1]:
+        out.append(("error", f"{bid}: seed {st.node.props['seed']} no longer lays {', '.join(moved)} where the design places them, as after an engine "
+                             "upgrade: solve it again and accept the seed nearest the approved drawing"))
     return out
 
 
@@ -443,7 +393,7 @@ def solve(region, bid: str, seeds: int, keep: int, folder: Path | None) -> int:
             print(f"{seed:<4}  -      {laid.splitlines()[0]}")
             continue
         found[seed] = laid
-        print(f"{seed:<4}  {laid.score():<5}  {'; '.join(laid.faults + laid.missed()) or 'holds all the design states'}")
+        print(f"{seed:<4}  {laid.score():<5}  {'; '.join(laid.faults) or 'holds all the design states'}")
     if not found:
         return 1
     body = ""
@@ -494,6 +444,6 @@ def try_layouts() -> list[tuple[Path, str]]:
             if isinstance(tried[-1], Laid) and tried[-1].score() == 100:
                 break
         else:
-            out.append((f, "no seed of three lays it out whole: " + "; ".join(t.splitlines()[0] if isinstance(t, str) else ", ".join(t.faults + t.missed())
+            out.append((f, "no seed of three lays it out whole: " + "; ".join(t.splitlines()[0] if isinstance(t, str) else ", ".join(t.faults)
                                                                              for t in tried)))
     return out

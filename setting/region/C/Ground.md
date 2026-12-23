@@ -1,7 +1,7 @@
 # Ground of C The Wreck Coast
 
 ```kdl
-Ground C sheet="Island" square="8,33" height="100" ground="scrub 38%, water 36%, grass 11%, sand 10%, forest 5%"
+Ground C sheet="Island" square="8,33" height="100" ground="scrub 37%, water 36%, grass 11%, sand 9%, forest 5%"
 Feature C kind="river" bearing="north-north-east" distance="10.5 miles" runs="north"
 Feature C kind="river" bearing="north-north-east" distance="7 miles" runs="west"
 Feature C kind="river" bearing="east-north-east" distance="12 miles" runs="south-south-east"
@@ -38,7 +38,7 @@ At C.3 ground="sand" height="0" slope="flat"
 At C.4 ground="scrub" height="500" slope="gentle"
 At C.5 ground="sand" height="0" slope="flat"
 At C.6 ground="sand" height="0" slope="flat"
-At C.7 ground="sand" height="0" slope="flat"
+At C.7 ground="rock" height="0" slope="flat"
 At C.8 ground="scrub" height="300" slope="gentle"
 At C.9 ground="water" height="0" slope="flat"
 At C.10 ground="scrub" height="500" slope="flat"

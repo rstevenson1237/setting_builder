@@ -22,7 +22,7 @@ sized for what its location's name, tags and type say it is, and one the seed pl
 at the far end) is given that place, as its `xyz`.
 
 A DANGEROUS block is a plan, following the `block-plan` skill: its density (`fill`), its `pack`, its `corridors`, how they run (`runs`, `course`) and `who` holds it; a `Layout` for each group of rooms set against one
-another, from a `pattern` where one suits; a `Room` for each location, a `Route` for each way with the walls it leaves by and how long it runs, and
+another, from a `pattern` where one suits; a `bow` where the block is a ship; a `Room` for each location, a `Route` for each way with the walls it leaves by and how long it runs, and
 a `Void` for ground no room takes. A SAFE or WILD block is a settlement: its `slot` or `xyz`; a `Plot` for each water, beach,
 garden or height the seed or a location's name puts there; a `Layout` for each group of places on a street, from a `pattern`; a `Fill` where a place's size, gate or spot
 matters; a `Watch` for each place that must see another; and a `Street`, `Tie` or `Fabric` for what no layout gives. Its first location stands at the block's centre.

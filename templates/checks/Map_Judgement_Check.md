@@ -24,10 +24,10 @@ an overlap, a missing citation - is also listed under Owed to a tool.
 ### Per block
 
 - **It is what its seed says** - the map shows what the seed says is there: streets, a wall,
-  the thing the block is named for.
+  the thing the block is named for, a room under the sky open and a flooded one under water.
 - **Every way reads as itself** - each Connection is a door, arch, passage, street or path
   between the two places it joins and no others; a locked, secret or trapped way is marked; a
-  way out is a stair, gate or arrow inside its place, with its note.
+  way out is a stair, shaft, gate or arrow inside its place, with its note.
 - **Floors read apart** - no two places, and no place and way, read as one floor; a hall reads
   as a room, a passage as a passage.
 - **What a party walks on is drawn** - between two places a party can reach, the ground it
