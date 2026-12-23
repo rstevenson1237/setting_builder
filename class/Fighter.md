@@ -2,11 +2,9 @@
 
 *Professional Warrior in a World of War*
 
-You live by the sword, and someday you'll die by it - but not today. While others dabble in combat, you've made violence your profession. Every scar teaches a lesson, every battle hones your edge. You understand war not as chaos but as a craft to be mastered through discipline, technique, and the will to survive.
-
-The fallen empire left countless battlefields and more being born each day. Lords need soldiers, merchants need guards, and everyone needs protection from what lurks in the ruins. Your blade is your trade, your skill your currency. Whether you fight for gold, glory, or simple survival, you know that in this broken world, those who can't fight serve those who can.
-
 You might play a Fighter if you want to: • Excel at combat through training and experience • Protect your companions when violence erupts • Navigate the warrior's world of honor and pragmatism • Build your legend one battle at a time
+
+You live by the sword, and someday you'll die by it - but not today. You've made violence your profession, a craft to be mastered through discipline, technique, and the will to survive. Lords need soldiers, merchants need guards, and everyone needs protection from what lurks in the ruins. Whether you fight for gold, glory, or simple survival, every scar teaches a lesson and every battle hones your edge.
 
 ## Starting Action Dice (one of each)
 

@@ -2,11 +2,9 @@
 
 *Wild Guardian and Beast Friend*
 
-You walk the boundary between civilization and wilderness, equally at home in neither yet essential to both. Where others see trackless waste, you read stories written in bent grass and broken twigs. The beasts that terrify farmers are your teachers, companions, and sometimes friends. You've learned that nature isn't cruel or kind - it simply is, and those who understand its ways can thrive where others merely survive.
-
-The old empire tried to tame the wild places, and the wild places won. Now the forests reclaim their roads, the mountains swallow their mines, and ancient things wake in lands men foolishly thought conquered. You serve as guide, guardian, and warning - helping those brave enough to venture beyond walls, hunting those foolish enough to harm the wild, and maintaining the fragile peace between two worlds that barely comprehend each other.
-
 You might play a Ranger if you want to: • Form bonds with wild creatures • Excel at tracking, hunting, and survival • Protect the balance between nature and civilization • Navigate any wilderness with confidence
+
+You walk the boundary between civilization and wilderness, and read stories written in bent grass and broken twigs. The beasts that terrify farmers are your teachers, companions, and sometimes friends. The old empire tried to tame the wild places, and the wild places won. You serve as guide, guardian, and warning - helping those brave enough to venture beyond walls, and hunting those foolish enough to harm the wild.
 
 ## Starting Action Dice (one of each)
 

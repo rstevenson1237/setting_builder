@@ -2,11 +2,9 @@
 
 *Wandering Performer and Song Mage*
 
-You know that words have power, songs can reshape reality, and stories determine who lives forever. While others study dusty tomes or swing heavy swords, you've learned that a well-timed tale can open more doors than any key, and the right song can make heroes from cowards or reduce tyrants to tears. Your instrument is both livelihood and weapon, your voice carries magic older than written spells, and your presence transforms any gathering from mundane to memorable.
-
-The fallen empire's songs are half-forgotten, their meaning lost but their power remains. You collect these fragments like others collect gold, piecing together ballads that once toppled kingdoms and lullabies that could calm dragons. In taverns and throne rooms alike, you trade entertainment for secrets, weaving yourself into the stories that shape the world. Every performance is both art and magic, every audience both opportunity and danger.
-
 You might play a Bard if you want to: • Weave magic through music and tales • Influence others through performance and charm • Know everyone and hear everything • Support allies while confounding enemies
+
+You collect the fallen empire's half-forgotten songs, piecing together ballads that once toppled kingdoms and lullabies that could calm dragons. Your instrument is both livelihood and weapon, and your voice carries magic older than written spells. In taverns and throne rooms alike, you trade entertainment for secrets, weaving yourself into the stories that shape the world.
 
 ## Starting Action Dice (one of each)
 

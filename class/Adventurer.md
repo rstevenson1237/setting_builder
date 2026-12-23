@@ -2,11 +2,9 @@
 
 *Fortune Seeker in the Ruins of Empire*
 
-You are what you make yourself - neither bound by noble blood nor guild training, neither blessed by gods nor cursed by darkness. Your path through the fallen world is yours alone to forge. While others follow prescribed roles, you adapt and survive through cunning, determination, and the skills you gather along the way.
-
-The old empire's ruins call to those brave or desperate enough to delve their depths. You've answered that call, driven by need, greed, or simple wanderlust. Each expedition shapes you, each treasure won teaches new lessons, each narrow escape adds another scar and story. You are becoming something more than you were - but what that is remains to be written.
-
 You might play an Adventurer if you want to: • Define your own path without predetermined expectations • Build a unique character through play rather than planning • Adapt your approach based on discovered opportunities • Create a personal legend written in silver and scars
+
+You explore the ruins of the old empire for whatever they will yield, and learn each trade as you need it. You are neither bound by noble blood nor guild training, neither blessed by gods nor cursed by darkness. Each expedition shapes you, each treasure won teaches new lessons, each narrow escape adds another scar and story. You are becoming something more than you were - but what that is remains to be written.
 
 ## Starting Action Dice (one of each)
 
