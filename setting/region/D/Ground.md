@@ -1,7 +1,7 @@
 # Ground of D The Hill Jungle
 
 ```kdl
-Ground D sheet="Island" square="14,26" height="900" ground="forest 89%, grass 10%"
+Ground D sheet="Island" square="14,26" height="900" ground="forest 87%, grass 10%"
 Feature D kind="river" bearing="north-north-west" distance="2 miles" runs="north"
 Feature D kind="river" bearing="west" distance="4.5 miles" runs="west"
 Feature D kind="river" bearing="east" distance="4 miles" runs="south-south-east"
@@ -47,5 +47,5 @@ At D.8 ground="forest" height="600" slope="flat"
 At D.9 ground="forest" height="700" slope="flat"
 At D.10 ground="forest" height="1400" slope="gentle"
 At D.11 ground="forest" height="500" slope="gentle"
-At D.12 ground="forest" height="700" slope="gentle"
+At D.12 ground="scrub" height="1300" slope="flat"
 ```

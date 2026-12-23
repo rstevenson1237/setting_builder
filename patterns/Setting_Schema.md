@@ -263,6 +263,7 @@ node Landform {                    // a ready landform on a region's ground, ope
   size scale opt
   at squares opt                   // its middle, written by `tools/terrain.py solve` where unset
   turn number opt                  // degrees clockwise from out being north, as `at`
+  ground Ground_Type opt           // what its pieces that state none are, as a ridge's bare top; its region's own where unset
   why string opt                   // what it is there to do in play
   on Shore opt                     // a ready landform's own, in its file alone
 }

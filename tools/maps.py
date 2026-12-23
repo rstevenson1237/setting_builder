@@ -910,6 +910,7 @@ BUILDING_KINDS = ("house", "cottage", "shop", "inn", "tavern", "smithy", "temple
                   "warehouse", "keep", "tower", "gatehouse", "barracks", "manor", "ruin")   # artgen's settlement buildings
 GHOST = "square"                # the area another region's block is drawn as where it breaks this one's ground
 TOWN_GROUND = {"sand": "sand", "desert": "sand", "rock": "stone", "snow": "snow"}   # a settlement's ground by its region's terrain
+SHORE_LINE = 2                  # px, a shore's line on a settlement's map
 UNSIZED = 20                    # feet, a place's side where its Dressing states none
 
 
@@ -1014,7 +1015,7 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
          "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [wall] if walled else [], "buildings": [], "areas": [], "trees": [],
          "props": [], "overlay": {"labels": [], "symbols": []}}
     if ground:
-        m["underlay"] = {"map": os.path.relpath(bare(sheet), region.dir), "origin": [round(lo[0] / square, 2), round(lo[1] / square, 2)],
+        m["underlay"] = {"map": os.path.relpath(bare(sheet), region.dir), "origin": [round(lo[0] / square, 4), round(lo[1] / square, 4)],
                          "scale": step / square}
     for c in inside:
         (x, y), (w, h) = cell(at[c][0] - size[c][0] / 2, at[c][1] - size[c][1] / 2), size[c]
@@ -1548,7 +1549,10 @@ def render_fresh(kind: str, file: Path, fit: str, *extra) -> str | None:
         svgs = sorted(Path(tmp).glob("*.svg"))
         if not svgs:
             return None
-        return svgs[0].read_text()
+        svg = svgs[0].read_text()
+        if kind == "settlement":     # the ground beneath it scales its shores with its squares: a line a village wide
+            svg = re.sub(r'(fill-rule="evenodd" stroke="[^"]*" stroke-width=")([\d.]+)', lambda s: f"{s[1]}{min(float(s[2]), SHORE_LINE):g}", svg)
+        return svg
 
 
 def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:

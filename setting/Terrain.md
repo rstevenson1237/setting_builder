@@ -18,7 +18,7 @@ Landform C id=reef pattern=reef side=west near="C.cove" why="wrecks only a boat 
 Landform C id=mer pattern=sea-cliffs at="6.9,37.4" why="the mer people's doors" size=0.5 turn=255
 Landform C id=strand pattern=strand side=south why="the easy way from the gate" size=0.7 at="7.9,41.4" turn=255
 Landform D id=western pattern=ridge with=C why="the cave men watch the climb" size=0.7 at="11.6,34.6" turn=260
-Landform D id=wall-ridge pattern=ridge with=A why="the gate seen, the hills seen" size=0.5 at="12.9,39.9" turn=165
+Landform D id=wall-ridge pattern=ridge with=A ground=scrub why="the gate seen, the hills seen" size=0.5 at="12.9,39.9" turn=165
 Landform D id=scarp pattern=ridge with=E why="where every guide stops" size=0.9 side=east at="16.9,28.6" turn=80
 Landform D id=ravine pattern=ravine side=west why="quick when dry, a trap in rain" size=0.9 turn=270 at="7.6,26.1"
 Landform D id=clearing pattern=clearing why="grazers, and what eats them" at="12.1,27.1" turn=0

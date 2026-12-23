@@ -81,7 +81,8 @@ the shapes between. artgen lays water first and land over it, and a height asked
 height reaches the sea. A region's outline is the ground the design gives it.
 A region's `wall` line is drawn on the shown sheet (`maps.edge` carries it to the region's edge). A region's outline reaches over the water to each of its places that
 lies there, as a wreck on a reef. A settlement's underlay is its sheet with no river, road or contour (`maps.bare`):
-at a mile a square each would be wider than the place.
+at a mile a square each would be wider than the place. Its shore is the sheet's own, so a village by
+the water has its Block's `xyz` set by that shore.
 An underground region's edge is not drawn: the engine has no cavern wall (image_tools#66).
 
 ## When artgen is wrong

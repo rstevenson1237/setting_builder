@@ -371,7 +371,7 @@ class Terrain:
                     wet = was is None or was[3] in WET
                     if p.over and (p.over == "water") != wet or p.over == "land" and was[0] != f.region:
                         continue
-                    ground = p.ground or base[0]
+                    ground = p.ground or f.node.props.get("ground") or base[0]
                     out[c] = (f.region, f.id, i + 1, ground, None if ground in WET else p.height or base[1])
         for gap in holes(set(out)):             # a scrap of sea shut in by land is land
             if len(gap) < FINE ** 2:
