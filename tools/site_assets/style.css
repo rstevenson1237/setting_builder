@@ -984,11 +984,13 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .ref-check { display: inline-flex; align-items: center; gap: 0.2rem; margin-right: 0.6rem; }
 .ref-features { padding-left: 1.4rem; margin: 0; }
 .ref-features li { margin-bottom: 0.5rem; }
+.ref-features .ref-text { field-sizing: content; }
 .ref-plain { list-style: none; padding: 0; margin: 0; }
 .ref-table { width: 100%; border-collapse: collapse; }
 .ref-table th { text-align: left; font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
 .ref-table td { padding: 0.15rem 0.2rem 0.15rem 0; }
 .ref-table td:last-child, .ref-table th:last-child { width: 2.5rem; }
+.ref-table :is(td, th):first-child { width: 4.8rem; }
 .ref-items { margin-bottom: 0.6rem; }
 .ref-totals { font-weight: 600; }
 
@@ -1001,5 +1003,44 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .ref-pip.on { background: var(--ink); color: var(--bg); }
 .ref-pip.past { opacity: 0.35; border-style: dashed; }
 .ref-pip.past.on { opacity: 1; background: var(--dangerous); border-color: var(--dangerous); border-style: solid; }
+
+/* Creating a character: the playbook's page, set in its face and left mostly white. */
+.ref-booklet {
+  background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(1rem, 4vw, 2.6rem); font-family: "EB Garamond", Garamond, serif; font-size: 1.1rem; line-height: 1.4;
+}
+.ref-booklet :is(h1, h2, h3, h4) { font-family: inherit; text-transform: none; letter-spacing: normal; }
+.ref-booklet h1 { margin: 0; font-size: 2.4rem; font-weight: 600; }
+.ref-booklet h2 { margin: 1.4rem 0 0; font-size: 1.5rem; font-weight: 500; }
+.ref-booklet h3 { margin: 0 0 0.4rem; font-size: 1.25rem; font-weight: 500; }
+.ref-booklet h4 { margin: 0.7rem 0 0.2rem; font-size: 1rem; }
+.ref-booklet p { margin: 0.2rem 0; }
+.ref-choice { margin-top: 1.5rem; }
+.ref-inline { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; }
+.ref-later { margin-top: 0.8rem !important; color: var(--ink-soft); }
+.ref-swap { max-width: 22rem; margin-top: 0.4rem; }
+.ref-feature { margin-bottom: 0.7rem; }
+.ref-feature > :not(:first-child) { margin-top: 0.3rem; }
+.ref-many { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.ref-tick { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.12rem 0; cursor: pointer; }
+.ref-tick > input { flex: none; appearance: none; width: 0.95rem; height: 0.95rem; margin: 0; border: 1.5px solid var(--ink-soft); border-radius: 2px; background: transparent; position: relative; top: 0.12rem; cursor: pointer; }
+.ref-tick > input:checked { background: var(--ink); box-shadow: inset 0 0 0 2px var(--card-bg); }
+.ref-tick > input:focus-visible, .ref-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ref-tick:has(> input:disabled) { opacity: 0.45; cursor: default; }
+.ref-blank { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--ink-soft); width: 9rem; margin-left: 0.4rem; padding: 0; }
+.ref-done { margin-top: 1.8rem; }
+.ref-done .hint { flex: 1 1 14rem; }
+
+/* A word a tooltip explains, and the tooltip. */
+.ref-term {
+  font: inherit; color: inherit; text-align: left; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; padding: 0; cursor: help;
+  text-decoration: underline dotted var(--accent-soft); text-underline-offset: 3px;
+}
+.ref-tip {
+  position: fixed; z-index: 40; max-width: min(24rem, calc(100vw - 16px)); padding: 0.5rem 0.75rem; pointer-events: none;
+  background: var(--card-bg); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25); font-size: 0.9rem; line-height: 1.4; white-space: pre-line;
+}
+.ref-tip[hidden] { display: none; }
 
 .playbook-links { text-align: center; }

@@ -31,7 +31,7 @@ Read these rather than a description of them.
   `campaign-rules` skill, which keeps everything that depends on it in step.
 - `class/` - the class playbooks: one Markdown file a class holding what only its booklet says,
   `Playbook.md` the sections every booklet shares and `Players_Handbook.md` the sheets every
-  booklet ends with. The site sets each class as its printed booklet; `tools/playbooks.py` says
+  booklet ends with. `Gear.md` says how the web character sheet packs their gear. The site sets each class as its printed booklet; `tools/playbooks.py` says
   how a file is written.
 - `setting/Procedures.md` - the setting's Campaign Playbook: what the rules in `campaign/` leave to a setting, and its house rules, each citing the rule it fills or adjusts as `(Rule: Name)`. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry, which extends one rule.
 - `CLAUDE.md` - always loaded as system context; the rules needing active re-checking on
@@ -79,7 +79,8 @@ Read these rather than a description of them.
     `Setting_Schema.md`, so a table or field added there reaches both outputs unedited;
     `--check` fails a build that leaves any of it out. The site header's Roll button opens a
     3D dice overlay (`site_assets/dice-overlay.js`, on `dice.js`; three.js and cannon load from
-    a CDN on first use). The Referee pages - the Campaign Log, the Party's character sheets and the notes
+    a CDN on first use). The Referee pages - the Campaign Log, the Party's character sheets, the screen that creates each character from its
+    class playbook, and the notes
     at the foot of each location - are drawn by `site_assets/referee.js` and kept only in the browser's
     localStorage, moved between browsers as an exported file. `build_pdf.py` also prints each class's
     whole playbook, `class/<class>.pdf`, with headless Chrome.
