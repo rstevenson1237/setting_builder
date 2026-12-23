@@ -21,6 +21,7 @@ Players_Handbook.md the sheets every booklet ends with. Each is Markdown: `**bol
 In the handbook `---` starts a sheet and `***` rules off what follows at the sheet's foot. A
 section whose lines run on without a blank line between is set close, as a run of short
 rules; elsewhere a blank line is a paragraph's space, and `>` indents a line.
+Nothing stops a sheet running over its foot, so look at the drawn sheets after a change.
 """
 from __future__ import annotations
 
@@ -230,7 +231,7 @@ def handbook() -> list[str]:
             head = f"<h3>{inline(s.name)}</h3>" if s.level >= 2 and n == 0 else ""
             if not blocks and not head:
                 continue
-            content = blocks_html(blocks)
+            content = blocks_html(blocks).replace("<table>", '<table class="rules">')
             if mark == "foot":
                 body.append(f'<div class="closing"><hr>{content}</div>')
             else:
