@@ -7,7 +7,6 @@ Campaign Playbook of The Isle of the Serpent Crown
 - **Exposure and Suffocation** - two Wound Types beyond the rules' six. A party with no water for a day, or no food for three, takes a Wound of Exposure for each further day; a night in the open without shelter or a fire is a Test of Fate for Exposed. Drowning, smoke and foul air cost Wounds of Suffocation. Fever from swamp water, jungle water or a rotting wound is a Test of Fate for Diseased, which lasts until cured (Rule: Wounds).
 - **Guides and the reef** - a party crossing a WILD region without a guide takes a Test of Fate for Lost on each FAILURE of its Navigate, and a party that crosses the western reef without a pilot who knows its passages is wrecked (Rule: Navigate).
 - **Boats** - boats are hired at the villages and at the pirates' anchorage; a boat moves 24 miles a watch under sail on open water and 4 under paddle in swamp channels (Rule: Navigate).
-- **Light** - a torch lasts 6 turns and a lantern's oil 24, and light that fails is darkness (Rule: Tracking Time).
 - **Numbers appearing** - set for a party of five first-level characters; for each character more or fewer, add or take away one creature per AD of 1 (Rule: Creatures and Non-Player Characters).
 - **Places** - a place is fixed by a compass point and a distance, in its rating's unit (Rule: Regional Modes of Play).
 
@@ -121,7 +120,7 @@ A Madness other than 4 lasts until a cleric lifts it.
 - **Lost** - the day's march ends where it began or at the wrong place; clears when a guide, a landmark or a surveyed route is found.
 
 ## Coin and Prices
-The common silver coin, cn, is the unit of every value (Rule: Value). A gold piece, the homeland's or the old pirates' hoards', is worth 10 cn and weighs as a silver coin does. Old and foreign coin is changed to cn for a 3% fee, and goods taken to resale fetch 80% of their value, a 20% fee. Villages trade in goods as readily as in coin, at the prices below. Each good's weight is in wt (Rule: Encumbrance).
+The common silver coin, cn, is the unit of every value (Rule: Value). A gold piece, the homeland's or the old pirates' hoards', is worth 5 cn and weighs as a silver coin does. Old and foreign coin is changed to cn for a 3% fee, and goods taken to resale fetch 80% of their value, a 20% fee. Villages trade in goods as readily as in coin, at the prices below. Each good's weight is in wt (Rule: Encumbrance).
 
 | Goods and services | Price | wt |
 |---|---|---|
