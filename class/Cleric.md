@@ -16,7 +16,7 @@ You carry the light of faith into the ruins of the old empire, where ancient evi
 
 **Armor of Faith** *(Minor)*: Conviction manifests as resilience. Advantage on Tests of Constitution and Tests of Sanity when wearing heavy armor. Heavy armor gives your Prayers and Detect Evil Disadvantage instead of preventing them.
 
-### Roll d6 for each level gained
+### Roll for each level gained
 
 - **Lay on Hands** *(Talent — Prayer)*: Touch a living creature to restore 1 Combat Die. On a Complication, healing occurs but the Magic Die is lost.
 - **Sanctify** *(Talent — Prayer)*: Bless a person, object, or location. Sanctified targets gain Advantage against magical or undead threats for the scene. On a Complication, the blessing holds but the die is lost.

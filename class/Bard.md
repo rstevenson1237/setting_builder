@@ -18,7 +18,7 @@ You collect the fallen empire's half-forgotten songs, piecing together ballads t
 
 **Jack of All Trades** *(Minor)*: Once per scene, attempt any Skill roll without the required tool or formal training, rolling without Disadvantage.
 
-### Roll d6 for each level gained
+### Roll for each level gained
 
 - **Song of Unmaking** *(Talent — Songs)*: Use music offensively. On a Success, a target loses concentration, a spell fizzles, or morale breaks. On a Complication, the effect is partial and the die is lost.
 - **Song of Lament** *(Talent — Songs)*: A mournful tune that saps the will of enemies. On a Success, all hostile creatures within earshot roll their next action with Disadvantage. On a Complication, only one target is affected and the die is lost.

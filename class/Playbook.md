@@ -1,14 +1,5 @@
 # Class Playbook
 
-## Steps
-
-1. Read what your class does and its Class Features.
-2. Note your Action Dice on the Character Record.
-3. Choose your Ancestry and the Trait it gives you.
-4. Choose a Background and the keepsake you carry from it.
-5. Choose your Armament and gear.
-6. Give yourself a Name and a Title.
-
 ## Starting Action Dice
 
 These ACTION DICE are the essential stats of your character and define how they interact with the world through physical prowess, trained abilities, and supernatural attunement.
@@ -21,16 +12,12 @@ These ACTION DICE are the essential stats of your character and define how they 
 - LEVEL:	*1*
 - XP: 	*0*
 
-Exceeding your maximum Wounds means Death. At level 1, that is your second Wound.
-
 ## Character Details
 
 - NAME: 	*What do you call yourself?*
 - TITLE:	*How do others see you?*
 - ANCESTRY:	*What people do you come from and what is their language?*
 - TRAIT:	*What special ability do they pass on to you?*
-
-A Trait might be Darkvision (see 60' without light, in shades of gray), Keen Eyed (Advantage while searching), Nimble (Advantage on difficult movement) or Iron Constitution (Advantage on Tests of Constitution).
 
 ## Starting Equipment
 

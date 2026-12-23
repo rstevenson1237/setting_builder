@@ -16,7 +16,7 @@ You live by the sword, and someday you'll die by it - but not today. You've made
 
 **Cleave** *(Minor)*: When a melee attack drops an opponent to 0 Action Dice, the Fighter may immediately reroll their Combat Die. On a Success, the attack carries forward against an adjacent opponent. This may continue for as long as each successive attack drops an opponent to 0 Action Dice.
 
-### Roll d6 for each level gained
+### Roll for each level gained
 
 - **Iron Hide** *(Minor)*: Advantage on Tests of Constitution. On a Complication, suffer no Wound — only the die is lost.
 - **Hold the Line** *(Stance)*: Declare a chokepoint. Opponents cannot pass without making an opposing Combat roll. On a tie, both are held.
