@@ -234,6 +234,65 @@ table Keys entry file="setting/Keys.md" cite=Keys layout="rows" {
 enum Ask retrieve find deliver destroy verify take collect recover message
 enum Reluctance unable burned shamed needed "turned back"
 enum Obstacle living guarded fragile watched contested misplaced misdescribed
+// -- Terrain.md: a sheet's ground, designed before any location is written. A sheet with `land=island` is drawn from it
+//    alone. Its places are squares of the sheet, "column,row" from the north-west corner; the `terrain-design` skill's
+//    landforms/ are in squares from their middle, across then out.
+enum Shore coast border inland     // what a landform stands on: out is to sea, over the border, or the way it faces
+enum Over water land
+enum Crossing_Kind land water
+value scale                        // a number: 1 as its file draws it
+value squares                      // "x,y", or "x,y x,y x,y ..." round a shape
+node Land {                        // an island, opening with its sheet's name; an Area holds each part of it
+  coast squares                    // drawn wandering a little, so it wants few corners
+}
+node Area {                        // a region's ground, opening with its code: a block of the land
+  in squares                       // its way in, a whole square
+  outline squares                  // drawn freely over its neighbours' and the sea: land two hold is the first one's, land none
+                                   // holds the nearest's, so the regions lock together along borders both share
+  also string opt                  // what else grows or lies on it, "forest 20% edges, grass 10%": each its share of the ground no landform
+                                   // takes, and where it gathers, as a Pack; even where unstated
+  pack Pack opt                    // where its inland landforms gather; even where unset
+  keep text opt                    // which of side, near, size, pack its landforms hold to longest; unset, that order
+}
+node Landform {                    // a ready landform on a region's ground, opening with the region's code
+  id tag                           // its name, which a slot is called by: C.cove.beach
+  pattern tag                      // a file of landforms/
+  side Compass opt                 // the part of its region it keeps to
+  near string opt                  // another landform it stands by: [Region].[id]
+  with region opt                  // on a border: the region over it
+  size scale opt
+  at squares opt                   // its middle, written by `tools/terrain.py solve` where unset
+  turn number opt                  // degrees clockwise from out being north, as `at`
+  why string opt                   // what it is there to do in play
+  on Shore opt                     // a ready landform's own, in its file alone
+}
+node River {                       // opening with the region it rises in
+  through text                     // slots and squares, source first, water last
+}
+node Crossing {                    // a way from one region to another, opening with the first
+  to region
+  by string                        // the slot it goes through, or open where nothing bars the way
+  kind Crossing_Kind opt           // water where it goes by boat; land where unset
+}
+node Sight {                       // what must be seen from where, opening with the region looked from
+  from string                      // a slot or a square
+  to string
+  rise feet opt                    // how far what stands there reaches over its ground; 10 where unset
+}
+node Piece {                       // of a ready landform: one shape of ground, a later over an earlier
+  ground Ground_Type opt           // its region's own where unset
+  height span opt
+  outline squares                  // "poly x,y x,y x,y ..." or "circle R"
+  at squares opt                   // its middle
+  over Over opt                    // laid only where the ground is already that
+}
+node Slot {                        // of a ready landform: a place in it that suits a location
+  id tag
+  at squares
+  ground Ground_Type opt           // what lies under it; any land where unset
+  takes text                       // what would stand there, and why there
+}
+
 // -- Sheets.md: written by `tools/maps.py place`, never by hand. Where each region's way in
 //    lies on each sheet BRIEF.md asks for, in squares from the north-west corner; its home
 //    sheet is the finest listing it, and its area there its Region's outline.

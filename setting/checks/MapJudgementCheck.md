@@ -1,20 +1,23 @@
-# Map Judgement Check - 2026-12-20, after the fixes to the island's places and the map tools
+# Map Judgement Check - 2026-12-23, after the island was drawn from its design
 
-I drew the maps with `python3 tools/maps.py draw --out _maps --fit 1600x1600px` and read every sheet,
-WILD region and block map whole, beside each region's seed, `BRIEF.md` lines and the write-ups of the
-places named below. I read the ground under each location's mark with `map facts --at`. I did not draw
-the 110x150mm pass.
+I drew the maps with `python3 tools/maps.py draw --out _maps --fit 1600x1600px` and read the sheet, every WILD
+region's map, A.a and F.a beside `setting/Terrain.md`, `BRIEF.md`'s lines and the write-ups of the places on
+them. The other block maps have not changed since the last check, and its findings on them are kept below. I did
+not draw the 110x150mm pass.
 
-Confirmed on every item: Region B, Region C, Region D, Region E, A.a, A.b, A.c, F.a, HC.a, J.a.
+Confirmed on every item: Sheet Island, Region B, Region C, Region G, HC.a, J.a.
 
-## Sheet Island
-- Its edges keep the genre: C's ground is still about 85% sand, so the wreck coast is a broad beach
-  plain inland of its shore. Asking for grass instead covers the coast in forest and misses C's
-  height, and a lower sand share changes nothing. Source: artgen terrain generation for the seed.
+## Region D
+- Each location lies where its write-up says: D.12 is a high bare ridge, and its pass is drawn as forest.
+  Source: the `ridge` landform, which takes its region's own ground.
 
-## Region G
-- Labels and marks read: the crater rim G.3 and the crater floor G.6 lie 0.7 miles apart, and their keys
-  crowd together. Source: G/Locations.md xyz.
+## Region E
+- Labels and marks read: the serpent road is straight in its write-up and bends north to the statue court on the
+  map. Source: E/Stops.md.
+
+## Block A.a, Block F.a
+- It is what its seed says: Puluni stands at the lagoon's head and Lemuni at a river mouth, and neither map shows
+  water. Source: Blocks.md, each block's place on the sheet.
 
 ## Block HA.a
 - It is what its seed says: the terraces HA.1, HA.3 and HA.5, the court HA.4 and the roofless shrine HA.8
@@ -31,10 +34,11 @@ Confirmed on every item: Region B, Region C, Region D, Region E, A.a, A.b, A.c, 
   flooded I.2, I.4, I.5 and I.7 have no water drawn. Source: artgen dungeon. Reported as image_tools#91.
 
 ## Open Items
+- Draw a bare top on a ridge that wants one - a `ridge` piece, or a landform of its own.
+- Bring A.a and F.a to the water's edge - A/Blocks.md, F/Blocks.md.
 - Draw a hull and water for I.a (image_tools#91), and open-air rooms and a locked-door key for HA.a
-  (image_tools#92), once artgen can - artgen.
+  (image_tools#92) - artgen.
 - Wall HB.8 off from its passage - tools/plan.py.
-- Space G.3 and G.6 apart - G/Locations.md.
 
 ## Owed to a tool
 - A location whose write-up names the sea, a reef, a shore or a cliff, with its mark more than half a

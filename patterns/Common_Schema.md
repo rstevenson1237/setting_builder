@@ -49,6 +49,7 @@ enum Room_Shape rect round octagon hexagon cave hall diamond   // in its width a
                                                        // hall: one passage wide and at least twice as long, a DANGEROUS room's only
 enum Compass north north-north-east north-east east-north-east east east-south-east south-east south-south-east south south-south-west south-west west-south-west west west-north-west north-west north-north-west
 enum Distance_Unit feet yards miles
+enum Pack centre edges even   // where what fills a shape gathers: to its middle; to its edges, the middle left bare; spread through it
 enum Ground_Type deep water marsh sand desert grass scrub forest rock snow   // the terrains a sheet draws
 enum Time_Unit Round turn hour watch day week
 enum Slope flat gentle steep cliff

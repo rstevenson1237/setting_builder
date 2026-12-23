@@ -14,7 +14,7 @@ ancestors'.
 
 A SAFE or DANGEROUS region states x,y,z; a WILD one states x,y, and stands at the origin's level, so
 its locations' heights are their own. A region's point is its way in. Every block and location
-states x,y,z, but a WILD location on the master map may leave z to its ground there, and a WILD
+states x,y,z, but a WILD location on the master map may leave z to its ground there, or name a `slot` of Terrain.md's landforms, and a WILD
 region's `elevation` bounds its locations' heights. Where a region states fewer axes than it should,
 the master sheet gives its plan and a SAFE one's ground, and a way's climb, bearing and distance
 from a placed region give the rest; a climbing way between two DANGEROUS blocks sets one block's
@@ -47,6 +47,7 @@ import kdl                      # noqa: E402
 import maps                     # noqa: E402
 import site_common as sc        # noqa: E402
 import tables                   # noqa: E402
+import terrain                  # noqa: E402
 
 TOUCH = 1.0                     # square feet two outlines may share and still only touch
 CIRCLE = 128                    # sides of the polygon a circle is measured as
@@ -326,7 +327,7 @@ def vector(bearing: str, d: float) -> tuple[float, float]:
 
 
 FORMS = (("way in", ("at",)), ("bearing and distance", ("bearing", "distance")), ("xyz", ("xyz",)),
-         ("against", ("against",)))
+         ("against", ("against",)), ("slot", ("slot",)))
 
 
 def forms(node: kdl.Node) -> list[str]:
@@ -358,6 +359,9 @@ def own(node: kdl.Node) -> list | None:
         return [0.0, 0.0, None]
     if got == ["xyz"]:
         return point_of(p["xyz"])
+    if got == ["slot"]:                              # of a landform of Terrain.md
+        at = terrain.slot_place(str(node.args[0]).split(".")[0], str(p["slot"]))
+        return [*at, None] if at else None
     if "bearing" not in p or "distance" not in p:
         return None
     try:
@@ -585,10 +589,12 @@ class Space:
             return self._anchored(t, node)
         elif got and (o := own(node)) is not None:
             t.at, t.by = o, got[0]
+        elif got == ["slot"]:
+            self.say("error", t.file, f"line {t.line}: {t.code} stands at slot {node.props['slot']}, which Terrain.md's landforms do not hold", t.code)
         elif got:
             self.say("error", t.file, f"line {t.line}: {t.code} states a bearing or a distance without the other", t.code)
         else:
-            self.say("error", t.file, f'line {t.line}: {t.code} states no place: bearing and distance, xyz, against, '
+            self.say("error", t.file, f'line {t.line}: {t.code} states no place: slot, bearing and distance, xyz, against, '
                                       f'or at="way in" (step 3d)', t.code)
         return False
 

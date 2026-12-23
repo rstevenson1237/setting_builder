@@ -16,7 +16,7 @@ value source                // a table, node or member (Truths.Truth, Encounter,
                             // the template reads; or BRIEF:[name], a BRIEF.md line by name, then
                             // .[property] for one of its properties
 enum Scope setting "[Region Code]"
-enum Shape gazetteer seed brief tables          // or a Setting_Schema.md table
+enum Shape gazetteer terrain seed brief tables  // or a Setting_Schema.md table
 enum Run "--location" "--pending" "--brief" "--read-set" "--skeleton"   // tools/validate_setting.py's reports
 enum Once written                               // read only once it exists
 

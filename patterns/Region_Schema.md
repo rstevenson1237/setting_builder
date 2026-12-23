@@ -60,7 +60,6 @@ enum Plan_Shape rect hall round oval octagon hexagon diamond cave organic apse e
                             // facing; ell, cross and irregular a rect cut back at its corners
 enum Door_Kind door secret locked portcullis arch double open none
 enum Passage_Style built natural   // natural: rough walls
-enum Pack centre edges even   // to the middle; to the walls, rock left in the middle; spread through it
 enum Runs none short long mixed   // how far a way between layouts goes: none, they stand wall to wall, a door between; mixed, some so and some long
 enum Course straight winding
 enum Corridors few some many   // few: the least that join every layout; some: half the rest between neighbours too; many: all of them

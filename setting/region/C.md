@@ -7,7 +7,7 @@ Approach: By the great gate at Puluni, a warden and a watch, the chiefs' word an
 Terrain: Hard sand, scrub, sea cliffs and caves. On the beach at low tide a party walks the hard sand; at high tide the beach is under water and the cliff path is the only way. Wading the reef at low water takes a watch, with a Test of Constitution each watch against the coral's cuts, Bloodied on a failure. In a storm the surf breaks over the whole reef, no boat puts out and the wrecks are under water.
 
 Ways:
-- C.1 - The shore path runs from the gate A.1, 9.8 miles end to end: the first hard sand, the wave-cut arch with a path to C.8, the hunters' beach track to C.3 and the lookout cliff path to C.10. The pirates' cove C.2 lies below the lookout cliff and the mer caves C.4 a mile south of it; the beached brig C.6 lies on the west shore, and the merchantman C.5, the cracked hull C.7 and the reef gap C.9 out on the reef are reached by boat.
+- C.1 - The shore path runs from the gate A.1, 9.8 miles end to end: the first hard sand, the wave-cut arch with a path to C.8, the hunters' beach track to C.3 and the lookout cliff path to C.10. The pirates' cove C.2 lies 2 miles north of the lookout cliff and the mer caves C.4 4 miles south of it; the beached brig C.6 lies on the west shore, and the merchantman C.5, the cracked hull C.7 and the reef gap C.9 out on the reef are reached by boat.
 
 Landmarks:
 - C.2 - A sheltered cove with a black ship at anchor and plank huts; twelve pirates drink round a beach fire.

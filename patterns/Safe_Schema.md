@@ -175,6 +175,12 @@ node Feature {              // a river, road, hill or hollow in the region's are
   runs Compass opt          // the way a river or road runs, to its far end
   height feet opt           // a hill's or hollow's
 }
+node Site {                 // a slot of one of its landforms in Terrain.md: ground made to suit a location, which stands there by naming it
+  slot string               // [landform].[slot]
+  bearing Compass
+  distance distance
+  takes text                // what would stand there, and why there
+}
 node At {                   // the ground at a location
   ground Ground_Type
   height feet
@@ -192,7 +198,7 @@ folder Safe type=Safe_Type {
   Procedures Procedure
   Blocks Block Void opt                            // Void: ground in a Block that no location takes, drawn as open ground
   Connections Way
-  Ground Ground Feature At                         // written by code
+  Ground Ground Feature Site At                         // written by code
   Design Design Fill Tie Street Fabric Void Place opt
   top Inn Merchant Bank Market Authority Temple Gate   // reached from the region itself, so never joined to one another
   join Secret Inn Merchant Bank Market Authority Temple Gate gate=Secret   // the only type that connects within its region, and the Way into it carries a Secret
