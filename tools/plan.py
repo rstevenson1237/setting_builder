@@ -2310,7 +2310,7 @@ def dungeon_file(s: Solver, title: str | None = None, look: bool = True) -> dict
     if look:
         try:
             import dungeon
-            m["style"] = dungeon.looked(m["style"])
+            dungeon.look_over(m, m["style"])
         except Exception:                               # a plan tried outside the setting keeps the plain look
             pass
     return m
@@ -3051,7 +3051,7 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     else:
         m = next(iter(levels(solves, look=False).values()))
         corner = m.pop("corner")
-    m["style"] = dungeon.looked({"hatch": "full", "wall": dungeon.ROUTED_WALL})
+    dungeon.look_over(m, {"hatch": "full", "wall": dungeon.ROUTED_WALL})
     ways, hung = {}, set()
     for n in region.files.get("Connections", []):
         if n.args and "to" in n.props:

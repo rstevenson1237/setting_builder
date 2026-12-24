@@ -54,7 +54,7 @@ plans of one floor are drawn together (`maps.drawn_blocks`), each way across a b
 | `overlay.symbols` | `maps.furnish`: a trap inside a room by the door of each way holding a Hazard; each Mystery, Hazard and Reward as the symbol its type names (`maps.MYSTERY_MARK`, `HAZARD_MARK`, `CONTAINER_MARK`), where its `at` and `against` say, else by rule, clear of the rest and of a small room's code. |
 | `legend` | The key of the symbols drawn. |
 | `bounds` | The plan's ground. |
-| `style` | `setting/Maps.md`'s dungeon look over `wall: 2.5` and `hatch: full`. |
+| `style`, `grid.clip` | `setting/Maps.md`'s dungeon look over `wall: 2.5` and `hatch: full`; the grid on the floors, or over the sheet where it says `squares=sheet`. |
 | `furniture.place` | `outside`, so the scale bar and legend stand off the map, in a band `maps.fitted` sets beside or below it to suit the render's box. |
 
 A stated place reads out as `maps.place_said` gives it, and a door or stair's as `maps.wall_said`: the site and PDF

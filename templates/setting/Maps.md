@@ -47,7 +47,8 @@ one, the regions state their places from a point of their own.
 **`look`** - one line per map kind, how every map of that kind is drawn.
 
 - `dungeon` - `hatch` (`band`, `full` or `none`), the hatching round the rooms; `rock` (`hatch`, `solid` or `none`), the
-  ground between them; `wall`, the stroke, 0.2 to 4; `numbers` (`badge` or `plain`); `doors` (`bar` or `square`);
+  ground between them; `squares` (`floor` or `sheet`), whether the grid is on the floors alone or over the whole sheet, as
+  graph paper; `wall`, the stroke, 0.2 to 4; `numbers` (`badge` or `plain`); `doors` (`bar` or `square`);
   `preset` (`dark` or `blueprint`), a whole look at once; and the colours `rock-color`, `floor`, `ink`, `grid` and
   `wall-color`, each `"#rrggbb"`.
 - `settlement`, `terrain` - `theme` (`color` or `bw`).
@@ -64,7 +65,7 @@ maps {
   sheet Country square="1 miles" extent="24 by 24 miles" regions="A B"
   show sheets=regions wild=yes elevation=no
   climate snow=no desert=no moisture=0.6 roughness=0.3 relief=0.2 rivers=2
-  look dungeon hatch=full wall=2.5                   // black on white: each colour left out is artgen's
+  look dungeon hatch=band rock=hatch squares=sheet wall=2 numbers=plain doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"   // black and white on graph paper
   look settlement theme=color
   look terrain theme=color
 }

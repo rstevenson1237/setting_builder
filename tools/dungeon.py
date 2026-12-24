@@ -70,8 +70,8 @@ LOOK_STYLE = {"hatch": "hatch", "rock": "rock", "numbers": "numbers", "doors": "
 LOOK_PALETTE = {"rock-color": "rock", "floor": "floor", "ink": "ink", "grid": "grid", "wall-color": "wall"}
 
 
-def looked(style: dict) -> dict:
-    """A block's style with Maps.md's dungeon look over it. A preset fills what the look leaves
+def look_over(m: dict, style: dict) -> None:
+    """Gives a block's map its style, with Maps.md's dungeon look over it. A preset fills what the look leaves
     unset, so the hatch, band and wall this module draws by default give way to it."""
     want = maps.look("dungeon")
     if "preset" in want:
@@ -83,7 +83,8 @@ def looked(style: dict) -> dict:
         style["wall"] = float(want["wall"])
     if palette := {LOOK_PALETTE[k]: v for k, v in want.items() if k in LOOK_PALETTE}:
         style["palette"] = palette
-    return style
+    m["style"] = style
+    m["grid"]["clip"] = "all" if want.get("squares") == "sheet" else "floor"
 
 
 FAULTS = ("door-off-wall,through-room,corridors-cross,way-no-passage,reenters-room,port-outside-room,rooms-overlap,"
