@@ -1,16 +1,19 @@
 """Each region's maps as one file a virtual tabletop opens, with its locations keyed: `tabletop/[Code].json` on the site.
 https://github.com/rstevenson1237/solo_vtt reads it, in src/lib/region.ts there; a change to the format is a change to both.
 
-A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die` and `maps`. Each map holds an `id`
+A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `creatures` and `maps`. Each map holds an `id`
 of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures), `keys`, and its ground as one of
 - `dungeon`: artgen's dungeon file, for a DANGEROUS block;
 - `picture`: an SVG of the whole map with no label, mark, legend or grid on it, for any other.
 A key holds a `code`, a `name`, a `note` (its write-up), its place `x`, `y` in squares, and `to`: each map or location
-beyond its own map that it leads to.
+beyond its own map that it leads to. A key where creatures are met has them in `creatures`, each a `name` and a `count`
+(a number, or a range such as 3-6).
+A file's `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`, `numbers`, a `note`, and `named` for a Named Creature.
 """
 from __future__ import annotations
 
 import json
+import re
 
 import maps
 import site_common as sc
@@ -29,6 +32,34 @@ def note(loc: sc.Location) -> str:
     path = sc.SETTING / "region" / loc.region / f"{loc.num}.md"
     body = [line for line in path.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
     return "\n\n".join([f"{f'({loc.weight}) ' if loc.weight else ''}*{loc.tags}*", *body])
+
+
+def fields(entry: sc.Entry) -> dict[str, str]:
+    return {k: v.strip() for k, v in entry.fields if v.strip().lower() not in ("", "none")}
+
+
+def creatures(setting: sc.Setting) -> list[dict]:
+    """The setting's Bestiary and its Named Creatures, as a table sheet holds them."""
+    out = []
+    for table, told in (("Bestiary", ()), ("Named Creatures", ("Reacts", "Wants", "Asks", "Knows"))):
+        for e in (t.entries if (t := setting.table(table)) else []):
+            f = fields(e)
+            out.append({"name": e.title, "ad": f["AD"], "ma": int(f.get("MA", 1)), "special": f.get("Special", ""), "numbers": f.get("Numbers", "1"),
+                        "note": "\n\n".join([f"*{f['Type']}*", f["Description"], *(f"**{k}:** {f[k]}" for k in told if k in f)]),
+                        **({"named": True} if told else {})})
+    return out
+
+
+def met(setting: sc.Setting, loc: sc.Location) -> list[dict]:
+    """The creatures a location's write-up cites with a count, and each Named Creature that appears there."""
+    known, out = setting.entry_titles("Bestiary"), []
+    for m in sc.BESTIARY_CITE_RE.finditer(note(loc)):
+        count, name = m.group(1).rsplit(",", 1)[-1].strip(), m.group(2).strip()
+        if name in known and re.fullmatch(r"\d+(-\d+)?", count):
+            out.append({"name": name, "count": count})
+    named = setting.table("Named Creatures")
+    return out + [{"name": e.title, "count": "1"} for e in (named.entries if named else [])
+                  if loc.code in re.split(r"[,\s]+", fields(e).get("Appears at", ""))]
 
 
 def key(loc: sc.Location, at: tuple[float, float], here: set[str]) -> dict:
@@ -120,13 +151,19 @@ def region_file(setting: sc.Setting, code: str) -> dict | None:
         for m in (m for m in held[1:] if m["keys"]):
             gate = next((k for k in m["keys"] if region.locations[int(k["code"].split(".")[1])].weight == "Gate"), m["keys"][0])
             gate["to"].append(code)
+    for k in (k for m in held for k in m["keys"]):
+        if (loc := setting.all_locations.get(k["code"])) and (who := met(setting, loc)):
+            k["creatures"] = who
     return {"format": FORMAT, "version": VERSION, "setting": sc.slugify(setting.name), "title": setting.name, "region": code, "name": region.name,
-            "rating": region.rating.upper(), "die": region.die, "maps": held} if held else None
+            "rating": region.rating.upper(), "die": region.die,
+            "creatures": creatures(setting), "maps": held} if held else None
 
 
 def problems(region: sc.Region, file: dict) -> list[str]:
     """What a region's file leaves off its maps."""
     keyed = [k for m in file["maps"] for k in m["keys"]]
     out = [f"{loc.code} is keyed on no map" for loc in region.locations.values() if loc.code not in {k["code"] for k in keyed}]
+    known = {c["name"] for c in file["creatures"]}
+    out += [f"{k['code']} holds {c['name']}, a creature the file does not describe" for k in keyed for c in k.get("creatures", []) if c["name"] not in known]
     return out + [f"{k['code']} stands off its map" for m in file["maps"] for k in m["keys"]
                   if not (0 <= k["x"] <= m["cols"] and 0 <= k["y"] <= m["rows"])]
