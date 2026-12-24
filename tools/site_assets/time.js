@@ -172,26 +172,27 @@
     return select;
   }
 
-  function sideParts() {
+  // The time side's two lines: what can be done, and when and where the party is. One waiting table
+  // is offered at a time.
+  function sideLines() {
     var r = region(), parts = [];
     var clockButton = button("clock", "tt-clock", clock(), clock() + ". Show the last result", function () { cardOpen = !cardOpen; draw(); });
-    if (!r) { return [clockButton, whereSelect()]; }
+    if (!r) { return [[clockButton, whereSelect()]]; }
     var waiting = due(), unit = rating() === "WILD" ? "watch" : "turn";
     if (rating() === "SAFE") {
       parts.push(button("pass", "tt-btn tt-main", "Next day", "A day passes", pass));
-      parts.push(waiting.length ? waiting.map(dueButton) : button("move", "tt-btn", "Roll d" + r.die, "Roll the Difficulty die; no time passes", move));
+      parts.push(waiting.length ? dueButton(waiting[0]) : button("move", "tt-btn", "Roll d" + r.die, "Roll the Difficulty die; no time passes", move));
     } else {
       parts.push(button("move", "tt-btn tt-main", "Move d" + r.die, "Roll the Difficulty die, and a " + unit + " passes", move));
-      parts.push(waiting.length ? waiting.map(dueButton) : button("pass", "tt-btn", "+1 " + unit, "A " + unit + " passes with no roll", pass));
+      parts.push(waiting.length ? dueButton(waiting[0]) : button("pass", "tt-btn", "+1 " + unit, "A " + unit + " passes with no roll", pass));
     }
-    parts.push(clockButton, pips());
     if (rating() === "DANGEROUS") {
       parts.push(button("danger", "tt-danger", "Danger " + time().danger, "Danger " + time().danger + ". Show or change it", function () { cardOpen = !cardOpen; draw(); }));
     }
     var back = button("undo", "tt-x", "↶", "Undo the last step", undo);
     back.disabled = busy || !time().past.length;
-    parts.push(whereSelect(), back);
-    return parts;
+    parts.push(back);
+    return [parts, [clockButton, pips(), whereSelect()]];
   }
 
   function card() {
@@ -251,11 +252,12 @@
     pill.classList.toggle("time", timeSide);
     pill.setAttribute("aria-label", timeSide ? "Time tracker" : "Dice roller");
     if (timeSide) {
-      var side = h("span", { class: "tt-side" }, sideParts()), under = card();
-      pill.append(side);
-      shown.push(side);
+      var lines = sideLines().map(function (parts) { return h("span", { class: "dp-line tt-side" }, parts); }), under = card();
+      pill.append.apply(pill, lines);
+      shown = shown.concat(lines);
       if (under) { document.body.append(under); shown.push(under); }
     }
+    window.fitPill();
     markDanger();
     var focus = lastKey && document.activeElement === document.body && document.querySelector('[data-key="' + lastKey + '"]:not(:disabled)');
     if (focus) { focus.focus({ preventScroll: true }); }

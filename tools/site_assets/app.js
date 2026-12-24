@@ -45,6 +45,27 @@
     }
   }
 
+  // The dice pill sits beside the site's name while it fits there on one line, then on a row of its
+  // own, and last on two lines (.stacked), each a .dp-line. Its width follows what it holds, so it is measured.
+  var pillHost = document.querySelector(".dice-pill");
+  function fitPill() {
+    var bar = pillHost && pillHost.parentNode;
+    if (!bar) { return; }
+    bar.classList.remove("pill-below");
+    pillHost.classList.remove("stacked");
+    bar.classList.add("measuring");
+    var style = getComputedStyle(bar), room = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var all = Array.prototype.reduce.call(bar.children, function (sum, n) { return sum + n.getBoundingClientRect().width; },
+      parseFloat(style.columnGap) * (bar.children.length - 1));
+    var pill = pillHost.getBoundingClientRect().width;
+    bar.classList.remove("measuring");
+    bar.classList.toggle("pill-below", all > room);
+    pillHost.classList.toggle("stacked", pill > room);
+  }
+  window.addEventListener("resize", fitPill);
+  if (document.fonts) { document.fonts.addEventListener("loadingdone", fitPill); }
+  window.fitPill = fitPill;      // for time.js
+
   // The header's theme chooser: a circle that opens a menu of the themes in style.css. The choice
   // is kept in localStorage; the script in each page's <head> applies it before the page is drawn.
   var THEMES = [
@@ -61,6 +82,7 @@
   }
   function applyTheme(name) {
     document.documentElement.setAttribute("data-theme", name === "system" ? (systemDark.matches ? "dark" : "light") : name);
+    fitPill();
   }
   systemDark.addEventListener("change", function () { if (savedTheme() === "system") { applyTheme("system"); } });
   var themeHost = document.querySelector(".theme-chooser");
@@ -161,7 +183,6 @@
     12: '<polygon points="12,2 22,9.5 18.5,21 5.5,21 2,9.5"/>',
     20: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>'
   };
-  var pillHost = document.querySelector(".dice-pill");
   if (pillHost) {
     var dice = { pool: { 6: 1 }, sum: true, drop: "", adv: "", bonus: 0 };
     try {
@@ -262,7 +283,7 @@
       });
       if (!poolSize()) { poolGroup.appendChild(el("span", "dp-empty", "add dice")); }
       rollBtn.disabled = !poolSize();
-      modeBtn.textContent = dice.sum ? "Summed" : "Separate";
+      modeBtn.textContent = dice.sum ? "Sum" : "Ind";
       modeBtn.setAttribute("aria-checked", dice.sum ? "true" : "false");
       var modeTitle = dice.sum ? "Dice are added together. Click to show them one by one."
         : "Dice are shown one by one. Click to add them together.";
@@ -281,9 +302,16 @@
       bonusOut.textContent = (dice.bonus > 0 ? "+" : dice.bonus < 0 ? "−" : "") + Math.abs(dice.bonus);
       bonusGroup.title = dice.sum ? "Bonus added to the roll" : "Bonus added to each die";
       try { localStorage.setItem(DICE_KEY, JSON.stringify(dice)); } catch (e) { /* the pill just won't be remembered */ }
+      fitPill();
     };
 
-    [rollBtn, addGroup, poolGroup, modeBtn, optGroup, bonusGroup].forEach(function (node) { pillHost.appendChild(node); });
+    var rules = el("span", "dp-line dp-rules");
+    [modeBtn, optGroup, bonusGroup].forEach(function (node) { rules.appendChild(node); });
+    [[rollBtn, addGroup], [poolGroup, rules]].forEach(function (nodes) {
+      var line = el("span", "dp-line");
+      nodes.forEach(function (node) { line.appendChild(node); });
+      pillHost.appendChild(line);
+    });
     update();
   }
 
