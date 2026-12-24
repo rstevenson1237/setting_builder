@@ -87,7 +87,7 @@ Read these rather than a description of them.
     lore found and creatures vanquished, and the notes at the foot of each location - are drawn by `site_assets/referee.js` and kept only in the browser's
     localStorage, moved between browsers as an exported file. `build_pdf.py` also prints each class's
     whole playbook, `class/<class>.pdf`, with headless Chrome.
-  - `tabletop.py` - each region's maps, with its locations keyed, as the file [solo_vtt](https://github.com/rstevenson1237/solo_vtt)
+  - `tabletop.py` - each region's maps, with its locations keyed, as the file [osr-vtt](https://github.com/rstevenson1237/osr-vtt)
     opens from the region's page: `tabletop/[Code].json` on the site.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
