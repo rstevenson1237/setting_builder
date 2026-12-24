@@ -94,7 +94,7 @@
   --header-ink: #ffffff;
   --rule: 3px solid var(--ink);
 }
-/* solo_vtt's usual look (content/looks.kdl there), so that the book and the table can match. */
+/* osr-vtt's usual look (content/looks.kdl there), so that the book and the table can match. */
 :root[data-theme="graph"] {
   --bg: #fbfcfd;
   --bg-alt: #e4ebf0;

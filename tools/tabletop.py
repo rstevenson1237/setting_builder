@@ -1,5 +1,5 @@
 """Each region's maps as one file a virtual tabletop opens, with its locations keyed: `tabletop/[Code].json` on the site.
-https://github.com/rstevenson1237/solo_vtt reads it, in src/lib/region.ts there; a change to the format is a change to both.
+https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; a change to the format is a change to both.
 
 A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `creatures` and `maps`. Each map holds an `id`
 of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures), `keys`, and its ground as one of
