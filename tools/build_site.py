@@ -23,6 +23,7 @@ import kdl
 import playbooks
 import schema_graph
 import site_common as sc
+import tabletop
 import templates as tp
 
 ROOT = sc.ROOT
@@ -521,6 +522,27 @@ def build_patterns(setting: sc.Setting, out: Path) -> None:
                                      extra_scripts=["assets/schema-explorer.js"], main_class="page page-explorer"))
 
 
+def table_file(code: str) -> str:
+    return f"tabletop/{code}.json"
+
+
+def table_links(page: str, code: str) -> str:
+    """A region's maps for the virtual tabletop: opened there (app.js finds it beside this site), or as a file to open in it."""
+    href = rel_asset(page, table_file(code))
+    return (f'<p class="map-links"><a href="{href}" data-tabletop hidden>Open on the table</a>'
+            f'<a href="{href}" download>⬇ Map file for the table</a></p>')
+
+
+def build_tabletop(setting: sc.Setting, out: Path) -> None:
+    """tabletop/[Code].json: each region's maps, keyed, for the virtual tabletop."""
+    import json
+
+    for code in setting.region_order:
+        if held := tabletop.region_file(setting, code):
+            (out / table_file(code)).parent.mkdir(exist_ok=True)
+            (out / table_file(code)).write_text(json.dumps(held), encoding="utf-8")
+
+
 def build_region(setting: sc.Setting, out: Path, code: str) -> None:
     region = setting.regions[code]
     page = f"region/{code}/index.html"
@@ -563,7 +585,7 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
         return f'<div class="location-list">{"".join(loc_row(n) for n in nums)}</div>'
 
     if drawn := sc.drawn_html(code, sc.maps_fit_block, (setting, RESOLVER, page)):
-        body.append(section("Map", drawn))
+        body.append(section("Map", f'{table_links(page, code) if (out / table_file(code)).exists() else ""}{drawn}'))
     body.append(section("Locations", loc_list(sorted(region.locations))))
     if lines := sc.connection_lines(code, setting):
         body.append(section("Connections", connections_list(lines)))
@@ -703,6 +725,7 @@ def build(out_dir: Path) -> sc.Setting:
     build_lookup(setting, out_dir)
     build_checklists(setting, out_dir)
     build_patterns(setting, out_dir)
+    build_tabletop(setting, out_dir)
     for code in setting.region_order:
         build_region(setting, out_dir, code)
         for num in setting.regions[code].locations:
@@ -748,6 +771,10 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
     passing = json.loads((out_dir / "time.json").read_text(encoding="utf-8"))
     rolled = {code: r["rows"] for code, r in passing["regions"].items()} | {k: passing[k] for k in ("weather", "distance")}
     problems += [f"time.json: {k}'s table does not run 1 to 6" for k, rows in rolled.items() if sorted(rows) != list("123456")]
+    for code in setting.region_order:
+        table = out_dir / table_file(code)
+        problems += [f"{table_file(code)}: {p}" for p in
+                     (tabletop.problems(setting.regions[code], json.loads(table.read_text(encoding="utf-8"))) if table.exists() else ["not built"])]
     cites = json.loads((out_dir / "cites.json").read_text(encoding="utf-8"))
     for t in setting.tables:
         held = cites["roll" if t.kind == "roll" else "entry"].get(t.name, {})

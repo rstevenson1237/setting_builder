@@ -1142,3 +1142,5 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .ref-tip[hidden] { display: none; }
 
 .playbook-links { text-align: center; }
+.map-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
+.map-links [hidden] { display: none; }

@@ -74,7 +74,8 @@ the pyramid's tip through the sand, is an open `square` with its code, which the
 **What is shown** (`maps.view`): a sheet file keeps every mark, but the site shows a sheet with its regions alone - each
 region's code and name at the heart of its area, its border dashed round it, and each way into a DANGEROUS region by that
 region's code - and each WILD region as its stretch of the sheet with its own locations keyed. A SAFE or DANGEROUS region
-is shown by its block maps.
+is shown by its block maps. The virtual tabletop is handed the same maps with their ground alone, its locations keyed beside
+it, and a SAFE region's stretch of the sheet too where a location stands in no block (`tools/tabletop.py`).
 
 A sheet with a `ground` is painted that terrain, then each region's ground over its area, with no generated river.
 A sheet with `land=island` is its `setting/Terrain.md` alone (`terrain.Terrain.requirements`): the sea, each region's
