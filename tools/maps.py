@@ -1570,7 +1570,7 @@ def fitted(file: Path, fit: str, tmp: str) -> Path:
 def render_fresh(kind: str, file: Path, fit: str, *extra) -> str | None:
     with tempfile.TemporaryDirectory() as tmp:
         file = fitted(file, fit, tmp) if kind == "dungeon" else file
-        args = [kind, "render", "--file", file, "--format", "svg", "--fit", fit, "--out", tmp, *extra]
+        args = [kind, "render", "--file", file, "--format", "svg", *(("--fit", fit) if fit else ()), "--out", tmp, *extra]
         if t := theme(kind):
             args += ["--theme", t]
         if artgen(*args).returncode:
@@ -1671,11 +1671,11 @@ def edge(area: list[tuple[float, float]], a: tuple[float, float], b: tuple[float
 
 
 def with_borders(svg: str, areas: dict, across: float, walls: list = ()) -> str:
-    """A terrain map's SVG with each region's border and each wall drawn under its symbols, `across` squares wide in
+    """A terrain map's SVG with each region's border and each wall drawn under its symbols, if it has any, `across` squares wide in
     the render."""
     vb = re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ', svg)
     at = re.search(r'<g id="[^"]*symbols"', svg)
-    if not areas or not vb or not at:
+    if not areas or not vb:
         return svg
     k = float(vb.group(1)) / across
     ink = m.group(1) if (m := re.search(r'<g id="labels">.*?fill="(#[0-9a-f]+)">', svg)) else "#3b2a1a"   # the labels' ink
@@ -1684,7 +1684,8 @@ def with_borders(svg: str, areas: dict, across: float, walls: list = ()) -> str:
              f'stroke-linejoin="round" stroke-opacity="0.8">{paths}</g>')
     group += "".join(f'<polyline points="{" ".join(f"{x * k:.1f},{y * k:.1f}" for x, y in line)}" fill="none" '
                      f'stroke="{ink}" stroke-width="{max(2.5, k / 4):.1f}" stroke-linejoin="round" stroke-linecap="round"/>' for line in walls)
-    return svg[:at.start()] + group + svg[at.start():]
+    i = at.start() if at else svg.rindex("</svg>")
+    return svg[:i] + group + svg[i:]
 
 
 def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
@@ -1695,8 +1696,9 @@ def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) ->
     return svg and with_borders(svg, v[1], json.loads(v[0].read_text())["cols"], v[2])
 
 
-def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
-    """A region's map: its home sheet cropped to its area and a square round it, with its locations keyed."""
+def region_window(code: str, setting: Path = tables.SETTING) -> tuple[Path, dict, tuple[int, int, int, int]] | None:
+    """A region's stretch of its home sheet, its area and a square round it: the sheet's file with that region's locations
+    alone keyed, the area whose border is drawn, and the window's corner and size in squares."""
     row = sheet_rows(setting).get(code)
     if not row or "area" not in row or not (v := view(row["sheet"], setting, code)):
         return None
@@ -1704,8 +1706,16 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
     xs, ys = [p[0] for p in row["area"]], [p[1] for p in row["area"]]
     x0, y0 = max(0, math.floor(min(xs)) - 1), max(0, math.floor(min(ys)) - 1)
     x1, y1 = min(m["cols"], math.ceil(max(xs)) + 1), min(m["rows"], math.ceil(max(ys)) + 1)
-    svg = render("map", v[0], fit, "--crop", f"{x0},{y0},{x1 - x0},{y1 - y0}cells", label=f"Map of region {code}")
-    return svg and with_borders(svg, v[1], x1 - x0)
+    return v[0], v[1], (x0, y0, x1 - x0, y1 - y0)
+
+
+def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
+    """A region's map: its home sheet cropped to its area and a square round it, with its locations keyed."""
+    if not (cut := region_window(code, setting)):
+        return None
+    file, areas, (x, y, w, h) = cut
+    svg = render("map", file, fit, "--crop", f"{x},{y},{w},{h}cells", label=f"Map of region {code}")
+    return svg and with_borders(svg, areas, w)
 
 
 def block_svg(code: str, bid: str, fit: str = BLOCK_FIT, setting: Path = tables.SETTING) -> str | None:
