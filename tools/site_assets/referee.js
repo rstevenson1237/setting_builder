@@ -8,7 +8,8 @@
                                         "party-treasure" (what the party took, shared out onto the sheets) or
                                         "hirelings" (who was sought, who was hired and what they are owed)
    app.js fires "cite-shown" when a citation's box shows an entry; a treasure's or key's gains a
-   Take button, lore a Found button and a creature a Vanquished button. */
+   Take button, lore a Found button and a creature a Vanquished button. Every save fires
+   "records-changed"; time.js keeps the campaign's time here through window.refereeRecords. */
 (function () {
   "use strict";
 
@@ -24,7 +25,7 @@
   // -------------------------------------------------------------------------
 
   function blank() { return { version: 1, day: 1, notes: {}, log: [], party: [], drafts: {}, marks: {}, treasure: [], split: { mode: "even", out: {}, amounts: {} },
-    hirelings: [], repute: {} }; }
+    hirelings: [], repute: {}, time: null }; }
 
   function load() {
     var data = blank();
@@ -43,6 +44,7 @@
     } catch (e) {
       notice("Not saved: this browser's storage is full or turned off. Export a backup now.");
     }
+    document.dispatchEvent(new CustomEvent("records-changed"));
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -274,7 +276,7 @@
         owed.length && !document.querySelector('#referee-app[data-view="hirelings"]') ? h("a", { href: ROOT + "hirelings.html" }, "Pay them") : "");
       due.hidden = !owed.length;
     }
-    function setDay(d) { store.day = Math.max(1, d); save(); show(); onchange(); }
+    function setDay(d) { store.day = Math.max(1, d); if (store.time) { store.time.past = []; } save(); show(); onchange(); }
     show();
     return h("div", {}, h("div", { class: "ref-row" },
       button("−", function () { setDay(store.day - 1); }), h("span", {}, "Day "), dayOut,
@@ -284,9 +286,11 @@
   function drawReferee(app) {
     var log = h("div");
     function drawLog() {
+      var typed = app.querySelector(".ref-note-form > .ref-text");      // kept across a redraw
       log.replaceChildren(
         noteForm("What happened this session?", function (note) { store.log.push(note); drawLog(); }),
         noteList(store.log, drawLog));
+      if (typed) { log.querySelector(".ref-text").value = typed.value; }
     }
     drawLog();
 
@@ -1537,6 +1541,16 @@
   }
 
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY) { store = load(); redrawAll(); }
+    if (e.key === KEY) { store = load(); redrawAll(); document.dispatchEvent(new CustomEvent("records-changed")); }
   });
+
+  // For time.js. A save that moved the day redraws what is stamped with it or paid by it; the
+  // sheets show no day, and are left as they are.
+  window.refereeRecords = {
+    store: function () { return store; },
+    save: function (dayMoved) {
+      save();
+      if (dayMoved && (!app || view === "referee" || view === "hirelings")) { redrawAll(); }
+    }
+  };
 })();

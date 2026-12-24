@@ -144,6 +144,7 @@
     }
     return inFlight[sides];
   }
+  window.rollDie = rollDie;      // for time.js
 
   // The header's dice pill: Roll, the die icons that add to the pool, the pool itself, summed or
   // separate, DL/DH (summed) or ADV/DIS (separate), and a bonus. It is built here; the overlay that

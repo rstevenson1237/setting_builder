@@ -875,6 +875,58 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .dice-pill .dp-step { width: 1.3rem; height: 1.3rem; border: 1px solid var(--line); border-radius: 50%; line-height: 1; }
 .dp-bonus-value { min-width: 1.6rem; text-align: center; font-weight: 600; cursor: pointer; }
 
+/* -------------------------------------------------- the pill's other side: the time tracker (time.js) */
+
+.dice-pill .tt-flip {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; position: relative;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%; color: var(--accent);
+}
+.tt-flip:hover { background: var(--bg-alt) !important; }
+.tt-icon { line-height: 0; }
+.tt-flip.waiting::after {
+  content: ""; position: absolute; right: 1px; top: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--dangerous);
+}
+.dice-pill.time > :not(.tt-flip):not(.tt-side) { display: none; }
+.tt-side { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.55rem; }
+.dice-pill .tt-btn, .tt-btn {
+  font: inherit; color: var(--ink); background: var(--card-bg); border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.15rem 0.7rem; cursor: pointer; white-space: nowrap;
+}
+.dice-pill .tt-btn.tt-main { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.dice-pill .tt-btn.tt-due, .tt-btn.tt-due { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.dice-pill .tt-clock { font-weight: 700; white-space: nowrap; }
+.tt-pips { display: inline-flex; gap: 3px; }
+.tt-pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); }
+.tt-pip.on { background: var(--accent); }
+.dice-pill .tt-danger { background: var(--dangerous); color: #fff; border-radius: 999px; padding: 0 0.55rem; font-weight: 600; white-space: nowrap; }
+.tt-where { font: inherit; color: var(--ink); background: var(--card-bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.3rem; max-width: 12rem; }
+.tt-x { font: inherit; border: 0; background: none; color: var(--ink-soft); cursor: pointer; padding: 0 0.35rem; }
+.dice-pill :is(.tt-flip, .tt-btn, .tt-clock, .tt-danger, .tt-x):focus-visible, .tt-card button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Under the dice overlay (z-index 15), as the page is. */
+.tt-card {
+  position: fixed; z-index: 14; right: 1rem; top: calc(var(--header-height) + 0.5rem); width: min(24rem, calc(100vw - 2rem));
+  background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  padding: 0.6rem 0.8rem; font-size: 0.92rem;
+}
+.tt-card p { margin: 0.2rem 0 0; }
+.tt-head { display: flex; justify-content: space-between; gap: 0.5rem; }
+.tt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.tt-card > * + .tt-row { margin-top: 0.5rem; }
+.tt-face {
+  font: inherit; font-size: 0.85rem; line-height: 1; flex: none; width: 1.7rem; height: 1.7rem; padding: 0; cursor: pointer;
+  color: var(--ink-soft); background: var(--card-bg); border: 1px solid var(--line); border-radius: 4px;
+}
+.tt-face.on { background: var(--dangerous); border-color: var(--dangerous); color: #fff; font-weight: 700; }
+.data-table tr.tt-now td { background: var(--bg-alt); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .tt-card { top: auto; bottom: 0.7rem; }
+  .tt-side { justify-content: center; }
+  .dice-pill.time { flex-wrap: nowrap; }
+  .tt-btn { min-height: 2rem; }
+}
+
 /* -------------------------------------------------- header theme chooser */
 
 .theme-chooser { position: relative; display: inline-flex; }
