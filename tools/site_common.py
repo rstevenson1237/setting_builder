@@ -625,7 +625,13 @@ def sheets_html(fit: str, key: MapKey | None = None) -> str:
     """Every terrain sheet whole: the play map, its labels linked where a link target is given."""
     import maps
     return "".join(_figure(maps.sheet_svg(f.stem, fit), f"{f.stem}, drawn from the setting's tables", key)
-                   for f in sorted(SETTING.glob("*.json")))
+                   for f in maps.shown_sheets(SETTING))
+
+
+def section_html() -> str:
+    """The setting from the side, where Maps.md shows its elevation."""
+    import maps
+    return _figure(maps.section_svg(SETTING), "The setting from the side, drawn from its places")
 
 
 def cut_html(code: str, num: int, fit: str) -> str:
@@ -640,7 +646,7 @@ def drawn_html(code: str, fit: str, key: MapKey | None = None) -> str:
     region = maps.world_for(SETTING).regions.get(code)
     if region is None:
         return ""
-    wild = _figure(maps.region_svg(code, fit), f"{code}, its locations keyed", key) if region.rating.upper() == "WILD" else ""
+    wild = _figure(maps.region_svg(code, fit), f"{code}, its locations keyed", key) if maps.shown_wild(region) else ""
     return wild + "".join(_figure(maps.block_svg(code, bid, fit), f"{bid} {b.props.get('name', '')}".strip(), key)
                    for bid, b in maps.drawn_blocks(region).items())
 
@@ -649,10 +655,10 @@ def map_labels() -> list[str]:
     """The label of each map a build must show: every sheet, every WILD region and every drawn block."""
     import maps
     world = maps.world_for(SETTING)
-    out = [f"Sheet {f.stem}" for f in sorted(SETTING.glob("*.json"))]
+    out = [f"Sheet {f.stem}" for f in maps.shown_sheets(SETTING)] + (["Section"] if maps.section_svg(SETTING) else [])
     rows = maps.sheet_rows(SETTING)
     for r in world.regions.values():
-        out += [f"Map of region {r.code}"] if r.rating.upper() == "WILD" and "area" in rows.get(r.code, {}) else []
+        out += [f"Map of region {r.code}"] if maps.shown_wild(r) and "area" in rows.get(r.code, {}) else []
         out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if maps.built(r.code, bid)[0]]
     return out
 
@@ -937,8 +943,8 @@ def load_tables() -> list[SettingTable]:
 
 
 def load_prose() -> list[ProseFile]:
-    """Setting files no table claims, beyond Setting.md itself."""
-    claimed = {ROOT / f for _, f in schema().tables.values()} | {SETTING / "Setting.md"}
+    """Setting files no table claims, beyond Setting.md itself and what the build is configured by."""
+    claimed = {ROOT / f for _, f in schema().tables.values()} | {SETTING / n for n in ("Setting.md", *tb.CONFIG)}
     return [ProseFile(slugify(p.stem), (p.read_text().splitlines() or [p.stem])[0].strip(),
                       p.read_text().split("\n", 1)[-1])
             for p in sorted(SETTING.glob("*.md")) if p not in claimed]

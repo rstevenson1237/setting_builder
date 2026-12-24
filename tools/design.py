@@ -244,7 +244,7 @@ def tables_blocks(region) -> dict[str, kdl.Node]:
 
 def check(world, brief) -> list[tuple[str, Path, str]]:
     """Every region's designs and tables against one another: (level, file, message). A DANGEROUS region, or one whose
-    BRIEF.md node asks for a design, that has its locations and no approved design is owed to step 3e; each approved
+    Brief.md node asks for a design, that has its locations and no approved design is owed to step 3e; each approved
     design is held to the tables."""
     out = []
     for code, region in world.regions.items():
@@ -253,7 +253,7 @@ def check(world, brief) -> list[tuple[str, Path, str]]:
         danger = region.rating.upper() == "DANGEROUS"
         if (danger or code in brief.designs) and (region.dir / "Locations.md").exists() \
                 and not any(g["design"].props.get("approved") for g in made.values()):
-            why = "a DANGEROUS region's blocks are planned" if danger else f"BRIEF.md asks region {code} for a design"
+            why = "a DANGEROUS region's blocks are planned" if danger else f"Brief.md asks region {code} for a design"
             out.append(("warning", path if path.exists() else region.dir, f"{why}, and none is approved - owed to step 3e"))
         for bid, g in made.items():
             node, approved = g["design"], bool(g["design"].props.get("approved"))
@@ -301,11 +301,11 @@ def stairs_meet(region, bid: str, g: dict) -> list[str]:
     return out
 
 
-SIZE_SLACK = (10.0, 0.10)       # feet, and a share of the target: how far a level may span from BRIEF.md's footprint unremarked
+SIZE_SLACK = (10.0, 0.10)       # feet, and a share of the target: how far a level may span from Brief.md's footprint unremarked
 
 
 def sized(region, brief, bid: str, node) -> list[tuple[str, Path, str]]:
-    """A planned level's drawn span against BRIEF.md's `footprint` for its region: a target the design meets as nearly
+    """A planned level's drawn span against Brief.md's `footprint` for its region: a target the design meets as nearly
     as a readable layout allows, so a miss is a warning."""
     want = box(brief.footprint(region.code, bid))
     m = plan.block_map(region, node)[0] if want else None
@@ -314,7 +314,7 @@ def sized(region, brief, bid: str, node) -> list[tuple[str, Path, str]]:
     w, h = plan.span(m)
     if all(abs(got - asked) <= max(SIZE_SLACK[0], SIZE_SLACK[1] * asked) for got, asked in ((w, want[0]), (h, want[1]))):
         return []
-    return [("warning", region.dir / "Design.md", f"{bid} spans {w:g} by {h:g} feet, where BRIEF.md's footprint asks "
+    return [("warning", region.dir / "Design.md", f"{bid} spans {w:g} by {h:g} feet, where Brief.md's footprint asks "
              f"about {want[0]:g} by {want[1]:g}: shape the plan nearer it where the layout stays readable - step 3e")]
 
 

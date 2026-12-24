@@ -71,7 +71,7 @@ LOOK_PALETTE = {"rock-color": "rock", "floor": "floor", "ink": "ink", "grid": "g
 
 
 def looked(style: dict) -> dict:
-    """A block's style with BRIEF.md's dungeon look over it. A preset fills what the look leaves
+    """A block's style with Maps.md's dungeon look over it. A preset fills what the look leaves
     unset, so the hatch, band and wall this module draws by default give way to it."""
     want = maps.look("dungeon")
     if "preset" in want:

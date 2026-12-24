@@ -6,7 +6,7 @@
   python3 tools/space.py from CODE to CODE
   python3 tools/space.py section [--out FILE.svg] [--along x|y] [--heights N]
 
-x runs east, y north and z up, in feet, from the origin: the centre of the sheet BRIEF.md's `origin`
+x runs east, y north and z up, in feet, from the origin: the centre of the sheet Maps.md's `origin`
 names - the master map - at the sea, else a point the regions' own places are stated from. Each
 thing states its place in its parent's frame - a region in the setting's, a block in its region's,
 a location in its block's, or its region's where it is in none - and its absolute place adds its
@@ -940,7 +940,7 @@ class Space:
                 low, high = (maps.feet(f"{v} {m.group(3)}") for v in (m.group(1), m.group(2) or m.group(1)))
                 if not low - 0.5 <= r.at[2] <= high + 0.5:
                     self.say("error", r.file, f"line {r.line}: {r.code} stands at {fmt(r.at[2])} feet, outside the height "
-                                              f"{asked.props['height']} BRIEF.md's ground asks (step 3b)", r.code)
+                                              f"{asked.props['height']} Brief.md's ground asks (step 3b)", r.code)
         for i, r in enumerate(regions):
             for q in regions[i + 1:]:
                 if (sheet := self.shared(r, q)) and sheet != self.master and None not in r.at[:2] + q.at[:2]:

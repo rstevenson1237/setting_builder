@@ -5,8 +5,8 @@ A non-mechanical review pass over the generated `setting/` content - confirming,
 
 ## Context
 Consult when running this check - deliberately broader than any single generation step, since cross-level coherence is the thing being judged:
-- `GENRE.md` - the throughline every level should still be expressing.
-- `BRIEF.md`
+- `setting/Genre.md` - the throughline every level should still be expressing.
+- `setting/Brief.md`
 - `STYLE.md` - the tests judged against below.
 - `setting/Setting.md`, `setting/History.md`, `setting/Truths.md` - what every region should be reinforcing.
 - `setting/region/Regions.md` and each region's seed, `setting/region/[Code]/Seed.md`, and brief, `setting/region/[Code].md` - what every location in that region should be reinforcing.
@@ -24,14 +24,14 @@ a missing citation - is also listed under Owed to a tool, so the next pass need 
 
 **Record against the content as generated, before anything is fixed.** This pass is a
 diagnosis of the framework as much as of the setting: every finding names its
-likely source - a schema line, a template line, a `BRIEF.md` line, or the generator
+likely source - a schema line, a template line, a `setting/Brief.md` line, or the generator
 alone - so a defect an edit later hides has already been traced to what produced it. Its
 findings are the evidence `templates/checks/Schema_Judgement_Check.md` starts from.
 
 ### Setting-level, once per pass
 
-- **The brief was delivered** - take `BRIEF.md` line by line, and record each request the setting does not deliver. A count asked for is counted; a shape asked for (entrances per block, a gap left for the referee, a mix of peoples) is checked against the graph and the rooms, not the brief's claim about them.
-- **Genre held across levels** - take `GENRE.md`'s answers one by one and look for each where the setting should deliver it: the Magic level answer in what the Treasure tables actually hold, the Lethality answer in what a hazard or creature can do, the Reward answer in what a party can carry home and sell, the Naming answer in the names on the map. Record any answer given differently at a lower level - a mechanic the reference does not have, a kind of creature it does not lean on, a history deeper than it wants - and any authored plot where a situation should be.
+- **The brief was delivered** - take `setting/Brief.md` line by line, and record each request the setting does not deliver. A count asked for is counted; a shape asked for (entrances per block, a gap left for the referee, a mix of peoples) is checked against the graph and the rooms, not the brief's claim about them.
+- **Genre held across levels** - take `setting/Genre.md`'s answers one by one and look for each where the setting should deliver it: the Magic level answer in what the Treasure tables actually hold, the Lethality answer in what a hazard or creature can do, the Reward answer in what a party can carry home and sell, the Naming answer in the names on the map. Record any answer given differently at a lower level - a mechanic the reference does not have, a kind of creature it does not lean on, a history deeper than it wants - and any authored plot where a situation should be.
 - **The tests, hardest at the top** - apply `STYLE.md`'s tests, as written there, to every sentence of the setting-level files and each region's seed and brief, line by line. They fail most often above the location level, because a location has to be run at a table and a seed does not.
 - **Discrete and discoverable, not vague** - is content built from concrete, specific, discoverable details (a named object, a specific trigger, a specific creature or faction presence) that a player can find and act on, rather than an atmospheric motif repeated without ever cashing out into something discoverable?
 - **Every secret has its answer** - does every secret, mystery and undecided question in the setting-level files, the seeds and briefs, and the registries carry the fact the referee holds as true, or stand in `setting/Truths.md` as a mystery or an open gap held on purpose? A question the players may never answer is fine; one the referee cannot answer, and that nothing marks as deliberate, is a decision handed to whoever improvises first.
@@ -58,7 +58,7 @@ findings are the evidence `templates/checks/Schema_Judgement_Check.md` starts fr
 
 - **Claims made upward are kept downward** - the one audit no mechanical check can do, and the only item on this list that reads *upward* rather than down. For every claim a setting-level file or a seed makes, is there a location that delivers it? Each Code on a truth names a location whose write-up delivers its Handle; each Code on a History event names a room whose write-up shows its Left mark (the validator checks the `left` pointers, not what the write-up shows); a treasure table a region says it leans on is actually cited by a room; a creature a region places somewhere is named in a room there; a motif a region says repeats throughout is present in the entries it applies to rather than a third of them. A claim with nothing under it yet is **not** cut - the claim already earned its place at the level that stated it; what's missing is only that no location has grown into it yet. Name it under Room to Grow instead, specific enough that the next location or revision can act on it.
 - **Reinforcement candidates are named, not acted on** - which elements are thin enough on the ground that a later pass could thicken them? An element cited in one location that the setting leans on, a motif shown once where recognition would pay, a name met in a single place. Name them under Room to Grow with where they already appear. **This check authors nothing**: acting on a candidate is a decision made outside the numbered build, and naming one here is a recommendation rather than a task.
-- **Coinage is tracked, not orphaned** - the validator checks that every name whose form is `tongue` or `family` is recorded in `setting/Language.md` and every recorded coinage is used by one. What it cannot see is a coined-sounding word set in prose or in a name declared `common`: name any, and whether the tongues' reach matches `GENRE.md`'s Naming.
+- **Coinage is tracked, not orphaned** - the validator checks that every name whose form is `tongue` or `family` is recorded in `setting/Language.md` and every recorded coinage is used by one. What it cannot see is a coined-sounding word set in prose or in a name declared `common`: name any, and whether the tongues' reach matches `setting/Genre.md`'s Naming.
 
 ## Template
 ```

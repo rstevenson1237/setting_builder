@@ -5,7 +5,7 @@ The setting walked as a party walks it, for what no reading by file can see: whe
 or a referee must invent to keep it going. Saved as `setting/checks/WalkJudgementCheck.md`.
 
 ## Context
-- `GENRE.md`, `STYLE.md` and `BRIEF.md` - its `test` line is the route, and its `walks` the
+- `setting/Genre.md`, `STYLE.md` and `setting/Brief.md` - its `test` line is the route, and its `walks` the
   number of times it is walked.
 - at each location reached: its write-up's read-aloud, then each Feature a party would look at,
   then its Exits - nothing a party is not given.
@@ -17,7 +17,7 @@ or a referee must invent to keep it going. Saved as `setting/checks/WalkJudgemen
 Run this once the loop has exited, in a context that wrote none of the setting. Walk the `test`
 line's route from where its party begins as many times as `walks` asks, each walk taking a
 choice the others did not wherever the text offers one. Record findings only, each with the
-location's code, its likely source - a table line, a write-up, a seed, a `BRIEF.md` line, a map
+location's code, its likely source - a table line, a write-up, a seed, a `setting/Brief.md` line, a map
 or a tool - and the step that owes it. A finding a tool could make - a count, an overlap, a missing citation - is also listed under Owed to a tool.
 
 Read for:

@@ -43,7 +43,7 @@ Check each against the change, and change what it says about the rule:
 | `setting/region/*/*.md` | Hazards' Test citations and any rule a location restates |
 | `tools/validate_setting.py`, `tools/tables.py` | Rule citations, Test citations and their costs |
 | `tools/campaign.py`, `tools/build_site.py` | How the notes are read, checked and shown |
-| `GENRE.md`, `BRIEF.md` | The setting's Lethality and procedures answers |
+| `setting/Genre.md`, `setting/Brief.md` | The setting's Lethality and procedures answers |
 
 Find the rest with `grep -rn "(Rule: <Name>)"` for the rule's name and a search for its key
 words, such as `Danger die` or `Test of Constitution`.

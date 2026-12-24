@@ -251,7 +251,7 @@ class Settle:
                     **({"at": {"x": round((at[0] - w / 2 - west) / k, 1), "y": round((north - at[1] - h / 2) / k, 1)}} if at else {})}
 
         self.graph = {
-            "id": bid.replace(".", "-"), "kind": "village", "ground": "sand" if self.wild else "grass", "scale": {"perCell": k, "unit": "ft"}, "margin": 0,
+            "id": bid.replace(".", "-"), "kind": "village", "ground": maps.TOWN_GROUND.get(maps.region_ground(bid.split(".")[0]), "grass"), "scale": {"perCell": k, "unit": "ft"}, "margin": 0,
             "buildings": [{**building(c, self.size[c], kind(c)), **({"outside": True} if str(self.fill[c].get("outside")) == "yes" else {}),
                            **({"shape": s} if (s := SHAPES.get(str(self.fill[c].get("shape")))) and kind(c) not in ("market", "yard") else {})}
                           for c in self.locations if c not in self.gates and c not in self.secret]

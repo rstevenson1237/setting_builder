@@ -1,6 +1,6 @@
 # Genre
 
-The answers to the genre questions in `patterns/Setting_Schema.md`, one per question, in its order.
+The answers to the genre questions in `templates/setting/Genre.md`, one per question, in its order.
 
 - **Reference** - 1981 Basic/Expert Dungeons & Dragons, and the Expert-set wilderness module
   of a lost island: a hex-crawl of jungle, swamp and hill reached by sea, with tribes on its

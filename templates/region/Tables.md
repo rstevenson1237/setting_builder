@@ -42,12 +42,12 @@ Where the schema holds Blocks, each Dressing states the `width` and `length` its
 `Place`'s, which `python3 tools/design.py apply` writes. One under the sky states `open`, and one with water over its
 floor `flooded`, which its map draws.
 
-Each room gets the entries its type's `rate` line in `BRIEF.md` gives, choosing within a range
-for a reason its tags give, and toward `BRIEF.md`'s targets. The occupants the seed's `who`
+Each room gets the entries its type's `rate` line in `setting/Brief.md` gives, choosing within a range
+for a reason its tags give, and toward `setting/Brief.md`'s targets. The occupants the seed's `who`
 names are placed as Encounters - in a SAFE region as People, Named Creatures and Faction members, and a
 Garrison at an Authority; in a WILD region one person a party deals with by name, as a quest's
 giver, is a Person; in a DANGEROUS region that one is a Named Creature, its entry's Asks what it
-bargains for and a Purchase under it what it sells - and a `procedure` line in the region's node of `BRIEF.md` as a
+bargains for and a Purchase under it what it sells - and a `procedure` line in the region's node of `setting/Brief.md` as a
 Procedure entry at the location it fits, any type and at most one a location. A room a
 Purpose's `signs` names carries a sign of it. An entry that will not fit its room is a finding
 for the Setting Judgement Check, never moved or dropped here.

@@ -1,7 +1,7 @@
 # Magic.md
 
 ## Purpose
-A reusable table of found magic items, as many rows as `BRIEF.md` sets, `setting/Magic.md`, for the referee to roll on
+A reusable table of found magic items, as many rows as `setting/Brief.md` sets, `setting/Magic.md`, for the referee to roll on
 when a location's contents call for Magic.
 
 ## Context
@@ -17,4 +17,4 @@ Do not consult location, region, or faction files - this table is setting-level 
 reusable everywhere, not tied to any specific place or owner.
 
 ## Instructions
-The results `BRIEF.md` sets, each following its fields in `patterns/Setting_Schema.md`, in randomised order.
+The results `setting/Brief.md` sets, each following its fields in `patterns/Setting_Schema.md`, in randomised order.

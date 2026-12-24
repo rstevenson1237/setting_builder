@@ -5,19 +5,19 @@
   python3 tools/maps.py ground [--brief PATH] [--setting DIR]
   python3 tools/maps.py draw [--brief PATH] [--setting DIR] [--out DIR] [--fit WxH[mm|px]]
 
-place    Reads BRIEF.md's `sheet` lines and each region's `ground` and `place` lines, puts
+place    Reads Maps.md's `sheet` and `climate` lines and each region's `ground` and `place` lines in Brief.md, puts
          each region's way in on the sheets that list it - centred where no `place` names
          it, and keeping its placed locations on the sheet - gives it an area reaching its
          farthest location, and asks artgen for terrain meeting its ground at the way in
          and at each location, where no other region's ground meets it - on a sheet in
          miles, over one outline round them all, each Route a road through its stops, and
-         no snow or desert; on a sheet with a `ground`, that terrain wherever no region's reaches,
+         no snow or desert but where the climate has them; on a sheet with a `ground`, that terrain wherever no region's reaches,
          and no river; on a sheet with land=island, the ground setting/Terrain.md lays out
          (tools/terrain.py), each region's way in where it states it. Every location is a keyed mark on its home sheet; one a
          DANGEROUS region opens from is a cave mouth keyed with that region too. Writes
          `setting/[Sheet].json` per sheet and `setting/Sheets.md`, each region's area as its
          outline in Regions.md and a WILD region's ground height as its elevation, and the place
-         of each region its sheet or joins now give (tools/space.py settle). A request that cannot be met is reported by its BRIEF.md
+         of each region its sheet or joins now give (tools/space.py settle). A request that cannot be met is reported by its Brief.md
          line, and exits 1. A sheet Sheets.md places already keeps its way ins and its seed, and
          says what they now miss; --reseed solves them again, which moves every region on it.
 ground   Reads each placed region's ground back from its home sheet and writes its
@@ -68,7 +68,7 @@ GROUND_SHARE = 0.8              # the share of its area a region's ground must c
 
 
 def ground_share(regions: dict, code: str) -> float:
-    """The share of a region's area its ground must cover: its BRIEF.md ground line's `share`, else GROUND_SHARE."""
+    """The share of a region's area its ground must cover: its Brief.md ground line's `share`, else GROUND_SHARE."""
     g = next((c for c in regions[code].children if c.name == "ground"), None) if code in regions else None
     m = re.fullmatch(r"(\d+)%", str(g.props.get("share", ""))) if g is not None else None
     return int(m[1]) / 100 if m else GROUND_SHARE
@@ -76,9 +76,8 @@ WALLED_SHARE = 0.95             # and of the ground inside its walls
 SEPARATION = 0.6                # two areas' centres lie at least this much of their radii apart
 BEARING_SLACK = 15              # degrees either side of a compass point
 SYNCED_MAP = ("edits", "require", "overlay")   # kept by artgen's map sync, hand entries and all
-REGIONAL = {"land": "inland", "sea": 0.0, "moisture": 0.6, "roughness": 0.3, "relief": 0.2, "rivers": 2,
-            "simplify": 3, "feature": 40}  # broad country, few rivers and no sea, for a sheet in miles
-ISLAND = {**REGIONAL, "sea": 0.4, "moisture": 0.7, "roughness": 0.4, "relief": 0.5, "rivers": 0, "feature": 6, "simplify": 1}   # a sheet with land=island: Terrain.md gives every square its ground
+REGIONAL = {"land": "inland", "sea": 0.0, "simplify": 3, "feature": 40}  # broad country and no sea, for a sheet in miles, under Maps.md's climate
+ISLAND = {**REGIONAL, "sea": 0.4, "feature": 6, "simplify": 1}   # a sheet with land=island: Terrain.md gives every square its ground, rivers too
 SEA = ("water", "deep")
 LAGOON_REACH = 2                # squares: a lagoon has land this near on seven of its eight sides, and is a square or more
 MEANDER_STEP = 2               # squares between a river's bends
@@ -89,7 +88,7 @@ REEF_MOST = 3                   # squares: a piece of land apart from the island
 ISLAND_STEP = 2                 # a sheet's water and landforms are read in squares this many to a sheet's square
 HEADROOM = 1.25                 # the highest ground a sheet draws, over the highest a region's ground asks for
 CONTOURS = 20                   # contour lines from sea level to a raised sheet's highest ground
-TEMPERED = {"snow": "rock", "desert": "scrub"}   # what a sheet in miles draws in their place
+TEMPERED = {"snow": "rock", "desert": "scrub"}   # what a sheet in miles draws in place of each its climate has none of
 TEMPER_STEP = 3                 # squares between the points a sheet's ground is tempered at
 TEMPER_TRIES = 3
 AT_ONCE = min(4, os.cpu_count() or 1)   # seeds tried side by side
@@ -99,6 +98,12 @@ MARK_GAP = 2                    # squares between two ways in
 KEY_GAP = 0.8                   # squares east of a location's mark to its key
 
 
+def generated(land: str | None, climate: dict) -> dict:
+    """What artgen generates a sheet in miles from: its land, and Maps.md's climate."""
+    weather = {k: climate[k] for k in ("moisture", "roughness", "relief", "rivers")}
+    return {**ISLAND, **weather, "rivers": 0} if land == "island" else {**REGIONAL, **weather}
+
+
 def feet(text: str) -> float:
     """A `distance` value, "200 yards", in feet."""
     n, unit = str(text).split()
@@ -106,7 +111,7 @@ def feet(text: str) -> float:
 
 
 class Sheet:
-    def __init__(self, name: str, node: kdl.Node):
+    def __init__(self, name: str, node: kdl.Node, climate: dict | None = None):
         self.name, self.node = name, node
         self.square = feet(node.props["square"])
         w, h, unit = str(node.props["extent"]).replace(" by ", " ").split()
@@ -117,6 +122,7 @@ class Sheet:
         self.at: dict[str, tuple[int, int]] = {}
         self.ground = str(node.props["ground"]) if "ground" in node.props else None   # wherever no region's ground reaches
         self.land = str(node.props["land"]) if "land" in node.props else None        # island: its ground is Terrain.md's
+        self.climate = climate or tables.Maps(tables.maps_file()).climate
         self.seed = 0
 
 
@@ -305,7 +311,7 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
          "edits": [], "overlay": {"labels": [], "symbols": []}, "require": []}
     if not local:
         m["topo"] = {"maxElevation": 600, "interval": 50, "majorEvery": 4, "unit": "ft", "labels": False}
-        m["gen"] = dict(ISLAND if sheet.land == "island" else REGIONAL)
+        m["gen"] = generated(sheet.land, sheet.climate)
     for code in sheet.codes:
         x, y = sheet.at[code]
         area = home[code] == sheet.name
@@ -414,16 +420,18 @@ def hull(points: list[tuple[float, float]]) -> list[float]:
     return [v for p in lower[:-1] + upper[:-1] for v in p]
 
 
-def temper(file: Path) -> None:
-    """Asks for rock where a sheet in miles draws snow, and scrub where it draws desert, until
-    it draws neither: artgen tops every such sheet's highest ground with snow, and a borderland's
-    hills carry none."""
+def temper(file: Path, climate: dict) -> None:
+    """Asks for rock where a sheet in miles draws snow, and scrub where it draws desert, until it draws neither
+    its climate has none of: artgen tops every such sheet's highest ground with snow."""
+    unwanted = {k: v for k, v in TEMPERED.items() if climate[k] == "no"}
+    if not unwanted:
+        return
     m = json.loads(file.read_text())
     grid = [(x + 0.5, y + 0.5) for y in range(0, m["rows"], TEMPER_STEP) for x in range(0, m["cols"], TEMPER_STEP)]
     for _ in range(TEMPER_TRIES):
         done = artgen("map", "facts", "--file", file, "--json", "--at", *[f"{x},{y}" for x, y in grid])
         points = json.loads(done.stdout).get("points", []) if done.stdout.startswith("{") else []
-        found = [(p, TEMPERED[t["terrain"]]) for p, t in zip(grid, points) if t["terrain"] in TEMPERED]
+        found = [(p, unwanted[t["terrain"]]) for p, t in zip(grid, points) if t["terrain"] in unwanted]
         if not found:
             return
         n = len([r for r in m["require"] if r["id"].startswith(f"{m['id']}-temper")])
@@ -454,7 +462,7 @@ def draw_sheet(sheet: Sheet, target: Path, build, keep: bool = False) -> tuple[l
                     return [f"artgen cannot sync {sheet.name}: {done.stderr.strip() or done.stdout.strip()}"], seed, None
                 fresh = joined
             if sheet.square > LOCAL_SQUARE_FEET and not sheet.ground and not sheet.land:
-                temper(fresh)
+                temper(fresh, sheet.climate)
             done = artgen("map", "check", "--file", fresh, "--json")
             report = json.loads(done.stdout) if done.stdout.strip().startswith("{") else None
             if report is None:
@@ -487,13 +495,13 @@ def place(brief_path: Path, setting: Path, reseed: bool = False) -> int:
     schema = tables.Schema(brief=brief_path)
     brief = tables.Brief(schema, brief_path)
     if brief.problems:
-        for p in brief.problems:
-            print(f"BRIEF.md: {p}")
+        for path, p in brief.problems:
+            print(f"{path.name}: {p}")
         return 1
     if not brief.sheets:
-        print("BRIEF.md asks for no sheets.")
+        print("Maps.md asks for no sheets.")
         return 0
-    sheets = {n: Sheet(n, node) for n, node in brief.sheets.items()}
+    sheets = {n: Sheet(n, node, brief.maps.climate) for n, node in brief.sheets.items()}
     home = {}
     for code in brief.regions:
         on = [s for s in sheets.values() if code in s.codes]
@@ -702,8 +710,8 @@ def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[
     brief = tables.Brief(schema, brief_path)
     sheets_md = setting / "Sheets.md"
     if brief.problems or not sheets_md.exists():
-        return "; ".join(brief.problems) if brief.problems else "setting/Sheets.md is missing: run `place` first"
-    sheets = {n: Sheet(n, node) for n, node in brief.sheets.items()}
+        return "; ".join(f"{path.name}: {p}" for path, p in brief.problems) if brief.problems else "setting/Sheets.md is missing: run `place` first"
+    sheets = {n: Sheet(n, node, brief.maps.climate) for n, node in brief.sheets.items()}
     gazetteer = sc.parse_regions_gazetteer()
     world = tables.Setting({c: g["rating"] for c, g in gazetteer.items()})
     skipped, off, texts = [], [], {}
@@ -974,7 +982,7 @@ def breaking(code: str) -> list[tuple[str, list[tuple[float, float]]]]:
 
 
 def region_ground(code: str) -> str | None:
-    """The terrain a region's BRIEF.md `ground` line asks for."""
+    """The terrain a region's Brief.md `ground` line asks for."""
     node = tables.Brief(tables.Schema()).regions.get(code)
     ground = next((c for c in node.children if c.name == "ground"), None) if node else None
     return str(ground.args[0]) if ground and ground.args else None
@@ -1542,11 +1550,15 @@ def render(kind: str, file: Path, fit: str, *extra, label: str = "") -> str | No
     return svg
 
 
-def look(kind: str, path: Path | None = None) -> dict[str, str]:
-    """What BRIEF.md's `maps` node says of how every map of a kind is drawn - dungeon,
+def look(kind: str) -> dict[str, str]:
+    """What Maps.md's `look` line says of how every map of a kind is drawn - dungeon,
     settlement or terrain - and nothing for a key it leaves out."""
-    path = path or tables.BRIEF
-    return tables.read_looks(path)[0].get(kind, {}) if path.exists() else {}
+    return tables.Maps(tables.maps_file()).looks.get(kind, {})
+
+
+def show(key: str) -> str:
+    """What Maps.md's `show` line says of the maps the site and PDF hold, or its default."""
+    return tables.Maps(tables.maps_file()).show[key]
 
 
 def theme(kind: str) -> str | None:
@@ -1607,7 +1619,7 @@ def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
 
 def view(name: str, setting: Path, region: str | None = None) -> tuple[Path, dict] | None:
     """A sheet as it is shown, under .maps-cache: whole, its regions alone - each by its code and name at its heart, and
-    each way into a DANGEROUS region by that region's code; or one region's locations alone, each by its key.
+    each way into a DANGEROUS region by that region's code - or, where Maps.md shows sheets=locations, every mark; or one region's locations alone, each by its key.
     Returns the file, the areas, by region, whose borders it draws, and the lines of the walls it draws."""
     file = setting / f"{name}.json"
     if not file.exists():
@@ -1617,19 +1629,22 @@ def view(name: str, setting: Path, region: str | None = None) -> tuple[Path, dic
     labels, symbols = m["overlay"]["labels"], m["overlay"]["symbols"]
     keyed = {(round(lb["x"] - KEY_GAP, 1), lb["y"]): lb["text"].split() for lb in labels if lb.get("kind") == "place"}
     marks, walls = {k[0]: xy for xy, k in keyed.items()}, []
-    if region is None:
+    if region is None and show("sheets") == "locations":
+        areas = rows
+    elif region is None:
         doors = [(s, keyed[(s["x"], s["y"])][1:]) for s in symbols if s["kind"] == "cave-mouth" and (s["x"], s["y"]) in keyed]
         m["overlay"] = {"symbols": [s for s, _ in doors],
                         "labels": [{"text": " ".join(codes), "x": round(s["x"] + KEY_GAP, 1), "y": s["y"], "kind": "place"} for s, codes in doors]
                         + [lb for c, r in rows.items() for x, y in [heart(r["area"])]
                            for lb in ({"text": c, "x": x, "y": y, "kind": "region"}, {"text": names.get(c, ""), "x": x, "y": y + 0.8, "kind": "place"})]}
         areas = rows
+    if region is None:
         brief = tables.Brief(tables.Schema())
         for c, r in rows.items():               # each wall, through its locations and on to its region's edge
             for n in (n for n in brief.regions[c].children if n.name == "wall" and n.args):
                 if len(line := [at for k in str(n.args[0]).split() if (at := marks.get(k))]) >= 2:
                     walls.append([edge(r["area"], line[0], line[1]), *line, edge(r["area"], line[-1], line[-2])])
-    else:
+    if region is not None:
         own = lambda k: k[0].split(".")[0] == region
         m["overlay"] = {"labels": [lb for lb in labels if lb.get("kind") == "place" and own(lb["text"].split())],
                         "symbols": [s for s in symbols if own(keyed.get((s["x"], s["y"]), ["-"]))]}
@@ -1686,6 +1701,24 @@ def with_borders(svg: str, areas: dict, across: float, walls: list = ()) -> str:
                      f'stroke="{ink}" stroke-width="{max(2.5, k / 4):.1f}" stroke-linejoin="round" stroke-linecap="round"/>' for line in walls)
     i = at.start() if at else svg.rindex("</svg>")
     return svg[:i] + group + svg[i:]
+
+
+def shown_sheets(setting: Path = tables.SETTING) -> list[Path]:
+    """The sheets the site and PDF show whole."""
+    return [] if show("sheets") == "none" else sorted(setting.glob("*.json"))
+
+
+def shown_wild(region) -> bool:
+    """Whether a region has a map of its own cut from its sheet."""
+    return region.rating.upper() == "WILD" and show("wild") == "yes"
+
+
+def section_svg(setting: Path = tables.SETTING) -> str | None:
+    """The setting from the side (`space.section`), where Maps.md shows its elevation."""
+    if show("elevation") == "no":
+        return None
+    world = world_for(setting)
+    return space.section(space.Space(world, tables.Brief(world.schema))) or None
 
 
 def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
@@ -1759,13 +1792,14 @@ def draw(brief_path: Path, setting: Path, out: Path | None, fit: str | None) -> 
     if out:
         out.mkdir(parents=True, exist_ok=True)
         put = lambda name, svg: svg and (out / name).write_text(svg)
-        for f in sorted(setting.glob("*.json")):
+        for f in shown_sheets(setting):
             put(f"{f.stem}.svg", sheet_svg(f.stem, fit or SITE_FIT, setting))
         for code, region in world.regions.items():
-            if region.rating.upper() == "WILD":
+            if shown_wild(region):
                 put(f"{code}.svg", region_svg(code, fit or BLOCK_FIT, setting))
             for bid in drawn_blocks(region):
                 put(f"{bid}.svg", block_svg(code, bid, fit or BLOCK_FIT, setting))
+        put("section.svg", section_svg(setting))
     for p in problems:
         print(f"UNDRAWN: {p}")
     return 1 if problems else 0

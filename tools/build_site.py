@@ -311,6 +311,8 @@ def build_index(setting: sc.Setting, out: Path) -> None:
     body.append(section("Region Connections", connections_list(sc.join_lines(setting))))
     if sheets := sc.sheets_html(sc.maps_fit_sheet, (setting, RESOLVER, page)):
         body.append(section("Sheets", sheets))
+    if side := sc.section_html():
+        body.append(section("Elevation", side))
 
     write_page(out, page, page_shell(setting, page, setting.name, "\n".join(body)))
 

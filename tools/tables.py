@@ -67,7 +67,7 @@ class Folder:
     counts: dict[str, dict[str, int]] = field(default_factory=dict)   # file -> node -> exactly N entries, else 1+
     brief: list[Member] = field(default_factory=list)   # setting/region/[Code].md's fields
     drawn: list[str] = field(default_factory=list)      # what is drawn from the tables beside it
-    words: dict[str, int] = field(default_factory=dict) # BRIEF.md's cap on each brief field, or each item
+    words: dict[str, int] = field(default_factory=dict) # Brief.md's cap on each brief field, or each item
     region_path: Path | None = None                     # the schema holding seed and brief
     optional: set[str] = field(default_factory=set)     # files a region of this rating may leave out
 
@@ -100,7 +100,7 @@ def bounds(rate) -> tuple[int, int] | None:
 class Schema:
     """patterns/*_Schema.md: the shared Common, Setting and Region schemas, then one per
     rating holding its folder, each a scope over the ones before it. Region_Schema.md
-    gives each folder its seed and brief; BRIEF.md's node for its rating, its rates."""
+    gives each folder its seed and brief; Brief.md's node for its rating, its rates."""
 
     def __init__(self, root: Path = PATTERNS, brief: Path | None = None):
         self.problems: list[tuple[Path, str]] = []
@@ -1234,7 +1234,7 @@ class Setting:
         return own, named
 
 
-# -- BRIEF.md ------------------------------------------------------------------
+# -- Brief.md ------------------------------------------------------------------
 #
 # One kdl block: `files`, a node per schema folder (its `rate` lines are loaded by Schema),
 # `setting`, and a `region` per region. A folder node's and a region node's targets are
@@ -1251,11 +1251,11 @@ class Setting:
 # and a region's locations=N counts its Location entries. `files` and `setting` are
 # measured against the setting files they govern.
 #
-# `setting` holds `sheet` lines and a region `ground` and `place` lines, requests for the
-# maps; Brief.map_problems reads them. `maps` holds one `look` line per map kind, how every
-# map of that kind is drawn; `read_looks` reads them.
+# A region's `ground` and `place` lines are requests for the maps, and Maps.md, beside the brief,
+# holds the `sheet` lines they are met on; Brief.map_problems reads both. `Maps` reads what else it holds.
 
-BRIEF = ROOT / "BRIEF.md"
+BRIEF = SETTING / "Brief.md"
+MAPS = "Maps.md"                 # beside the brief: what the setting's maps are and how they are drawn
 ARTGEN = Path(__file__).resolve().parent / "artgen" / "artgen-maps.js"
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))? (\w+)")
@@ -1264,7 +1264,7 @@ PAD_RE = re.compile(r"(\d+) feet")
 
 
 def design_setting(key: str, v: str) -> str | None:
-    """What is wrong with one setting of a design, a `Design` line's or BRIEF.md's `design` line: fill="N%",
+    """What is wrong with one setting of a design, a `Design` line's or Brief.md's `design` line: fill="N%",
     fill="N-M%" or pad="N feet"."""
     if key == "fill" and (m := FILL_RE.fullmatch(v)) and int(m[1]) <= int(m[2] or m[1]) <= 100:
         return None
@@ -1290,50 +1290,107 @@ LOOKS = {                                  # a `maps` look line's keys, by map k
 }
 
 
-def read_looks(path: Path = BRIEF) -> tuple[dict[str, dict[str, str]], list[str]]:
-    """The `look` lines of BRIEF.md's `maps` node, as the keys each states per map kind, and what
-    they get wrong. A key a line leaves out keeps the drawing it had."""
-    looks, problems = {}, []
-    try:
-        nodes = [n for n in brief_nodes(path) if n.name == "maps"]
-    except SyntaxError:
-        return looks, problems
-    for n in nodes:
-        for c in n.children:
-            p = lambda msg, c=c: problems.append(f"line {c.line}: {msg}")
+YES_NO = ("no", "yes")
+SHOW = {                                   # a `maps` show line's keys: its values, the first the default
+    "sheets": ("regions", "locations", "none"),
+    "wild": ("yes", "no"),
+    "elevation": YES_NO,
+}
+CLIMATE = {                                # a `maps` climate line's keys: its values, the first the default, or a default and its bounds
+    "snow": YES_NO,
+    "desert": YES_NO,
+    "moisture": (0.6, 0, 1),
+    "roughness": (0.3, 0, 1),
+    "relief": (0.2, 0, 1),
+    "rivers": (2, 0, 20),
+}
+SHEET = ("square", "extent", "regions", "ground", "land")   # a sheet line's keys
+
+
+def fault(want, v: str) -> str | None:
+    """What is wrong with a value against what its key takes, or None."""
+    if want == "colour":
+        return None if COLOUR_RE.fullmatch(v) else "is not a colour, #rrggbb"
+    lo, hi = (0.2, 4) if want == "number" else want[1:] if not isinstance(want[0], str) else (None, None)
+    if lo is None:
+        return None if v in want else f"is not one of {', '.join(want)}"
+    return None if re.fullmatch(r"\d+(\.\d+)?", v) and lo <= float(v) <= hi else f"is not a number from {lo:g} to {hi:g}"
+
+
+class Maps:
+    """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `show`, `climate` and `look` lines state
+    over their defaults. A look's key left out is the drawing artgen gives it."""
+
+    def __init__(self, path: Path):
+        self.path, self.problems, self.nodes = path, [], []
+        self.show = {k: v[0] for k, v in SHOW.items()}
+        self.climate = {k: v[0] for k, v in CLIMATE.items()}
+        self.looks: dict[str, dict[str, str]] = {}
+        try:
+            tops = brief_nodes(path)
+        except SyntaxError as e:
+            self.problems.append(str(e))
+            return
+        for n in tops:
+            if n.name != "maps":
+                self.problems.append(f"line {n.line}: {n.name!r} is not maps, the one node this file holds")
+        self.nodes = [c for n in tops if n.name == "maps" for c in n.children]
+        for c in self.nodes:
+            p = lambda msg, c=c: self.problems.append(f"line {c.line}: {msg}")
             kind = str(c.args[0]) if c.args else ""
-            if c.name != "look" or kind not in LOOKS:
-                p(f"maps holds look lines for {', '.join(LOOKS)}, not {c.name} {kind}".rstrip())
+            if c.name in ("show", "climate"):
+                takes, held, what = (SHOW, self.show, "show") if c.name == "show" else (CLIMATE, self.climate, "climate")
+            elif c.name == "look" and kind in LOOKS:
+                takes, held, what = LOOKS[kind], self.looks.setdefault(kind, {}), f"look {kind}"
+            elif c.name == "look":
+                p(f"look opens with {', '.join(LOOKS)}, not {kind!r}")
+                continue
+            else:
+                if c.name == "sheet" and (bad := set(c.props) - set(SHEET)):
+                    p(f"sheet {kind} takes {', '.join(SHEET)}, not {', '.join(sorted(bad))}")
+                elif c.name not in ("origin", "sheet"):
+                    p(f"maps holds origin, sheet, show, climate and look lines, not {c.name}")
                 continue
             for k, v in c.props.items():
-                v, want = str(v), LOOKS[kind].get(k)
-                if want is None:
-                    p(f"look {kind} takes {', '.join(LOOKS[kind])}, not {k}")
-                elif want == "colour" and not COLOUR_RE.fullmatch(v):
-                    p(f"look {kind} {k}={v!r} is not a colour, #rrggbb")
-                elif want == "number" and not (re.fullmatch(r"\d+(\.\d+)?", v) and 0.2 <= float(v) <= 4):
-                    p(f"look {kind} {k}={v!r} is not a number from 0.2 to 4")
-                elif isinstance(want, tuple) and v not in want:
-                    p(f"look {kind} {k}={v!r} is not one of {', '.join(want)}")
+                if k not in takes:
+                    p(f"{what} takes {', '.join(takes)}, not {k}")
+                elif msg := fault(takes[k], str(v)):
+                    p(f"{what} {k}={str(v)!r} {msg}")
                 else:
-                    looks.setdefault(kind, {})[k] = v
-    return looks, problems
+                    held[k] = float(v) if c.name == "climate" and not isinstance(takes[k][0], str) else str(v)
+        self.climate["rivers"] = int(self.climate["rivers"])
+
+
+CONFIG = ("Genre.md", "Brief.md", MAPS)     # what a setting is configured by (step 0), each started from its template
+
+
+def maps_file(brief: Path = BRIEF) -> Path:
+    """The map configuration beside a brief."""
+    return brief.with_name(MAPS)
 
 
 SLICE_SETTING = ("test", "outline", "pressure", "architecture", "construction")   # what a region's slice keeps of `setting`
 
 
 def slice_keeps(child: kdl.Node, scope: str) -> bool:
-    """Whether a `setting` line is in a region's slice: its test, outline and pressure,
+    """Whether a `setting` or `maps` line is in a region's slice: the test, outline and pressure,
     and the sheets listing the region."""
     return child.name in SLICE_SETTING or (
         child.name == "sheet" and scope in str(child.props.get("regions", "")).split())
 
 
+def template_part(name: str, heading: str) -> str:
+    """The body of one section of a setting file's template, templates/setting/[name]; `Template` runs to the end."""
+    path = ROOT / "templates" / "setting" / name
+    end = r"\Z" if heading == "Template" else r"^## |\Z"
+    m = re.search(rf"^## {heading}\n(.*?)(?={end})", path.read_text(), re.S | re.M) if path.exists() else None
+    return m[1].strip() + "\n" if m else ""
+
+
 def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
-    """BRIEF.md as one step reads it, None for an unknown scope. "setting": the prose,
-    `files` and `setting`. A region code: the prose, its rating's node, `setting`'s
-    test, outline and pressure, the sheets listing it, and its own node."""
+    """Brief.md as one step reads it, None for an unknown scope, under its template's Instructions. "setting":
+    `files`, `setting` and the sheets of Maps.md. A region code: its rating's node, `setting`'s test, outline and pressure, the
+    sheets of Maps.md listing it, and its own node."""
     nodes = brief_nodes(path)
     if not nodes:
         return None
@@ -1356,6 +1413,8 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
     whole = lambda name, arg=None: span(nodes, chunks[name, arg], end)
     if scope == "setting":
         keep = [whole(k) for k in ("files", "setting") if (k, None) in chunks]
+        if on := [n for n in Maps(maps_file(path)).nodes if n.name in ("origin", "sheet")]:
+            keep.append(["maps {"] + ["  " + kdl.dump(n) for n in on] + ["}"])
     elif ("region", scope) in chunks:
         rating = str(nodes[chunks["region", scope]].props.get("rating", "")).lower()
         keep = [whole(rating)] if (rating, None) in chunks else []
@@ -1364,11 +1423,13 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
             close = node.line - 2 + len(own)       # the line of its closing brace
             keep.append([own[0]] + [l for j, c in enumerate(node.children) if slice_keeps(c, scope)
                                     for l in span(node.children, j, close)] + [own[-1]])
+        if on := [n for n in Maps(maps_file(path)).nodes if slice_keeps(n, scope)]:
+            keep.append(["maps {"] + ["  " + kdl.dump(n) for n in on] + ["}"])
         keep.append(whole("region", scope))
     else:
         return None
     body = "\n\n".join("\n".join(k) for k in keep)
-    return "\n".join(lines[:fence]).rstrip() + f"\n\n```kdl\n{body}\n```\n"
+    return f"# Brief\n\n{template_part('Brief.md', 'Instructions')}\n```kdl\n{body}\n```\n"
 
 
 @dataclass
@@ -1394,21 +1455,21 @@ class Target:
 
 class Brief:
     def __init__(self, schema: Schema, path: Path = BRIEF):
-        self.schema, self.path, self.problems = schema, path, list(schema.brief_problems)
+        self.schema, self.path, self.problems = schema, path, [(path, p) for p in schema.brief_problems]
         self.targets, self.regions = [], {}
         self.designs: dict[str, kdl.Node] = {}          # a region's design line, by its code: its blocks are designed at step 3e
         self.block_designs: dict[str, kdl.Node] = {}    # a design line naming one block, by the block's id
         self.files = self.setting = self.origin = None
         self.sheets: dict[str, kdl.Node] = {}
-        self.looks, looks_problems = read_looks(path)
-        self.problems += looks_problems
+        self.maps = Maps(maps_file(path))
+        self.problems += [(self.maps.path, p) for p in self.maps.problems]
         try:
             nodes = brief_nodes(path)
         except SyntaxError:
             return
         folders = {f.lower(): f for f in schema.folders}
         for n in nodes:
-            p = lambda msg, n=n: self.problems.append(f"line {n.line}: {msg}")
+            p = lambda msg, n=n: self.problems.append((path, f"line {n.line}: {msg}"))
             if n.name in folders:
                 for c in n.children:
                     if c.name == "target":
@@ -1435,8 +1496,11 @@ class Brief:
                                                    {"": str(n.props["locations"])}, None, code))
             elif n.name in ("files", "setting"):
                 setattr(self, n.name, n)
-            elif n.name != "maps":
-                p(f"{n.name!r} is not files, maps, setting, region or {', '.join(folders)}")
+                for c in n.children if n.name == "setting" else ():
+                    if c.name in ("sheet", "origin"):
+                        self.problems.append((path, f"line {c.line}: a {c.name} line is {MAPS}'s"))
+            else:
+                p(f"{n.name!r} is not files, setting, region or {', '.join(folders)}")
         self.problems += self.map_problems()
 
     def terrains(self) -> list[str]:
@@ -1444,18 +1508,18 @@ class Brief:
         m = re.search(r"var TERRAINS = \[(.*?)\]", ARTGEN.read_text()) if ARTGEN.exists() else None
         return re.findall(r'"(\w+)"', m.group(1)) if m else []
 
-    def map_problems(self) -> list[str]:
-        """The `sheet` lines of `setting`, and each region's `ground` and `place` lines."""
+    def map_problems(self) -> list[tuple[Path, str]]:
+        """The `sheet` lines of Maps.md, and each region's `ground` and `place` lines."""
         out = []
         units = self.schema.setting_enums.get("Distance_Unit", {})
         compass = self.schema.setting_enums.get("Compass", {})
         terrains = self.terrains()
-        for n in (self.setting.children if self.setting else []):
+        for n in self.maps.nodes:
             if n.name == "origin":
                 self.origin, origin_line = (str(n.args[0]) if n.args else ""), n.line
             if n.name != "sheet":
                 continue
-            p = lambda msg, n=n: out.append(f"line {n.line}: {msg}")
+            p = lambda msg, n=n: out.append((self.maps.path, f"line {n.line}: {msg}"))
             name = str(n.args[0]) if n.args else ""
             if not name or name in self.sheets:
                 p("a sheet opens with its own name")
@@ -1484,7 +1548,7 @@ class Brief:
         for code, r in self.regions.items():
             grounds = [c for c in r.children if c.name == "ground"]
             for c in r.children:
-                p = lambda msg, c=c: out.append(f"line {c.line}: region {code} {msg}")
+                p = lambda msg, c=c: out.append((self.path, f"line {c.line}: region {code} {msg}"))
                 if c.name in ("ground", "place") and code not in on:
                     p(f"has a {c.name} line and is on no sheet")
                 elif c.name == "ground":
@@ -1516,7 +1580,7 @@ class Brief:
                         p(f"place is another region, a Compass direction and a distance: "
                           f'place A north "0-1 miles"')
         if self.origin is not None and self.origin not in self.sheets:
-            out.append(f"line {origin_line}: origin names a sheet, the master map whose centre at the sea is (0,0,0)")
+            out.append((self.maps.path, f"line {origin_line}: origin names a sheet, the master map whose centre at the sea is (0,0,0)"))
         return out
 
     def _design(self, n: kdl.Node, code: str):
@@ -1525,13 +1589,13 @@ class Brief:
         for k, v in n.props.items():
             if k == "block":
                 if not str(v).startswith(f"{code}."):
-                    self.problems.append(f"line {n.line}: design block names one of region {code}'s blocks, {code}.a and on")
+                    self.problems.append((self.path, f"line {n.line}: design block names one of region {code}'s blocks, {code}.a and on"))
             elif k == "footprint":
                 if unit_problem("distance", str(v), self.schema.setting_enums) and not OUTLINE_RE.fullmatch(str(v)):
-                    self.problems.append(f"line {n.line}: design footprint is a distance or an outline "
-                                         f"(\"rect W L\", \"circle R\", \"poly x,y ...\"), not {v!r}")
+                    self.problems.append((self.path, f"line {n.line}: design footprint is a distance or an outline "
+                                                     f"(\"rect W L\", \"circle R\", \"poly x,y ...\"), not {v!r}"))
             elif problem := design_setting(k, str(v)):
-                self.problems.append(f"line {n.line}: design {problem}")
+                self.problems.append((self.path, f"line {n.line}: design {problem}"))
         if "block" in n.props:
             self.block_designs[str(n.props["block"])] = n
         else:
@@ -1560,7 +1624,7 @@ class Brief:
             self.targets.append(t)
 
     def _read(self, n: kdl.Node, rating: str, region: str | None) -> Target | None:
-        p = lambda msg: self.problems.append(f"line {n.line}: {msg}") or None
+        p = lambda msg: self.problems.append((self.path, f"line {n.line}: {msg}")) or None
         if not n.args:
             return p("a target names a Node or Node.member")
         path, *rest = [str(a) for a in n.args]
@@ -1797,7 +1861,7 @@ class Brief:
         return out
 
     def procedure_problems(self, setting: Setting) -> list[str]:
-        """Each region's Procedure entries against its `procedure` lines in BRIEF.md."""
+        """Each region's Procedure entries against its `procedure` lines in Brief.md."""
         out = []
         for code, n in self.regions.items():
             r = setting.regions.get(code)
@@ -1806,23 +1870,23 @@ class Brief:
             asked = sum(1 for c in n.children if c.name == "procedure")
             held = len(r.files.get(PROCEDURES, []))
             if held != asked:
-                out.append(f"{code} has {held} Procedure entries; BRIEF.md asks for {asked} procedure lines")
+                out.append(f"{code} has {held} Procedure entries; Brief.md asks for {asked} procedure lines")
         return out
 
     def region_problems(self, gaz: dict[str, dict]) -> list[str]:
-        """Each region BRIEF.md names against setting/region/Regions.md: same codes, in
+        """Each region Brief.md names against setting/region/Regions.md: same codes, in
         order, each with the rating and die asked for."""
         if not gaz or not self.regions:
             return []
         out = []
         if list(self.regions) != list(gaz):
-            out.append(f"BRIEF.md names regions {', '.join(self.regions)}; the gazetteer holds "
+            out.append(f"Brief.md names regions {', '.join(self.regions)}; the gazetteer holds "
                        f"{', '.join(gaz)}")
         for code, n in self.regions.items():
             g = gaz.get(code)
             for k in ("rating", "die"):
                 if g and k in n.props and str(n.props[k]).upper() != str(g.get(k, "")).upper():
-                    out.append(f"{code} is {k} {g.get(k)!r}; BRIEF.md asks for {n.props[k]!r}")
+                    out.append(f"{code} is {k} {g.get(k)!r}; Brief.md asks for {n.props[k]!r}")
         return out
 
 

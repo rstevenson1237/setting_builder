@@ -5,7 +5,7 @@ Evidence: setting/checks/SettingJudgementCheck.md of 2026-11-22. I resolved A.1,
 Confirmed on every item: patterns/Common_Schema.md, patterns/Dangerous_Schema.md, patterns/Safe_Schema.md
 
 ## Across the schemas
-- Gaps: no node writes a dinosaur, or any beast `BRIEF.md` says is "a hazard to avoid as often as a fight", as anything but an Encounter. A Hazard's types have no creature form, so the brief's line about beasts falls through. Files: patterns/Setting_Schema.md (Bestiary), patterns/Wild_Schema.md (Challenges).
+- Gaps: no node writes a dinosaur, or any beast `setting/Brief.md` says is "a hazard to avoid as often as a fight", as anything but an Encounter. A Hazard's types have no creature form, so the brief's line about beasts falls through. Files: patterns/Setting_Schema.md (Bestiary), patterns/Wild_Schema.md (Challenges).
 - Gaps: nothing states how often an encounter comes. Procedures carries the distance table and the Danger bands but no check die or odds, so a WILD region's Encounter table cannot be rolled from the text. Files: patterns/Setting_Schema.md (Procedures), templates/setting/Procedures.md.
 - Unhoused content: the pressure's bound men "wear a scale-mark hidden on the skin". A Faction's Identity holds the mark and a pass-phrase, but no field places a pass-phrase or a test where a party can use it, so it lands nowhere. Files: patterns/Setting_Schema.md (Factions), patterns/Common_Schema.md (Person `member`).
 

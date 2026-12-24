@@ -12,7 +12,7 @@ run "--location [Location Code]" once="written"
 ```
 
 ## Instructions
-List the events `BRIEF.md` asks for, each following its fields in `patterns/Setting_Schema.md`,
+List the events `setting/Brief.md` asks for, each following its fields in `patterns/Setting_Schema.md`,
 oldest to newest, one record each. A later step adds an event only where it needs one to
 account for something it wrote. With none asked for, the file is its header line.
 

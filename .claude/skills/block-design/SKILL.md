@@ -5,15 +5,15 @@ description: How this framework designs a block before its tables are written - 
 
 # Block design
 
-Every DANGEROUS region, and any other region whose `BRIEF.md` node has a `design` line, is designed here, at
+Every DANGEROUS region, and any other region whose `setting/Brief.md` node has a `design` line, is designed here, at
 step 3e, once its `Locations.md` stands. The design file is `setting/region/[Code]/Design.md`
 (`patterns/Region_Schema.md`, `templates/region/Design.md`). A DANGEROUS block is a plan: the `block-plan` skill
 says how its lines are written and solved. A SAFE or WILD block is a settlement, below.
 
 ## Order
 
-1. Read the region's `BRIEF.md` node (`python3 tools/validate_setting.py --brief [Code]`), its `Seed.md`, its
-   `Locations.md` and `GENRE.md`. Ask the user only what they leave open, three questions at most.
+1. Read the region's `setting/Brief.md` node (`python3 tools/validate_setting.py --brief [Code]`), its `Seed.md`, its
+   `Locations.md` and `setting/Genre.md`. Ask the user only what they leave open, three questions at most.
 2. Write `Design.md` without places: a `Design` per block, then the lines that state it.
 3. `python3 tools/design.py solve [Code] [Block]` lays it out and draws it. Show the user the drawing and what
    the solve reports.

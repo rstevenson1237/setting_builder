@@ -16,7 +16,7 @@ run "--brief [Region Code]"
 
 ## Instructions
 One `Design` for each block the region holds: the codes of its locations, as `Locations.md` numbers them, and an
-`outline` near the brief's `footprint`, the level's target size. `BRIEF.md`'s `design` line says how full and how
+`outline` near the brief's `footprint`, the level's target size. `setting/Brief.md`'s `design` line says how full and how
 padded; a Design line states a setting only where its block differs from the region's. Each room or building is
 sized for what its location's name, tags and type say it is, and one the seed places (a hall at the centre, a tomb
 at the far end) is given that place, as its `xyz`.

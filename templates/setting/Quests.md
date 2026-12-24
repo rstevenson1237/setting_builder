@@ -14,7 +14,7 @@ field "Quests.Giver" from="Person.quest, Person.wants"
 ```
 
 ## Instructions
-Write the quests `BRIEF.md` asks for, each following its fields in `patterns/Setting_Schema.md`.
+Write the quests `setting/Brief.md` asks for, each following its fields in `patterns/Setting_Schema.md`.
 A quest whose object lies at a location is written from what that location holds. A quest a
 Person gives is set in that Person's `quest`, in the region's `People.md` (SAFE or WILD); a
 Person who gives none keeps the slot empty. A giver in a DANGEROUS region is an Encounter's

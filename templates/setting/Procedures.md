@@ -37,14 +37,14 @@ format {
   rule it adjusts. The first is how a hazard's `Damage_Type` sets its Test and cost:
   Nuisance a Test of Fate for a Condition; Damaging a Test of Constitution or Sanity for a
   Condition, with what each result costs; Lethal a Test of a severity of one to three, its `tests`,
-  of Constitution for a Wound or of Sanity for a Madness. `GENRE.md`'s Lethality answer is a
+  of Constitution for a Wound or of Sanity for a Madness. `setting/Genre.md`'s Lethality answer is a
   house rule a hazard can cite: what a failed Lethal Test costs a first-level character.
 - **Wounds** - a d6 table for each Type, the effect plain enough to apply without looking
   anything up.
 - **Madness** - a Test of Sanity is cited only where it exists.
 - **Conditions** - every Condition a Test or a Wound row names.
 - **Coin and Prices** - each coin the setting knows besides cn and its ratio to cn, and the
-  fees for changing coin and reselling goods at `BRIEF.md`'s `exchange` and `resale`. Then
+  fees for changing coin and reselling goods at `setting/Brief.md`'s `exchange` and `resale`. Then
   the ordinary goods and services a Purchase prices against, in cn and wt, and a
   hireling's wage by the day, the notes' where they give one.
 - **Downtime and Upkeep** - what each downtime move, a month's upkeep and the tithes the
@@ -52,7 +52,7 @@ format {
 - **Time and Distance** - each rating's time and distance as the rules give them, and what
   the setting adds: a party's pace on its roads and waters; its Tracker line gives a
   DANGEROUS turn and how long a light lasts, which the PDF's turn tracker is drawn from.
-- **Weather** - the rules' bands, rows as `BRIEF.md`'s `weather` writes them.
+- **Weather** - the rules' bands, rows as `setting/Brief.md`'s `weather` writes them.
 - **Encounters** - the distance rows, 1 an instant surprise to 6 signs or tracks only, and
   the six Danger bands, 6 to 1, each in a line a region's Brief can instance.
-- **Carousing** - spread as `BRIEF.md`'s `carousing` sets.
+- **Carousing** - spread as `setting/Brief.md`'s `carousing` sets.

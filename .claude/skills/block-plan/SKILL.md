@@ -99,7 +99,7 @@ All sizes and places are feet; x east, y north of the parent's centre. Rooms sta
 - `Design` - the block: `xyz` its place in the region (z its floor), `outline` its ground (`rect W L`, `circle R`,
   `poly …`), `fill` the share to carve, `facing`/`side` where it keeps to, `width` its passages (5 or 10),
   `angle`, `pack`, `corridors`, `runs`, `course`, `keep`, `style` and `who` as above, `height` its floor to its roof.
-  `fill`, `pad` and the other settings come from the region's `design` line in `BRIEF.md` where the Design states
+  `fill`, `pad` and the other settings come from the region's `design` line in `setting/Brief.md` where the Design states
   none; the drawn level comes as near the brief's `footprint` as a readable layout allows, and the validator warns
   where it misses by more than a square or a tenth.
   A `bow` makes the block a ship, drawn in its hull on open water. Which rooms stand under the sky or in water is each one's Dressing's to say (`open`, `flooded`).

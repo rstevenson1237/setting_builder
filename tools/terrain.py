@@ -504,7 +504,7 @@ class Terrain:
             mine = [g[3] for g in ground.values() if g[0] == code and g[3] not in WET]
             want = int(str(line.props.get("share", "80%"))[:-1]) if line is not None else 0
             if (got := round(100 * mine.count(self.asked(code)[0]) / len(mine))) < want:
-                out.append(("error", f"{code} is {got}% {self.asked(code)[0]}, where BRIEF.md line {line.line} asks {want}%"))
+                out.append(("error", f"{code} is {got}% {self.asked(code)[0]}, where Brief.md line {line.line} asks {want}%"))
         joined: dict[str, set] = {k: set() for k in self.areas}
         beside = {frozenset((ground[c][0], ground[q][0])) for c in ground for dx, dy in SIDE
                   if (q := (c[0] + dx, c[1] + dy)) in ground and ground[q][0] != ground[c][0]}

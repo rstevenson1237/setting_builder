@@ -5,6 +5,7 @@ skeleton of what a step writes."""
 from __future__ import annotations
 
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -191,8 +192,8 @@ def resolve(name: str, schema: tb.Schema) -> bool:
 
 
 def brief_names() -> set[str]:
-    """Every line a BRIEF:[name] source can name: BRIEF.md's nodes and the lines they hold."""
-    return {x.name for n in tb.brief_nodes() for x in [n, *n.children]}
+    """Every line a BRIEF:[name] source can name: the nodes of Brief.md's Template and the lines they hold."""
+    return {x.name for n in kdl.fenced(tb.template_part("Brief.md", "Template")) for x in [n, *n.children]}
 
 
 def is_file(source: str) -> bool:
@@ -202,7 +203,7 @@ def is_file(source: str) -> bool:
 def source_problem(x: str, schema: tb.Schema, reads: set[str]) -> str | None:
     """What is wrong with one source a field pulls from, or None where it resolves."""
     if x.startswith("BRIEF:"):
-        return None if x[6:].split(".")[0] in brief_names() else f"{x!r} names no BRIEF.md line"
+        return None if x[6:].split(".")[0] in brief_names() else f"{x!r} names no Brief.md line"
     if is_file(x):
         return None if x in reads else f"{x!r} is a file the template does not read"
     return None if resolve(x, schema) else f"{x!r} names no node, table, member, field or brief field"
@@ -590,5 +591,24 @@ def format_problems(t: Template, text: str, schema: tb.Schema) -> list[tuple[str
     return out
 
 
+def start() -> int:
+    """Writes each file a setting is configured by from its Template, keeping one already there."""
+    for name in tb.CONFIG:
+        path = tb.SETTING / name
+        if path.exists():
+            print(f"setting/{name} is there already: kept")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(tb.template_part(name, "Template"))
+        print(f"setting/{name} written from templates/setting/{name}")
+    return 0
+
+
 def load_all() -> dict[Path, Template]:
     return {p: t for p in sorted(TEMPLATES.glob("*/*.md")) if (t := load(p))}
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["start"]:
+        sys.exit("usage: templates.py start")
+    sys.exit(start())

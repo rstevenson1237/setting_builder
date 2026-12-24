@@ -21,7 +21,7 @@ Sight X from="X.cove.left-head" to="X.reef.gap"
 
 ## Order
 
-1. List what play needs, region by region, from `BRIEF.md`: what is defended, hidden, seen from afar, reached only by
+1. List what play needs, region by region, from `setting/Brief.md`: what is defended, hidden, seen from afar, reached only by
    boat; where a party must choose. Each need is a landform, with it as the `why`. Two to four a region; one with no
    `why` is left out.
 2. Draw the `Land`'s coast with bays and headlands where the landforms want them, then each `Area`'s `outline`, freely

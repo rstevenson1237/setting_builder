@@ -17,7 +17,7 @@ field "Language.Coined here" from="Person.name, Person.form, Named Creatures.For
 
 ## Instructions
 Each tongue states who speaks it, its consonants and vowels, its syllable shape, its
-affixes, and its roots, for each tongue `BRIEF.md` names. Consonants and vowels are written
+affixes, and its roots, for each tongue `setting/Brief.md` names. Consonants and vowels are written
 as the letters a name spells them with, digraphs included; the syllable opens with its
 pattern, in C, V and parentheses round what is optional, which every root fits once or more.
 Every root, affix and coinage is spelled from its own tongue's letters alone.

@@ -36,7 +36,7 @@ node Conditions {           // every room, unless a Dressing, Block or Connectio
 }
 
 node Location {
-  name string               // per GENRE.md's Naming, after the rest is decided; named only where
+  name string               // per setting/Genre.md's Naming, after the rest is decided; named only where
                             // something refers to it again. In whose mouth: border passers,
                             // the departed, or its occupants
   tags tag list n=3
@@ -105,7 +105,7 @@ node Hazard {
   type Hazard_Type
   damage Damage_Type
   test Test
-  wound Wound_Type opt      // a Lethal Test of Constitution's: one of BRIEF.md's Procedures wounds
+  wound Wound_Type opt      // a Lethal Test of Constitution's: one of setting/Brief.md's Procedures wounds
   condition gloss opt       // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
   tests number range="1-3" opt   // a Lethal Test's severity
   at Part opt               // where it stands in its room, set in from the walls; unstated, its map's rule places it

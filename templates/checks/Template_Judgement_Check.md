@@ -5,7 +5,7 @@ A non-mechanical review pass over `templates/` - confirming, by human or model j
 
 ## Context
 Consult when running this check:
-- `GENRE.md`, `BRIEF.md` and `STYLE.md` - the standards a template's Instructions should be sharpening, not drifting from.
+- `setting/Genre.md`, `setting/Brief.md` and `STYLE.md` - the standards a template's Instructions should be sharpening, not drifting from.
 - `STEPS.md` - the declared build order and phase bookkeeping; a template's Context and its pending markers should match the step it is used in.
 - every generation template in `templates/` - the `*_Judgement_Check.md` files are not in scope; they are reviewed by being run.
 - `python3 tools/validate_setting.py --read-set` - which templates and schemas each step reads.
@@ -33,7 +33,7 @@ Every template:
   authority could creep in (History, Factions, Treasure, Location Features), do its
   Instructions push against it?
 - **No defaults** - does it state a count, mix or rate itself, or fall back on one where
-  `BRIEF.md` is silent? Each belongs in `BRIEF.md`, which the template reads.
+  `setting/Brief.md` is silent? Each belongs in `setting/Brief.md`, which the template reads.
 - **Every field is used** - is every field it asks for read by a later step, rolled at the
   table, or used by a referee running the artifact?
 
