@@ -9,7 +9,7 @@ maps {
   sheet Island square="1 miles" extent="24 by 54 miles" regions="A B C D E F G" land=island
   show sheets=regions wild=yes elevation=no
   climate snow=no desert=no moisture=0.7 roughness=0.4 relief=0.5
-  look dungeon hatch=none rock=solid wall=1.5 numbers=plain doors=bar rock-color="#a9824c" floor="#f6ecd6" ink="#3a2a18" grid="#c9b48c" wall-color="#3a2a18"
+  look dungeon hatch=band rock=hatch squares=sheet wall=2 numbers=plain doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"
   look settlement theme=color
   look terrain theme=color
 }

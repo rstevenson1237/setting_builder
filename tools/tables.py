@@ -1283,7 +1283,7 @@ def brief_nodes(path: Path = BRIEF) -> list[kdl.Node]:
 COLOUR_RE = re.compile(r"#[0-9a-fA-F]{6}")
 LOOKS = {                                  # a `maps` look line's keys, by map kind: its values, or a colour or number
     "dungeon": {"hatch": ("band", "full", "none"), "rock": ("hatch", "solid", "none"), "numbers": ("badge", "plain"),
-                "doors": ("bar", "square"), "preset": ("dark", "blueprint"), "wall": "number",
+                "doors": ("bar", "square"), "preset": ("dark", "blueprint"), "squares": ("floor", "sheet"), "wall": "number",
                 "rock-color": "colour", "floor": "colour", "ink": "colour", "grid": "colour", "wall-color": "colour"},
     "settlement": {"theme": ("color", "bw")},
     "terrain": {"theme": ("color", "bw")},
