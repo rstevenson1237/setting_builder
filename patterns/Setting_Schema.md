@@ -59,7 +59,7 @@ table Bestiary entry file="setting/Bestiary.md" stat="AD MA Numbers Special" {
   AD dice count="1-18" bonus="-2..6"   // 1 a man's match; 2-3 superior; 4-5 larger, highly dangerous;
                                        // 6-8 supernatural; 9-12 gargantuan; 13-16 served; 17-18 a titan
   Special text                         // what its dice do not say, a line per ability, or `none`
-  MA number range="2-6" opt            // targets threatened at once, about AD/4; omitted at 1
+  MA number range="2-6" opt            // dice rolled at once in Encounter Initiative, each its own action, about AD/4; omitted at 1
   Sight text                           // what a party sees of any creature of the kind when it comes into view
   Range text opt                       // where it lives and what it eats
   Numbers number opt                   // how many one lair or band holds

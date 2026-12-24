@@ -1199,7 +1199,7 @@ Quality+Material+Enchantment+Type
 - Have one or more Action Dice that scale to the overall power and ferocity of the creature
 - Have a modifier from -2 through +6 that differentiates sizes and impacts of creatures. One third of the creatures total AD can be used as a general reference for the modifier.
 - May have Special Abilities that create special mechanics for unique attacks, actions or skills.
-- May have a Multiple Attack feature to further modify the capabilities of the creature that allows 2 or more of its AD to be rolled in Encounter Initiative with each being treated as a separate roll with its own chance to strike
+- May have a Multiple Attack feature to further modify the capabilities of the creature that allows 2 or more of its AD to be rolled in Encounter Initiative with each being treated as a separate roll with its own action, its own chance to strike and its own die to lose
 - Action Dice are always a d6, though +/- modifiers will customize ability levels to different creatures
 - Do not suffer Wounds or Madness
 - Action Dice combine a classic creature's Hit Dice and Morale, so a creature that loses its last die is vanquished - it surrenders, flees or perishes with its dying breath, as its description or the Referee decides
