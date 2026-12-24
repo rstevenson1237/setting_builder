@@ -81,7 +81,8 @@
     ["light", "Light", "#faf6ef", "#7a2e1d"],
     ["dark", "Dark", "#1b1712", "#d98a6c"],
     ["playbook", "Class playbook", "#ffffff", "#000000"],
-    ["module", "Old-school module", "#fdfcf8", "#1d5fa8"]
+    ["module", "Old-school module", "#fdfcf8", "#1d5fa8"],
+    ["graph", "Graph paper", "#f4f8fa", "#b3331f"]
   ];
   var THEME_KEY = "setting-theme";
   var systemDark = window.matchMedia("(prefers-color-scheme: dark)");

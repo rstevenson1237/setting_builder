@@ -94,6 +94,23 @@
   --header-ink: #ffffff;
   --rule: 3px solid var(--ink);
 }
+/* solo_vtt's usual look (content/looks.kdl there), so that the book and the table can match. */
+:root[data-theme="graph"] {
+  --bg: #fbfcfd;
+  --bg-alt: #e4ebf0;
+  --ink: #16232e;
+  --ink-soft: #4b5f6e;
+  --accent: #b3331f;
+  --accent-soft: #c8391f;
+  --line: #c3d0d9;
+  --card-bg: #ffffff;
+  --link: #b3331f;
+  --link-visited: #1c6ea8;
+  --radius: 6px;
+  --font-body: Jost, "Century Gothic", system-ui, sans-serif;
+  --font-head: Jost, "Century Gothic", system-ui, sans-serif;
+  --head-weight: 600;
+}
 [data-theme="module"] .readaloud { background: var(--card-bg); border: 2px solid var(--ink); }
 
 * { box-sizing: border-box; }
