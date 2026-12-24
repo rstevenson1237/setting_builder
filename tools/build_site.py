@@ -535,10 +535,11 @@ def table_links(page: str, code: str) -> str:
 
 def build_tabletop(setting: sc.Setting, out: Path) -> None:
     """tabletop/[Code].json: each region's maps, keyed, for the virtual tabletop."""
+    passing = time_data(setting)
     import json
 
     for code in setting.region_order:
-        if held := tabletop.region_file(setting, code):
+        if held := tabletop.region_file(setting, code, passing):
             (out / table_file(code)).parent.mkdir(exist_ok=True)
             (out / table_file(code)).write_text(json.dumps(held), encoding="utf-8")
 

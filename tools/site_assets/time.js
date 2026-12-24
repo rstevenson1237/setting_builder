@@ -3,7 +3,7 @@
    referee's store's day, shared with the Campaign Log, and the rest is kept beside it as `time`
    (referee.js). The regions' dice and tables come from time.json (build_site.py), and every roll
    goes through app.js's rollDie. The rules are the Designer Notes' Regional Modes of Play and
-   Tracking Time. */
+   Tracking Time; solo_vtt plays them too, in src/lib/passing.ts, so a change here is a change there. */
 (function () {
   "use strict";
 

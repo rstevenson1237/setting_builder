@@ -8,7 +8,8 @@ of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square m
 A key holds a `code`, a `name`, a `note` (its write-up), its place `x`, `y` in squares, and `to`: each map or location
 beyond its own map that it leads to. A key where creatures are met has them in `creatures`, each a `name` and a `count`
 (a number, or a range such as 3-6).
-A file's `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`, `numbers`, a `note`, and `named` for a Named Creature.
+A file's `rows` are the d6 table its rating rolls (Events, Encounter or Danger) by number, and `weather` and `distance` the Playbook's.
+Its `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`, `numbers`, a `note`, and `named` for a Named Creature.
 """
 from __future__ import annotations
 
@@ -139,8 +140,8 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
             "picture": svg and maps.with_borders(svg, areas, w), "keys": keys}
 
 
-def region_file(setting: sc.Setting, code: str) -> dict | None:
-    """A region's file, or None where none of its maps can be drawn."""
+def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
+    """A region's file, with what `passing` time rolls there (build_site.time_data), or None where none of its maps can be drawn."""
     region, world = setting.regions[code], maps.world_for(sc.SETTING)
     if code not in world.regions:
         return None
@@ -156,6 +157,7 @@ def region_file(setting: sc.Setting, code: str) -> dict | None:
             k["creatures"] = who
     return {"format": FORMAT, "version": VERSION, "setting": sc.slugify(setting.name), "title": setting.name, "region": code, "name": region.name,
             "rating": region.rating.upper(), "die": region.die,
+            "rows": passing["regions"][code]["rows"], "weather": passing["weather"], "distance": passing["distance"],
             "creatures": creatures(setting), "maps": held} if held else None
 
 
