@@ -707,7 +707,7 @@ class Space:
         for region, n in self.joins:
             if not self.stair(region, n) or not (e := self.ends(region, n)) or e[0].region != e[1].region:
                 continue
-            for near, far, rise in ((e[0], e[1], self.climbs(n)), (e[1], e[0], -self.climbs(n))):
+            for near, far, rise in ((e[0], e[1], -self.climbs(n)), (e[1], e[0], self.climbs(n))):
                 nb, fb = near.parent, far.parent
                 if nb is not fb and nb.anchor is None and nb.at[0] is None and fb.at[0] is not None \
                         and None not in (near.at[2], far.at[2]):
