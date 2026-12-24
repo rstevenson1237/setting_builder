@@ -844,11 +844,13 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 
 /* -------------------------------------------------- header dice pill */
 
+/* One line, or two when app.js finds no room (.stacked): the lines then share the widest one's
+   edges, and the hourglass stands beside both. */
 .dice-pill {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.45rem;
+  gap: 0.3rem 0.55rem;
   background: var(--card-bg);
   border: 1px solid var(--accent-soft);
   border-radius: 999px;
@@ -862,8 +864,22 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .dice-pill .dp-roll {
   background: var(--accent); color: var(--bg); font-weight: 600; border-radius: 999px; padding: 0.2rem 0.8rem;
 }
+.dp-line { display: flex; align-items: center; gap: 0.3rem 0.55rem; white-space: nowrap; }
+.dice-pill.stacked { grid-auto-flow: row; grid-template-columns: auto minmax(0, auto); border-radius: 18px; padding: 0.35rem 0.8rem 0.35rem 0.4rem; }
+.dice-pill.stacked > .tt-flip { grid-row: 1 / span 2; }
+.dice-pill.stacked > .dp-line { grid-column: 2; justify-content: space-between; flex-wrap: wrap; }
+.dice-pill.stacked .dp-rules { flex-wrap: nowrap; }
+.dice-pill.stacked .dp-pool { flex-wrap: wrap; }
+.dice-pill:not(.stacked) > .dp-line { display: contents; }
+.dice-pill:not(.stacked) [data-key="undo"] { order: 1; }      /* last, on one line */
+.header-bar.pill-below { flex-wrap: wrap; gap: 0.2rem 0.5rem; }
+.header-bar.pill-below .brand { flex: 1; }
+.header-bar.pill-below .dice-pill { order: 3; margin: 0 auto; max-width: 100%; }
+.header-bar.pill-below::after { content: ""; order: 2; flex-basis: 100%; }
+.header-bar.measuring > * { flex: none; white-space: nowrap; }
+.header-bar.measuring .dice-pill { width: max-content; }
 .dp-add, .dp-pool, .dp-opts, .dp-bonus { display: inline-flex; align-items: center; gap: 0.15rem; }
-.dp-die { color: var(--accent); line-height: 0; border-radius: 4px; }
+.dp-die { display: inline-flex; color: var(--accent); line-height: 0; border-radius: 4px; }
 .dp-die:hover:not([aria-disabled="true"]) { background: var(--bg-alt); }
 .dp-pool { min-width: 2.2rem; gap: 0.25rem; }
 .dp-chip { border: 1px solid var(--line) !important; border-radius: 999px; padding: 0 0.4rem !important; background: var(--bg) !important; }
@@ -874,6 +890,62 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .dice-pill .dp-opt[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .dice-pill .dp-step { width: 1.3rem; height: 1.3rem; border: 1px solid var(--line); border-radius: 50%; line-height: 1; }
 .dp-bonus-value { min-width: 1.6rem; text-align: center; font-weight: 600; cursor: pointer; }
+
+/* -------------------------------------------------- the pill's other side: the time tracker (time.js) */
+
+.dice-pill .tt-flip {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; position: relative;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%; color: var(--accent);
+}
+.tt-flip:hover { background: var(--bg-alt) !important; }
+.tt-icon { line-height: 0; }
+.tt-flip.waiting::after {
+  content: ""; position: absolute; right: 1px; top: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--dangerous);
+}
+.dice-pill.time > .dp-line:not(.tt-side) { display: none; }
+.dice-pill .tt-btn, .tt-btn {
+  font: inherit; color: var(--ink); background: var(--card-bg); border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.15rem 0.7rem; cursor: pointer; white-space: nowrap;
+}
+.dice-pill .tt-btn.tt-main { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.dice-pill .tt-btn.tt-due, .tt-btn.tt-due { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.dice-pill .tt-clock { font-weight: 700; white-space: nowrap; }
+.tt-pips { display: inline-flex; gap: 3px; }
+.tt-pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); }
+.tt-pip.on { background: var(--accent); }
+.dice-pill .tt-danger { background: var(--dangerous); color: #fff; border-radius: 999px; padding: 0 0.55rem; font-weight: 600; white-space: nowrap; }
+.tt-where { font: inherit; color: var(--ink); background: var(--card-bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.3rem; max-width: 12rem; }
+.tt-x { font: inherit; border: 0; background: none; color: var(--ink-soft); cursor: pointer; padding: 0 0.35rem; }
+.dice-pill :is(.tt-flip, .tt-btn, .tt-clock, .tt-danger, .tt-x):focus-visible, .tt-card button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Under the dice overlay (z-index 15), as the page is. */
+.tt-card {
+  position: fixed; z-index: 14; right: 1rem; top: calc(var(--header-height) + 0.5rem); width: min(24rem, calc(100vw - 2rem));
+  background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  padding: 0.6rem 0.8rem; font-size: 0.92rem;
+}
+.tt-card p { margin: 0.2rem 0 0; }
+.tt-head { display: flex; justify-content: space-between; gap: 0.5rem; }
+.tt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.tt-card > * + .tt-row { margin-top: 0.5rem; }
+.tt-face {
+  font: inherit; font-size: 0.85rem; line-height: 1; flex: none; width: 1.7rem; height: 1.7rem; padding: 0; cursor: pointer;
+  color: var(--ink-soft); background: var(--card-bg); border: 1px solid var(--line); border-radius: 4px;
+}
+.tt-face.on { background: var(--dangerous); border-color: var(--dangerous); color: #fff; font-weight: 700; }
+.data-table tr.tt-now td { background: var(--bg-alt); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .tt-card { top: auto; bottom: 0.7rem; }
+  .tt-btn { min-height: 2rem; }
+}
+@media (max-width: 374px) {
+  .brand { font-size: 1rem; }
+  .dice-pill.stacked { column-gap: 0.25rem; padding-left: 0.2rem; padding-right: 0.5rem; }
+  .dice-pill.stacked .dp-line { column-gap: 0.35rem; }
+  .dice-pill .tt-btn { padding: 0.15rem 0.5rem; }
+  .dice-pill .tt-pips { display: none; }
+}
 
 /* -------------------------------------------------- header theme chooser */
 
@@ -903,12 +975,6 @@ a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
 .theme-item[aria-checked="true"] { font-weight: 700; }
 .theme-item[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); }
 
-@media (max-width: 720px) {
-  .header-bar { flex-wrap: wrap; gap: 0.5rem; }
-  .brand { margin-right: 0; }
-  .theme-chooser { margin-left: auto; }
-  .dice-pill { order: 3; flex: 1 1 100%; justify-content: center; border-radius: 18px; padding: 0.3rem 0.5rem; }
-}
 
 /* a roll button's result, shown beside it */
 .ad-roll {

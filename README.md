@@ -79,7 +79,8 @@ Read these rather than a description of them.
     `Setting_Schema.md`, so a table or field added there reaches both outputs unedited;
     `--check` fails a build that leaves any of it out. The site header's Roll button opens a
     3D dice overlay (`site_assets/dice-overlay.js`, on `dice.js`; three.js and cannon load from
-    a CDN on first use). The Referee pages - the Campaign Log, the Party's character sheets, the screen that creates each character from its
+    a CDN on first use). The hourglass beside it turns the dice over to the time tracker (`site_assets/time.js`): days, watches
+    and turns by the party's region, and the Difficulty, Danger, Encounter, Events and Weather rolls. The Referee pages - the Campaign Log, the Party's character sheets, the screen that creates each character from its
     class playbook, the Treasure page, where treasure and keys taken from a citation on any page is
     shared out onto those sheets, the Hirelings page, where recruits and hirelings are sought, hired and paid, the marks that strike through
     lore found and creatures vanquished, and the notes at the foot of each location - are drawn by `site_assets/referee.js` and kept only in the browser's

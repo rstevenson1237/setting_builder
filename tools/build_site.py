@@ -254,6 +254,7 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 </div>
 <script src="{js_rel}"></script>
 <script src="{rel_asset(current_page, 'assets/referee.js')}"></script>
+<script src="{rel_asset(current_page, 'assets/time.js')}"></script>
 {extra_tags}
 </body>
 </html>
@@ -658,6 +659,32 @@ def build_cite_data(setting: sc.Setting, out: Path) -> None:
     (out / "cites.json").write_text(json.dumps(sc.cite_data(setting, render)), encoding="utf-8")
 
 
+# The table a region's rating rolls as time passes (Designer Notes, Tracking Time).
+TIME_TABLES = {"SAFE": "d6 Events", "WILD": "d6 Encounter", "DANGEROUS": "d6 Danger"}
+
+
+def time_data(setting: sc.Setting) -> dict:
+    """What the time tracker rolls: each region's Difficulty die and its rating's table, and the
+    Playbook's Weather and Encounter distance, every table's rows as plain text by number."""
+    plain = lambda text: html.unescape(re.sub(r"<[^>]+>", "", render_inline(text, setting, "index.html")))
+    playbook = {title: {r[0]: plain(r[1]) for r in map(sc.split_row, rows.splitlines()[2:])}
+                for title, rows in sc.quickref() if title in ("Weather", "Encounters")}
+    regions = {}
+    for code in setting.region_order:
+        r = setting.regions[code]
+        rows = dict(r.tables).get(TIME_TABLES[r.rating.upper()], [])
+        regions[code] = {"name": r.name, "rating": r.rating.upper(), "die": int(r.die[1:]),
+                         "rows": {str(n): plain(text) for n, text in rows}}
+    return {"regions": regions, "weather": playbook.get("Weather", {}), "distance": playbook.get("Encounters", {})}
+
+
+def build_time_data(setting: sc.Setting, out: Path) -> None:
+    """time.json: what assets/time.js reads."""
+    import json
+
+    (out / "time.json").write_text(json.dumps(time_data(setting)), encoding="utf-8")
+
+
 def build(out_dir: Path) -> sc.Setting:
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -683,6 +710,7 @@ def build(out_dir: Path) -> sc.Setting:
 
     build_search_index(setting, out_dir)
     build_cite_data(setting, out_dir)
+    build_time_data(setting, out_dir)
     (out_dir / ".nojekyll").write_text("")
     return setting
 
@@ -717,6 +745,9 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
     problems += [f"no page {page}" for page, _ in REFEREE_PAGES if not (out_dir / page).exists()]
     hire = hire_data(setting)
     problems += [f"hirelings.html: no {k} to hire with" for k, held in hire.items() if not held]
+    passing = json.loads((out_dir / "time.json").read_text(encoding="utf-8"))
+    rolled = {code: r["rows"] for code, r in passing["regions"].items()} | {k: passing[k] for k in ("weather", "distance")}
+    problems += [f"time.json: {k}'s table does not run 1 to 6" for k, rows in rolled.items() if sorted(rows) != list("123456")]
     cites = json.loads((out_dir / "cites.json").read_text(encoding="utf-8"))
     for t in setting.tables:
         held = cites["roll" if t.kind == "roll" else "entry"].get(t.name, {})
