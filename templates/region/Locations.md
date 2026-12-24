@@ -17,12 +17,12 @@ field "Location.slot" from="Site.slot"
 ```
 
 ## Instructions
-Write the count `BRIEF.md` sets for the region, in its targets' type mix, each placed from the
+Write the count `setting/Brief.md` sets for the region, in its targets' type mix, each placed from the
 region's way in by bearing and distance, by `xyz` (x,y,z; a WILD one on the master map x,y, its ground
 giving its height), `against` a placed sibling, or by the `slot` of a landform, a `Site` of `Ground.md` whose `takes` suits it, so the region
 reads as one plan, distances in the region's units, on ground `Ground.md` shows can hold it.
 
-A location of a SAFE or WILD region whose `BRIEF.md` node has a `design` line states no place: its design
+A location of a SAFE or WILD region whose `setting/Brief.md` node has a `design` line states no place: its design
 (step 3e) gives it one.
 
 A location's name carries no form: it is common, or points at a coinage `setting/Language.md`

@@ -1,44 +1,6 @@
 # Brief
 
-This build's design requests: every count, mix and rate it is built to, and what this one
-setting should hold. Templates and schemas set none of their own.
-It never overrides a schema's rules or `STYLE.md`.
-
-- `files`, `safe`, `wild` and `dangerous` hold the framework's levers at reasonable
-  defaults. Change a value to customise it.
-- `setting` holds this setting's outline and what it asks of the setting files.
-- `region` holds one region each, in gazetteer order: its rating, die, location count and
-  outline, and any target of its own.
-
-A share is `"N%"`, at least that share of entries rounded down to whole entries, or `"<=N%"`,
-at most; a count is `N`, a range `"N-M"`, or `"N+"`, at least. A region's target replaces the
-rating's only for the values it names, and a rating's share is measured across all its regions together. A quoted line is prose, read by the
-step that writes what it names. The `test` line's `walks` is how many times step 5e walks it. A `target` is measured by `tools/metrics.py`; a `rate` is
-how many entries each location of a type holds in a table file; `words` is how long each
-field of a region's brief runs, or each item of a list field and each row of a table.
-An `architecture` or `construction` line in `setting` is how its SAFE or DANGEROUS regions are
-built, so a region states only where it differs.
-
-The maps are asked for here. `setting` holds a `sheet` per terrain map: its name, `square`
-(a distance), `extent` (`"W by H unit"`), `regions`, the codes it holds, and optionally `ground`,
-the terrain it is wherever no region's ground reaches, or `land=island`, land in a sea, whose coast, regions and
-landforms are designed first, in `setting/Terrain.md` (step 3b); a DANGEROUS region is on none.
-A region on a sheet may hold one `ground` line, a terrain its area must have - at least 80% of it, or the `share` it
-states - optionally a `height`
-its area stands at (a distance or `"N-M unit"` above the sea), then prose the writing reads and the solver does not, and `place` lines: another region on a sheet
-with it, a compass direction, and a distance or `"N-M unit"` from that region's way in.
-`origin` names the master map, the sheet whose centre at the sea is (0,0,0), x east, y north, z up, in
-feet; without one, the regions state their places from a point of their own. A WILD region's `height`
-is also the elevation its locations keep to. `maps` holds one `look` line
-per map kind, how every map of that kind is drawn; a key a line leaves out keeps today's drawing.
-
-A `wall` line holds location codes in order along a wall, drawn on the sheet through each and on to the region's edge
-past both ends.
-A `design` line in a region asks for its blocks to be designed before their tables are written (step 3e); a
-DANGEROUS region's always are. It holds `fill`, the share of a block's ground its rooms cover; `pad`, the ground
-kept clear round each room; and `footprint`, the block's ground round its centre - a distance for a square, or
-`"rect W L"`, `"circle R"` or `"poly x,y x,y ..."` in feet - that a settlement is laid out on and a level's drawing comes
-as near as a readable layout allows. A `design` line with `block` (`block="A.b"`) sets these for that block alone.
+This setting's design requests. `templates/setting/Brief.md` says what each line holds and takes.
 
 ```kdl
 // -- Framework levers ----------------------------------------------------------
@@ -93,17 +55,9 @@ dangerous {
   target Reward.contents Keys="10%" Lore="15%"
 }
 
-maps {
-  look dungeon hatch=none rock=solid wall=1.5 numbers=plain doors=bar rock-color="#a9824c" floor="#f6ecd6" ink="#3a2a18" grid="#c9b48c" wall-color="#3a2a18"
-  look settlement theme=color
-  look terrain theme=color
-}
-
 // -- This setting --------------------------------------------------------------
 
 setting {
-  origin Island
-  sheet Island square="1 miles" extent="24 by 54 miles" regions="A B C D E F G" land=island
   test walks=3 "A jungle island in play, not in text, built fresh by the framework and transcribed from nothing: a party lands at the southern villages behind their great wall with a ship that will not wait forever and a partial map marking the serpent crown, trades for a guide, and crosses swamp, coast and hills to the northern villages and back, past cave men, dinosaurs, lizard men at war, mer people in the wrecks and pirates on the same hunt, across forbidden ground to a stepped pyramid where a cult of snake people, with bound men in both peoples' villages, is waking its god. Every procedure kind and registry the framework has is used at least once, and every location type the island has a place for."
   outline "A large island of jungle-covered hills ringed by reef. Two networks of tribal villages hold its coasts, one on the south shore and one on the north, and neither crosses the hills between. The centre is hill jungle where cave men hunt and dinosaurs graze and kill. Lizard men hold the southern swamps and are at war with the southern villages; mer people hold the sea caves and the wrecks on the western reef. In the eastern jungle a stepped pyramid stands over the trees, held by the last of the snake people and the cult of the god they serve. Small and medium lairs of beasts and humanoids are scattered through every wild region, and pirates and treasure hunters land wherever they please."
   pressure "The party's ship lies off the southern villages and sails home on a day set at landing, with or without them. The southern villages are losing the swamp war: each raid takes captives, and the lizard men sell them on to the pyramid. The snake people are feeding their god to wake it, buying captives from the lizard men and the pirates alike, and each sacrifice makes the pyramid's cult bolder. A pirate crew and a rival band of treasure hunters are on the island after the same gold, and either will take a party's map, boat or life for it. Those the cult takes and does not kill come home bound: they look and speak as before, wear a scale-mark hidden on the skin, and do what the snake people ask; some already sit in the chiefs' councils, north and south. Behind their wall the southern villages are safe from the island, and each night something huge comes to the wall's gate and is fed."

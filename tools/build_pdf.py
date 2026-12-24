@@ -104,7 +104,7 @@ def build_document(setting: sc.Setting) -> str:
         toc.append(toc_entry(p.title, p.slug))
 
     # ---- regions + locations ----
-    top_conn = connections_block(sc.join_lines(setting), setting) + sc.sheets_html("170x230mm")
+    top_conn = connections_block(sc.join_lines(setting), setting) + sc.sheets_html("170x230mm") + sc.section_html()
     region_toc: list[str] = []
     for code in setting.region_order:
         region = setting.regions[code]

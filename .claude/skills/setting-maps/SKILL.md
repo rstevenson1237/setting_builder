@@ -5,8 +5,8 @@ description: How this framework draws its maps with artgen - the sheets, each re
 
 # Maps
 
-The tables and `BRIEF.md` are the source. Every map file is built from them, is never
-committed and is never edited by hand: a wrong map is fixed in a table, a `BRIEF.md` line or
+The tables, `setting/Brief.md` and `setting/Maps.md` are the source; `templates/setting/Maps.md` says what each map option does. Every map file is built from them, is never
+committed and is never edited by hand: a wrong map is fixed in a table, a `setting/Brief.md` or `setting/Maps.md` line or
 the converter, then built again.
 
 ## Building
@@ -21,7 +21,7 @@ the converter, then built again.
 | 3b, 3g, 4a | `python3 tools/space.py settle` | the `xyz` each region, block and location owes, from the master map's centre at the sea |
 | any | `python3 tools/maps.py draw [--out DIR]` | `setting/region/[Code]/[Block].json`, and the SVGs with `--out`: each sheet, each WILD region's and each block's; a DANGEROUS region's planned blocks of one floor are one map, `[Code].json` |
 
-A request `place` or `map check` reports unmet goes to `BRIEF.md` or `setting/Terrain.md`, not to a new seed. The
+A request `place` or `map check` reports unmet goes to `setting/Brief.md`, `setting/Maps.md` or `setting/Terrain.md`, not to a new seed. The
 validator and both builders' `--check` run every map through artgen; their findings name the
 step that fixes them.
 
@@ -54,7 +54,7 @@ plans of one floor are drawn together (`maps.drawn_blocks`), each way across a b
 | `overlay.symbols` | `maps.furnish`: a trap inside a room by the door of each way holding a Hazard; each Mystery, Hazard and Reward as the symbol its type names (`maps.MYSTERY_MARK`, `HAZARD_MARK`, `CONTAINER_MARK`), where its `at` and `against` say, else by rule, clear of the rest and of a small room's code. |
 | `legend` | The key of the symbols drawn. |
 | `bounds` | The plan's ground. |
-| `style` | `BRIEF.md`'s `maps` look over `wall: 2.5` and `hatch: full`. |
+| `style` | `setting/Maps.md`'s dungeon look over `wall: 2.5` and `hatch: full`. |
 | `furniture.place` | `outside`, so the scale bar and legend stand off the map, in a band `maps.fitted` sets beside or below it to suit the render's box. |
 
 A stated place reads out as `maps.place_said` gives it, and a door or stair's as `maps.wall_said`: the site and PDF
@@ -71,7 +71,7 @@ settlement's. With an approved design (`maps.laid_map`): its wall, gates, street
 the ground in place of the underlay. Designed blocks within `maps.NEIGHBOURS` of one another are one map, `[Code].json`, a lane joining the gates each opens toward the other. A block of another region that stands through the region's ground (`maps.breaking`), as
 the pyramid's tip through the sand, is an open `square` with its code, which the design's streets and fabric keep off.
 
-**What is shown** (`maps.view`): a sheet file keeps every mark, but the site shows a sheet with its regions alone - each
+**What is shown** (`maps.view`): a sheet file keeps every mark, and `setting/Maps.md`'s `show` line says what the site and PDF show of it: by default a sheet with its regions alone - each
 region's code and name at the heart of its area, its border dashed round it, and each way into a DANGEROUS region by that
 region's code - and each WILD region as its stretch of the sheet with its own locations keyed. A SAFE or DANGEROUS region
 is shown by its block maps. The virtual tabletop is handed the same maps with their ground alone, its locations keyed beside

@@ -1,0 +1,71 @@
+# Maps.md
+
+## Purpose
+The setting's map configuration: the terrain sheets, which maps the site and PDF show, the climate their ground is
+generated in, and the look of each kind of map.
+
+## Context
+```kdl
+template scope="setting" writes="setting/Maps.md"
+```
+
+## Instructions
+Start from the Template: `python3 tools/templates.py start` copies it to `setting/Maps.md`. It states every option at
+its default, but for the example `sheet`. A key left out takes its default; a look's, artgen's own drawing.
+
+**`origin`** - the master map: the sheet whose centre at the sea is (0,0,0), x east, y north, z up, in feet. Without
+one, the regions state their places from a point of their own.
+
+**`sheet`** - one line per terrain map, opening with its name. A DANGEROUS region is on none.
+
+- `square` - the ground one square covers, a distance: `"1 miles"`, `"25 yards"`. At 60 feet or less it draws as a local map.
+- `extent` - `"W by H unit"`.
+- `regions` - the codes it holds. A region on two sheets is at home on the finer.
+- `ground` - optional: the terrain it is wherever no region's ground reaches.
+- `land` - optional, in place of `ground`: `island`, land in a sea, whose coast, regions and landforms are designed
+  first, in `setting/Terrain.md` (step 3b).
+
+**`show`** - what the site and PDF hold beside the block maps, which are always drawn.
+
+- `sheets` - `regions`: each sheet whole, with each region's code, name and border and the ways into the dungeons;
+  `locations`: the same sheet with every location's mark and key; `none`: no sheet.
+- `wild` - `yes`: each WILD region's stretch of its sheet, its locations keyed; `no`: none, so `sheets=locations` is
+  where they are found.
+- `elevation` - `yes`: the setting from the side, every level from floor to roof and the ways between; `no`: none. It
+  suits a setting that goes deep more than one that spreads wide.
+
+**`climate`** - what a sheet coarser than 60 feet to a square is generated from. A change moves nothing until
+`python3 tools/maps.py place` draws the sheets again.
+
+- `snow`, `desert` - `no` draws rock in place of snow, and scrub in place of desert, on a sheet with neither `ground`
+  nor `land`; `yes` leaves them where they fall.
+- `moisture` - 0 to 1, dry to wet: how much of the ground is forest and marsh.
+- `roughness` - 0 to 1: how broken the ground is.
+- `relief` - 0 to 1: how much higher the hills stand than the low ground.
+- `rivers` - 0 to 20: how many are generated. A sheet with `ground` or `land` has only those asked for.
+
+**`look`** - one line per map kind, how every map of that kind is drawn.
+
+- `dungeon` - `hatch` (`band`, `full` or `none`), the hatching round the rooms; `rock` (`hatch`, `solid` or `none`), the
+  ground between them; `wall`, the stroke, 0.2 to 4; `numbers` (`badge` or `plain`); `doors` (`bar` or `square`);
+  `preset` (`dark` or `blueprint`), a whole look at once; and the colours `rock-color`, `floor`, `ink`, `grid` and
+  `wall-color`, each `"#rrggbb"`.
+- `settlement`, `terrain` - `theme` (`color` or `bw`).
+
+## Template
+# Maps
+
+This setting's maps: the sheets, what the site and PDF show, and how they are drawn.
+`templates/setting/Maps.md` says what each line takes.
+
+```kdl
+maps {
+  origin Country
+  sheet Country square="1 miles" extent="24 by 24 miles" regions="A B"
+  show sheets=regions wild=yes elevation=no
+  climate snow=no desert=no moisture=0.6 roughness=0.3 relief=0.2 rivers=2
+  look dungeon hatch=full wall=2.5                   // black on white: each colour left out is artgen's
+  look settlement theme=color
+  look terrain theme=color
+}
+```

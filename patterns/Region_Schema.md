@@ -12,10 +12,10 @@ each region, by rating, beside its tables:
   item opening with the codes it is about. `holds=` names location types, `entrance`
   (a location joined to a region that is not DANGEROUS) or `rest`; each location is held
   by the first field naming it, and named by exactly that one; a list field that holds no
-  location is left out. How long each field or item runs is `BRIEF.md`'s `words`.
+  location is left out. How long each field or item runs is `setting/Brief.md`'s `words`.
 - what is `drawn` from the seed and the tables beside the brief, never written: Conditions,
   Inhabitants, Services, Procedures, Loot, Alarm, Leads, Secrets.
-- its `design`, `setting/region/[Code]/Design.md`, for a DANGEROUS region and any region whose `BRIEF.md` node
+- its `design`, `setting/region/[Code]/Design.md`, for a DANGEROUS region and any region whose `setting/Brief.md` node
   has a `design` line: what its blocks are to look like, written at step 3e from `Locations.md`, before any other table.
   Each block is one `Design`, then the lines that state it - in DANGEROUS a plan's `Layout`, `Room`, `Route` and
   `Void`; in SAFE and WILD `Layout`, `Fill`, `Plot`, `Street`, `Tie`, `Fabric`, `Watch` and `Void` - and, once solved, a `Place` for each location and,
@@ -31,16 +31,16 @@ notices and hears, and restates no place, size, height, person or price they sho
 enum Rating SAFE WILD DANGEROUS
 enum Region_Die d4 d6 d8 d10 d12
 node Region file="setting/region/Regions.md" {   // opens with the region's code; one or two capital letters, ascending; a first letter holds one region or a group (FA, FB), never both
-  name string               // per GENRE.md's Naming
+  name string               // per setting/Genre.md's Naming
   form Place_Form           // of the name
   gloss gloss               // what a tongue name means; `none` where the name is plain
   rating Rating
-  die Region_Die            // BRIEF.md's, per Procedures.md
+  die Region_Die            // setting/Brief.md's, per Procedures.md
   joins region list         // every region it borders, and the WILD region a DANGEROUS one opens from; a join is mutual
   tag string                // one phrase, the region one step past its name
   xyz point opt drawn       // its way in from the setting's origin: x,y,z for a SAFE or DANGEROUS region, x,y for a WILD one;
                             // written by `tools/space.py settle` from its sheet and joins
-  elevation span opt        // a WILD region's: the heights its locations keep to, from BRIEF.md's ground height
+  elevation span opt        // a WILD region's: the heights its locations keep to, from setting/Brief.md's ground height
   outline outline opt drawn // its area on its home sheet; written by `tools/maps.py place`
 }
 
@@ -74,9 +74,9 @@ node Design {               // a block's design, opening with its id
   xyz point opt             // its centre from its region's origin, as Blocks.md's; with a slot, from that
   slot string opt           // a settlement: the slot of Terrain.md it stands at, [landform].[slot]
   outline outline opt       // the ground its rooms fill and never leave; unset, they lie as they please round xyz and the outline is the hull of what they hold;
-                            // its drawing comes as near BRIEF.md's footprint as a readable layout allows
+                            // its drawing comes as near setting/Brief.md's footprint as a readable layout allows
   fill string opt           // the share of the outline carved, rooms and passages, the rest rock: "N%", which a plan's ready layouts
-                            // and rooms of no stated size are stretched or shrunk to meet, or "N-M%", which holds them at their size; unset, BRIEF.md's design line
+                            // and rooms of no stated size are stretched or shrunk to meet, or "N-M%", which holds them at their size; unset, setting/Brief.md's design line
   pack Pack opt             // a plan: where in the outline its layouts gather; even where it states corridors
   angle number opt          // a plan: degrees clockwise its rooms and passages are turned, and a rect outline; a poly is stated as it lies
   pad string opt            // "N feet" kept clear round each room, so joined rooms stand twice it apart, a passage between

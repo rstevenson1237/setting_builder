@@ -13,5 +13,5 @@ read "setting/region/Regions.md"
 
 ## Instructions
 Following the `terrain-design` skill, one `Land` for the sheet, an `Area` for each region on it, and `Landform`,
-`River`, `Crossing` and `Sight` lines for what `BRIEF.md`'s outline of each region needs its ground to do. Each
+`River`, `Crossing` and `Sight` lines for what `setting/Brief.md`'s outline of each region needs its ground to do. Each
 landform's `why` is what it does in play. `tools/terrain.py solve` writes each `at` and `turn` the lines leave out.

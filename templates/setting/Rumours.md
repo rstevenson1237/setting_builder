@@ -14,8 +14,8 @@ run "--location [Location Code]" once="written"
 ```
 
 ## Instructions
-Create a table of rumours, numbered to the die `BRIEF.md` sets, each following
-its fields in `patterns/Setting_Schema.md`, marked T, P, F or U in the shares `BRIEF.md` sets.
+Create a table of rumours, numbered to the die `setting/Brief.md` sets, each following
+its fields in `patterns/Setting_Schema.md`, marked T, P, F or U in the shares `setting/Brief.md` sets.
 
 **Settled at** names where a party finds out - the Location Code, or codes, holding what
 confirms, denies, or corrects this rumour, filled from what that location holds. For a `P` entry it

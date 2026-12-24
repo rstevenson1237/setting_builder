@@ -23,7 +23,7 @@ field "Ruling" from="Seed.terrain"
 ## Instructions
 Write every node the rating's `seed` names, as many as it says, each opening with the
 region code. `who` names who lives here by `setting/Bestiary.md` or `setting/Factions.md`
-title; the tables place them. Where `BRIEF.md` gives an `architecture` line (SAFE) or a
+title; the tables place them. Where `setting/Brief.md` gives an `architecture` line (SAFE) or a
 `construction` line (DANGEROUS), a View's outline and shows, or the Conditions, start from it and
 state only what this region changes.
 

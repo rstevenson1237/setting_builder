@@ -6,7 +6,7 @@ artgen's `check` cannot see: whether the drawing reads as the place the tables d
 Saved as `setting/checks/MapJudgementCheck.md`.
 
 ## Context
-- `GENRE.md`, `STYLE.md` and `BRIEF.md` - each region's `design` line, its `footprint` and its outline.
+- `setting/Genre.md`, `STYLE.md` and `setting/Brief.md` - each region's `design` line, its `footprint` and its outline.
 - each region's seed, `setting/region/[Code]/Seed.md`, its `Design.md`, `Dressing.md`,
   `Connections.md` and `Blocks.md`, and its write-ups.
 - the maps, drawn by one command, `python3 tools/maps.py draw --out _maps --fit 1600x1600px`,
@@ -16,7 +16,7 @@ Saved as `setting/checks/MapJudgementCheck.md`.
 ## Instructions
 Run this once the loop has exited, in a context that drew none of the maps. Read each block's
 map, each WILD region's map and each sheet for the items below. Record findings only, each with a note
-and its likely source: a table line, a `BRIEF.md` line, a design or plan line, a tool
+and its likely source: a table line, a `setting/Brief.md` line, a design or plan line, a tool
 (`tools/maps.py`, `tools/plan.py`), or artgen, sent upstream as the `setting-maps` skill says.
 A block with no finding is named in the Confirmed line. A finding a tool could make - a count,
 an overlap, a missing citation - is also listed under Owed to a tool.
@@ -36,7 +36,7 @@ an overlap, a missing citation - is also listed under Owed to a tool.
   over another or over a wall.
 - **Prose follows the map** - each direction a write-up gives that names no location code (an
   arch east, a stair in the north wall) matches the map. The validator checks those that name one.
-- **The block keeps its shape** - its size sits in the sequence `BRIEF.md`'s footprints set,
+- **The block keeps its shape** - its size sits in the sequence `setting/Brief.md`'s footprints set,
   its stairs stand over the stairs they meet, and its places lie as its seed and outline say:
   a central hall central, a far tomb far.
 - **It plays** - a party meets choices where the seed implies them: loops, a second way to a
@@ -57,7 +57,7 @@ an overlap, a missing citation - is also listed under Owed to a tool.
 - **It shows its regions alone** - each region's name inside its border, and each way into a
   DANGEROUS region marked with that region's code.
 - **Its edges keep the genre** - nothing a sheet draws at a region's edge (a forest, a river,
-  a road) contradicts `GENRE.md`.
+  a road) contradicts `setting/Genre.md`.
 
 ## Template
 ```

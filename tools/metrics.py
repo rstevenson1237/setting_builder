@@ -96,7 +96,7 @@ def tree_words(paths) -> tuple[int, int]:
 #    spent qualifying rather than naming.
 RATHER_RE = re.compile(r'\brather than\b', re.I)
 
-# 2. The absence claim. GENRE.md: a claim about absence across time or space is
+# 2. The absence claim. Genre.md: a claim about absence across time or space is
 #    one no party can check and no referee can adjudicate. Its shape is a
 #    negative or exclusive quantifier reaching for a scope - "nobody has moved
 #    it in years", "matching nothing else here" - or one of the exclusivity
@@ -110,7 +110,7 @@ ABSENCE_REACH_RE = re.compile(
 ABSENCE_IDIOM_RE = re.compile(
     r'\b(the only|only one|matching nothing|unlike anything)\b', re.I)
 
-# 3. The conclusion tell. GENRE.md's third test: state what is true and visible,
+# 3. The conclusion tell. Genre.md's third test: state what is true and visible,
 #    never what the players will conclude. These are the connectives a written
 #    conclusion arrives on - the room's mechanic read off the page for the
 #    reader after it has already been stated.
@@ -578,7 +578,7 @@ def report_mix() -> None:
 
 
 def report_targets() -> None:
-    """Each BRIEF.md target against what each region's tables hold, then each files and
+    """Each Brief.md target against what each region's tables hold, then each files and
     setting lever against the setting files. A value outside what it allows is
     marked; whether that matters is the 5b check's."""
     import tables
@@ -598,7 +598,7 @@ def report_targets() -> None:
 
 def report_budget() -> None:
     print("BUDGET")
-    authorities = [ROOT / n for n in ("CLAUDE.md", "README.md", "GENRE.md", "STEPS.md")]
+    authorities = [ROOT / n for n in ("CLAUDE.md", "README.md", "setting/Genre.md", "STEPS.md")]
     layers = [
         ("authorities", [p for p in authorities if p.exists()]),
         ("templates/", sorted((ROOT / "templates").glob("*.md"))
@@ -641,13 +641,13 @@ def report_budget() -> None:
 # it. The variable half is walked with the graph tools/validate_setting.py
 # --read-set walks, from the same entry points.
 #
-# The region seed and BRIEF.md's region slice are per-region, so each is
+# The region seed and Brief.md's region slice are per-region, so each is
 # reported as its own range rather than folded into one number that would be
 # right for no region. Ground.md is a range too: 3d and 4e read it whole, while 4b
 # reads only a location's At entry, which --location already carries.
 # ---------------------------------------------------------------------------
 
-FIXED_CONTEXT = ("CLAUDE.md", "README.md", "GENRE.md", "STYLE.md",
+FIXED_CONTEXT = ("CLAUDE.md", "README.md", "setting/Genre.md", "STYLE.md",
                  "templates/region/Location.md",
                  "setting/Truths.md", "setting/Procedures.md", "setting/Language.md")
 
@@ -669,7 +669,7 @@ def report_read_set(step: str = "4b") -> None:
         print(f"  {n:24s} : {file_words(p):6,}")
     import tables
     codes = [str(n.args[0]) for n in tables.brief_nodes() if n.name == "region" and n.args]
-    avg = report_range("BRIEF.md region slice", {c: words(tables.brief_slice(c)) for c in codes})
+    avg = report_range("Brief.md region slice", {c: words(tables.brief_slice(c)) for c in codes})
     avg += report_range("region seed", {p.parent.name: file_words(p) for p in sorted(REGION.glob("[A-Z]/Seed.md"))}
                         if REGION.exists() else {})
     print(f"  {'fixed context':24s} : {fixed + avg:6,} (with the mean region slice and seed)")

@@ -43,7 +43,7 @@ node Ruling {               // what this ground changes from setting/Procedures.
 }
 
 node Location {
-  name string               // per GENRE.md's Naming, after the rest is decided; named only where
+  name string               // per setting/Genre.md's Naming, after the rest is decided; named only where
                             // something refers to it again. In whose mouth: border passers,
                             // the departed, or its occupants
   tags tag list n=3
@@ -102,7 +102,7 @@ node Hazard {              // ground or weather: it shows itself before it bites
   type Hazard_Type
   damage Damage_Type
   test Test
-  wound Wound_Type opt     // a Lethal Test of Constitution's: one of BRIEF.md's Procedures wounds
+  wound Wound_Type opt     // a Lethal Test of Constitution's: one of setting/Brief.md's Procedures wounds
   condition gloss opt      // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
   tests number range="1-3" opt   // a Lethal Test's severity
   sign gloss

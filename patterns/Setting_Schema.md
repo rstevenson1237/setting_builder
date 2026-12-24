@@ -9,14 +9,7 @@ enum opens with; its `glossary=`, a field whose `- ` items, each a term then ` =
 the site and PDF gather from every entry into one list, each term with the names using it.
 
 ```kdl
-// -- GENRE.md answers, once each and in this order: Reference (the work modelled on, and
-//    what it sets against what); Lethality (what one wrong roll costs); Magic level (who
-//    works magic, how often, at what cost); Authority (how far a power's writ reaches);
-//    Allegiance (the sides, and how a stranger's is read); Population density (how far
-//    apart settled places sit, and what lies between); Decay (how far past its peak a
-//    settled place stands); Player characters (who they are, what stands behind them);
-//    Reward (what they are after, what having it does); Naming (which tongue proper nouns
-//    are coined from, which are left plain). Nothing here answers one differently.
+// -- setting/Genre.md answers the genre questions of templates/setting/Genre.md. Nothing here answers one differently.
 
 // -- Setting.md: its name, its form (a Place_Form, as a `Form:` line), a tag line no other setting of its genre fits, and an outline
 //    of two or three sentences: what the party does here, a pressure already going wrong
@@ -24,7 +17,7 @@ the site and PDF gather from every entry into one list, each term with the names
 
 // -- Procedures.md: what the ruleset assumes a setting provides, once for the whole setting:
 //    how a hazard is stated (a trigger, a Test, a count of Tests, a penalty), a Wound table
-//    for each damage Type BRIEF.md lists and a Madness table where it asks for one, the
+//    for each damage Type setting/Brief.md lists and a Madness table where it asks for one, the
 //    Conditions, the coin and ordinary prices, time and distance, weather, encounter
 //    distance, the Danger bands and carousing. It restates none of the ruleset and holds
 //    nothing that belongs to one place. Tailoring adjusts, never replaces.
@@ -106,7 +99,7 @@ table Factions entry file="setting/Factions.md" cite=Faction {
 
 // -- The past and the rules. An event is a fact, never a clock aimed at the party, stated
 //    in two sentences at most. A truth is a class, shows at more than one rating, sharpens
-//    GENRE.md and never overrides it; a mystery or open truth says it is one.
+//    setting/Genre.md and never overrides it; a mystery or open truth says it is one.
 enum Age recent living old ancient   // within ten years; within living memory; recorded but not remembered; before any record
 table History entry file="setting/History.md" timeline=When {
   When Age                    // then the years ago, vaguer the older it is; entries run oldest first
@@ -159,7 +152,7 @@ enum Lasts once charges lasting
 table Magic roll file="setting/Magic.md" title="Magic Table" {
   "#" number
   Item text
-  Does text                   // plainly enough to adjudicate, at GENRE.md's Magic level
+  Does text                   // plainly enough to adjudicate, at setting/Genre.md's Magic level
   Lasts Lasts
   Tell text                   // what shows it is magic before use
   Value number
@@ -295,7 +288,7 @@ node Slot {                        // of a ready landform: a place in it that su
 }
 
 // -- Sheets.md: written by `tools/maps.py place`, never by hand. Where each region's way in
-//    lies on each sheet BRIEF.md asks for, in squares from the north-west corner; its home
+//    lies on each sheet setting/Maps.md asks for, in squares from the north-west corner; its home
 //    sheet is the finest listing it, and its area there its Region's outline.
 table Sheets entry file="setting/Sheets.md" layout="rows" {
   Name text                   // the sheet and the region, as "Frontier C"

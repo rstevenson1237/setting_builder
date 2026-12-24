@@ -16,9 +16,9 @@ Do not consult location, region, or faction files - these tables are setting-lev
 
 ## Instructions
 One file per table: `setting/Treasure1.md` through `setting/Treasure5.md`, corresponding
-to Treasure Tables I-V in order. Each is a list of the results `BRIEF.md` sets, each following
+to Treasure Tables I-V in order. Each is a list of the results `setting/Brief.md` sets, each following
 its fields in `patterns/Setting_Schema.md`. Results run in randomised order - never ascending or descending by value - spread as
-`BRIEF.md` sets.
+`setting/Brief.md` sets.
 
 Head each table with one line: every value is in cn, per `setting/Procedures.md`.
 

@@ -2964,11 +2964,11 @@ def accepted(lines, bid: str) -> tuple[dict, int | None] | None:
 SOLVED: dict = {}                  # one solve a run for each plan as its lines stand
 
 
-BRIEFED = ("fill", "pad")   # a Design setting BRIEF.md's `design` line may give
+BRIEFED = ("fill", "pad")   # a Design setting Brief.md's `design` line may give
 
 
 def with_brief(lines: list[kdl.Node], code: str) -> list[kdl.Node]:
-    """A region's Design lines with each Design's settings filled from BRIEF.md's `design` line for the region,
+    """A region's Design lines with each Design's settings filled from Brief.md's `design` line for the region,
     where the Design states none of its own."""
     import tables
     asked = [c for n in tables.brief_nodes() if n.name == "region" and n.args and str(n.args[0]) == code

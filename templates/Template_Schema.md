@@ -7,13 +7,13 @@ names the member its line opens with; every other member is a property. A review
 
 ```kdl
 // -- Every template reads these, so none lists them.
-enum Standing "GENRE.md" "STYLE.md" "BRIEF.md" "patterns/Common_Schema.md"
+enum Standing "setting/Genre.md" "STYLE.md" "setting/Brief.md" "patterns/Common_Schema.md"
 
 value path                  // a repository path; a bracketed name such as [Region Code] stands for each one
 value step                  // a STEPS.md step id, as 4a
 value length                // N exactly, N-M, N+ at least, or -M at most
 value source                // a table, node or member (Truths.Truth, Encounter, Dressing.mark); a file
-                            // the template reads; or BRIEF:[name], a BRIEF.md line by name, then
+                            // the template reads; or BRIEF:[name], a setting/Brief.md line by name, then
                             // .[property] for one of its properties
 enum Scope setting "[Region Code]"
 enum Shape gazetteer terrain seed brief tables  // or a Setting_Schema.md table

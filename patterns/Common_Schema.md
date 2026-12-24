@@ -8,7 +8,7 @@ A field is `Label type`, then `opt`, `list` (comma-separated) or `none` (may be 
 its value's, else `tag` for an enum and `line` for any other.
 A folder's line is a file and the nodes it holds, then `opt` where a region may leave it out.
 An enum field opens with one of its items, and may go on after ` - ` in prose. How many
-entries a file holds is `BRIEF.md`'s.
+entries a file holds is `setting/Brief.md`'s.
 
 ```kdl
 enum Out line prose bullets table tag readaloud   // one value on a line; paragraphs; a `- ` line each; a d6 table; a short word
@@ -61,7 +61,7 @@ enum Damage_Type Nuisance Damaging Lethal     // Nuisance a Test of Fate for a C
                                               // Sanity for a Condition; Lethal a Test of Constitution for a Wound or of Sanity for a Madness, severity 1-3
 enum Reaction Hostile Wary Fearful Neutral Friendly
 enum Test Constitution Fate Sanity
-enum Wound_Type Piercing Crushing Poison Fire Frost Blast Exposure Suffocation   // each BRIEF.md lists has a Wound table in Procedures.md;
+enum Wound_Type Piercing Crushing Poison Fire Frost Blast Exposure Suffocation   // each setting/Brief.md lists has a Wound table in Procedures.md;
                                                                               // the rules' six, then two house rules: Exposure (thirst, hunger,
                                                                               // heat) and Suffocation (drowning, smoke, foul air)
 

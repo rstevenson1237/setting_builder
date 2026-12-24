@@ -24,7 +24,7 @@
 - `tools/campaign.py check`, run by the validator - the file is in its stored form and no bullet is tiered under nothing.
 - The site's sidebar has a **Campaign** group: a page per chapter, each heading an anchor (`campaign/player-procedures.html#careful-movement`), every heading in the search.
 
-Nothing in `setting/`, `patterns/`, `templates/` or `BRIEF.md` changes until a proposal below is ticked.
+Nothing in `setting/`, `patterns/`, `templates/` or `setting/Brief.md` changes until a proposal below is ticked.
 
 ## Where b85bdd0 and the notes already agree
 
