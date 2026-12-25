@@ -228,11 +228,11 @@ def check_configuration(diag: Diagnostics, schema):
         stated = tables.Maps(tables.maps_file(start))
     told = tables.template_part(tables.MAPS, "Instructions")
     keys = {c.name: {k for m in stated.nodes if m.name == c.name for k in m.props} for c in stated.nodes}
-    for line, takes, held in (("show", tables.SHOW, stated.show), ("climate", tables.CLIMATE, stated.climate)):
+    for line, takes, held in (("scale", tables.SCALE, stated.scale), ("show", tables.SHOW, stated.show), ("climate", tables.CLIMATE, stated.climate)):
         for k in takes:
             if k not in keys.get(line, ()) or held[k] != takes[k][0]:
                 diag.error(where[tables.MAPS], f"its Template does not state {line} {k} at its default, {takes[k][0]}")
-    for k in {*tables.SHEET, *tables.SHOW, *tables.CLIMATE, *(k for look in tables.LOOKS.values() for k in look)}:
+    for k in {*tables.SHEET, *tables.SCALE, *tables.SHOW, *tables.CLIMATE, *(k for look in tables.LOOKS.values() for k in look)}:
         if f"`{k}`" not in told:
             diag.error(where[tables.MAPS], f"its Instructions do not explain `{k}`, which a line of Maps.md takes")
     for n in (n for n in tables.CONFIG if not is_fresh_start() and not (SETTING / n).exists()):

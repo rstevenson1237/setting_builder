@@ -1306,12 +1306,28 @@ CLIMATE = {                                # a `maps` climate line's keys: its v
     "rivers": (2, 0, 20),
 }
 SHEET = ("square", "extent", "regions", "ground", "land")   # a sheet line's keys
+SCALE = {                                  # a `maps` scale line's keys, by map kind: the ground a square covers by default, and what each takes
+    "dungeon": ("10 feet", "cells"),
+    "settlement": ("10 feet", "cells"),
+    "region": ("sheet", "square"),
+}
+CELL_FEET = 5                              # what a dungeon's and a settlement's squares are made of
+
+
+def size_feet(v: str) -> float:
+    """A distance, "0.5 miles", in feet."""
+    n, unit = v.split()
+    return float(n) * UNIT_FEET[unit]
 
 
 def fault(want, v: str) -> str | None:
     """What is wrong with a value against what its key takes, or None."""
     if want == "colour":
         return None if COLOUR_RE.fullmatch(v) else "is not a colour, #rrggbb"
+    if want == "cells":
+        return None if SIZE_RE.fullmatch(v) and (n := size_feet(v)) and n % CELL_FEET == 0 else f'is not a whole number of {CELL_FEET} feet, as "10 feet"'
+    if want == "square":
+        return None if v == "sheet" or SIZE_RE.fullmatch(v) and size_feet(v) else 'is neither sheet nor a distance, as "1 miles"'
     if want == "size":
         return None if v == "no" or SIZE_RE.fullmatch(v) and float(v.split()[0]) else 'is neither no nor a distance, as "1 miles"'
     lo, hi = (0.2, 4) if want == "number" else want[1:] if not isinstance(want[0], str) else (None, None)
@@ -1321,13 +1337,14 @@ def fault(want, v: str) -> str | None:
 
 
 class Maps:
-    """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `show`, `climate` and `look` lines state
-    over their defaults. A look's key left out is the drawing artgen gives it."""
+    """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `scale`, `show`, `climate` and `look` lines
+    state over their defaults. A look's key left out is the drawing artgen gives it."""
 
     def __init__(self, path: Path):
         self.path, self.problems, self.nodes = path, [], []
         self.show = {k: v[0] for k, v in SHOW.items()}
         self.climate = {k: v[0] for k, v in CLIMATE.items()}
+        self.scale = {k: v[0] for k, v in SCALE.items()}
         self.looks: dict[str, dict[str, str]] = {}
         try:
             tops = brief_nodes(path)
@@ -1343,6 +1360,8 @@ class Maps:
             kind = str(c.args[0]) if c.args else ""
             if c.name in ("show", "climate"):
                 takes, held, what = (SHOW, self.show, "show") if c.name == "show" else (CLIMATE, self.climate, "climate")
+            elif c.name == "scale":
+                takes, held, what = {k: v[1] for k, v in SCALE.items()}, self.scale, "scale"
             elif c.name == "look" and kind in LOOKS:
                 takes, held, what = LOOKS[kind], self.looks.setdefault(kind, {}), f"look {kind}"
             elif c.name == "look":
@@ -1352,7 +1371,7 @@ class Maps:
                 if c.name == "sheet" and (bad := set(c.props) - set(SHEET)):
                     p(f"sheet {kind} takes {', '.join(SHEET)}, not {', '.join(sorted(bad))}")
                 elif c.name not in ("origin", "sheet"):
-                    p(f"maps holds origin, sheet, show, climate and look lines, not {c.name}")
+                    p(f"maps holds origin, sheet, scale, show, climate and look lines, not {c.name}")
                 continue
             for k, v in c.props.items():
                 if k not in takes:
@@ -1367,6 +1386,10 @@ class Maps:
             square, _, of = str(c.props.get("square", "")).partition(" ")
             if unit and of == unit and float(n) < float(square) / 4:
                 self.problems.append(f"look terrain hexes={n + ' ' + unit!r} is under a quarter of sheet {c.args[0]}'s square, {square} {of}")
+            if self.scale["region"] != "sheet" and SIZE_RE.fullmatch(f"{square} {of}") and float(square):
+                k = size_feet(self.scale["region"]) / size_feet(f"{square} {of}")
+                if abs(max(k, 1 / k) - round(max(k, 1 / k))) > 1e-6:   # so that a square's edge is a square's edge on both
+                    self.problems.append(f"scale region={self.scale['region']!r} neither divides sheet {c.args[0]}'s square, {square} {of}, nor is a multiple of it")
 
 
 CONFIG = ("Genre.md", "Brief.md", MAPS)     # what a setting is configured by (step 0), each started from its template

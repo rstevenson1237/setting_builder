@@ -71,7 +71,7 @@ LOOK_PALETTE = {"rock-color": "rock", "floor": "floor", "ink": "ink", "grid": "g
 
 
 def look_over(m: dict, style: dict) -> None:
-    """Gives a block's map its style, with Maps.md's dungeon look over it. A preset fills what the look leaves
+    """Gives a block's map its style, with Maps.md's dungeon look and scale over it. A preset fills what the look leaves
     unset, so the hatch, band and wall this module draws by default give way to it."""
     want = maps.look("dungeon")
     if "preset" in want:
@@ -84,6 +84,8 @@ def look_over(m: dict, style: dict) -> None:
     if palette := {LOOK_PALETTE[k]: v for k, v in want.items() if k in LOOK_PALETTE}:
         style["palette"] = palette
     m["style"] = style
+    m["grid"]["size"] = maps.squares("dungeon", m["scale"]["perCell"])
+    m["grid"]["sub"] = m["grid"]["size"] > 1             # the cells a square is made of
     m["grid"]["clip"] = "all" if want.get("squares") == "sheet" else "floor"
 
 

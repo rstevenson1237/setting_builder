@@ -1,9 +1,10 @@
 """Each region's maps as one file a virtual tabletop opens, with its locations keyed: `tabletop/[Code].json` on the site.
 https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; a change to the format is a change to both.
 
-A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `creatures` and `maps`. Each map holds an `id`
-of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures), `keys`, and its ground as one of
-- `dungeon`: artgen's dungeon file, for a DANGEROUS block;
+A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `scales`, `creatures` and `maps`. Each map holds an `id`
+of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures, by Maps.md's
+`scale` line, so that a square of the table is a square of the site's map), `keys`, and its ground as one of
+- `dungeon`: artgen's dungeon file, for a DANGEROUS block, in cells of its own `scale`;
 - `hexes`: for a region's stretch of its sheet drawn in hexes, each by its axial `q,r` (flat top) with its terrain, an id of osr-vtt's
   `content/terrain.kdl`, with `rivers`, `roads` and the region's `border` as lists of points. It has no `cols` or `rows`: a square is a
   hex, and `x`, `y` run from the middle of hex 0,0 in lengths of a hex's side;
@@ -11,6 +12,7 @@ of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square m
 A key holds a `code`, a `name`, a `note` (its write-up), its place `x`, `y` in squares, and `to`: each map or location
 beyond its own map that it leads to. A key where creatures are met has them in `creatures`, each a `name` and a `count`
 (a number, or a range such as 3-6).
+A file's `scales` are what a map drawn on the table starts from: a `square`, and a `hex` where the setting's sheets are in hexes.
 A file's `rows` are the d6 table its rating rolls (Events, Encounter or Danger) by number, and `weather` and `distance` the Playbook's.
 Its `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`, `numbers`, a `note`, and `named` for a Named Creature.
 """
@@ -23,9 +25,9 @@ import re
 import maps
 import site_common as sc
 import space
+import tables
 
-FORMAT, VERSION = "setting-tabletop", 1
-SPLIT = 4                       # squares on the table to a sheet's square: locations a sheet's square holds stand apart
+FORMAT, VERSION = "setting-tabletop", 2
 MOST_PIXELS = 4000              # along a picture's longer side
 SHEET_PIXELS = 60               # to a sheet's square
 UNIT = {"ft": "feet", "yd": "yards", "mi": "miles"}
@@ -109,15 +111,26 @@ def block_map(region: sc.Region, bid: str, block) -> dict | None:
         return None
     m = json.loads(file.read_text())
     held = [c.strip() for c in str(block.props["locations"]).split(",")]
-    at = spots(region, held, m)
+    at, across = spots(region, held, m), m["grid"]["size"]
     engine = maps.ENGINE[region.rating.upper()]
     if engine == "dungeon":
         ground = {"dungeon": m}
     else:
         ground = {"picture": picture(engine, file, min(40, MOST_PIXELS // max(m["cols"], m["rows"])))}
-    return {"id": bid, "name": str(block.props.get("name") or region.name), "cols": m["cols"], "rows": m["rows"],
-            "scale": {"per": m["scale"]["perCell"], "unit": UNIT[m["scale"]["unit"]]}, **ground,
-            "keys": [key(region.locations[int(c.split(".")[1])], at[c], set(held)) for c in held if c in at]}
+    return {"id": bid, "name": str(block.props.get("name") or region.name), "cols": m["cols"] / across, "rows": m["rows"] / across,
+            "scale": measure(m), **ground,
+            "keys": [key(region.locations[int(c.split(".")[1])], [v / across for v in at[c]], set(held)) for c in held if c in at]}
+
+
+def measure(m: dict) -> dict:
+    """What a grid square or hex of a map file covers."""
+    return {"per": round(m["grid"]["size"] * m["scale"]["perCell"], 3), "unit": UNIT[m["scale"]["unit"]]}
+
+
+def scales() -> dict:
+    """What a map drawn on the table starts from: Maps.md's dungeon scale and, where the terrain look has one, its hexes."""
+    said = {"square": tables.Maps(tables.maps_file()).scale["dungeon"], "hex": maps.look("terrain").get("hexes", "no")}
+    return {k: {"per": float(v.split()[0]), "unit": v.split()[1]} for k, v in said.items() if v != "no"}
 
 
 def hex_ground(file, m: dict, cut) -> dict:
@@ -152,7 +165,7 @@ def hex_ground(file, m: dict, cut) -> dict:
             n = max(1, math.ceil(math.dist((ax, ay), (bx, by)) / side))
             border += [at(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
     border += border[:1]
-    return {"at": at, "scale": {"per": round(across * m["scale"]["perCell"], 3), "unit": UNIT[m["scale"]["unit"]]},
+    return {"at": at, "scale": measure(m),
             "ground": {"hexes": hexes, "rivers": lines("generatedRivers", "rivers"), "roads": lines("roads"), "border": border}}
 
 
@@ -167,7 +180,8 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
     file, areas, (x0, y0, w, h) = cut
     m = json.loads((drawn := maps.region_drawn(file)).read_text())
     held = hex_ground(drawn, m, cut) if m.get("hexes", {}).get("on") else None
-    at = held["at"] if held else lambda x, y: ((x - x0) * SPLIT, (y - y0) * SPLIT)
+    across = m["grid"]["size"]
+    at = held["at"] if held else lambda x, y: ((x - x0) / across, (y - y0) / across)
     marks = {lb["text"].split()[0]: at(lb["x"] - maps.KEY_GAP, lb["y"])
              for lb in m["overlay"]["labels"] if lb.get("kind") == "place"}
     own = {loc.code for loc in region.locations.values()}
@@ -178,9 +192,8 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
             keys.append({"code": bid, "name": str(b.props.get("name") or region.name), "note": "", "x": round(x, 2), "y": round(y, 2), "to": [bid]})
     if held:
         return {"id": region.code, "name": region.name, "scale": held["scale"], **held["ground"], "keys": keys}
-    svg = picture("map", file, SHEET_PIXELS, "--crop", f"{x0},{y0},{w},{h}cells")
-    return {"id": region.code, "name": region.name, "cols": w * SPLIT, "rows": h * SPLIT,
-            "scale": {"per": m["scale"]["perCell"] / SPLIT, "unit": UNIT[m["scale"]["unit"]]},
+    svg = picture("map", file, SHEET_PIXELS, "--crop", f"{x0},{y0},{w},{h}")
+    return {"id": region.code, "name": region.name, "cols": w / across, "rows": h / across, "scale": measure(m),
             "picture": svg and maps.with_borders(svg, areas, w), "keys": keys}
 
 
@@ -200,7 +213,7 @@ def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
         if (loc := setting.all_locations.get(k["code"])) and (who := met(setting, loc)):
             k["creatures"] = who
     return {"format": FORMAT, "version": VERSION, "setting": sc.slugify(setting.name), "title": setting.name, "region": code, "name": region.name,
-            "rating": region.rating.upper(), "die": region.die,
+            "rating": region.rating.upper(), "die": region.die, "scales": scales(),
             "rows": passing["regions"][code]["rows"], "weather": passing["weather"], "distance": passing["distance"],
             "creatures": creatures(setting), "maps": held} if held else None
 

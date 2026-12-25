@@ -1,8 +1,8 @@
 # Maps.md
 
 ## Purpose
-The setting's map configuration: the terrain sheets, which maps the site and PDF show, the climate their ground is
-generated in, and the look of each kind of map.
+The setting's map configuration: the terrain sheets, the scale each kind of map is drawn at, which maps the site and PDF
+show, the climate their ground is generated in, and the look of each kind of map.
 
 ## Context
 ```kdl
@@ -24,6 +24,15 @@ one, the regions state their places from a point of their own.
 - `ground` - optional: the terrain it is wherever no region's ground reaches.
 - `land` - optional, in place of `ground`: `island`, land in a sea, whose coast, regions and landforms are designed
   first, in `setting/Terrain.md` (step 3b).
+
+**`scale`** - the ground one square of the grid covers, by map kind, on the site, in the PDF and on the virtual tabletop
+alike. It changes the squares alone: every place, size and distance stays. A whole sheet's squares are its own `square`.
+
+- `dungeon`, `settlement` - any number of 5 feet, `"5 feet"`, `"10 feet"`. Rooms and passages stand on squares of 10 feet, so on
+  larger ones walls fall inside a square and the tabletop's arrow keys stop at some doors and passages.
+- `region` - a SAFE or WILD region's own stretch of its sheet: `sheet`, the sheet's `square`; or a distance that divides that
+  `square` or is a multiple of it, `"0.5 miles"`. Finer squares keep close locations apart on the
+  tabletop. Where the terrain look draws the region in `hexes`, the hex is its scale.
 
 **`show`** - what the site and PDF hold beside the block maps, which are always drawn.
 
@@ -68,6 +77,7 @@ This setting's maps: the sheets, what the site and PDF show, and how they are dr
 maps {
   origin Country
   sheet Country square="1 miles" extent="24 by 24 miles" regions="A B"
+  scale dungeon="10 feet" settlement="10 feet" region=sheet
   show sheets=regions wild=yes elevation=no
   climate snow=no desert=no moisture=0.6 roughness=0.3 relief=0.2 rivers=2
   look dungeon hatch=band rock=hatch squares=sheet wall=2 numbers=plain doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"   // black and white on graph paper

@@ -54,6 +54,7 @@ plans of one floor are drawn together (`maps.drawn_blocks`), each way across a b
 | `overlay.symbols` | `maps.furnish`: a trap inside a room by the door of each way holding a Hazard; each Mystery, Hazard and Reward as the symbol its type names (`maps.MYSTERY_MARK`, `HAZARD_MARK`, `CONTAINER_MARK`), where its `at` and `against` say, else by rule, clear of the rest and of a small room's code. |
 | `legend` | The key of the symbols drawn. |
 | `bounds` | The plan's ground. |
+| `grid.size` | Cells to a square, from `setting/Maps.md`'s `scale` line (`maps.squares`), as on a settlement and a region's stretch of its sheet. `maps.render` writes it in the scale's label, which artgen gives for a cell. |
 | `style`, `grid.clip` | `setting/Maps.md`'s dungeon look over `wall: 2.5` and `hatch: full`; the grid on the floors, or over the sheet where it says `squares=sheet`. |
 | `furniture.place` | `outside`, so the scale bar and legend stand off the map, in a band `maps.fitted` sets beside or below it to suit the render's box. |
 
@@ -78,7 +79,7 @@ is shown by its block maps. Where the terrain `look` states `hexes`, `maps.hexed
 region's stretch of it) into an artgen hex map as it is drawn: the ground is generated the same, each hex takes the icon closest to
 it, and `woods=jungle` sets each wooded hex's icon to its jungle one, which artgen never picks. The sheet file stays on
 squares, so placing, `facts` and the underlays do not change. A sheet drawn for its hexes wants a `hexes` no larger than its
-smallest reef or islet: `map hexes --file F --json` lists each hex and its ground. The virtual tabletop is handed the same maps with their ground alone, a region drawn in hexes as those hexes with its rivers,
+smallest reef or islet: `map hexes --file F --json` lists each hex and its ground. The virtual tabletop is handed the same maps on the same squares, with their ground alone, a region drawn in hexes as those hexes with its rivers,
 roads and border as lines, its locations keyed beside
 it, and a SAFE region's stretch of the sheet too where a location stands in no block (`tools/tabletop.py`).
 

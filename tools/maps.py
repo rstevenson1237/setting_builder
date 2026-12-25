@@ -1009,8 +1009,7 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     row = sheet_rows(tables.SETTING).get(code)
     sheet = tables.SETTING / f"{row['sheet']}.json" if row else None
     ground = json.loads(sheet.read_text()) if sheet and sheet.exists() else None
-    square = feet(f"{ground['scale']['perCell']} {dict((v, k) for k, v in UNIT.items())[ground['scale']['unit']]}") \
-        if ground else step
+    square = square_of(ground) if ground else step
     way = (row["x"] * square, row["y"] * square) if ground else (0.0, 0.0)   # the way in, in feet on the sheet
     lo = [way[0] + box[0] - TOWN_EDGE * step, way[1] + box[1] - TOWN_EDGE * step]
     hi = [way[0] + box[2] + TOWN_EDGE * step, way[1] + box[3] + TOWN_EDGE * step]
@@ -1029,7 +1028,7 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
                       for c in gates]}
     walled = region.rating.upper() != "WILD" or "wall" in block.props   # a WILD place is walled only where it says
     m = {"id": f"{code}-{bid.split('.')[-1]}", "version": 1, "kind": "castle", "seed": 1, "cols": cols, "rows": rows,
-         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": 2, "sub": False},
+         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": squares("settlement", step), "sub": False},
          "scale": {"perCell": step, "unit": "ft"}, "numbers": False, "scaleBar": True, "compass": True,
          "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [wall] if walled else [], "buildings": [], "areas": [], "trees": [],
          "props": [], "overlay": {"labels": [], "symbols": []}}
@@ -1134,7 +1133,7 @@ def laid_map(region, laid: dict) -> dict:
     flat = lambda b, pts: [v for p in pts for v in cell(put(b, p))]
     name = code if len(laid) > 1 else next(iter(laid))
     m = {"id": name.replace(".", "-"), "version": 1, "kind": "village", "seed": 1, "cols": cols, "rows": rows,
-         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": 2, "sub": False},
+         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": squares("settlement", step), "sub": False},
          "scale": {"perCell": step, "unit": "ft"}, "numbers": False, "scaleBar": True, "compass": True,
          "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [], "buildings": [], "areas": [], "trees": [],
          "props": [], "overlay": {"labels": [], "symbols": []}}
@@ -1142,7 +1141,7 @@ def laid_map(region, laid: dict) -> dict:
     sheet = tables.SETTING / f"{row['sheet']}.json" if row else None
     if not plots and sheet and sheet.exists():
         ground = json.loads(sheet.read_text())
-        square = feet(f"{ground['scale']['perCell']} {dict((v, k) for k, v in UNIT.items())[ground['scale']['unit']]}")
+        square = square_of(ground)
         m["underlay"] = {"map": os.path.relpath(sheet, region.dir), "scale": step / square, "layers": BARE,
                          "origin": [round(row[k] + lo[i] / square, 4) for i, k in enumerate("xy")]}
     for b, n in plots:
@@ -1551,10 +1550,10 @@ def render(kind: str, file: Path, fit: str, *extra, label: str = "") -> str | No
             return None
         CACHE.mkdir(exist_ok=True)
         kept.write_text(svg)
+    m = json.loads(file.read_text())
+    if (size := m["grid"].get("size", 1)) != 1:             # artgen's scale names a cell's ground for a square or hex of any size
+        svg = re.sub(r"1 (hex|square) = [\d.]+", lambda s: f"1 {s[1]} = {size * m['scale']['perCell']:g}", svg)
     if kind == "map":
-        m = json.loads(file.read_text())
-        if m["grid"]["size"] != 1:                          # artgen's scale names a square's ground for a hex of any size
-            svg = re.sub(r"1 hex = [\d.]+", f"1 hex = {m['grid']['size'] * m['scale']['perCell']:g}", svg)
         svg = furniture_outside(svg)
     name = re.sub(r"[^\w-]", "-", label or file.stem)
     svg = own_ids(svg, name)
@@ -1567,6 +1566,19 @@ def look(kind: str) -> dict[str, str]:
     """What Maps.md's `look` line says of how every map of a kind is drawn - dungeon,
     settlement or terrain - and nothing for a key it leaves out."""
     return tables.Maps(tables.maps_file()).looks.get(kind, {})
+
+
+def squares(kind: str, cell: float) -> float:
+    """How many cells, each `cell` feet, a grid square of a map of a kind is across: Maps.md's `scale` line. A region's
+    is its sheet's own square where the line says so."""
+    said = tables.Maps(tables.maps_file()).scale[kind]
+    n = 1.0 if said == "sheet" else round(feet(said) / cell, 6)
+    return int(n) if n == int(n) else n
+
+
+def square_of(m: dict) -> float:
+    """What a map file's cell covers, in feet."""
+    return feet(f"{m['scale']['perCell']} {dict((v, k) for k, v in UNIT.items())[m['scale']['unit']]}")
 
 
 def show(key: str) -> str:
@@ -1599,8 +1611,15 @@ def hexed(file: Path) -> Path:
 
 
 def region_drawn(file: Path) -> Path:
-    """A sheet as a region's own map draws it: as `hexed` does, unless the look keeps those maps smooth."""
-    return file if look("terrain").get("wild") == "smooth" else hexed(file)
+    """A sheet as a region's own map draws it: as `hexed` does, unless the look keeps those maps smooth, on squares of
+    Maps.md's region scale."""
+    if look("terrain").get("wild") != "smooth" and (drawn := hexed(file)) != file:
+        return drawn
+    m = json.loads(file.read_text())
+    if (size := squares("region", square_of(m))) == m["grid"]["size"]:
+        return file
+    m["grid"]["size"] = size
+    return cached_view(f"{file.stem}-squares", m)
 
 
 def fitted(file: Path, fit: str, tmp: str) -> Path:
@@ -1768,13 +1787,14 @@ def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) ->
 
 def region_window(code: str, setting: Path = tables.SETTING) -> tuple[Path, dict, tuple[int, int, int, int]] | None:
     """A region's stretch of its home sheet, its area and a square round it: the sheet's file with that region's locations
-    alone keyed, the area whose border is drawn, and the window's corner and size in squares."""
+    alone keyed, the area whose border is drawn, and the window's corner and size in the sheet's squares. It opens on a line of the grid its map is drawn on."""
     row = sheet_rows(setting).get(code)
     if not row or "area" not in row or not (v := view(row["sheet"], setting, code)):
         return None
     m = json.loads(v[0].read_text())
     xs, ys = [p[0] for p in row["area"]], [p[1] for p in row["area"]]
-    x0, y0 = max(0, math.floor(min(xs)) - 1), max(0, math.floor(min(ys)) - 1)
+    step = max(1, squares("region", square_of(m)))
+    x0, y0 = (max(0, math.floor((math.floor(min(v)) - 1) / step) * step) for v in (xs, ys))
     x1, y1 = min(m["cols"], math.ceil(max(xs)) + 1), min(m["rows"], math.ceil(max(ys)) + 1)
     return v[0], v[1], (x0, y0, x1 - x0, y1 - y0)
 
@@ -1784,7 +1804,7 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
     if not (cut := region_window(code, setting)):
         return None
     file, areas, (x, y, w, h) = cut
-    svg = render("map", region_drawn(file), fit, "--crop", f"{x},{y},{w},{h}cells", label=f"Map of region {code}")
+    svg = render("map", region_drawn(file), fit, "--crop", f"{x},{y},{w},{h}", label=f"Map of region {code}")
     return svg and with_borders(svg, areas, w)
 
 
@@ -1814,12 +1834,12 @@ def cut_svg(loc: str, world, fit: str = SITE_FIT, setting: Path = tables.SETTING
         return None
     file = setting / f"{row['sheet']}.json"
     sheet = json.loads(file.read_text())
-    cell = feet(f"{sheet['scale']['perCell']} {dict((v, k) for k, v in UNIT.items())[sheet['scale']['unit']]}")
+    cell = square_of(sheet)
     px, py = row["x"] + o[0] / cell, row["y"] - o[1] / cell
     if not (0 <= px < sheet["cols"] and 0 <= py < sheet["rows"]):
         return None
     x0, y0 = max(0, min(math.floor(px - 8), sheet["cols"] - 16)), max(0, min(math.floor(py - 8), sheet["rows"] - 16))
-    return render("map", file, fit, "--crop", f"{x0},{y0},16,16cells", label=f"Map of {loc}")
+    return render("map", region_drawn(file), fit, "--crop", f"{x0},{y0},16,16", label=f"Map of {loc}")
 
 
 
