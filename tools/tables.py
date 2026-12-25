@@ -1256,7 +1256,7 @@ class Setting:
 
 BRIEF = SETTING / "Brief.md"
 MAPS = "Maps.md"                 # beside the brief: what the setting's maps are and how they are drawn
-ARTGEN = Path(__file__).resolve().parent / "artgen" / "artgen-maps.js"
+TERRAIN_LOOK = Path(__file__).resolve().parent / "atlas" / "terrain" / "look.kdl"
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))? (\w+)")
 FILL_RE = re.compile(r"(\d+)(?:-(\d+))?%")
@@ -1283,7 +1283,7 @@ def brief_nodes(path: Path = BRIEF) -> list[kdl.Node]:
 COLOUR_RE = re.compile(r"#[0-9a-fA-F]{6}")
 SIZE_RE = re.compile(r"\d+(\.\d+)? (feet|yards|miles)")
 LOOKS = {                                  # a `maps` look line's keys, by map kind: its values, or a colour, number or size
-    "dungeon": {"hatch": ("band", "full", "none"), "rock": ("hatch", "solid", "none"), "numbers": ("badge", "plain"),
+    "dungeon": {"hatch": ("band", "full", "none"), "rock": ("hatch", "solid", "none"),
                 "doors": ("bar", "square"), "preset": ("dark", "blueprint"), "squares": ("floor", "sheet"), "wall": "number",
                 "rock-color": "colour", "floor": "colour", "ink": "colour", "grid": "colour", "wall-color": "colour"},
     "settlement": {"theme": ("color", "bw")},
@@ -1338,7 +1338,7 @@ def fault(want, v: str) -> str | None:
 
 class Maps:
     """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `scale`, `show`, `climate` and `look` lines
-    state over their defaults. A look's key left out is the drawing artgen gives it."""
+    state over their defaults. A look's key left out is its map's own drawing."""
 
     def __init__(self, path: Path):
         self.path, self.problems, self.nodes = path, [], []
@@ -1535,9 +1535,8 @@ class Brief:
         self.problems += self.map_problems()
 
     def terrains(self) -> list[str]:
-        """The terrains artgen draws."""
-        m = re.search(r"var TERRAINS = \[(.*?)\]", ARTGEN.read_text()) if ARTGEN.exists() else None
-        return re.findall(r'"(\w+)"', m.group(1)) if m else []
+        """The terrains a sheet draws."""
+        return [str(n.args[0]) for n in kdl.parse(TERRAIN_LOOK.read_text())[0].children if n.name == "ground"]
 
     def map_problems(self) -> list[tuple[Path, str]]:
         """The `sheet` lines of Maps.md, and each region's `ground` and `place` lines."""

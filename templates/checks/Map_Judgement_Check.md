@@ -2,7 +2,7 @@
 
 ## Purpose
 A review of every block's map, every WILD region's map and every sheet by eye, for what `tools/validate_setting.py` and
-artgen's `check` cannot see: whether the drawing reads as the place the tables describe.
+the maps' own `check` cannot see: whether the drawing reads as the place the tables describe.
 Saved as `setting/checks/MapJudgementCheck.md`.
 
 ## Context
@@ -17,7 +17,7 @@ Saved as `setting/checks/MapJudgementCheck.md`.
 Run this once the loop has exited, in a context that drew none of the maps. Read each block's
 map, each WILD region's map and each sheet for the items below. Record findings only, each with a note
 and its likely source: a table line, a `setting/Brief.md` line, a design or plan line, a tool
-(`tools/maps.py`, `tools/plan.py`), or artgen, sent upstream as the `setting-maps` skill says.
+(`tools/maps.py`, `tools/plan.py`), or a module of `tools/atlas/`.
 A block with no finding is named in the Confirmed line. A finding a tool could make - a count,
 an overlap, a missing citation - is also listed under Owed to a tool.
 

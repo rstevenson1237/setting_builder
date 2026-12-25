@@ -14,7 +14,7 @@ slots    Each landform's slots, where they lie and what suits them.
 
 A place in this file is in squares of the sheet, "column,row" from its north-west corner, as Sheets.md's way ins. A
 landform's own lines, in the `terrain-design` skill's landforms/, are in squares from its middle: across, then out -
-to sea, over the border, or the way it faces. `maps.py place` turns the design into the ground artgen draws.
+to sea, over the border, or the way it faces. `maps.py place` turns the design into the ground the terrain module draws.
 """
 from __future__ import annotations
 
@@ -430,7 +430,7 @@ class Terrain:
         return out
 
     def requirements(self) -> list[dict]:
-        """The design as what artgen is asked for: the sea, each region's ground, each landform's, then the rivers."""
+        """The design as what the terrain module is asked for: the sea, each region's ground, each landform's, then the rivers."""
         ground, out = self.ground, []
         sea = {(x, y) for x in range(self.w) for y in range(self.h)} - set(ground)
         near, edge = set(), [c for c in ground if ground[c][3] not in WET]
@@ -453,7 +453,7 @@ class Terrain:
         share = {code: (str(n.props["share"]) if n is not None and "share" in n.props else "80%")
                  for code in self.areas for n in [next((c for c in self.brief.regions[code].children if c.name == "ground"), None)]}
         rise = lambda rid, area, height, want: out.append({
-            "id": rid, "kind": "height", "origin": "tables", "area": area, "low": round(height[0]), "high": round(height[1]),
+            "id": rid, "kind": "height", "area": area, "low": round(height[0]), "high": round(height[1]),
             "share": want, "blend": 0.5})
         for (name, height), cells in sorted(rises.items()):
             for k, one in enumerate(q for p in split(cells) for q in whole(p)):
@@ -468,14 +468,14 @@ class Terrain:
                 big = len(one) >= FINE * FINE
                 rid = f"{name}{f'-{i}' if i else ''}-{terrain}-{k + 1}"
                 want = int(share[code][:-1]) / 100 if base else 0.8 if name == "sea" else 0.5
-                out.append({"id": rid, "kind": "terrain", "origin": "tables", "terrain": terrain, "area": area,
+                out.append({"id": rid, "kind": "terrain", "terrain": terrain, "area": area,
                             "share": want if big else 0.01, "blend": 0.5})
                 if height:
                     rise(f"{rid}-height", area, height, 0.5 if big else 0.01)
         for i, n in enumerate(self.rivers):
             pts = self.river(n)
-            out.append({"id": f"{n.args[0]}-river-{i + 1}", "kind": "path", "path": "stream", "origin": "tables",
-                        "points": [round(v, 1) for p in pts for v in p], "tolerance": 1, "delta": True})
+            out.append({"id": f"{n.args[0]}-river-{i + 1}", "kind": "path", "path": "stream",
+                        "points": [round(v, 1) for p in pts for v in p], "tolerance": 1})
         return out
 
     def river(self, n: kdl.Node) -> list[tuple[float, float]]:

@@ -4,7 +4,7 @@ https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; 
 A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `scales`, `creatures` and `maps`. Each map holds an `id`
 of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures, by Maps.md's
 `scale` line, so that a square of the table is a square of the site's map), `keys`, and its ground as one of
-- `dungeon`: artgen's dungeon file, for a DANGEROUS block, in cells of its own `scale`;
+- `dungeon`: the dungeon module's map file, for a DANGEROUS block, in cells of its own `scale`;
 - `hexes`: for a region's stretch of its sheet drawn in hexes, each by its axial `q,r` (flat top) with its terrain, an id of osr-vtt's
   `content/terrain.kdl`, with `rivers`, `roads` and the region's `border` as lists of points. It has no `cols` or `rows`: a square is a
   hex, and `x`, `y` run from the middle of hex 0,0 in lengths of a hex's side;
@@ -22,6 +22,7 @@ import json
 import math
 import re
 
+import atlas
 import maps
 import site_common as sc
 import space
@@ -31,7 +32,6 @@ FORMAT, VERSION = "setting-tabletop", 2
 MOST_PIXELS = 4000              # along a picture's longer side
 SHEET_PIXELS = 60               # to a sheet's square
 UNIT = {"ft": "feet", "yd": "yards", "mi": "miles"}
-UNMARKED = ("grid", "symbols", "labels", "legend", "title", "scale", "compass")   # the table draws its own
 
 
 def note(loc: sc.Location) -> str:
@@ -87,7 +87,7 @@ def spots(region: sc.Region, held: list[str], m: dict) -> dict[str, tuple[float,
     from a location it leads to, by their places in the block."""
     shapes = [s for k in ("rooms", "buildings", "areas", "roads") for s in m.get(k, []) if s.get("label") in held]
     out = {s["label"]: centre(s) for s in shapes}
-    out |= {lb["text"]: (lb["x"], lb["y"]) for lb in m["overlay"]["labels"] if lb["text"] in held}
+    out |= {lb["text"]: (lb["x"], lb["y"]) for lb in m["overlay"].get("labels", []) if lb["text"] in held}
     nodes = maps.world_for(sc.SETTING).regions[region.code].locations()
     for code in (c for c in held if c not in out):
         by = next((to for _, to, _ in region.locations[int(code.split(".")[1])].exits if to in out), None)
@@ -99,9 +99,9 @@ def spots(region: sc.Region, held: list[str], m: dict) -> dict[str, tuple[float,
     return out
 
 
-def picture(kind: str, file, pixels: int, *extra) -> str | None:
+def picture(kind: str, file, pixels: int, *extra) -> str:
     """A map's ground alone, each square `pixels` across."""
-    return maps.render(kind, file, "", "--ppu", str(pixels), "--layers", ",".join(f"{layer}=off" for layer in UNMARKED), *extra)
+    return maps.shown(atlas.ask(kind, "draw", file, "--ppu", pixels, *maps.themed(kind), *extra)["svg"], file.stem)
 
 
 def block_map(region: sc.Region, bid: str, block) -> dict | None:
@@ -138,10 +138,10 @@ def hex_ground(file, m: dict, cut) -> dict:
     turns a point of the sheet into the table's."""
     _, areas, (x0, y0, w, h) = cut
     across = m["grid"]["size"]
-    side = across / math.sqrt(3)                            # artgen's hex 0,0 fits the sheet's corner; the table's is centred on 0,0
+    side = across / math.sqrt(3)                            # the sheet's hex 0,0 fits the sheet's corner; the table's is centred on 0,0
     at = lambda x, y: (round((x - side) / side, 2), round((y - across / 2) / side, 2))
     inside = lambda x, y: x0 <= x <= x0 + w and y0 <= y <= y0 + h
-    hexes = {f"{t['q']},{t['r']}": t["tile"] for t in json.loads(maps.read_only(file, "map", "hexes").stdout)["hexes"]
+    hexes = {f"{t['q']},{t['r']}": t["tile"] for t in atlas.ask("terrain", "hexes", file)["hexes"]
              if inside(side * (1 + 1.5 * t["q"]), across * (0.5 + t["r"] + t["q"] / 2))}
 
     def runs(pts: list) -> list:
@@ -158,7 +158,7 @@ def hex_ground(file, m: dict, cut) -> dict:
         return [[at(*p) for i, (p, bend) in enumerate(r) if bend or i in (0, len(r) - 1)] for r in [*out, run] if len(r) > 1]
 
     seen = maps.facts(file)["features"]
-    lines = lambda *kinds: [r for k in kinds for line in seen[k] for r in runs(line["points"])]
+    lines = lambda kind: [r for line in seen[kind] for r in runs(line["points"])]
     border = []
     for area in (a["area"] for a in areas.values()):
         for (ax, ay), (bx, by) in zip(area, [*area[1:], area[0]]):   # a point every hex side: the table rounds a line off between its points
@@ -166,7 +166,7 @@ def hex_ground(file, m: dict, cut) -> dict:
             border += [at(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
     border += border[:1]
     return {"at": at, "scale": measure(m),
-            "ground": {"hexes": hexes, "rivers": lines("generatedRivers", "rivers"), "roads": lines("roads"), "border": border}}
+            "ground": {"hexes": hexes, "rivers": lines("rivers"), "roads": lines("roads"), "border": border}}
 
 
 def country_map(region: sc.Region, blocks: dict) -> dict | None:
@@ -179,7 +179,7 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
         return None
     file, areas, (x0, y0, w, h) = cut
     m = json.loads((drawn := maps.region_drawn(file)).read_text())
-    held = hex_ground(drawn, m, cut) if m.get("hexes", {}).get("on") else None
+    held = hex_ground(drawn, m, cut) if m["grid"]["type"] == "hex" else None
     across = m["grid"]["size"]
     at = held["at"] if held else lambda x, y: ((x - x0) / across, (y - y0) / across)
     marks = {lb["text"].split()[0]: at(lb["x"] - maps.KEY_GAP, lb["y"])
@@ -192,9 +192,9 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
             keys.append({"code": bid, "name": str(b.props.get("name") or region.name), "note": "", "x": round(x, 2), "y": round(y, 2), "to": [bid]})
     if held:
         return {"id": region.code, "name": region.name, "scale": held["scale"], **held["ground"], "keys": keys}
-    svg = picture("map", file, SHEET_PIXELS, "--crop", f"{x0},{y0},{w},{h}")
+    svg = picture("terrain", file, SHEET_PIXELS, "--crop", f"{x0},{y0},{w},{h}")
     return {"id": region.code, "name": region.name, "cols": w / across, "rows": h / across, "scale": measure(m),
-            "picture": svg and maps.with_borders(svg, areas, w), "keys": keys}
+            "picture": maps.with_borders(svg, areas, w), "keys": keys}
 
 
 def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:

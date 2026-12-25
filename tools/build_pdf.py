@@ -20,14 +20,12 @@ from __future__ import annotations
 
 import argparse
 import html
-import os
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import chrome
 import playbooks
 import site_common as sc
 
@@ -336,9 +334,7 @@ def check(setting: sc.Setting, doc_html: str) -> list[str]:
 
 def playbook_pdfs(out_dir: Path) -> int:
     """Print each class's playbook into out_dir/class/ with headless Chrome."""
-    chrome = os.environ.get("CHROME") or next(
-        (p for p in map(shutil.which, ("google-chrome", "chromium", "chromium-browser")) if p), None)
-    if not chrome:
+    if not chrome.found():
         print("No Chrome found for the class playbooks: set CHROME to its binary.", file=sys.stderr)
         return 1
     css = (Path(__file__).resolve().parent / "site_assets" / "playbook.css").as_uri()
@@ -349,9 +345,7 @@ def playbook_pdfs(out_dir: Path) -> int:
             page.write_text(f'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="{css}">'
                             f'<div class="playbook">{playbooks.render(path)}</div>', encoding="utf-8")
             dest = out_dir / "class" / f"{sc.slugify(path.stem)}.pdf"
-            subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
-                            f"--user-data-dir={tmp}/profile", f"--print-to-pdf={dest}", page.as_uri()],
-                           check=True, capture_output=True)
+            chrome.run(page, "--no-pdf-header-footer", f"--print-to-pdf={dest}")
             print(f"Wrote {dest}")
     return 0
 

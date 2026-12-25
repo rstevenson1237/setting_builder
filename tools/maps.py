@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maps from the setting's tables, drawn by artgen (tools/artgen).
+"""Maps from the setting's tables, drawn by the map modules in tools/atlas/.
 
   python3 tools/maps.py place [--brief PATH] [--setting DIR] [--reseed]
   python3 tools/maps.py ground [--brief PATH] [--setting DIR]
@@ -8,7 +8,7 @@
 place    Reads Maps.md's `sheet` and `climate` lines and each region's `ground` and `place` lines in Brief.md, puts
          each region's way in on the sheets that list it - centred where no `place` names
          it, and keeping its placed locations on the sheet - gives it an area reaching its
-         farthest location, and asks artgen for terrain meeting its ground at the way in
+         farthest location, and asks for terrain meeting its ground at the way in
          and at each location, where no other region's ground meets it - on a sheet in
          miles, over one outline round them all, each Route a road through its stops, and
          no snow or desert but where the climate has them; on a sheet with a `ground`, that terrain wherever no region's reaches,
@@ -37,27 +37,23 @@ from __future__ import annotations
 
 import argparse
 import functools
-import hashlib
 import json
 import math
 import os
 import random
 import re
-import subprocess
 import sys
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas                    # noqa: E402
 import kdl                      # noqa: E402,F401
 import site_common as sc        # noqa: E402
 import space                    # noqa: E402
 import tables                   # noqa: E402
 import terrain                  # noqa: E402
 
-ARTGEN = Path(__file__).resolve().parent / "artgen" / "artgen-maps.js"
-BUILD = hashlib.sha256(ARTGEN.read_bytes()).hexdigest()   # the build itself: VERSION outlives many builds
 FEET = {"feet": 1, "yards": 3, "miles": 5280}
 UNIT = {"feet": "ft", "yards": "yd", "miles": "mi"}
 SQUARES_PER_LOCATION = 4        # the ground one location needs, in squares, before its locations exist
@@ -75,7 +71,6 @@ def ground_share(regions: dict, code: str) -> float:
 WALLED_SHARE = 0.95             # and of the ground inside its walls
 SEPARATION = 0.6                # two areas' centres lie at least this much of their radii apart
 BEARING_SLACK = 15              # degrees either side of a compass point
-SYNCED_MAP = ("edits", "require", "overlay")   # kept by artgen's map sync, hand entries and all
 REGIONAL = {"land": "inland", "sea": 0.0, "simplify": 3, "feature": 40}  # broad country and no sea, for a sheet in miles, under Maps.md's climate
 ISLAND = {**REGIONAL, "sea": 0.4, "feature": 6, "simplify": 1}   # a sheet with land=island: Terrain.md gives every square its ground, rivers too
 SEA = ("water", "deep")
@@ -99,7 +94,7 @@ KEY_GAP = 0.8                   # squares east of a location's mark to its key
 
 
 def generated(land: str | None, climate: dict) -> dict:
-    """What artgen generates a sheet in miles from: its land, and Maps.md's climate."""
+    """What the ground of a sheet in miles is made from: its land, and Maps.md's climate."""
     weather = {k: climate[k] for k in ("moisture", "roughness", "relief", "rivers")}
     return {**ISLAND, **weather, "rivers": 0} if land == "island" else {**REGIONAL, **weather}
 
@@ -284,14 +279,6 @@ def cell_outline(cells: set) -> list[float]:
     return [v for p in keep for v in p]
 
 
-def artgen(*args) -> subprocess.CompletedProcess:
-    """One artgen call. Its output goes through a file: on a pipe, node cuts it at 64 KB."""
-    with tempfile.TemporaryFile("w+") as out:
-        done = subprocess.run(["node", str(ARTGEN), *map(str, args)], stdout=out, stderr=subprocess.PIPE, text=True)
-        out.seek(0)
-        return subprocess.CompletedProcess(done.args, done.returncode, out.read(), done.stderr)
-
-
 def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, spread: dict,
              marks: list[tuple[float, float, str, str]], walled: dict[str, tuple[str, list[float]]],
              routes: dict[str, list[list[tuple[float, float]]]], design: "terrain.Terrain | None" = None) -> dict:
@@ -305,26 +292,25 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
             circles += [(f"{code}-ground-{i + 1}", round(x + dx, 1), round(y + dy, 1), LOCATION_GROUND, str(ground.args[0]))
                         for i, (dx, dy) in enumerate(p for p in spread.get(code, []) if math.hypot(*p) > radius[code])]
     clash = lambda a: any(b[4] != a[4] and math.dist(a[1:3], b[1:3]) < a[3] + b[3] + 2 for b in circles)
-    m = {"id": sheet.name, "version": 1, "preset": "local" if local else "regional", "seed": seed,
-         "cols": sheet.cols, "rows": sheet.rows, "grid": {"type": "square", "size": 1, "coords": False},
+    m = {"preset": "local" if local else "regional", "seed": seed,
+         "cols": sheet.cols, "rows": sheet.rows, "grid": {"type": "square", "size": 1},
          "scale": {"perCell": sheet.per_cell, "unit": UNIT[sheet.unit]},
          "edits": [], "overlay": {"labels": [], "symbols": []}, "require": []}
     if not local:
-        m["topo"] = {"maxElevation": 600, "interval": 50, "majorEvery": 4, "unit": "ft", "labels": False}
+        m["topo"] = {"maxElevation": 600, "interval": 50, "majorEvery": 4, "unit": "ft"}
         m["gen"] = generated(sheet.land, sheet.climate)
     for code in sheet.codes:
         x, y = sheet.at[code]
         area = home[code] == sheet.name
         rating = str(regions[code].props.get("rating", "")).upper()
-        m["overlay"]["symbols"].append({"kind": "castle" if rating == "SAFE" else "poi", "x": x, "y": y,
-                                        "origin": "tables"})
+        m["overlay"]["symbols"].append({"kind": "castle" if rating == "SAFE" else "poi", "x": x, "y": y})
         far = [p for p in spread.get(code, []) if math.hypot(*p) > radius[code]] if area else []
         lx, ly = (x + sum(p[0] for p in far) / len(far), y + sum(p[1] for p in far) / len(far)) if far else (x + 1.2, y)
         m["overlay"]["labels"].append({"text": code, "x": round(lx, 1),
-                                       "y": round(ly, 1), "kind": "region" if area else "place", "origin": "tables"})
+                                       "y": round(ly, 1), "kind": "region" if area else "place"})
     for code, lines in routes.items():            # on a sheet in miles, a Route a road through its stops
         for i, line in enumerate(lines):
-            m["require"].append({"id": f"{code}-route-{i + 1}", "kind": "path", "path": "road", "origin": "tables",
+            m["require"].append({"id": f"{code}-route-{i + 1}", "kind": "path", "path": "road",
                                  "points": [round(v, 1) for p in line for v in p], "tolerance": 1})
     if design:                                    # an island: every square's ground is its design's
         m["require"] += design.requirements()
@@ -333,8 +319,8 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
     else:
         blend, high = BLEND, 0
     for x, y, kind, label in marks:
-        m["overlay"]["symbols"].append({"kind": kind, "x": x, "y": y, "origin": "tables"})
-        m["overlay"]["labels"].append({"text": label, "x": round(x + KEY_GAP, 1), "y": y, "kind": "place", "origin": "tables"})
+        m["overlay"]["symbols"].append({"kind": kind, "x": x, "y": y})
+        m["overlay"]["labels"].append({"text": label, "x": round(x + KEY_GAP, 1), "y": y, "kind": "place"})
     for bid, (code, (w, n, e, south)) in walled.items():  # inside each block's walls, its region's ground and no river
         x, y = sheet.at[code]
         ground = next((c for c in regions[code].children if c.name == "ground"), None)
@@ -342,17 +328,17 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
         if min(e - w, south - n) < sheet.square / ISLAND_STEP:   # too small to measure on its sheet: its region's ground holds it
             continue
         if ground:
-            m["require"].append({"id": f"{bid}-walls", "kind": "terrain", "origin": "tables", "area": {"poly": poly},
+            m["require"].append({"id": f"{bid}-walls", "kind": "terrain", "area": {"poly": poly},
                                  "terrain": str(ground.args[0]), "share": WALLED_SHARE})
             if span := tables.SPAN_RE.fullmatch(str(ground.props.get("height", ""))):   # and at its region's height
                 low, top = (feet(f"{v} {span.group(3)}") for v in (span.group(1), span.group(2) or span.group(1)))
-                m["require"].append({"id": f"{bid}-walls-height", "kind": "height", "origin": "tables", "area": {"poly": poly},
+                m["require"].append({"id": f"{bid}-walls-height", "kind": "height", "area": {"poly": poly},
                                      "low": round(low), "high": round(top), "blend": blend})
-        m["require"].append({"id": f"{bid}-walls-clear", "kind": "clear", "origin": "tables", "area": {"poly": poly}})
+        m["require"].append({"id": f"{bid}-walls-clear", "kind": "clear", "area": {"poly": poly}})
     if not local:                                 # on a sheet in miles, one outline round the way in and every location
         for code in dict.fromkeys(c[0].split("-")[0] for c in circles):   # in the sheet's order: a later one wins
             own = [c for c in circles if c[0].split("-")[0] == code]
-            m["require"].append({"id": f"{code}-ground", "kind": "terrain", "origin": "tables", "terrain": own[0][4],
+            m["require"].append({"id": f"{code}-ground", "kind": "terrain", "terrain": own[0][4],
                                  "area": {"poly": hull([(x + LOCATION_GROUND * 2 * math.cos(a * math.pi / 4),
                                                          y + LOCATION_GROUND * 2 * math.sin(a * math.pi / 4))
                                                         for _, x, y, *_ in own for a in range(8)])},
@@ -364,7 +350,7 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
         if "height" in ground.props:              # its ground's height over the same area, the contours raised to hold it
             low, high = (feet(f"{v} {span.group(3)}") for span in [tables.SPAN_RE.fullmatch(str(ground.props["height"]))]
                          for v in (span.group(1), span.group(2) or span.group(1)))
-            m["require"].append({"id": r["id"][:-len("-ground")] + "-height", "kind": "height", "origin": "tables",
+            m["require"].append({"id": r["id"][:-len("-ground")] + "-height", "kind": "height",
                                  "area": r["area"], "low": round(low), "high": round(high), "blend": r.get("blend", BLEND)})
             tallest = max(tallest, high)
     if not local and tallest > m["topo"]["maxElevation"]:
@@ -372,18 +358,18 @@ def map_file(sheet: Sheet, seed: int, regions: dict, radius: dict, home: dict, s
         m["topo"].update(maxElevation=top, interval=max(50, round(top / CONTOURS / 50) * 50), majorEvery=5)
     if sheet.ground:                              # the sheet's ground everywhere, each region's own painted over its area
         whole = {"poly": [0, 0, sheet.cols, 0, sheet.cols, sheet.rows, 0, sheet.rows]}
-        m["edits"] = [{"op": "paint", "terrain": sheet.ground, "shape": whole, "origin": "tables"}]
-        m["edits"] += [{"op": "paint", "terrain": r["terrain"], "shape": r["area"], "origin": "tables"}
+        m["edits"] = [{"op": "paint", "terrain": sheet.ground, "shape": whole}]
+        m["edits"] += [{"op": "paint", "terrain": r["terrain"], "shape": r["area"]}
                        for r in m["require"] if r["kind"] == "terrain"]
-        m["edits"] += [{"op": "paint", "terrain": c[4], "shape": {"circle": list(c[1:4])}, "origin": "tables"}
+        m["edits"] += [{"op": "paint", "terrain": c[4], "shape": {"circle": list(c[1:4])}}
                        for c in circles if c[0].endswith("-ground") or not clash(c)]
-        m["require"] += [{"id": c[0], "kind": "terrain", "origin": "tables", "area": {"circle": list(c[1:4])},
+        m["require"] += [{"id": c[0], "kind": "terrain", "area": {"circle": list(c[1:4])},
                           "terrain": c[4], "share": GROUND_SHARE} for c in circles if c[0].endswith("-ground") or not clash(c)]
-        m["require"].append({"id": f"{sheet.name}-dry", "kind": "clear", "origin": "tables", "area": whole})
+        m["require"].append({"id": f"{sheet.name}-dry", "kind": "clear", "area": whole})
         circles = []
     for c in circles:                             # a location's ground yields where another region's meets it
         if c[0].endswith("-ground") or not clash(c):
-            m["require"].append({"id": c[0], "kind": "terrain", "origin": "tables", "area": {"circle": list(c[1:4])},
+            m["require"].append({"id": c[0], "kind": "terrain", "area": {"circle": list(c[1:4])},
                                  "terrain": c[4], "share": GROUND_SHARE})
     return m
 
@@ -420,66 +406,47 @@ def hull(points: list[tuple[float, float]]) -> list[float]:
     return [v for p in lower[:-1] + upper[:-1] for v in p]
 
 
-def temper(file: Path, climate: dict) -> None:
+def temper(m: dict, sheet: Sheet) -> None:
     """Asks for rock where a sheet in miles draws snow, and scrub where it draws desert, until it draws neither
-    its climate has none of: artgen tops every such sheet's highest ground with snow."""
-    unwanted = {k: v for k, v in TEMPERED.items() if climate[k] == "no"}
-    if not unwanted:
-        return
-    m = json.loads(file.read_text())
-    grid = [(x + 0.5, y + 0.5) for y in range(0, m["rows"], TEMPER_STEP) for x in range(0, m["cols"], TEMPER_STEP)]
-    for _ in range(TEMPER_TRIES):
-        done = artgen("map", "facts", "--file", file, "--json", "--at", *[f"{x},{y}" for x, y in grid])
-        points = json.loads(done.stdout).get("points", []) if done.stdout.startswith("{") else []
+    its climate has none of: every such sheet's highest ground is topped with snow."""
+    unwanted = {k: v for k, v in TEMPERED.items() if sheet.climate[k] == "no"}
+    grid, n = [(x + 0.5, y + 0.5) for y in range(0, m["rows"], TEMPER_STEP) for x in range(0, m["cols"], TEMPER_STEP)], 0
+    for _ in range(TEMPER_TRIES if unwanted else 0):
+        points = atlas.ask("terrain", "facts", m, "--at", *[f"{x},{y}" for x, y in grid])["points"]
         found = [(p, unwanted[t["terrain"]]) for p, t in zip(grid, points) if t["terrain"] in unwanted]
-        if not found:
-            return
-        n = len([r for r in m["require"] if r["id"].startswith(f"{m['id']}-temper")])
-        m["require"][:0] = [{"id": f"{m['id']}-temper-{n + i + 1}", "kind": "terrain", "origin": "tables", "terrain": t,
+        m["require"][:0] = [{"id": f"{sheet.name}-temper-{n + i + 1}", "kind": "terrain", "terrain": t,
                              "area": {"circle": [x, y, TEMPER_STEP]}, "share": 0.5, "blend": TEMPER_STEP}
                             for i, ((x, y), t) in enumerate(found)]
-        file.write_text(json.dumps(m, indent=1))
+        n += len(found)
+        if not found:
+            return
 
 
 def draw_sheet(sheet: Sheet, target: Path, build, keep: bool = False) -> tuple[list[str], int]:
     """Writes the sheet's map file with the first seed meeting every requirement, else the
     seed missing fewest; with `keep`, its own seed whatever it misses. Returns what is unmet,
     and the seed."""
-    kept = json.loads(target.read_text()) if target.exists() else None
-    first = kept["seed"] if kept else 1
+    kept = json.loads(target.read_text()) if target.exists() else {}
+    first = kept.get("seed", 1)
     seeds = [first] if keep and kept else [first] + [s for s in range(1, SEEDS + 1) if s != first]
-    best = None
-    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(AT_ONCE) as pool:
-        def tried(seed) -> tuple[list[str], int, str | None]:
-            fresh = Path(tmp) / f"{sheet.name}-{seed}.json"
-            fresh.write_text(json.dumps(build(seed), indent=1))
-            if kept:
-                joined = Path(tmp) / f"joined-{seed}.json"
-                built = json.loads(fresh.read_text())    # what sync leaves alone follows the tables too
-                joined.write_text(json.dumps({**kept, **{k: v for k, v in built.items() if k not in SYNCED_MAP}}))
-                done = artgen("map", "sync", "--file", joined, "--from", fresh, "--origin", "tables")
-                if done.returncode:
-                    return [f"artgen cannot sync {sheet.name}: {done.stderr.strip() or done.stdout.strip()}"], seed, None
-                fresh = joined
-            if sheet.square > LOCAL_SQUARE_FEET and not sheet.ground and not sheet.land:
-                temper(fresh, sheet.climate)
-            done = artgen("map", "check", "--file", fresh, "--json")
-            report = json.loads(done.stdout) if done.stdout.strip().startswith("{") else None
-            if report is None:
-                return [f"artgen cannot read {sheet.name}: {(done.stderr or done.stdout).strip()}"], seed, None
-            errors = [f"{e['path']}: {e['message']}" for e in report["errors"]]
-            return errors + [r["text"] for r in report["requirements"] if not r["met"]], seed, fresh.read_text()
 
+    def tried(seed) -> tuple[list[str], int, dict]:
+        m = {k: v for k, v in kept.items() if k == "gen"} | build(seed)   # a sheet drawn before keeps the country it was made from
+        if sheet.square > LOCAL_SQUARE_FEET and not sheet.ground and not sheet.land:
+            temper(m, sheet)
+        report = atlas.ask("terrain", "check", m)
+        return [f"{e['path']}: {e['message']}" for e in report["errors"]] + [r["text"] for r in report["requirements"] if not r["met"]], seed, m
+
+    best = None
+    with ThreadPoolExecutor(AT_ONCE) as pool:
         for i in range(0, len(seeds), AT_ONCE):          # a few at once, the first of them to meet everything taken
             for got in pool.map(tried, seeds[i:i + AT_ONCE]):
-                if got[2] is None:
-                    return got[:2]
                 if best is None or len(got[0]) < len(best[0]):
                     best = got
             if not best[0]:
                 break
-        target.write_text(best[2])
-    return best[0], best[1]
+    target.write_text(json.dumps(best[2], indent=1))
+    return best[:2]
 
 
 def placed_ins(setting: Path) -> dict[str, dict[str, tuple[int, int]]]:
@@ -681,26 +648,11 @@ def located(world, code: str, square: float) -> list[tuple[float, float]]:
     return out
 
 
-def read_only(file: Path, *args) -> subprocess.CompletedProcess:
-    """An artgen call that reads a map and changes nothing. Generating the ground takes
-    seconds, so the answer is kept under .maps-cache, keyed by the map file and the call."""
-    key = hashlib.sha256("\0".join([file.read_text(), BUILD,
-                                    *map(str, args)]).encode()).hexdigest()
-    kept = CACHE / f"{key}.json"
-    if kept.exists():
-        return subprocess.CompletedProcess(args, *json.loads(kept.read_text()))
-    done = artgen(*args, "--file", file, "--json")
-    if done.returncode in (0, 1) and done.stdout.strip().startswith("{"):
-        CACHE.mkdir(exist_ok=True)
-        kept.write_text(json.dumps([done.returncode, done.stdout, done.stderr]))
-    return done
-
-
 def facts(file: Path, *args) -> dict:
-    done = read_only(file, "map", "facts", *args)
-    if done.returncode or not done.stdout.strip():
-        raise SystemExit(f"artgen cannot read {file.name}: {(done.stderr or done.stdout).strip()}")
-    return json.loads(done.stdout)
+    try:
+        return atlas.ask("terrain", "facts", file, *args)
+    except atlas.Unanswered as why:
+        raise SystemExit(f"{file.name} cannot be read: {why}")
 
 
 def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[str], list[str]] | str:
@@ -720,7 +672,7 @@ def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[
         file = setting / f"{sheet.name}.json"
         ring = ",".join(f"{px:.1f},{py:.1f}" for px, py in row.get("area") or [
             (x + radius * math.cos(a * math.pi / 8), y + radius * math.sin(a * math.pi / 8)) for a in range(16)])
-        shares = facts(file, "--area", ring)["areas"][0]["terrain"]
+        shares = facts(file, "--area", ring)["areas"][0]
         lines = [f'Ground {code} sheet="{sheet.name}" square="{x:g},{y:g}" ground="'
                  + ", ".join(f"{t['terrain']} {t['share']}%" for t in shares if t["share"] >= 5) + '"']
         whole = facts(file)["features"]
@@ -738,16 +690,15 @@ def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[
                 line += f' runs="{compass(b[0] - a[0], b[1] - a[1])}"'
             return line
 
-        for kind, key in (("river", "rivers"), ("river", "generatedRivers"), ("road", "roads")):
-            for f in whole.get(key, []):
-                kind = "creek" if kind == "river" and f.get("length", {}).get("map", 0) <= CREEK_MOST else kind
+        for kind, key in (("river", "rivers"), ("road", "roads")):
+            for f in whole[key]:
+                kind = "creek" if kind == "river" and f["length"] <= CREEK_MOST else kind
                 if line := seen(kind, f["points"], (f["points"][0], f["points"][-1])):
                     lines.append(line)
-        top = facts(file)["features"].get("highest", {}).get("height", 0)
         for kind, key in (("hill", "hilltops"), ("hollow", "hollows")):
-            for f in sorted((f for f in whole.get(key, []) if math.dist(f["at"], (x, y)) <= reach),
+            for f in sorted((f for f in whole[key] if math.dist(f["at"], (x, y)) <= reach),
                             key=lambda f: -f["height"] if kind == "hill" else f["height"])[:3]:
-                k = "crater" if kind == "hollow" and f["height"] > top / 4 else kind
+                k = "crater" if kind == "hollow" and f["height"] > whole["highest"] / 4 else kind
                 lines.append(seen(k, [f["at"]], None) + f' height="{round(f["height"])}"')
         for kind, pieces in shapes(sheet, file).items():           # the lakes, lagoons, reefs and cliffs nearest it
             near = sorted(pieces, key=lambda cells: min(math.dist(q, (x, y)) for q in cells))[:NEAREST]
@@ -773,7 +724,7 @@ def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[
         got = facts(file, "--at", f"{x:g},{y:g}", *[f"{px:.1f},{py:.1f}" for px, py in spots.values()])["points"]
         lines[0] = lines[0].replace(" ground=", f' height="{round(got[0]["height"])}" ground=', 1)
         for loc, pt in zip(spots, got[1:]):
-            lines.append(f'At {loc} ground="{pt["terrain"]}" height="{round(pt["height"])}" slope="{pt["slope"]["band"]}"')
+            lines.append(f'At {loc} ground="{pt["terrain"]}" height="{round(pt["height"])}" slope="{pt["slope"]}"')
         texts[code] = f"# Ground of {code} {gazetteer[code]['name']}\n\n```kdl\n" + "\n".join(lines) + "\n```\n"
     return texts, off, skipped
 
@@ -818,8 +769,8 @@ def shapes(sheet: Sheet, file: Path) -> dict[str, list[list[tuple[float, float]]
     return {"lake": [centre(w) for w in pieces(wet) if not any(map(edge, w))],
             "lagoon": [centre(w) for w in pieces({c for c in wet if got[c]["terrain"] == "water" and walled(c)}) if len(w) >= k * k],
             "reef": [centre(l) for l in land if l is not main and len(l) <= REEF_MOST * k * k],
-            "cliff": [centre(c) for c in pieces({c for c, p in got.items() if p["slope"]["band"] == "cliff" or
-                                                 c not in wet and p["slope"]["band"] == "steep" and any(n in wet for n in near(c))})]}
+            "cliff": [centre(c) for c in pieces({c for c, p in got.items() if p["slope"] == "cliff" or
+                                                 c not in wet and p["slope"] == "steep" and any(n in wet for n in near(c))})]}
 
 
 def ground(brief_path: Path, setting: Path) -> int:
@@ -840,7 +791,7 @@ def ground(brief_path: Path, setting: Path) -> int:
 
 
 
-ENGINE = {"DANGEROUS": "dungeon", "SAFE": "settlement", "WILD": "settlement"}   # the artgen engine a rating's blocks draw with
+ENGINE = {"DANGEROUS": "dungeon", "SAFE": "settlement", "WILD": "settlement"}   # the map module a rating's blocks draw with
 
 
 
@@ -885,7 +836,7 @@ def drawn_blocks(region) -> dict[str, kdl.Node]:
 
 
 def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
-    """The artgen file for one block, by its region's rating, and what the tables leave it
+    """The map file for one block, by its region's rating, and what the tables leave it
     unable to draw."""
     if region.rating.upper() == "DANGEROUS":
         import plan
@@ -904,7 +855,7 @@ def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
 
 NEIGHBOURS = 1000               # feet between two settlement blocks' centres drawn on one sheet
 TOWN_CELLS = (5, 10, 20)        # feet to a settlement's cell, the finest that fits
-MAX_TOWN = 240                  # cells across a settlement, artgen's limit
+MAX_TOWN = 240                  # cells across a settlement, the most one may be
 TOWN_EDGE = 12                  # cells of ground beyond the wall
 WALL_GAP = 15                   # feet between the wall and the buildings it encloses
 BUILDING = {"Inn": "inn", "Merchant": "shop", "Bank": "shop", "Authority": "hall", "Temple": "temple"}
@@ -923,10 +874,9 @@ POSTERN = 10                    # feet: a Gate narrower than this is a postern, 
 VOID_GROUND = "yard"            # the area a Void is drawn as: open ground, with nothing standing on it
 WILD_PLACE = {"Gardens": ("area", "garden"), "Shore": ("water", "lake")}   # a word in a WILD name, over its type
 BUILDING_KINDS = ("house", "cottage", "shop", "inn", "tavern", "smithy", "temple", "chapel", "hall", "barn", "stable", "mill",
-                  "warehouse", "keep", "tower", "gatehouse", "barracks", "manor", "ruin")   # artgen's settlement buildings
+                  "warehouse", "keep", "tower", "gatehouse", "barracks", "manor", "ruin")   # the buildings a settlement draws
 GHOST = "square"                # the area another region's block is drawn as where it breaks this one's ground
 TOWN_GROUND = {"sand": "sand", "desert": "sand", "rock": "stone", "snow": "snow"}   # a settlement's ground by its region's terrain
-BARE = {"rivers": False, "roads": False, "contours": False}   # what of a sheet is not drawn under a settlement: at a mile a square each lies far from its true line
 UNSIZED = 20                    # feet, a place's side where its Dressing states none
 
 
@@ -989,7 +939,7 @@ def region_ground(code: str) -> str | None:
 
 
 def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
-    """The artgen settlement file for a SAFE or WILD region's block: each location a building at its
+    """The settlement file for a SAFE or WILD region's block: each location a building at its
     place, with its footprint; a Market an open yard; a Gate a way through the wall drawn
     round the rest; a road out of each gate along its Way to another region. Its region's
     home sheet is the ground beneath it. A block with an approved design is drawn as its design laid it (`laid_map`)."""
@@ -1022,19 +972,18 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     wall_kind = next((k for k in WALL if k in str(block.props.get("wall", ""))), "curtain")
     towers = next((t for t in ("round", "square") if t in str(block.props.get("towers", ""))), None)
     corners = [cell(box[0], box[1]), cell(box[2], box[1]), cell(box[2], box[3]), cell(box[0], box[3])]
-    wall = {"kind": wall_kind, "points": [v for p in corners for v in p], "closed": True, "origin": "tables",
+    wall = {"kind": wall_kind, "points": [v for p in corners for v in p], "closed": True,
             **({"towers": {"shape": towers}} if towers else {}),
             "gates": [{"at": list(cell(*at[c])), "kind": "postern" if min(size[c]) < POSTERN else "gatehouse" if wall_kind == "curtain" else "gate"}
                       for c in gates]}
     walled = region.rating.upper() != "WILD" or "wall" in block.props   # a WILD place is walled only where it says
-    m = {"id": f"{code}-{bid.split('.')[-1]}", "version": 1, "kind": "castle", "seed": 1, "cols": cols, "rows": rows,
-         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": squares("settlement", step), "sub": False},
-         "scale": {"perCell": step, "unit": "ft"}, "numbers": False, "scaleBar": True, "compass": True,
-         "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [wall] if walled else [], "buildings": [], "areas": [], "trees": [],
-         "props": [], "overlay": {"labels": [], "symbols": []}}
+    m = {"id": f"{code}-{bid.split('.')[-1]}", "cols": cols, "rows": rows,
+         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"size": squares("settlement", step)},
+         "scale": {"perCell": step, "unit": "ft"}, "roads": [], "water": [], "walls": [wall] if walled else [], "buildings": [], "areas": [],
+         "overlay": {"labels": []}}
     if ground:
         m["underlay"] = {"map": os.path.relpath(sheet, region.dir), "origin": [round(lo[0] / square, 4), round(lo[1] / square, 4)],
-                         "scale": step / square, "layers": BARE}
+                         "scale": step / square}
     for c in inside:
         (x, y), (w, h) = cell(at[c][0] - size[c][0] / 2, at[c][1] - size[c][1] / 2), size[c]
         words = str(locs[c].props.get("name", "")).split()
@@ -1046,34 +995,34 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
             placed = ("area", "market" if kind(c) == "Market" else "scrub")
         if wild and kind(c) == "Route":                  # a way along the place's longer side
             line = [x, y + h / 2, x + w, y + h / 2] if w >= h else [x + w / 2, y, x + w / 2, y + h]
-            m["roads"].append({"kind": "street", "points": line, "width": round(min(w, h), 1), "label": c, "origin": "tables"})
+            m["roads"].append({"kind": "street", "points": line, "width": round(min(w, h), 1), "label": c})
             continue
         if placed and placed[0] == "water":
-            m["water"].append({"kind": placed[1], "points": rect, "origin": "tables"})
-            m["overlay"]["labels"].append({"text": c, "x": round(x + w / 2, 1), "y": round(y + h / 2, 1), "kind": "name", "origin": "tables"})
+            m["water"].append({"kind": placed[1], "points": rect})
+            m["overlay"]["labels"].append({"text": c, "x": round(x + w / 2, 1), "y": round(y + h / 2, 1), "kind": "name"})
             continue
         if placed:
-            m["areas"].append({"kind": placed[1], "points": rect, "label": c, "origin": "tables"})
+            m["areas"].append({"kind": placed[1], "points": rect, "label": c})
             continue
         word = next((NAMED[k] for k in NAMED if k in words), None)
         word = "ruin" if wild and kind(c) == "Ruin" else word
         m["buildings"].append({"id": c.replace(".", "-"), "kind": word or BUILDING.get(kind(c), "house"), "shape": "rect",
                                "x": x, "y": y, "w": round(w, 1), "h": round(h, 1),
-                               "label": c, "origin": "tables"})
+                               "label": c})
     for v in (n for n in region.files.get("Blocks", []) if n.name == "Void" and n.args and str(n.args[0]) == bid):
         centre = space.point_of(v.props.get("xyz")) or [0.0, 0.0]
         if shape := space.outline_value(v.props.get("outline")):   # open ground: nothing stands on it
             m["areas"].append({"kind": VOID_GROUND, "points": [c for x, y in space.polygon(shape, centre[0], centre[1])
                                                               for c in cell(x, -y)],
-                               "label": str(v.props.get("what", "")), "origin": "tables"})
+                               "label": str(v.props.get("what", ""))})
     for b, poly in breaking(code):                        # another region's block standing through this one's ground
-        m["areas"].append({"kind": GHOST, "points": [v for x, y in poly for v in cell(x, -y)], "origin": "tables"})
+        m["areas"].append({"kind": GHOST, "points": [v for x, y in poly for v in cell(x, -y)]})
         xs, ys = [x for x, _ in poly], [-y for _, y in poly]
         x, y = cell((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
-        m["overlay"]["labels"].append({"text": b, "x": x, "y": y, "kind": "name", "origin": "tables"})
+        m["overlay"]["labels"].append({"text": b, "x": x, "y": y, "kind": "name"})
     for c in gates:
         x, y = cell(*at[c])
-        m["overlay"]["labels"].append({"text": c, "x": x, "y": round(y - 2, 1), "kind": "note", "origin": "tables"})
+        m["overlay"]["labels"].append({"text": c, "x": x, "y": round(y - 2, 1), "kind": "note"})
     compass = list(tables.Schema().setting_enums["Compass"])
     for n in region.files.get("Connections", []):        # a road out of each gate to another region
         a, b = str(n.args[0]) if n.args else "", str(n.props.get("to", ""))
@@ -1083,8 +1032,7 @@ def settlement_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
             run = max(cols, rows)
             far = (min(max(x + math.sin(r) * run, 0), cols), min(max(y - math.cos(r) * run, 0), rows))
             m["roads"].append({"kind": "highway" if str(locs[a].props.get("at", "")) == "way in" else "path",
-                               "points": [x, y, round(far[0], 1), round(far[1], 1)], "label": f"to {b}",
-                               "origin": "tables"})
+                               "points": [x, y, round(far[0], 1), round(far[1], 1)], "label": f"to {b}"})
     return m, problems
 
 
@@ -1105,11 +1053,14 @@ PLOT_WATER = ("sea", "lake", "pond", "river", "stream")
 
 def settlement_draft(region, bid: str, laid) -> dict:
     """A design as one seed lays it, drawn before it is accepted."""
-    return laid_map(region, {bid: laid})
+    m = laid_map(region, {bid: laid})
+    if "underlay" in m:                                   # wherever the draft is kept
+        m["underlay"]["map"] = str((region.dir / m["underlay"]["map"]).resolve())
+    return m
 
 
 def laid_map(region, laid: dict) -> dict:
-    """The artgen settlement file of one design, or of the blocks drawn on one sheet: each block's ground, wall, streets
+    """The settlement file of one design, or of the blocks drawn on one sheet: each block's ground, wall, streets
     and buildings as its seed laid them, in the frame of the region's way in. Where a design states its own ground
     (`Plot`) that is the ground; else its region's home sheet lies beneath."""
     import settlement
@@ -1132,42 +1083,41 @@ def laid_map(region, laid: dict) -> dict:
     cell = lambda p: (round((p[0] - lo[0]) / step, 2), round((p[1] - lo[1]) / step, 2))
     flat = lambda b, pts: [v for p in pts for v in cell(put(b, p))]
     name = code if len(laid) > 1 else next(iter(laid))
-    m = {"id": name.replace(".", "-"), "version": 1, "kind": "village", "seed": 1, "cols": cols, "rows": rows,
-         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"show": True, "size": squares("settlement", step), "sub": False},
-         "scale": {"perCell": step, "unit": "ft"}, "numbers": False, "scaleBar": True, "compass": True,
-         "furniture": {"place": "outside"}, "roads": [], "water": [], "walls": [], "buildings": [], "areas": [], "trees": [],
-         "props": [], "overlay": {"labels": [], "symbols": []}}
+    m = {"id": name.replace(".", "-"), "cols": cols, "rows": rows,
+         "ground": TOWN_GROUND.get(region_ground(code), "grass"), "grid": {"size": squares("settlement", step)},
+         "scale": {"perCell": step, "unit": "ft"}, "roads": [], "water": [], "walls": [], "buildings": [], "areas": [],
+         "overlay": {"labels": []}}
     row = sheet_rows(tables.SETTING).get(code)
     sheet = tables.SETTING / f"{row['sheet']}.json" if row else None
     if not plots and sheet and sheet.exists():
         ground = json.loads(sheet.read_text())
         square = square_of(ground)
-        m["underlay"] = {"map": os.path.relpath(sheet, region.dir), "scale": step / square, "layers": BARE,
+        m["underlay"] = {"map": os.path.relpath(sheet, region.dir), "scale": step / square,
                          "origin": [round(row[k] + lo[i] / square, 4) for i, k in enumerate("xy")]}
     for b, n in plots:
         kind, i = str(n.props["kind"]), f"plot-{len(m['water']) + len(m['areas']) + 1}"
         if kind in ("river", "stream"):
-            m["water"].append({"id": i, "kind": kind, "points": flat(b, settlement.points(n.props["line"])), "curve": "smooth",
-                               "width": round(float(n.props.get("width", 20)) / step, 1), "origin": "tables"})
+            m["water"].append({"id": i, "kind": kind, "points": flat(b, settlement.points(n.props["line"])),
+                               "width": round(float(n.props.get("width", 20)) / step, 1)})
         elif kind in PLOT_WATER:
-            m["water"].append({"id": i, "kind": kind, "points": flat(b, settlement.shape_of(n)), "curve": "none", "origin": "tables"})
+            m["water"].append({"id": i, "kind": kind, "points": flat(b, settlement.shape_of(n))})
         else:
-            m["areas"].append({"id": i, "kind": kind, "points": flat(b, settlement.shape_of(n)), "origin": "tables"})
+            m["areas"].append({"id": i, "kind": kind, "points": flat(b, settlement.shape_of(n))})
     for b, poly in breaking(code):                        # another region's block standing through this one's ground
         pts = [(x, -y) for x, y in poly]
-        m["areas"].append({"kind": GHOST, "points": [v for p in pts for v in cell(p)], "origin": "tables"})
+        m["areas"].append({"kind": GHOST, "points": [v for p in pts for v in cell(p)]})
         mid = tuple((min(v) + max(v)) / 2 for v in zip(*pts))
-        m["overlay"]["labels"].append({"text": b, **dict(zip("xy", cell(mid))), "kind": "name", "origin": "tables"})
+        m["overlay"]["labels"].append({"text": b, **dict(zip("xy", cell(mid))), "kind": "name"})
     for b, s in laid.items():
         said = str(blocks[b].props.get("wall", "")) if b in blocks else "palisade"
         if s.wall:
             towers = next((t for t in ("round", "square") if b in blocks and t in str(blocks[b].props.get("towers", ""))), None)
             kind = next((k for k in WALL if k in said), "curtain")
-            m["walls"].append({"id": f"wall-{b[-1]}", "kind": kind, "points": flat(b, s.wall), "closed": True, "origin": "tables",
+            m["walls"].append({"id": f"wall-{b[-1]}", "kind": kind, "points": flat(b, s.wall), "closed": True,
                                **({"towers": {"shape": towers}} if towers else {}),
                                "gates": [{"at": list(cell(put(b, p))), "kind": "gatehouse" if kind == "curtain" else "gate"} for p in s.gate.values()]})
         for kind, line in s.streets:
-            m["roads"].append({"kind": kind, "points": flat(b, line), "curve": "smooth", "origin": "tables"})
+            m["roads"].append({"kind": kind, "points": flat(b, line), "curve": "smooth"})
         for c, box in s.boxes.items():
             if c not in s.st.size:
                 continue
@@ -1178,21 +1128,21 @@ def laid_map(region, laid: dict) -> dict:
             shape = settlement.SHAPES.get(str(s.st.fill[c].get("shape")), "rect")
             m["buildings"].append({"id": c.replace(".", "-"), "kind": "ruin" if wild else named or BUILDING.get(str(locs[c].props.get("type")), "house"),
                                    "shape": shape, "x": round(x - w / 2, 2), "y": round(y - h / 2, 2), "w": round(w, 1), "h": round(h, 1),
-                                   **({"angle": s.angle[c]} if s.angle.get(c) else {}), "label": c, "origin": "tables"})
+                                   **({"angle": s.angle[c]} if s.angle.get(c) else {}), "label": c})
         for c, poly in s.areas.items():
-            m["areas"].append({"kind": "market" if str(locs[c].props.get("type")) == "Market" else "yard", "points": flat(b, poly), "label": c, "origin": "tables"})
+            m["areas"].append({"kind": "market" if str(locs[c].props.get("type")) == "Market" else "yard", "points": flat(b, poly), "label": c})
         for i, h in enumerate(s.homes, 1):
             x, y = cell(put(b, h["at"]))
             m["buildings"].append({"id": f"home-{b[-1]}{i}", "kind": h["kind"], "shape": "rect", "x": round(x - h["w"] / step / 2, 2), "y": round(y - h["h"] / step / 2, 2),
-                                   "w": round(h["w"] / step, 1), "h": round(h["h"] / step, 1), "angle": h["angle"], "number": False, "origin": "tables"})
+                                   "w": round(h["w"] / step, 1), "h": round(h["h"] / step, 1), "angle": h["angle"]})
         for v in (n for n in s.st.lines if n.name == "Void"):   # open ground: nothing stands on it
-            m["areas"].append({"kind": VOID_GROUND, "points": flat(b, settlement.shape_of(v)), "label": str(v.props.get("what", "")), "origin": "tables"})
+            m["areas"].append({"kind": VOID_GROUND, "points": flat(b, settlement.shape_of(v)), "label": str(v.props.get("what", ""))})
         for c in s.st.gates:
             x, y = cell(put(b, s.at[c]))
             dx, dy = TOWARD[s.st.gates[c]]
-            m["overlay"]["labels"].append({"text": c, "x": round(x + 3 * dx, 1), "y": round(y + 3 * dy, 1), "kind": "note", "origin": "tables"})
+            m["overlay"]["labels"].append({"text": c, "x": round(x + 3 * dx, 1), "y": round(y + 3 * dy, 1), "kind": "note"})
         for other in (o for o in s.gate if o in laid and b < o and b in laid[o].gate):   # the way from one block's gate to the next's
-            m["roads"].append({"kind": "lane", "points": flat(b, [s.gate[other]]) + flat(other, [laid[other].gate[b]]), "origin": "tables"})
+            m["roads"].append({"kind": "lane", "points": flat(b, [s.gate[other]]) + flat(other, [laid[other].gate[b]])})
     compass = list(tables.Schema().setting_enums["Compass"])
     gates = {c: put(b, s.at[c]) for b, s in laid.items() for c in s.at if str(locs[c].props.get("type")) == "Gate"}
     for n in region.files.get("Connections", []):        # a road out of each gate to another region
@@ -1202,14 +1152,13 @@ def laid_map(region, laid: dict) -> dict:
             x, y = cell(gates[a])
             run = min(max(v, 0.0) for v in ((((cols if math.sin(r) > 0 else 0) - x) / math.sin(r)) if abs(math.sin(r)) > 1e-6 else 1e9,
                                             ((y - (0 if math.cos(r) > 0 else rows)) / math.cos(r)) if abs(math.cos(r)) > 1e-6 else 1e9))
-            m["roads"].append({"kind": "path", "points": [x, y, round(x + math.sin(r) * run, 1), round(y - math.cos(r) * run, 1)], "label": f"to {b}",
-                               "origin": "tables"})
+            m["roads"].append({"kind": "path", "points": [x, y, round(x + math.sin(r) * run, 1), round(y - math.cos(r) * run, 1)], "label": f"to {b}"})
     return m
 
 
 def cached_view(name: str, m: dict) -> Path:
     """A map file derived for drawing, under .maps-cache/views, written only when it changes."""
-    out, text = CACHE / "views" / f"{name}.json", json.dumps(m)
+    out, text = atlas.CACHE / "views" / f"{name}.json", json.dumps(m)
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists() or out.read_text() != text:
         out.write_text(text)
@@ -1329,20 +1278,20 @@ def furnish(region, m: dict) -> None:
     the centre, a Hazard by the nearest door and a Reward farthest from every door, each clear of the rest and of a
     small room's code - and the legend. A room with no place left for one draws none."""
     import dungeon
-    f = dungeon.engine("facts", m)
+    f = dungeon.facts(m)
     rooms = {r["label"]: r for r in m["rooms"]}
     rid = {r["id"]: r["label"] for r in m["rooms"]}
     doors: dict[str, list] = {c: [] for c in rooms}
     taken: dict[str, list] = {c: [] for c in rooms}
     door_to: dict[tuple[str, str], tuple[float, float]] = {}
-    for r in f.get("rooms", []):
-        for d in r.get("doors", []):
+    for r in f["rooms"]:
+        for d in r["doors"]:
             doors[r["label"]].append(tuple(d["at"]))
             if d.get("to") in rid:
                 door_to.setdefault((r["label"], rid[d["to"]]), tuple(d["at"]))
-        for e in r.get("exits") or []:
+        for e in r["exits"]:
             taken[r["label"]].append(tuple(e["at"]))
-            if (far := re.search(r"to (\S+)", e.get("text", ""))):
+            if (far := re.search(r"to (\S+)", e["text"] or "")):
                 door_to.setdefault((r["label"], far[1]), tuple(e["at"]))
     for x in m.get("connections", []):
         a, b = rid.get(x["a"]), rid.get(x["b"])
@@ -1359,7 +1308,7 @@ def furnish(region, m: dict) -> None:
             cx, cy = r["x"] + r["w"] / 2, r["y"] + r["h"] / 2
             k = math.dist(door, (cx, cy)) or 1
             p = (round(door[0] + (cx - door[0]) / k * CLEAR, 2), round(door[1] + (cy - door[1]) / k * CLEAR, 2))
-            symbols.append({"kind": "trap", "x": p[0], "y": p[1], "origin": "tables"})
+            symbols.append({"kind": "trap", "x": p[0], "y": p[1]})
             taken[a].append(p)
     layouts = {str(d.args[0]): f'{d.props.get("obvious", "")} {d.props.get("layout", "")}'.lower()
                for d in region.files.get("Dressing", []) if d.args}
@@ -1374,7 +1323,7 @@ def furnish(region, m: dict) -> None:
         for n in stated:
             if kind := mark_of(n, layouts.get(code, "")):
                 p = spot(r, n.props.get("at"), n.props.get("against"))
-                symbols.append({"kind": kind, "x": p[0], "y": p[1], "origin": "tables"})
+                symbols.append({"kind": kind, "x": p[0], "y": p[1]})
                 taken[code].append(p)
         slots = [spot(r, at, None) for at in ["centre", *TOWARD]]
         near = lambda p: min((math.dist(p, d) for d in doors[code]), default=0)
@@ -1389,7 +1338,7 @@ def furnish(region, m: dict) -> None:
                 p = min(free, key=lambda p: (near(p), p == slots[0]))
             else:
                 p = max([q for q in free if q != slots[0]] or free, key=near)
-            symbols.append({"kind": kind, "x": p[0], "y": p[1], "origin": "tables"})
+            symbols.append({"kind": kind, "x": p[0], "y": p[1]})
             taken[code].append(p)
     m["legend"] = True
 
@@ -1416,17 +1365,6 @@ def built(code: str, bid: str, setting: Path = tables.SETTING) -> tuple[Path | N
     return target, tuple(problems)
 
 
-def clutter(m: dict) -> list[str]:
-    """What a block's map file draws twice or lays over its ground: a number badge beside a
-    code, or scale, compass and title standing on the map."""
-    out = []
-    if (m.get("furniture") or {}).get("place") != "outside":
-        out.append("the scale and compass stand on the map, not outside it")
-    if m.get("numbers") is not False or any(r.get("number") not in (None, False) for r in m.get("rooms", []) + m.get("buildings", [])):
-        out.append("a number badge sits beside the code that labels it")
-    return out
-
-
 def write_blocks(world, only: str | None = None) -> list[str]:
     """Each drawn block's map file. Returns what cannot be drawn."""
     import dungeon
@@ -1440,17 +1378,15 @@ def write_blocks(world, only: str | None = None) -> list[str]:
             out += [f"{bid}: {p}" for p in problems]
             if target is None:
                 continue
-            out += [f"{bid}: {d}" for d in clutter(json.loads(target.read_text()))]
-            done = artgen(engine, "check", "--file", target, "--json")
-            for e in json.loads(done.stdout).get("errors", []) if done.stdout.startswith("{") else []:
-                out.append(f"{bid}: {e['path']}: {e['message']}")
-            if engine == "dungeon":
+            if engine == "settlement":
+                out += [f"{bid}: {e['path']}: {e['message']}" for e in atlas.ask(engine, "check", target)["errors"]]
+            else:
                 out += [f"{bid}: {d}" for level, d in dungeon.defects(region, block, json.loads(target.read_text())) if level == "error"]
-                with tempfile.TemporaryDirectory() as tmp:
-                    shown = artgen("dungeon", "render", "--file", fitted(target, BLOCK_FIT, tmp), "--format", "svg", "--fit", BLOCK_FIT,
-                                   "--json", "--out", tmp)
-                    for left in json.loads(shown.stdout).get("unplaced", []) if shown.stdout.startswith("{") else []:
-                        out.append(f"{bid}: the note {left['text']!r} found no room on the page")
+                try:
+                    out += [f"{bid}: the note {left['text']!r} found no room on the page"
+                            for left in atlas.ask("dungeon", "draw", target, "--fit", BLOCK_FIT)["unplaced"]]
+                except atlas.Unanswered as why:
+                    out.append(f"{bid}: {why}")
     return out
 
 
@@ -1470,96 +1406,19 @@ def own_ids(svg: str, prefix: str) -> str:
     return svg
 
 
-CACHE = Path(__file__).resolve().parent.parent / ".maps-cache"
-
-
-def furniture_outside(svg: str) -> str:
-    """A terrain map with its legend, scale bar and compass in a band under it. The map engine
-    draws them over the ground and has no setting to put them elsewhere, as the dungeon and
-    settlement engines do."""
-    vb = re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"', svg)
-    if not vb:
-        return svg
-    x0, y0, w, h = map(float, vb.groups())
-    found = []                                              # (name, start, end) of each top-level furniture group
-    for name in ("legend", "scale", "compass"):
-        if not (m := re.search(rf'<g id="{name}"[ >]', svg)):
-            continue
-        depth, at = 0, m.start()
-        for t in re.finditer(r"<g[ >]|</g>", svg[at:]):
-            depth += 1 if t.group().startswith("<g") else -1
-            if not depth:
-                found.append((name, at, at + t.end()))
-                break
-    if not found:
-        return svg
-    box = {}                                                # name -> (left, top, width, height)
-    for name, a, b in found:
-        part = svg[a:b]
-        if name == "compass":
-            c = re.search(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)"', part)
-            n = re.search(r'<text x="[-\d.]+" y="([-\d.]+)" font-size="([-\d.]+)"', part)
-            cx, cy, r = map(float, c.groups())
-            top = float(n.group(1)) - float(n.group(2))
-            box[name] = (cx - r, top, 2 * r, cy + r - top)
-        else:
-            r = re.search(r'<rect x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"', part)
-            box[name] = tuple(map(float, r.groups()))
-    pad = box["scale"][0] - x0 if "scale" in box else 12 * w / 560
-    row = [b for n, b in box.items() if n != "legend"]
-    beside = sum(b[2] + pad for b in box.values()) + pad <= w      # else the legend goes under the others, no wider than the map
-    lw, lh = box["legend"][2:] if "legend" in box else (0, 0)
-    size = 1 if beside else min(1, (w - 2 * pad) / lw)
-    first = max((b[3] for b in row), default=0)
-    band = max(first, lh) + 2 * pad if beside else first + lh * size + 3 * pad
-    paper = re.search(r'<rect [^>]*fill="(#[0-9a-f]+)"', svg[found[0][1]:]).group(1)
-    left = {"scale": x0 + pad, "legend": x0 + w - pad - lw * size}
-    if "compass" in box:
-        free = [left["scale"] + box["scale"][2] if "scale" in box else x0 + pad, left["legend"] if "legend" in box and beside else x0 + w - pad]
-        left["compass"] = (free[0] + free[1] - box["compass"][2]) / 2
-
-    def move(n: str) -> str:
-        k = size if n == "legend" else 1
-        top = y0 + h + pad + (first + pad if n == "legend" and not beside else 0)
-        return f"translate({left[n] - box[n][0] * k:.1f} {top - box[n][1] * k:.1f})" + (f" scale({k:.3f})" if k != 1 else "")
-
-    moved = "".join(f'<g transform="{move(n)}">{svg[a:b]}</g>' for n, a, b in found)
-    for _, a, b in sorted(found, reverse=True, key=lambda f: f[1]):
-        svg = svg[:a] + svg[b:]
-    ink = re.search(r'stroke="(#[0-9a-f]+)"', moved).group(1)
-    strip = (f'<rect x="{x0}" y="{y0 + h}" width="{w}" height="{band:.1f}" fill="{paper}"/>'
-             f'<path d="M{x0} {y0 + h}h{w}" stroke="{ink}" stroke-width="1.5"/>')
-    svg = svg.replace("</svg>", strip + moved + "</svg>")
-    svg = svg.replace(vb.group(0), f'viewBox="{x0:g} {y0:g} {w:g} {h + band:.1f}"', 1)
-    return re.sub(r'(<svg [^>]*?\bheight=")([\d.]+)', lambda m: f"{m.group(1)}{float(m.group(2)) * (h + band) / h:.1f}", svg, 1)
-
 
 def render(kind: str, file: Path, fit: str, *extra, label: str = "") -> str | None:
-    """One render as SVG. A render takes seconds, so it is kept under .maps-cache, keyed by
-    the map file, the map drawn under it, the engine and the arguments."""
-    under = json.loads(file.read_text()).get("underlay")
-    key = hashlib.sha256("\0".join([file.read_text(), (file.parent / under["map"]).read_text() if under else "",
-                                    BUILD, kind, str(theme(kind)),
-                                    fit, *map(str, extra)]).encode()).hexdigest()
-    kept = CACHE / f"{key}.svg"
-    if kept.exists():
-        svg = kept.read_text()
-    else:
-        svg = render_fresh(kind, file, fit, *extra)
-        if svg is None:
-            return None
-        CACHE.mkdir(exist_ok=True)
-        kept.write_text(svg)
-    m = json.loads(file.read_text())
-    if (size := m["grid"].get("size", 1)) != 1:             # artgen's scale names a cell's ground for a square or hex of any size
-        svg = re.sub(r"1 (hex|square) = [\d.]+", lambda s: f"1 {s[1]} = {size * m['scale']['perCell']:g}", svg)
-    if kind == "map":
-        svg = furniture_outside(svg)
-    name = re.sub(r"[^\w-]", "-", label or file.stem)
-    svg = own_ids(svg, name)
-    if label:
-        svg = svg.replace("<svg ", f'<svg role="img" aria-label="{label}" ', 1)
-    return svg
+    """One map as SVG, drawn to fit a page; None for a file its module cannot draw, whose `check` says why."""
+    try:
+        return shown(atlas.ask(kind, "draw", file, "--fit", fit, *themed(kind), *extra)["svg"], label or file.stem, label)
+    except atlas.Unanswered:
+        return None
+
+
+def shown(svg: str, name: str, label: str = "") -> str:
+    """A drawing with ids of its own, and what a screen reader calls it."""
+    svg = own_ids(svg, re.sub(r"[^\w-]", "-", name))
+    return svg.replace("<svg ", f'<svg role="img" aria-label="{label}" ', 1) if label else svg
 
 
 def look(kind: str) -> dict[str, str]:
@@ -1586,27 +1445,19 @@ def show(key: str) -> str:
     return tables.Maps(tables.maps_file()).show[key]
 
 
-def theme(kind: str) -> str | None:
-    """The theme a sheet (kind `map`) or settlement is drawn in, None for a dungeon."""
-    return look({"map": "terrain", "settlement": "settlement"}[kind]).get("theme", "color") if kind in ("map", "settlement") else None
-
-
-JUNGLE = {"forest": "jungle", "forest-mixed": "jungle", "forest-heavy": "jungle-heavy", "forest-mixed-heavy": "jungle-heavy",
-          "forested-hills": "jungle-hills", "evergreen-hills": "jungle-hills", "evergreen-mountain": "jungle-mountain"}   # a wooded hex's icon, and its jungle one
+def themed(kind: str) -> list[str]:
+    """The flags for the theme Maps.md has a terrain sheet or a settlement drawn in."""
+    return ["--theme", look(kind).get("theme", "color")] if kind != "dungeon" else []
 
 
 def hexed(file: Path) -> Path:
     """A sheet as the site and PDF draw it: in hexes, where Maps.md's terrain look states what one covers in the sheet's own
-    unit, each with the icon artgen fits to its ground, and jungle for forest where the look says so: artgen has no jungle ground."""
+    unit, and with jungle for forest where the look says so."""
     said, m = look("terrain"), json.loads(file.read_text())
     size, _, unit = said.get("hexes", "no").partition(" ")
     if UNIT.get(unit) != m["scale"]["unit"]:
         return file
-    m["grid"] = {"type": "hex", "size": float(size) / m["scale"]["perCell"], "coords": False}
-    m["hexes"] = {"on": True}
-    if said.get("woods") == "jungle":
-        plain = cached_view(f"{file.stem}-hexes", m)
-        m["hexes"]["set"] = {h["hex"]: JUNGLE[h["tile"]] for h in json.loads(read_only(plain, "map", "hexes").stdout)["hexes"] if h["tile"] in JUNGLE}
+    m["grid"] = {"type": "hex", "size": float(size) / m["scale"]["perCell"], **({"woods": "jungle"} if said.get("woods") == "jungle" else {})}
     return cached_view(f"{file.stem}-hexed", m)
 
 
@@ -1620,33 +1471,6 @@ def region_drawn(file: Path) -> Path:
         return file
     m["grid"]["size"] = size
     return cached_view(f"{file.stem}-squares", m)
-
-
-def fitted(file: Path, fit: str, tmp: str) -> Path:
-    """A dungeon file with its band of scale and legend on the side that leaves its map largest in the fit box:
-    beside a map narrower than the box, below one wider."""
-    m = json.loads(file.read_text())
-    if (m.get("furniture") or {}).get("place") != "outside" or "cols" not in m:
-        return file
-    w, h = (float(v) for v in re.findall(r"[\d.]+", fit)[:2])
-    m["furniture"]["side"] = "right" if m["cols"] / m["rows"] < w / h else "bottom"
-    (out := Path(tmp) / "fitted" / file.name).parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(m))
-    return out
-
-
-def render_fresh(kind: str, file: Path, fit: str, *extra) -> str | None:
-    with tempfile.TemporaryDirectory() as tmp:
-        file = fitted(file, fit, tmp) if kind == "dungeon" else file
-        args = [kind, "render", "--file", file, "--format", "svg", *(("--fit", fit) if fit else ()), "--out", tmp, *extra]
-        if t := theme(kind):
-            args += ["--theme", t]
-        if artgen(*args).returncode:
-            return None
-        svgs = sorted(Path(tmp).glob("*.svg"))
-        if not svgs:
-            return None
-        return svgs[0].read_text()
 
 
 def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
@@ -1781,7 +1605,7 @@ def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) ->
     """A sheet whole, showing its regions alone."""
     if not (v := view(name, setting)):
         return None
-    svg = render("map", hexed(v[0]), fit, label=f"Sheet {name}")
+    svg = render("terrain", hexed(v[0]), fit, label=f"Sheet {name}")
     return svg and with_borders(svg, v[1], json.loads(v[0].read_text())["cols"], v[2])
 
 
@@ -1804,7 +1628,7 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
     if not (cut := region_window(code, setting)):
         return None
     file, areas, (x, y, w, h) = cut
-    svg = render("map", region_drawn(file), fit, "--crop", f"{x},{y},{w},{h}", label=f"Map of region {code}")
+    svg = render("terrain", region_drawn(file), fit, "--crop", f"{x},{y},{w},{h}", label=f"Map of region {code}")
     return svg and with_borders(svg, areas, w)
 
 
@@ -1839,7 +1663,7 @@ def cut_svg(loc: str, world, fit: str = SITE_FIT, setting: Path = tables.SETTING
     if not (0 <= px < sheet["cols"] and 0 <= py < sheet["rows"]):
         return None
     x0, y0 = max(0, min(math.floor(px - 8), sheet["cols"] - 16)), max(0, min(math.floor(py - 8), sheet["rows"] - 16))
-    return render("map", region_drawn(file), fit, "--crop", f"{x0},{y0},16,16", label=f"Map of {loc}")
+    return render("terrain", region_drawn(file), fit, "--crop", f"{x0},{y0},16,16", label=f"Map of {loc}")
 
 
 

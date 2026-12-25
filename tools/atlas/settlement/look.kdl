@@ -1,0 +1,81 @@
+// How a settlement looks: a theme in colour and one in black and white, and the patterns laid over its ground.
+// Text is drawn in `ink` with a `halo` round it. In colour, the paper, water, sand and beach are the terrain sheets' own
+// (terrain/look.kdl), so a settlement matches the ground beneath it. `shading` lays shadows and lights over what stands; `pattern-cells` is how many cells a tile covers.
+
+theme "color" {
+    page ink="#2a241c" halo="#ffffff" grid="#2b2b2b" grid-opacity=0.22 shading=on
+    ground grass="#d4e0ad" dirt="#e2d3b0" snow="#f4f4ef" stone="#d6d1c6"
+    road "highway" fill="#cbbfa8" edge="#6e6252"
+    road "street" fill="#d9cdb5" edge="#8a7b63"
+    road "lane" fill="#e2cfa5" edge="#a88f62"
+    road "alley" fill="#d9cdb5" edge="#8a7b63"
+    road "path" fill="#dcc79a" edge="#a88f62" line=dashed
+    road "track" fill=none edge="#a88f62" line=ruts
+    area "field" fill="#e7dca0" pattern=furrows pattern-cells=1.5
+    area "garden" fill="#bcd48f" pattern=rows
+    area "orchard" fill="#c6d79a"
+    area "wood" fill="#9fbf85"
+    area "scrub" fill="#c9c88f" pattern=tufts
+    area "marsh" fill="#b2c29d" pattern=marsh
+    area "graveyard" fill="#c3cfa4" pattern=graves
+    area "market" fill="#e3d6bc" pattern=cobbles
+    area "square" fill="#ddd2bb" pattern=cobbles
+    area "yard" fill="#e4d9c1"
+    area "paddock" fill="#cfdc9e" edge="#8a7b63" line=dashed
+    area "rubble" fill="#d4cdbd" pattern=rubble
+    area "beach" pattern=sand
+    roof tile="#b9785b" thatch="#d2b56e" slate="#7f8796" stone="#a8a194" wood="#9a7a55" ridge="#5b3b2a"
+    wall curtain="#9b9284" palisade="#7b5a39" fence="#7b5a39" hedge="#6f9a5a" drystone="#9b9284" ruined="#a69e90" cavern="#8c8276"
+    palisade-post "#a07a50"
+    tower "#b8b0a2"
+    ruin floor="#f3ead6" edge="#3b342b"
+    gate leaf="#d8c09a"
+    bridge "#c9c3b6"
+    tree crown="#7fa764" edge="#4f7a3d"
+    pattern-ink "#5e5340"
+}
+
+theme "bw" {
+    page paper="#ffffff" ink="#000000" halo="#ffffff" grid="#000000" grid-opacity=0.22 shading=off
+    ground grass="#ffffff" dirt="#ffffff" sand="#ffffff" snow="#ffffff" stone="#ffffff"
+    water fill="#ffffff" edge="#000000" pattern=ripples
+    road "highway" fill="#ffffff" edge="#000000"
+    road "street" fill="#ffffff" edge="#000000"
+    road "lane" fill="#ffffff" edge="#000000"
+    road "alley" fill="#ffffff" edge="#000000"
+    road "path" fill=none edge="#000000" line=dashed
+    road "track" fill=none edge="#000000" line=ruts
+    area "field" fill="#ffffff" pattern=furrows pattern-cells=1.5
+    area "garden" fill="#ffffff" pattern=rows
+    area "orchard" fill="#ffffff"
+    area "wood" fill="#ffffff"
+    area "scrub" fill="#ffffff" pattern=tufts
+    area "marsh" fill="#ffffff" pattern=marsh
+    area "graveyard" fill="#ffffff" pattern=graves
+    area "market" fill="#ffffff" pattern=cobbles
+    area "square" fill="#ffffff" pattern=cobbles
+    area "yard" fill="#ffffff"
+    area "paddock" fill="#ffffff" edge="#000000" line=dashed
+    area "rubble" fill="#ffffff" pattern=rubble
+    area "beach" fill="#ffffff" pattern=sand
+    roof tile="#d0d0d0" thatch="#e6e6e6" slate="#a8a8a8" stone="#bdbdbd" wood="#c4c4c4" ridge="#000000"
+    wall curtain="#6e6e6e" palisade="#000000" fence="#000000" hedge="#ffffff" drystone="#ffffff" ruined="#9a9a9a" cavern="#c8c8c8"
+    palisade-post "#ffffff"
+    tower "#bdbdbd"
+    ruin floor="#ffffff" edge="#000000"
+    gate leaf="#ffffff"
+    bridge "#d6d6d6"
+    tree crown="#ffffff" edge="#000000"
+    pattern-ink "#000000"
+}
+
+// A pattern is one tile, 10 by 10, in SVG; {ink} is the theme's pattern-ink. Its quotes are written '.
+pattern "furrows" "<path d='M0 2.5H10M0 7.5H10' stroke='{ink}' stroke-width='0.5' stroke-opacity='0.55'/>"
+pattern "rows" "<path d='M1 2.5H4M6 2.5H9M1 7.5H4M6 7.5H9' stroke='{ink}' stroke-width='0.9' stroke-linecap='round' stroke-opacity='0.6'/>"
+pattern "tufts" "<path d='M1.5 5.5l1 -2 1 2M6.5 10l1 -2 1 2' fill='none' stroke='{ink}' stroke-width='0.6' stroke-linejoin='round'/>"
+pattern "marsh" "<path d='M1 4H5M2 4V2.6M3.5 4V2.3M6 9H9.5M7 9V7.6M8.5 9V7.3' fill='none' stroke='{ink}' stroke-width='0.6'/>"
+pattern "graves" "<path d='M2.5 1.5V5M1.3 2.6H3.7M7.5 6V9.5M6.3 7.1H8.7' stroke='{ink}' stroke-width='0.6' stroke-linecap='round'/>"
+pattern "cobbles" "<path d='M0 3.3H10M0 6.6H10M2 0V3.3M7 0V3.3M4.5 3.3V6.6M9.5 3.3V6.6M2 6.6V10M7 6.6V10' stroke='{ink}' stroke-width='0.35' stroke-opacity='0.45'/>"
+pattern "sand" "<g fill='{ink}' fill-opacity='0.45'><circle cx='1.5' cy='2' r='0.35'/><circle cx='5.2' cy='1.2' r='0.3'/><circle cx='8.4' cy='3.1' r='0.35'/><circle cx='3.4' cy='5' r='0.3'/><circle cx='6.8' cy='6' r='0.35'/><circle cx='1.2' cy='8' r='0.3'/><circle cx='4.8' cy='8.7' r='0.35'/><circle cx='9' cy='8.4' r='0.3'/></g>"
+pattern "rubble" "<path d='M1 3L3 2L3.6 4L1.6 4.6ZM6 6L8.2 5.5L8.8 7.8L6.4 8.4ZM6.5 1L7.8 1.4L7.4 2.6Z' fill='{ink}' fill-opacity='0.5'/>"
+pattern "ripples" "<path d='M0.5 3.5q1.25 -1.2 2.5 0t2.5 0M5.5 8.5q1.25 -1.2 2.5 0t2.5 0' fill='none' stroke='{ink}' stroke-width='0.55'/>"

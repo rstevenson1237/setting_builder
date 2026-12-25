@@ -2,16 +2,15 @@
 """Settlements: a SAFE or WILD block laid out from what its design states - its ground, its layouts, its streets and who
 watches what.
 
-A design's lines (`patterns/Region_Schema.md`, the `block-design` skill) become artgen's settlement graph, laid out by
+A design's lines (`patterns/Region_Schema.md`, the `block-design` skill) become the settlement module's graph, laid out by
 `settlement layout` seed by seed. Only the first location and a `Fill` with an `xyz` are pinned; the ground, the streets,
 the ties and the wall decide the rest, clear of the water and of each `Watch`; what a layout does not hold the engine
 reports as its faults. `tools/design.py` solves, accepts and applies a design through this.
-All places are feet from the block's centre, x east and y north; an artgen file's run south.
+All places are feet from the block's centre, x east and y north; a map file's run south.
 """
 from __future__ import annotations
 
 import functools
-import hashlib
 import json
 import math
 import re
@@ -20,6 +19,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas                    # noqa: E402
 import kdl                      # noqa: E402
 import maps                     # noqa: E402
 import space                    # noqa: E402
@@ -121,7 +121,7 @@ def place_of(region, lines: list[kdl.Node], bid: str) -> tuple[float, float] | N
 
 
 class Settle:
-    """One block's design as artgen's settlement graph, and what is wrong with its lines."""
+    """One block's design as the settlement module's graph, and what is wrong with its lines."""
 
     def __init__(self, region, bid: str, lines: list[kdl.Node] | None = None, kinds: dict[str, str] | None = None, wild: bool = False,
                  ground: tuple | None = None):
@@ -251,18 +251,18 @@ class Settle:
                     **({"at": {"x": round((at[0] - w / 2 - west) / k, 1), "y": round((north - at[1] - h / 2) / k, 1)}} if at else {})}
 
         self.graph = {
-            "id": bid.replace(".", "-"), "kind": "village", "ground": maps.TOWN_GROUND.get(maps.region_ground(bid.split(".")[0]), "grass"), "scale": {"perCell": k, "unit": "ft"}, "margin": 0,
+            "scale": {"perCell": k, "unit": "ft"},
             "buildings": [{**building(c, self.size[c], kind(c)), **({"outside": True} if str(self.fill[c].get("outside")) == "yes" else {}),
                            **({"shape": s} if (s := SHAPES.get(str(self.fill[c].get("shape")))) and kind(c) not in ("market", "yard") else {})}
                           for c in self.locations if c not in self.gates and c not in self.secret]
             + [building(b, size, "square") for b, (_, size) in stands.items() if b not in self.size]
             + [{**h, "w": cells(h["w"]), "h": cells(h["h"])} for h in homes]}
         self.openings = {**{c: FACING[f] for c, f in self.gates.items()}, **extra}
-        self.graph["wall"] = {"kind": "palisade", "shape": "hull"} if not self.wild or self.openings else False
+        self.graph["wall"] = {"kind": "palisade"} if not self.wild or self.openings else False
         if self.openings:
-            self.graph["gates"] = [{"id": g, "bearing": b, "road": False} for g, b in self.openings.items()]
+            self.graph["gates"] = [{"id": g, "bearing": b} for g, b in self.openings.items()]
         if ties:
-            self.graph["ties"] = [{"a": a, "b": b, "hold": True, **({"bearing": br} if br is not None else {}), **({"distance": round(d / k, 1)} if d else {})}
+            self.graph["ties"] = [{"a": a, "b": b, **({"bearing": br} if br is not None else {}), **({"distance": round(d / k, 1)} if d else {})}
                                   for a, b, br, d in ties]
         if ways:
             self.graph["streets"] = ways
@@ -282,25 +282,18 @@ class Settle:
             self.graph["footprint"] = frame(self.ground)
 
     def run(self, seed: int) -> "Laid | str":
-        """The design laid out at a seed, kept under .maps-cache, or why it failed."""
-        kept = maps.CACHE / (hashlib.sha256((json.dumps(self.graph, sort_keys=True) + maps.BUILD + str(seed)).encode()).hexdigest() + ".layout.json")
-        if not kept.exists():
-            with tempfile.TemporaryDirectory() as tmp:
-                graph, out = Path(tmp) / "graph.json", Path(tmp) / "out.json"
-                graph.write_text(json.dumps(dict(self.graph, seed=seed)))
-                done = maps.artgen("settlement", "layout", "--file", out, "--graph", graph, "--seed", seed, "--json", "--force")
-                if done.returncode or not done.stdout.startswith("{"):
-                    return (done.stderr or done.stdout).strip()
-                maps.CACHE.mkdir(exist_ok=True)
-                kept.write_text(json.dumps({"map": json.loads(out.read_text()), "report": json.loads(done.stdout)["report"]}))
-        return Laid(self, json.loads(kept.read_text()))
+        """The design laid out at a seed, or why it failed."""
+        try:
+            return Laid(self, atlas.ask("settlement", "layout", self.graph, "--seed", seed))
+        except atlas.Unanswered as why:
+            return str(why)
 
 
 class Laid:
     """A design as one seed laid it: every place in feet from the block's centre, x east and y north."""
 
-    def __init__(self, st: Settle, got: dict):
-        self.st, m, k = st, got["map"], st.cell
+    def __init__(self, st: Settle, m: dict):
+        self.st, k = st, st.cell
         pin = lambda c: next(e for e in m["buildings"] + m["areas"] if e.get("id") == c.replace(".", "-"))
         first = pin(st.locations[0])
         xs, ys = (first["points"][::2], first["points"][1::2]) if "points" in first else \
@@ -309,7 +302,7 @@ class Laid:
         px, py = st.pinned[st.locations[0]]
         here = lambda x, y: (px + (x - ox) * k, py - (y - oy) * k)
         line = lambda v: [here(x, y) for x, y in zip(v[::2], v[1::2])]
-        self.faults = [f for f in got["report"].get("faults", [])]
+        self.faults = m["faults"]
         code = {c.replace(".", "-"): c for c in st.locations}
         self.boxes, self.angle, self.at, self.homes = {}, {}, {}, []
         for b in m["buildings"]:
@@ -333,7 +326,7 @@ class Laid:
         self.gate = {g: here(*w["at"]) for g, w in zip(st.openings, wall["gates"] if wall else [])}
         self.at.update({c: tuple(at[:2]) for c, at in st.secret.items()})
         self.at.update({c: self.gate[c] for c in st.gates if c in self.gate})
-        self.streets = [(r.get("kind", "street"), line(r["points"])) for r in m["roads"] if r.get("origin") == "graph"]
+        self.streets = [(r.get("kind", "street"), line(r["points"])) for r in m["roads"]]
 
     def score(self) -> int:
         """Out of 100: ten off for each fault the engine reports."""
@@ -401,8 +394,7 @@ def solve(region, bid: str, seeds: int, keep: int, folder: Path | None) -> int:
     for i, s in enumerate(kept):
         f = folder / f"seed-{s}.json"
         f.write_text(json.dumps(maps.settlement_draft(region, bid, found[s])))
-        maps.artgen("settlement", "render", "--file", f, "--format", "svg", "--fit", "800x800px", "--theme", "color", "--out", folder)
-        svg = maps.own_ids((folder / f"seed-{s}.color.svg").read_text(), f"s{s}")
+        svg = maps.shown(atlas.ask("settlement", "draw", f, "--fit", "800x800px")["svg"], f"s{s}")
         head, rest = svg[:svg.index(">", svg.index("<svg"))], svg[svg.index(">", svg.index("<svg")):]
         svg = re.sub(r'\s(width|height)="[^"]*"', "", head).replace("<svg ", f'<svg x="{i * 820 + 10}" y="40" width="800" height="800" ', 1) + rest
         body += svg[svg.index("<svg"):] + f'<text x="{i * 820 + 10}" y="26" font-family="sans-serif" font-size="20">seed {s} - score {found[s].score()}</text>'

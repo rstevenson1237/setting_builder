@@ -1,0 +1,49 @@
+// A settlement's levers. Lengths are in feet unless a line says cells; a cell is the file's own `scale`.
+
+// Across, where the file states no width.
+road-width highway=20 street=15 lane=10 alley=5 path=3 track=8
+water-width river=40 stream=8
+wall-width curtain=10 palisade=2 fence=1 hedge=4 drystone=2 ruined=6 cavern=8
+gate-width gatehouse=12 gate=10 postern=4
+tower-width 20
+tree-width 15
+
+// A building: its roof (none, battlement, cone, gable, hip or thatch), the roof over one that is round, and what the roof is made
+// of; and the lot of one that lines a street, along it and back from it.
+building "house" roof=gable material=tile round=cone front=25 depth=18.5
+building "cottage" roof=thatch material=thatch round=cone front=18.5 depth=14
+building "shop" roof=gable material=tile round=cone front=21.5 depth=26
+building "inn" roof=gable material=tile round=cone front=45 depth=35
+building "tavern" roof=gable material=tile round=cone front=32.5 depth=27.5
+building "smithy" roof=gable material=tile round=cone front=27.5 depth=22.5
+building "temple" roof=hip material=slate round=cone front=40 depth=62.5
+building "chapel" roof=gable material=slate round=cone front=22.5 depth=32.5
+building "hall" roof=hip material=slate round=cone front=55 depth=32.5
+building "barn" roof=thatch material=thatch round=cone front=45 depth=27.5
+building "stable" roof=gable material=thatch round=cone front=45 depth=17.5
+building "mill" roof=gable material=wood round=cone front=27.5 depth=27.5
+building "warehouse" roof=gable material=wood round=cone front=45 depth=27.5
+building "keep" roof=battlement material=stone round=battlement front=45 depth=45
+building "tower" roof=battlement material=stone round=cone front=22.5 depth=22.5
+building "gatehouse" roof=battlement material=stone round=battlement front=30 depth=20
+building "barracks" roof=battlement material=stone round=battlement front=55 depth=22.5
+building "manor" roof=hip material=slate round=cone front=55 depth=40
+building "ruin" roof=none material=stone round=none front=25 depth=17.5
+
+// Layout, in cells: the space between neighbours aimed for, the least before it is a fault, from a street's edge to the
+// buildings along it, from the wall to what stands inside; and the degrees a street may turn at one building.
+gap 2
+least 1
+setback 1
+wall-gap 3
+bend 25
+
+// How long the solver looks: layouts tried for a seed, and the steps in each, by the number of things it may move.
+tries 4
+steps each=300 least=8000 most=60000
+
+// What the solver holds against a layout. Raise a weight to have it matter more. Any change here lays every settlement out anew.
+weight clear=60 street=60 near-in=4 near-out=1.5 distance=300 bearing=60 bend=0.03 smooth=0.0006 cross=40 join=30 pass=20 gate=8 gate-side=0.4 end=0.3 footprint=60 footprint-line=4 outside=20 water=10 wet=0.5 sees=10 pull=0.00002
+
+// Text on the page, in points; and off a page, in pixels at 24 to a cell.
+label name=9 note=7 place=8

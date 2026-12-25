@@ -11,7 +11,7 @@ template scope="setting" writes="setting/Maps.md"
 
 ## Instructions
 Start from the Template: `python3 tools/templates.py start` copies it to `setting/Maps.md`. It states every option at
-its default, but for the example `sheet`. A key left out takes its default; a look's, artgen's own drawing.
+its default, but for the example `sheet`. A key left out takes its default; a look's, the map's own drawing.
 
 **`origin`** - the master map: the sheet whose centre at the sea is (0,0,0), x east, y north, z up, in feet. Without
 one, the regions state their places from a point of their own.
@@ -57,7 +57,7 @@ alike. It changes the squares alone: every place, size and distance stays. A who
 
 - `dungeon` - `hatch` (`band`, `full` or `none`), the hatching round the rooms; `rock` (`hatch`, `solid` or `none`), the
   ground between them; `squares` (`floor` or `sheet`), whether the grid is on the floors alone or over the whole sheet, as
-  graph paper; `wall`, the stroke, 0.2 to 4; `numbers` (`badge` or `plain`); `doors` (`bar` or `square`);
+  graph paper; `wall`, the stroke, 0.2 to 4; `doors` (`bar` or `square`);
   `preset` (`dark` or `blueprint`), a whole look at once; and the colours `rock-color`, `floor`, `ink`, `grid` and
   `wall-color`, each `"#rrggbb"`.
 - `settlement`, `terrain` - `theme` (`color` or `bw`).
@@ -80,7 +80,7 @@ maps {
   scale dungeon="10 feet" settlement="10 feet" region=sheet
   show sheets=regions wild=yes elevation=no
   climate snow=no desert=no moisture=0.6 roughness=0.3 relief=0.2 rivers=2
-  look dungeon hatch=band rock=hatch squares=sheet wall=2 numbers=plain doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"   // black and white on graph paper
+  look dungeon hatch=band rock=hatch squares=sheet wall=2 doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"   // black and white on graph paper
   look settlement theme=color
   look terrain theme=color hexes=no woods=forest wild=hexes
 }

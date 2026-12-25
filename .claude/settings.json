@@ -1,7 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node tools/artgen/artgen-maps.js:*)",
+      "Bash(node tools/atlas/atlas.ts:*)",
       "Bash(python3 tools/validate_setting.py *)",
       "Bash(python3 tools/space.py *)",
       "Bash(python3 tools/maps.py *)",
@@ -11,8 +11,6 @@
       "Bash(python3 tools/design.py *)"
     ],
     "ask": [
-      "Bash(node tools/artgen/artgen-maps.js report*--issue*)",
-      "Bash(npx*artgen-dist*)",
       "Bash(git push*)"
     ]
   },

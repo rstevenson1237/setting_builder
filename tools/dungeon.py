@@ -1,23 +1,22 @@
 """A DANGEROUS block: its map's passages, and what is wrong with it.
 
-passages     a block's ways as its map draws them, from `artgen dungeon facts`
+passages     a block's ways as its map draws them, from its `facts`
 problems     what is wrong with a block, for the validator
 """
 from __future__ import annotations
 
 import functools
-import hashlib
 import json
 import math
 import re
-import tempfile
 from pathlib import Path
 
+import atlas
 import kdl
 import maps
 import space
 import tables
-from maps import BUILD, CACHE, artgen, built, drawn_blocks
+from maps import built, drawn_blocks
 
 DOOR = {"Open": None, "Archway": None, "Broken": None, "Crude": None, "Ladder": None, "Rope": None, "Chute": None, "Lift": None,
         "Iron": "portcullis"}   # any other a door; a Hatch is drawn as one
@@ -37,76 +36,49 @@ def area(poly: list[tuple[float, float]]) -> float:
     return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))) / 2
 
 
-def engine(command: str, m: dict, *args: str) -> dict:
-    """`artgen dungeon facts` or `check` of a map file, as JSON; kept under .maps-cache."""
-    key = hashlib.sha256((" ".join((command, *args)) + json.dumps(m, sort_keys=True) + BUILD).encode()).hexdigest()
-    kept = CACHE / f"{key}.{command}.json"
-    if kept.exists():
-        return json.loads(kept.read_text())
-    with tempfile.TemporaryDirectory() as tmp:
-        (file := Path(tmp) / "block.json").write_text(json.dumps(m))
-        done = artgen("dungeon", command, "--file", file, "--json", *args)
-    out = json.loads(done.stdout) if done.stdout.startswith("{") else {}
-    CACHE.mkdir(exist_ok=True)
-    kept.write_text(json.dumps(out))
-    return out
+def facts(m: dict) -> dict:
+    """What a block's map comes to; nothing where its file has faults, which `check` tells."""
+    try:
+        return atlas.ask("dungeon", "facts", m)
+    except atlas.Unanswered:
+        return {"rooms": [], "corridors": [], "unreached": []}
 
 
-def fit(m: dict, margin: float) -> dict:
-    """A map with its sheet cut to what it holds, `margin` cells clear round it; kept under .maps-cache."""
-    kept = CACHE / (hashlib.sha256((f"fit {margin}" + json.dumps(m, sort_keys=True) + BUILD).encode()).hexdigest() + ".fit.json")
-    if not kept.exists():
-        with tempfile.TemporaryDirectory() as tmp:
-            (file := Path(tmp) / "block.json").write_text(json.dumps(m))
-            done = artgen("dungeon", "fit", "--file", file, "--margin", margin)
-            if done.returncode:
-                raise SystemExit(f"artgen cannot fit {m['id']}: {(done.stderr or done.stdout).strip()}")
-            CACHE.mkdir(exist_ok=True)
-            kept.write_text(file.read_text())
-    return json.loads(kept.read_text())
-
-
-LOOK_STYLE = {"hatch": "hatch", "rock": "rock", "numbers": "numbers", "doors": "doors", "preset": "preset"}
+LOOK_STYLE = ("hatch", "rock", "doors", "preset")
 LOOK_PALETTE = {"rock-color": "rock", "floor": "floor", "ink": "ink", "grid": "grid", "wall-color": "wall"}
 
 
 def look_over(m: dict, style: dict) -> None:
     """Gives a block's map its style, with Maps.md's dungeon look and scale over it. A preset fills what the look leaves
-    unset, so the hatch, band and wall this module draws by default give way to it."""
+    unset, so the hatch and wall this module draws by default give way to it."""
     want = maps.look("dungeon")
     if "preset" in want:
-        for k in ("hatch", "band", "wall"):
+        for k in ("hatch", "wall"):
             if k not in want:
                 style.pop(k, None)
-    style.update({LOOK_STYLE[k]: v for k, v in want.items() if k in LOOK_STYLE})
+    style.update({k: v for k, v in want.items() if k in LOOK_STYLE})
     if "wall" in want:
         style["wall"] = float(want["wall"])
     if palette := {LOOK_PALETTE[k]: v for k, v in want.items() if k in LOOK_PALETTE}:
         style["palette"] = palette
     m["style"] = style
     m["grid"]["size"] = maps.squares("dungeon", m["scale"]["perCell"])
-    m["grid"]["sub"] = m["grid"]["size"] > 1             # the cells a square is made of
     m["grid"]["clip"] = "all" if want.get("squares") == "sheet" else "floor"
 
 
-FAULTS = ("door-off-wall,through-room,corridors-cross,way-no-passage,reenters-room,port-outside-room,rooms-overlap,"
-          "in-keep-out,outside-bounds,outside-hull,corridor-along-wall,maze-no-route,note-off-floor,marks-overlap,end-in-room,offset-moved,junction-at-bend")
-SEEN = ("rooms-merge", "doors-stacked", "label-overlap", "passages-tangle")    # warnings of `check` the validator passes on
-
-
 def defects(region, block: kdl.Node, m: dict) -> list[tuple[str, str]]:
-    """What is wrong with a block's map file, as (level, message): `artgen dungeon check`'s
-    faults, then its `facts` held to the tables' ways."""
+    """What is wrong with a block's map file, as (level, message): what `check` finds,
+    then its `facts` held to the tables' ways."""
     members = {x.strip() for x in str(block.props["locations"]).split(",")}
     dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
     if not all(space.centre(dress.get(c)) for c in members):
         return []                                         # its rooms are not placed yet
-    found = engine("check", m, "--errors", FAULTS)
+    found = atlas.ask("dungeon", "check", m)
     leaving = {f"corridors[{k}]" for k, c in enumerate(m.get("corridors", [])) if "exit" in c["to"] or "exit" in c["from"]}
-    out = [("error", f"{x['path']}: {x['message']}") for x in found.get("errors", []) if not (x.get("id") == "outside-bounds" and x["path"] in leaving)]   # a way off the map leaves it
-    out += [("warning", f"{x['path']}: {x['message']}") for x in found.get("warnings", []) if x.get("id") in SEEN]
-    facts = engine("facts", m)
-    wrong = [f"{r} is reached by no way" for r in facts.get("unreached", [])]
+    out = [("error", f"{x['path']}: {x['message']}") for x in found["errors"] if not (x.get("id") == "outside-bounds" and x["path"] in leaving)]   # a way off the map leaves it
+    out += [("warning", f"{x['path']}: {x['message']}") for x in found["warnings"]]
+    fact = facts(m)
+    wrong = [f"{r} is reached by no way" for r in fact["unreached"]]
     rid = lambda c: c.replace(".", "-")
     ways = {frozenset((rid(str(n.args[0])), rid(str(n.props["to"])))) for n in region.files.get("Connections", [])
             if n.args and str(n.args[0]) in members and str(n.props.get("to")) in members}
@@ -116,7 +88,7 @@ def defects(region, block: kdl.Node, m: dict) -> list[tuple[str, str]]:
         root[cid] = root.get(c["to"].get("corridor"), c["to"].get("corridor")) or cid
         nets.setdefault(root[cid], set()).update(e["room"] for e in (c["from"], c["to"]) if e.get("room"))
     joined = {frozenset((a, b)) for net in nets.values() for a in net for b in net if a < b}
-    joined |= {frozenset((r["id"], c["to"])) for r in facts.get("rooms", []) for c in r.get("connections") or []}
+    joined |= {frozenset((r["id"], c["to"])) for r in fact["rooms"] for c in r["connections"]}
     codes = {rid(c) for c in members}                     # a room no location holds is the map's own
     joined = {j for j in joined if j <= codes}
     wrong += [f"the tables join {a} and {b}, but the map draws no way between them" for a, b in sorted(map(sorted, ways - joined))]
@@ -133,7 +105,7 @@ def defects(region, block: kdl.Node, m: dict) -> list[tuple[str, str]]:
                              f"{look(back)[0]}{' (secret)' if look(back)[1] else ''} - make both one, or join them by a passage (step 3f)")
     leaving = sum(1 for n in region.files.get("Connections", [])
                   if n.args and str(n.args[0]) in members and str(n.props.get("to")) not in members)
-    marks = sum(len(r.get("exits") or []) for r in facts.get("rooms", [])) + \
+    marks = sum(len(r["exits"]) for r in fact["rooms"]) + \
         sum(1 for c in m.get("corridors", []) if ("exit" in c["to"]) != ("exit" in c["from"]))   # a cleft, edge to edge, leads nowhere
     if marks != leaving:
         wrong.append(f"the tables take {leaving} ways out of the block, the map marks {marks}")
@@ -171,24 +143,21 @@ def passages(region, block: kdl.Node) -> list[tuple[str, str, list, list, float,
     if file is None:
         return None
     m = json.loads(file.read_text())
-    f, cell = engine("facts", m), m["scale"]["perCell"]
-    label = {r["id"]: r["label"] for r in f.get("rooms", [])}
-    centre = {r["id"]: (r["box"]["cells"]["x"] + r["box"]["cells"]["w"] / 2, r["box"]["cells"]["y"] + r["box"]["cells"]["h"] / 2)
-              for r in f.get("rooms", [])}
+    f, cell = facts(m), m["scale"]["perCell"]
+    label = {r["id"]: r["label"] for r in f["rooms"]}
+    centre = {r["id"]: (r["box"]["x"] + r["box"]["w"] / 2, r["box"]["y"] + r["box"]["h"] / 2) for r in f["rooms"]}
     walk = lambda pts: sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * cell
     out, seen = [], set()
-    for c in f.get("corridors", []):
-        a, b, path = c["from"].get("room"), c["to"].get("room"), c.get("path", [])
-        if a in centre and b in centre and len(path) >= 4 and not any(x["id"] == "maze-no-route" and x["path"] == f"corridors[{c['index']}]"
-                                                                      for x in engine("check", m).get("warnings", [])):
+    for c in f["corridors"]:
+        a, b, path = c["from"].get("room"), c["to"].get("room"), c["path"]
+        if a in centre and b in centre and len(path) >= 4:
             pts = list(zip(path[::2], path[1::2]))
             out.append((label[a], label[b], list(pts[0]), list(pts[-1]), walk([centre[a], *pts, centre[b]]),
                         math.dist(centre[a], centre[b]) * cell))
     out += junctions(m, f, label, centre, walk, cell)
-    doors = {d["connection"]: d["at"] for d in f.get("doors", []) if d.get("connection") is not None}
-    for r in f.get("rooms", []):
-        for k in r.get("connections", []):
-            if k["connection"] not in seen and k["to"] in centre and (at := k.get("at") or doors.get(k["connection"])):
+    for r in f["rooms"]:
+        for k in r["connections"]:
+            if k["connection"] not in seen and k["to"] in centre and (at := k["at"]):
                 seen.add(k["connection"])
                 out.append((r["label"], label[k["to"]], at, at, walk([centre[r["id"]], at, centre[k["to"]]]),
                             math.dist(centre[r["id"]], centre[k["to"]]) * cell))
@@ -229,7 +198,7 @@ def between(poly: list, s0: float, s1: float) -> list:
 def junctions(m: dict, f: dict, label: dict, centre: dict, walk, cell: float) -> list:
     """Each way a junction makes, as passages() gives a way: a branch passage joins its trunk, so the room it leaves
     reaches each room at the trunk's ends, and each room another branch of that trunk leaves, along the trunk."""
-    paths = {c["index"]: list(zip(c["path"][::2], c["path"][1::2])) for c in f.get("corridors", []) if len(c.get("path", [])) >= 4}
+    paths = {i: list(zip(c["path"][::2], c["path"][1::2])) for i, c in enumerate(f["corridors"]) if len(c["path"]) >= 4}
     ids = [c.get("id") for c in m.get("corridors", [])]
     branches: dict[int, list] = {}
     for k, c in enumerate(m.get("corridors", [])):
@@ -261,10 +230,10 @@ def walks(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], tu
     compass, out = space.compass(), {}
     for block in drawn_blocks(region).values():
         file = built(region.code, str(block.args[0]))[0]
-        rooms = {r["label"]: r for r in engine("facts", json.loads(file.read_text())).get("rooms", [])} if file else {}
+        rooms = {r["label"]: r for r in facts(json.loads(file.read_text()))["rooms"]} if file else {}
         for a, b, door_a, door_b, how, _ in passages(region, block) or ():
             for here, there, (x, y) in ((a, b, door_a), (b, a, door_b)):
-                r = rooms[here]["box"]["cells"]
+                r = rooms[here]["box"]
                 side = next((s for s, hit in (("w", abs(x - r["x"])), ("e", abs(x - r["x"] - r["w"])),
                                               ("n", abs(y - r["y"])), ("s", abs(y - r["y"] - r["h"]))) if hit < 1e-6), None)
                 toward = math.degrees(math.atan2(x - r["x"] - r["w"] / 2, r["y"] + r["h"] / 2 - y)) % 360
@@ -283,13 +252,13 @@ def stairs(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], s
         if not (file := built(region.code, str(block.args[0]))[0]):
             continue
         m = json.loads(file.read_text())
-        seen = {r["label"]: r for r in engine("facts", m).get("rooms", [])}
+        seen = {r["label"]: r for r in facts(m)["rooms"]}
         for room in m.get("rooms", []):
             r = seen.get(room.get("label"))
             drawn = {f.get("text"): f["at"] for f in (r or {}).get("exits") or []}
             for e in room.get("exits", []):
                 if (far := re.search(r"to (\S+)", e.get("text", ""))) and e.get("text") in drawn:
-                    out[room["label"], far[1]] = maps.wall_said(r["shape"], r["box"]["cells"], drawn[e["text"]], e["side"],
+                    out[room["label"], far[1]] = maps.wall_said(r["shape"], r["box"], drawn[e["text"]], e["side"],
                                                                        "against")
     return out
 

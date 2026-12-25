@@ -265,7 +265,7 @@ def outline_value(v) -> tuple | None:
 
 def shape_outline(shape: str, w: float, h: float, points=None) -> list[tuple[float, float]]:
     """A room's outline in feet east and south of its box's centre, clockwise on the page as
-    artgen draws a wall. A round room is its box's ellipse in 64 sides; an octagon cuts its box's
+    the map draws a wall. A round room is its box's ellipse in 64 sides; an octagon cuts its box's
     corners so a square one is regular; a hexagon has flat north and south walls and points east
     and west; a poly is its own points."""
     a, b = w / 2, h / 2

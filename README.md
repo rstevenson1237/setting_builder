@@ -64,8 +64,8 @@ Read these rather than a description of them.
   the matching `templates/checks/*_Judgement_Check.md`. Nested under `setting/` so wiping the
   setting for a new build takes its judgement checks with it, rather than leaving them
   behind to bias the next one.
-- `.claude/` - Claude Code settings, skills and commands: this repo's `setting-maps`,
-  `terrain-design`, `block-design` and `block-plan`, and artgen's map skills and `/artgen-*` commands, installed with `tools/artgen/`.
+- `.claude/` - Claude Code settings, skills and commands: `setting-maps`, `terrain-design`, `block-design`, `block-plan`
+  and `campaign-rules`.
 - `archive/` - the previous location-level patterns, templates and tools, the `layouts/` drawn for the
   retired layout engine, `briefs/` of settings not in `setting/`, and closed `plans/`, held for review against this build. Read by no step.
 - `plans/` - proposals for framework changes not yet made: one folder per change, holding
@@ -92,18 +92,18 @@ Read these rather than a description of them.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
-  - `artgen/` - artgen's map, dungeon and settlement engines (`artgen-maps.js`, run with `node`),
-    installed with artgen's map skills and commands by the `artgen-dist` installer's `maps` module;
-    `MANIFEST.json` records the release and every installed file. How the framework uses it, what it
-    writes into each file and why, and how to upgrade it: the `setting-maps` skill.
+  - `atlas/` - the maps themselves: a terrain, a dungeon and a settlement module, each a `Contract.md` saying what it owes, and its
+    numbers and look as KDL to edit (`levers.kdl`, `look.kdl`). TypeScript run by `node` 22.18 or later as it stands. `atlas.py` asks them for the Python tools
+    and keeps the answers.
+  - `chrome.py` - headless Chrome, for the booklets' PDFs and a plan's picture.
   - `design.py` - step 3e: a block's `Design` solved and drawn, one solve accepted into `Design.md`, an approved design's places applied to the tables, and the design held to them. A DANGEROUS block is handed to `plan.py`; a SAFE or WILD block to `settlement.py`.
-  - `settlement.py` - a SAFE or WILD block's settlement: its design lines and ready layouts written out as artgen's layout graph, each seed scored on what the design states, and the accepted seed laid out again for its map.
+  - `settlement.py` - a SAFE or WILD block's settlement: its design lines and ready layouts written out as the settlement module's graph, each seed scored on what the design states, and the accepted seed laid out again for its map.
   - `plan.py` - a DANGEROUS block's plan: its layouts, rooms and routes placed on 10 ft squares and every route run between them, each place, facing, side and length a goal given up, and reported, before a way is left unrouted; the solve's map, and the places and ways `accept` writes.
   - `diagram.py` - the blocks of one or more DANGEROUS regions as a diagram, read from their `Design.md` before it is solved: which joins which on a level and between levels, the loops they make, and any block with one way in.
-  - `dungeon.py` - what the validator reports of a DANGEROUS block: its map read back through `dungeon check` and `dungeon facts`, held to the tables' ways.
+  - `dungeon.py` - what the validator reports of a DANGEROUS block: its map read back through the dungeon module's `check` and `facts`, held to the tables' ways.
   - `space.py` - the dry fire: every region, block and location at a point in one space from the master map's centre at the sea, x east, y north, z up, in feet, and what does not fit - unplaced things, overlaps, things outside their parent's outline, and ways whose climb, bearing or distance disagree with where their ends lie. `from` states one place from another; `section` draws the whole from the side, which the site's home page and the PDF embed where `Maps.md` shows its `elevation`.
   - `terrain.py` - step 3b: an island sheet's ground, `Terrain.md`, solved and drawn before any location is written: landforms placed by preference, the ways between regions counted, what must be seen checked, and a slot for each location the ground suits.
-  - `maps.py` - draws maps from the setting through artgen. `place` puts each region on its sheets
+  - `maps.py` - draws maps from the setting through `atlas/`. `place` puts each region on its sheets
     from `setting/Maps.md`'s `sheet` lines and `setting/Brief.md`'s `ground` and `place` lines, or `setting/Terrain.md`, and writes `setting/Sheets.md` and each region's `outline` and `xyz`. `ground` writes each
     region's `Ground.md`; `draw` builds each block's map from its tables, never committed, and renders sheets, regions, blocks and cuts to SVG,
     which the site and PDF builders embed.
