@@ -52,6 +52,10 @@ one, the regions state their places from a point of their own.
   `preset` (`dark` or `blueprint`), a whole look at once; and the colours `rock-color`, `floor`, `ink`, `grid` and
   `wall-color`, each `"#rrggbb"`.
 - `settlement`, `terrain` - `theme` (`color` or `bw`).
+- `terrain` also takes `hexes` - `no`: smooth ground with contours, on squares; or the ground one hex covers, side to side, as
+  `"1 miles"`: a classic hex map, each hex an icon fitted to its ground, on every whole sheet whose `square` is in that unit.
+  Ground smaller than half a hex is lost. It changes the drawing alone: every place, border and distance stays. Beside it,
+  `woods` - a wooded hex's icon, `forest` or `jungle`; and `wild` - each WILD region's own map, `smooth` or in the same `hexes`.
 
 ## Template
 # Maps
@@ -67,6 +71,6 @@ maps {
   climate snow=no desert=no moisture=0.6 roughness=0.3 relief=0.2 rivers=2
   look dungeon hatch=band rock=hatch squares=sheet wall=2 numbers=plain doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"   // black and white on graph paper
   look settlement theme=color
-  look terrain theme=color
+  look terrain theme=color hexes=no woods=forest wild=smooth
 }
 ```

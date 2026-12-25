@@ -1507,14 +1507,24 @@ def furniture_outside(svg: str) -> str:
             r = re.search(r'<rect x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"', part)
             box[name] = tuple(map(float, r.groups()))
     pad = box["scale"][0] - x0 if "scale" in box else 12 * w / 560
-    band = max(b[3] for b in box.values()) + 2 * pad
+    row = [b for n, b in box.items() if n != "legend"]
+    beside = sum(b[2] + pad for b in box.values()) + pad <= w      # else the legend goes under the others, no wider than the map
+    lw, lh = box["legend"][2:] if "legend" in box else (0, 0)
+    size = 1 if beside else min(1, (w - 2 * pad) / lw)
+    first = max((b[3] for b in row), default=0)
+    band = max(first, lh) + 2 * pad if beside else first + lh * size + 3 * pad
     paper = re.search(r'<rect [^>]*fill="(#[0-9a-f]+)"', svg[found[0][1]:]).group(1)
-    left = {"scale": x0 + pad, "legend": x0 + w - pad - box.get("legend", (0, 0, 0))[2]}
+    left = {"scale": x0 + pad, "legend": x0 + w - pad - lw * size}
     if "compass" in box:
-        free = [left["scale"] + box["scale"][2] if "scale" in box else x0 + pad, left["legend"] if "legend" in box else x0 + w - pad]
+        free = [left["scale"] + box["scale"][2] if "scale" in box else x0 + pad, left["legend"] if "legend" in box and beside else x0 + w - pad]
         left["compass"] = (free[0] + free[1] - box["compass"][2]) / 2
-    moved = "".join(f'<g transform="translate({left[n] - box[n][0]:.1f} {y0 + h + pad - box[n][1]:.1f})">{svg[a:b]}</g>'
-                    for n, a, b in found)
+
+    def move(n: str) -> str:
+        k = size if n == "legend" else 1
+        top = y0 + h + pad + (first + pad if n == "legend" and not beside else 0)
+        return f"translate({left[n] - box[n][0] * k:.1f} {top - box[n][1] * k:.1f})" + (f" scale({k:.3f})" if k != 1 else "")
+
+    moved = "".join(f'<g transform="{move(n)}">{svg[a:b]}</g>' for n, a, b in found)
     for _, a, b in sorted(found, reverse=True, key=lambda f: f[1]):
         svg = svg[:a] + svg[b:]
     ink = re.search(r'stroke="(#[0-9a-f]+)"', moved).group(1)
@@ -1542,6 +1552,9 @@ def render(kind: str, file: Path, fit: str, *extra, label: str = "") -> str | No
         CACHE.mkdir(exist_ok=True)
         kept.write_text(svg)
     if kind == "map":
+        m = json.loads(file.read_text())
+        if m["grid"]["size"] != 1:                          # artgen's scale names a square's ground for a hex of any size
+            svg = re.sub(r"1 hex = [\d.]+", f"1 hex = {m['grid']['size'] * m['scale']['perCell']:g}", svg)
         svg = furniture_outside(svg)
     name = re.sub(r"[^\w-]", "-", label or file.stem)
     svg = own_ids(svg, name)
@@ -1564,6 +1577,25 @@ def show(key: str) -> str:
 def theme(kind: str) -> str | None:
     """The theme a sheet (kind `map`) or settlement is drawn in, None for a dungeon."""
     return look({"map": "terrain", "settlement": "settlement"}[kind]).get("theme", "color") if kind in ("map", "settlement") else None
+
+
+JUNGLE = {"forest": "jungle", "forest-mixed": "jungle", "forest-heavy": "jungle-heavy", "forest-mixed-heavy": "jungle-heavy",
+          "forested-hills": "jungle-hills", "evergreen-hills": "jungle-hills", "evergreen-mountain": "jungle-mountain"}   # a wooded hex's icon, and its jungle one
+
+
+def hexed(file: Path) -> Path:
+    """A sheet as the site and PDF draw it: in hexes, where Maps.md's terrain look states what one covers in the sheet's own
+    unit, each with the icon artgen fits to its ground, and jungle for forest where the look says so: artgen has no jungle ground."""
+    said, m = look("terrain"), json.loads(file.read_text())
+    size, _, unit = said.get("hexes", "no").partition(" ")
+    if UNIT.get(unit) != m["scale"]["unit"]:
+        return file
+    m["grid"] = {"type": "hex", "size": float(size) / m["scale"]["perCell"], "coords": False}
+    m["hexes"] = {"on": True}
+    if said.get("woods") == "jungle":
+        plain = cached_view(f"{file.stem}-hexes", m)
+        m["hexes"]["set"] = {h["hex"]: JUNGLE[h["tile"]] for h in json.loads(read_only(plain, "map", "hexes").stdout)["hexes"] if h["tile"] in JUNGLE}
+    return cached_view(f"{file.stem}-hexed", m)
 
 
 def fitted(file: Path, fit: str, tmp: str) -> Path:
@@ -1725,7 +1757,7 @@ def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) ->
     """A sheet whole, showing its regions alone."""
     if not (v := view(name, setting)):
         return None
-    svg = render("map", v[0], fit, label=f"Sheet {name}")
+    svg = render("map", hexed(v[0]), fit, label=f"Sheet {name}")
     return svg and with_borders(svg, v[1], json.loads(v[0].read_text())["cols"], v[2])
 
 
@@ -1747,6 +1779,7 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
     if not (cut := region_window(code, setting)):
         return None
     file, areas, (x, y, w, h) = cut
+    file = hexed(file) if look("terrain").get("wild") == "hexes" else file
     svg = render("map", file, fit, "--crop", f"{x},{y},{w},{h}cells", label=f"Map of region {code}")
     return svg and with_borders(svg, areas, w)
 
