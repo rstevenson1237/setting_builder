@@ -11,6 +11,6 @@ maps {
   climate snow=no desert=no moisture=0.7 roughness=0.4 relief=0.5
   look dungeon hatch=band rock=hatch squares=sheet wall=2 numbers=plain doors=bar floor="#ffffff" ink="#000000" grid="#a9b8c4"
   look settlement theme=color
-  look terrain theme=color hexes="1 miles" woods=jungle wild=smooth
+  look terrain theme=color
 }
 ```
