@@ -36,4 +36,7 @@ A lever that shapes ground or a layout (`terrain/levers.kdl`, `settlement/levers
 it, run `python3 tools/validate_setting.py`, which names each request and approved design the change no longer meets. One in a
 `look.kdl` changes the drawing alone.
 
+osr-vtt, the virtual tabletop, runs a copy of the dungeon and terrain modules, taken by its own `npm run atlas`. A change made here reaches
+the table at the next copy.
+
 The code is TypeScript that node 22.18 or later runs as it stands, with nothing to install or build.

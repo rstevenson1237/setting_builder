@@ -1,6 +1,6 @@
 /** A module's levers and assets, read from its KDL. A lever that is missing or of the wrong kind is an error that names the file and the lever. */
-import { readFileSync } from 'node:fs';
 import { parseKdl, type Node, type Value } from './kdl.ts';
+import { source } from './source.ts';
 
 const camel = (name: string): string => name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
@@ -37,8 +37,7 @@ export class Levers {
 
 /** The levers of a file, named from the atlas's own folder. */
 export function levers(file: string): Levers {
-  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-  try { return new Levers(file, { name: file, args: [], props: {}, children: parseKdl(text), line: 0 }); } catch (e) { throw new Error(`${file}, ${(e as Error).message}`); }
+  try { return new Levers(file, { name: file, args: [], props: {}, children: parseKdl(source(file)), line: 0 }); } catch (e) { throw new Error(`${file}, ${(e as Error).message}`); }
 }
 /** An SVG asset as it is drawn: written in the KDL with ' for its quotes. */
 export const svg = (asset: string): string => asset.replaceAll("'", '"');
