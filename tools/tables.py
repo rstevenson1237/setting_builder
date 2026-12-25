@@ -1287,7 +1287,7 @@ LOOKS = {                                  # a `maps` look line's keys, by map k
                 "doors": ("bar", "square"), "preset": ("dark", "blueprint"), "squares": ("floor", "sheet"), "wall": "number",
                 "rock-color": "colour", "floor": "colour", "ink": "colour", "grid": "colour", "wall-color": "colour"},
     "settlement": {"theme": ("color", "bw")},
-    "terrain": {"theme": ("color", "bw"), "hexes": "size", "woods": ("forest", "jungle"), "wild": ("smooth", "hexes")},
+    "terrain": {"theme": ("color", "bw"), "hexes": "size", "woods": ("forest", "jungle"), "wild": ("hexes", "smooth")},
 }
 
 

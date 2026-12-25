@@ -1598,6 +1598,11 @@ def hexed(file: Path) -> Path:
     return cached_view(f"{file.stem}-hexed", m)
 
 
+def region_drawn(file: Path) -> Path:
+    """A sheet as a region's own map draws it: as `hexed` does, unless the look keeps those maps smooth."""
+    return file if look("terrain").get("wild") == "smooth" else hexed(file)
+
+
 def fitted(file: Path, fit: str, tmp: str) -> Path:
     """A dungeon file with its band of scale and legend on the side that leaves its map largest in the fit box:
     beside a map narrower than the box, below one wider."""
@@ -1779,8 +1784,7 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
     if not (cut := region_window(code, setting)):
         return None
     file, areas, (x, y, w, h) = cut
-    file = hexed(file) if look("terrain").get("wild") == "hexes" else file
-    svg = render("map", file, fit, "--crop", f"{x},{y},{w},{h}cells", label=f"Map of region {code}")
+    svg = render("map", region_drawn(file), fit, "--crop", f"{x},{y},{w},{h}cells", label=f"Map of region {code}")
     return svg and with_borders(svg, areas, w)
 
 
