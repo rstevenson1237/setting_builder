@@ -4,6 +4,9 @@ https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; 
 A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `creatures` and `maps`. Each map holds an `id`
 of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures), `keys`, and its ground as one of
 - `dungeon`: artgen's dungeon file, for a DANGEROUS block;
+- `hexes`: for a region's stretch of its sheet drawn in hexes, each by its axial `q,r` (flat top) with its terrain, an id of osr-vtt's
+  `content/terrain.kdl`, with `rivers`, `roads` and the region's `border` as lists of points. It has no `cols` or `rows`: a square is a
+  hex, and `x`, `y` run from the middle of hex 0,0 in lengths of a hex's side;
 - `picture`: an SVG of the whole map with no label, mark, legend or grid on it, for any other.
 A key holds a `code`, a `name`, a `note` (its write-up), its place `x`, `y` in squares, and `to`: each map or location
 beyond its own map that it leads to. A key where creatures are met has them in `creatures`, each a `name` and a `count`
@@ -14,6 +17,7 @@ Its `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`,
 from __future__ import annotations
 
 import json
+import math
 import re
 
 import maps
@@ -116,6 +120,42 @@ def block_map(region: sc.Region, bid: str, block) -> dict | None:
             "keys": [key(region.locations[int(c.split(".")[1])], at[c], set(held)) for c in held if c in at]}
 
 
+def hex_ground(file, m: dict, cut) -> dict:
+    """The hexes of a region's window on a sheet drawn in them, its rivers, roads and border, the measure of a hex, and what
+    turns a point of the sheet into the table's."""
+    _, areas, (x0, y0, w, h) = cut
+    across = m["grid"]["size"]
+    side = across / math.sqrt(3)                            # artgen's hex 0,0 fits the sheet's corner; the table's is centred on 0,0
+    at = lambda x, y: (round((x - side) / side, 2), round((y - across / 2) / side, 2))
+    inside = lambda x, y: x0 <= x <= x0 + w and y0 <= y <= y0 + h
+    hexes = {f"{t['q']},{t['r']}": t["tile"] for t in json.loads(maps.read_only(file, "map", "hexes").stdout)["hexes"]
+             if inside(side * (1 + 1.5 * t["q"]), across * (0.5 + t["r"] + t["q"] / 2))}
+
+    def runs(pts: list) -> list:
+        """The stretches of a line within the window."""
+        out, run = [], []
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, math.ceil(math.dist(a, b) * 4))
+            for i in range(n + (b is pts[-1])):
+                p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+                if inside(*p):
+                    run.append((p, i in (0, n)))
+                elif run:
+                    out, run = [*out, run], []
+        return [[at(*p) for i, (p, bend) in enumerate(r) if bend or i in (0, len(r) - 1)] for r in [*out, run] if len(r) > 1]
+
+    seen = maps.facts(file)["features"]
+    lines = lambda *kinds: [r for k in kinds for line in seen[k] for r in runs(line["points"])]
+    border = []
+    for area in (a["area"] for a in areas.values()):
+        for (ax, ay), (bx, by) in zip(area, [*area[1:], area[0]]):   # a point every hex side: the table rounds a line off between its points
+            n = max(1, math.ceil(math.dist((ax, ay), (bx, by)) / side))
+            border += [at(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
+    border += border[:1]
+    return {"at": at, "scale": {"per": round(across * m["scale"]["perCell"], 3), "unit": UNIT[m["scale"]["unit"]]},
+            "ground": {"hexes": hexes, "rivers": lines("generatedRivers", "rivers"), "roads": lines("roads"), "border": border}}
+
+
 def country_map(region: sc.Region, blocks: dict) -> dict | None:
     """The stretch of its sheet a SAFE or WILD region covers: its locations that stand in no drawn block, and each
     drawn block as one key leading to that block's map. None where every location stands in a block."""
@@ -125,15 +165,19 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
     if not (cut := maps.region_window(region.code)):
         return None
     file, areas, (x0, y0, w, h) = cut
-    m = json.loads(file.read_text())
-    marks = {lb["text"].split()[0]: ((lb["x"] - maps.KEY_GAP - x0) * SPLIT, (lb["y"] - y0) * SPLIT)
+    m = json.loads((drawn := maps.region_drawn(file)).read_text())
+    held = hex_ground(drawn, m, cut) if m.get("hexes", {}).get("on") else None
+    at = held["at"] if held else lambda x, y: ((x - x0) * SPLIT, (y - y0) * SPLIT)
+    marks = {lb["text"].split()[0]: at(lb["x"] - maps.KEY_GAP, lb["y"])
              for lb in m["overlay"]["labels"] if lb.get("kind") == "place"}
     own = {loc.code for loc in region.locations.values()}
     keys = [key(loc, marks[loc.code], own) for loc in region.locations.values() if loc.code in marks and loc.code not in inside]
     for bid, b in blocks.items():
-        if at := [marks[c] for c, in_block in inside.items() if in_block == bid and c in marks]:
-            x, y = (sum(v) / len(at) for v in zip(*at))
+        if spots := [marks[c] for c, in_block in inside.items() if in_block == bid and c in marks]:
+            x, y = (sum(v) / len(spots) for v in zip(*spots))
             keys.append({"code": bid, "name": str(b.props.get("name") or region.name), "note": "", "x": round(x, 2), "y": round(y, 2), "to": [bid]})
+    if held:
+        return {"id": region.code, "name": region.name, "scale": held["scale"], **held["ground"], "keys": keys}
     svg = picture("map", file, SHEET_PIXELS, "--crop", f"{x0},{y0},{w},{h}cells")
     return {"id": region.code, "name": region.name, "cols": w * SPLIT, "rows": h * SPLIT,
             "scale": {"per": m["scale"]["perCell"] / SPLIT, "unit": UNIT[m["scale"]["unit"]]},
@@ -147,7 +191,7 @@ def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
         return None
     blocks = maps.drawn_blocks(world.regions[code])
     held = [country_map(region, blocks), *(block_map(region, bid, b) for bid, b in blocks.items())]
-    held = [m for m in held if m and (m.get("dungeon") or m.get("picture"))]
+    held = [m for m in held if m and (m.get("dungeon") or m.get("hexes") or m.get("picture"))]
     if held and held[0]["id"] == code and len(held) > 1:   # each block leads back out, by its gate where it has one
         for m in (m for m in held[1:] if m["keys"]):
             gate = next((k for k in m["keys"] if region.locations[int(k["code"].split(".")[1])].weight == "Gate"), m["keys"][0])
@@ -161,6 +205,16 @@ def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
             "creatures": creatures(setting), "maps": held} if held else None
 
 
+def stands(m: dict, k: dict) -> bool:
+    """Whether a key is on its map: within its squares, or on one of its hexes."""
+    if "hexes" not in m:
+        return 0 <= k["x"] <= m["cols"] and 0 <= k["y"] <= m["rows"]
+    q = round(k["x"] / 1.5)
+    near = [(math.dist((k["x"], k["y"]), (1.5 * a, math.sqrt(3) * (b + a / 2))), f"{a},{b}")
+            for a in (q - 1, q, q + 1) for b in [round(k["y"] / math.sqrt(3) - a / 2)]]
+    return min(near)[1] in m["hexes"]
+
+
 def problems(region: sc.Region, file: dict) -> list[str]:
     """What a region's file leaves off its maps."""
     keyed = [k for m in file["maps"] for k in m["keys"]]
@@ -168,4 +222,4 @@ def problems(region: sc.Region, file: dict) -> list[str]:
     known = {c["name"] for c in file["creatures"]}
     out += [f"{k['code']} holds {c['name']}, a creature the file does not describe" for k in keyed for c in k.get("creatures", []) if c["name"] not in known]
     return out + [f"{k['code']} stands off its map" for m in file["maps"] for k in m["keys"]
-                  if not (0 <= k["x"] <= m["cols"] and 0 <= k["y"] <= m["rows"])]
+                  if not stands(m, k)]

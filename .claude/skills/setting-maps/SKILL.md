@@ -74,7 +74,12 @@ the pyramid's tip through the sand, is an open `square` with its code, which the
 **What is shown** (`maps.view`): a sheet file keeps every mark, and `setting/Maps.md`'s `show` line says what the site and PDF show of it: by default a sheet with its regions alone - each
 region's code and name at the heart of its area, its border dashed round it, and each way into a DANGEROUS region by that
 region's code - and each WILD region as its stretch of the sheet with its own locations keyed. A SAFE or DANGEROUS region
-is shown by its block maps. The virtual tabletop is handed the same maps with their ground alone, its locations keyed beside
+is shown by its block maps. Where the terrain `look` states `hexes`, `maps.hexed` turns the sheet (and, without `wild=smooth`, each
+region's stretch of it) into an artgen hex map as it is drawn: the ground is generated the same, each hex takes the icon closest to
+it, and `woods=jungle` sets each wooded hex's icon to its jungle one, which artgen never picks. The sheet file stays on
+squares, so placing, `facts` and the underlays do not change. A sheet drawn for its hexes wants a `hexes` no larger than its
+smallest reef or islet: `map hexes --file F --json` lists each hex and its ground. The virtual tabletop is handed the same maps with their ground alone, a region drawn in hexes as those hexes with its rivers,
+roads and border as lines, its locations keyed beside
 it, and a SAFE region's stretch of the sheet too where a location stands in no block (`tools/tabletop.py`).
 
 A sheet with a `ground` is painted that terrain, then each region's ground over its area, with no generated river.

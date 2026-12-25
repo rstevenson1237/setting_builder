@@ -1281,12 +1281,13 @@ def brief_nodes(path: Path = BRIEF) -> list[kdl.Node]:
 
 
 COLOUR_RE = re.compile(r"#[0-9a-fA-F]{6}")
-LOOKS = {                                  # a `maps` look line's keys, by map kind: its values, or a colour or number
+SIZE_RE = re.compile(r"\d+(\.\d+)? (feet|yards|miles)")
+LOOKS = {                                  # a `maps` look line's keys, by map kind: its values, or a colour, number or size
     "dungeon": {"hatch": ("band", "full", "none"), "rock": ("hatch", "solid", "none"), "numbers": ("badge", "plain"),
                 "doors": ("bar", "square"), "preset": ("dark", "blueprint"), "squares": ("floor", "sheet"), "wall": "number",
                 "rock-color": "colour", "floor": "colour", "ink": "colour", "grid": "colour", "wall-color": "colour"},
     "settlement": {"theme": ("color", "bw")},
-    "terrain": {"theme": ("color", "bw")},
+    "terrain": {"theme": ("color", "bw"), "hexes": "size", "woods": ("forest", "jungle"), "wild": ("hexes", "smooth")},
 }
 
 
@@ -1311,6 +1312,8 @@ def fault(want, v: str) -> str | None:
     """What is wrong with a value against what its key takes, or None."""
     if want == "colour":
         return None if COLOUR_RE.fullmatch(v) else "is not a colour, #rrggbb"
+    if want == "size":
+        return None if v == "no" or SIZE_RE.fullmatch(v) and float(v.split()[0]) else 'is neither no nor a distance, as "1 miles"'
     lo, hi = (0.2, 4) if want == "number" else want[1:] if not isinstance(want[0], str) else (None, None)
     if lo is None:
         return None if v in want else f"is not one of {', '.join(want)}"
@@ -1359,6 +1362,11 @@ class Maps:
                 else:
                     held[k] = float(v) if c.name == "climate" and not isinstance(takes[k][0], str) else str(v)
         self.climate["rivers"] = int(self.climate["rivers"])
+        n, _, unit = self.looks.get("terrain", {}).get("hexes", "no").partition(" ")
+        for c in (c for c in self.nodes if c.name == "sheet"):
+            square, _, of = str(c.props.get("square", "")).partition(" ")
+            if unit and of == unit and float(n) < float(square) / 4:
+                self.problems.append(f"look terrain hexes={n + ' ' + unit!r} is under a quarter of sheet {c.args[0]}'s square, {square} {of}")
 
 
 CONFIG = ("Genre.md", "Brief.md", MAPS)     # what a setting is configured by (step 0), each started from its template
