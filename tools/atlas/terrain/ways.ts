@@ -182,5 +182,5 @@ export function ribbon(line: number[], width: number, mouth: boolean): Ribbon {
     return out;
   };
   const all = Array.from({ length: n }, (_, i) => i);
-  return { pts: c, mouth, outline: [...all.flatMap(i => bank(i, 1)), ...(mouth ? [] : end(n - 1, 1)), ...all.toReversed().flatMap(i => bank(i, -1)), ...end(0, -1)] };
+  return { pts: c, mouth, outline: [...all.flatMap(i => bank(i, 1)), ...(mouth ? [] : end(n - 1, 1)), ...[...all].reverse().flatMap(i => bank(i, -1)), ...end(0, -1)] };
 }
