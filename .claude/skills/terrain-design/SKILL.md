@@ -59,5 +59,5 @@ Sight X from="X.cove.left-head" to="X.reef.gap"
 | `swamp` | inland | channels for a boat, islands for anyone on foot |
 
 A file of `landforms/` is squares from its middle, across then out: its `Piece` lines the ground, later over earlier,
-and its `Slot` lines. A new one states what play it makes in its first lines, holds only ground artgen can raise
+and its `Slot` lines. A new one states what play it makes in its first lines, holds only ground a sheet can raise
 (sand under 75 feet, marsh under 375; rock at any height its `Piece` states, down to the water), and is held to its own slots by the validator.

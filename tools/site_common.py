@@ -640,7 +640,7 @@ def cut_html(code: str, num: int, fit: str) -> str:
 
 
 def drawn_html(code: str, fit: str, key: MapKey | None = None) -> str:
-    """A region's maps, from its tables by artgen: a WILD region's stretch of its sheet with its locations keyed,
+    """A region's maps, from its tables: a WILD region's stretch of its sheet with its locations keyed,
     a SAFE region's settlement, a DANGEROUS region's dungeons."""
     import maps
     region = maps.world_for(SETTING).regions.get(code)

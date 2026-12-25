@@ -34,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import atlas  # noqa: E402
 import campaign  # noqa: E402
 import playbooks  # noqa: E402
 import kdl  # noqa: E402
@@ -916,11 +917,7 @@ def check_sheets(diag: Diagnostics, brief):
                     if q.miss(sheet.at[c], sheet.at[q.of]) > 0.5:
                         diag.error(tables.BRIEF, f"line {n.line}: region {c} place {q.of} {n.args[1]} {n.args[2]!r} "
                                                  f"is unmet on {name}: {q.said(sheet.at[c], sheet.at[q.of])}")
-        done = maps.read_only(file, "map", "check")
-        report = json.loads(done.stdout) if done.stdout.strip().startswith("{") else None
-        if report is None:
-            diag.error(file, f"artgen cannot check it: {(done.stderr or done.stdout).strip()}")
-            continue
+        report = atlas.ask("terrain", "check", file)
         for e in report["errors"]:
             diag.error(file, f"{e['path']}: {e['message']}")
         for r in report["requirements"]:
@@ -1755,6 +1752,9 @@ def report_location(code: str) -> int:
 
 
 def main() -> int:
+    if why := atlas.fault():
+        print(f"ERROR: tools/atlas: {why}")
+        return 1
     diag = Diagnostics()
     schema = tables.Schema()
     check_read_set(diag, schema)

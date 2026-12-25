@@ -32,10 +32,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas                    # noqa: E402
+import chrome                   # noqa: E402
 import kdl                      # noqa: E402
 
 SQ = 10                         # feet to a square: the lattice rooms stand on and passages run along
-CELL = 5                        # feet to an artgen cell
+CELL = 5                        # feet to a cell of the map
 K = SQ // CELL                  # cells to a square
 EDGE = 1                        # squares of rock round the block on the map
 ROOM = 20                       # feet: a room's side where it states none
@@ -44,7 +46,7 @@ SIDES = {"north": "we", "south": "we", "east": "ns", "west": "ns"}
 ARRANGE = ("cluster", "row", "column", "grid", "spine", "ring", "split", "court", "radial")
 SHAPES = {"rect": "rect", "hall": "rect", "round": "circle", "oval": "circle", "octagon": "octagon", "hexagon": "hexagon",
           "cave": "cave", "organic": "cave", "diamond": "poly", "ell": "poly", "cross": "poly", "apse": "poly",
-          "irregular": "poly"}                    # each shape, as artgen draws it
+          "irregular": "poly"}                    # each shape, as the map draws it
 CORNERED = ("round", "oval", "octagon", "diamond", "hexagon", "cave", "organic")   # box corners of rock: a ring hub's diagonals
 CURVED = ("round", "oval", "cave", "organic", "diamond")   # no stretch of wall another room can share
 DIAGONAL = {"north-east": "ne", "south-east": "se", "south-west": "sw", "north-west": "nw"}
@@ -821,7 +823,7 @@ def apse_side(r: Room) -> str:
 
 
 def outline(r: Room) -> list[tuple[float, float]] | None:
-    """A drawn-as-poly room's outline in squares from its box's top-left, y south; None where artgen draws the shape."""
+    """A drawn-as-poly room's outline in squares from its box's top-left, y south; None where the map draws the shape itself."""
     w, h = r.w, r.h
     if r.shape == "diamond":
         return [(w / 2, 0), (w, h / 2), (w / 2, h), (0, h / 2)]
@@ -1004,7 +1006,7 @@ class Solver:
             self.crossable.add(rid)
             text = r.label or "Cleft"
             out.append({"id": rid, "from": {"at": pts[0], "exit": {"text": text}}, "to": {"at": pts[1], "exit": {"text": text}},
-                        "via": [round(v, 2) for v in pts[0] + pts[1]], "width": round(r.width / CELL, 2), "origin": "plan",
+                        "via": [round(v, 2) for v in pts[0] + pts[1]], "width": round(r.width / CELL, 2),
                         "style": r.style, "doors": [None, None]})
         self.relax = relax
         return out
@@ -1419,7 +1421,7 @@ class Solver:
         return ("east" if dx > 0 else "west") if abs(dx) > abs(dy) else ("north" if dy > 0 else "south")
 
     def wall_point(self, i, j, vx, vy) -> tuple[float, float]:
-        """The middle of square (i, j)'s wall on the side (vx, vy), in artgen cells."""
+        """The middle of square (i, j)'s wall on the side (vx, vy), in the map's cells."""
         x, y = (i + EDGE) * K + K / 2, (j + EDGE) * K + K / 2
         return x + vx * K / 2, y + vy * K / 2
 
@@ -1542,7 +1544,7 @@ class Solver:
                     self.take([sq], rid, doors=False)
         pa, pb = [round(v, 2) for v in a], [round(v, 2) for v in b]
         self.corridors.append({"id": rid, "from": {"room": rid_of(hub.key), "port": pa}, "to": {"room": rid_of(r.key), "port": pb},
-                               "via": pa + pb, "width": round(rt.width / CELL, 2), "origin": "plan", "doors": [door, door]})
+                               "via": pa + pb, "width": round(rt.width / CELL, 2), "doors": [door, door]})
 
     def free(self, c, rid, join=frozenset()) -> bool:
         if not self.ok(*c):
@@ -1859,7 +1861,7 @@ class Solver:
                     self.corridors.append({"id": rid, "from": {"room": rid_of(room), "port": [round(v, 2) for v in pt]},
                                            "to": {"at": out, "exit": {"text": f"To {ey.target}" if ey.target != p.bid else "Out"}},
                                            "via": [round(v, 2) for v in list(pt) + out], "width": round(r.width / CELL, 2),
-                                           "origin": "plan", "doors": [door(ex), None]})
+                                           "doors": [door(ex), None]})
                     return
         for e, (_, wx), far in ((a, (kb, wb), b), (b, (ka, wa), a)):   # its wall is the border: a door straight through it
             for sq, pt, step in sorted(wx, key=lambda w: abs(w[0][0] - sum(v[0][0] for v in wx) / len(wx)) + abs(w[0][1] - sum(v[0][1] for v in wx) / len(wx))) \
@@ -1872,7 +1874,7 @@ class Solver:
                         self.corridors.append({"id": rid, "from": {"room": rid_of(q.key), "port": [round(v, 2) for v in pt]},
                                                "to": {"at": [pt[0] + step[0] * K / 2, pt[1] + step[1] * K / 2], "exit": {"text": f"To {far.target}"}},
                                                "via": [*pt, pt[0] + step[0] * K / 2, pt[1] + step[1] * K / 2], "width": round(r.width / CELL, 2),
-                                               "origin": "plan", "doors": [door(e), None], "way": r.line, "flush": True})
+                                               "doors": [door(e), None], "way": r.line, "flush": True})
                         return
         if not wa or not wb:
             self.failed.append(f"{label}: no free wall at {a.target if not wa else b.target}")
@@ -1976,7 +1978,7 @@ class Solver:
         return False
 
     def corridor(self, rid, path, a, b, r: Route) -> dict:
-        """An artgen corridor along these squares: from a's wall to b's, a passage's end, or the block's edge."""
+        """A corridor of the map along these squares: from a's wall to b's, a passage's end, or the block's edge."""
         centre = lambda c: [(c[0] + EDGE) * K + K / 2, (c[1] + EDGE) * K + K / 2]
 
         def end(spec, sq):
@@ -2010,7 +2012,7 @@ class Solver:
         via = [v for p in bends for v in p]
         rim = [q for q in path if self.deep[q[0]][q[1]] == 1 and q not in ((path[0],) if a[0] == "exit" else (path[-1],) if b[0] == "exit" else ())]
         rough = r.style == "natural" and not (rim and self.plan.shaped)   # by the block's edge its walls are smooth, and stay inside it
-        c = {"id": rid, "from": f, "to": t, "via": via, "width": round(r.width / CELL, 2), "origin": "plan",
+        c = {"id": rid, "from": f, "to": t, "via": via, "width": round(r.width / CELL, 2),
              "doors": [df, dt], **({"way": r.line} if any(x.seam for x in r.ends) else {}), **({"style": "natural"} if rough else {})}
         if r.label:
             c["label"] = r.label
@@ -2217,7 +2219,7 @@ def rid_of(code: str) -> str:
 # -- the map ----------------------------------------------------------------------------------
 
 def drawn(room: dict) -> list[tuple[float, float]]:
-    """A map's room as points, in cells: what artgen draws of its shape, a cave's walls rough."""
+    """A map's room as points, in cells: what is drawn of its shape, a cave's walls rough."""
     x, y, w, h = room["x"], room["y"], room["w"], room["h"]
     if room.get("points"):
         return list(zip(room["points"][::2], room["points"][1::2]))
@@ -2275,7 +2277,7 @@ def dungeon_file(s: Solver, title: str | None = None, look: bool = True) -> dict
             continue
         shape = SHAPES[r.shape]
         room = {"id": rid_of(k), "shape": shape, "x": (r.at[0] + EDGE) * K, "y": (r.at[1] + EDGE) * K,
-                "w": r.w * K, "h": r.h * K, "number": False, "origin": "plan"}
+                "w": r.w * K, "h": r.h * K}
         if r.named:
             room["label"] = r.label or k
         else:                                           # a part: its location's code and its letter
@@ -2295,14 +2297,13 @@ def dungeon_file(s: Solver, title: str | None = None, look: bool = True) -> dict
                                              "text": f"{'Up' if way == 'up' else 'Down'} to {far}"})
     cx, cy = s.gw / 2, s.gh / 2
     bounds = [v for x, y in s.poly for v in (round((cx + (x - s.ox) / SQ + EDGE) * K, 2), round((cy - (y - s.oy) / SQ + EDGE) * K, 2))]
-    m = {"id": rid_of(p.bid), "version": 2, "seed": s.seed, "cols": (s.gw + 2 * EDGE) * K, "rows": (s.gh + 2 * EDGE) * K,
-         "grid": {"show": True, "size": K, "sub": True, "clip": "floor"},
+    m = {"id": rid_of(p.bid), "cols": (s.gw + 2 * EDGE) * K, "rows": (s.gh + 2 * EDGE) * K,
+         "grid": {"size": K, "clip": "floor"},
          "style": {"hatch": "full", "wall": 1.5}, "scale": {"perCell": CELL, "unit": "ft"},
-         "numbers": False, "scaleBar": True, "compass": False, "furniture": {"place": "outside"},
          "rooms": rooms, "corridors": [{k: copy.deepcopy(v) for k, v in c.items() if k not in ("way", "flush")} for c in s.corridors],
          "connections": [{"a": rid_of(a), "b": rid_of(b), "at": [round(mid[0], 2), round(mid[1], 2)],
-                          "kind": d if d in DOORS and d != "none" else "open", "origin": "plan"} for a, b, d, mid in s.links],
-         "overlay": {"labels": [], "symbols": []}, "bounds": bounds}
+                          "kind": d if d in DOORS and d != "none" else "open"} for a, b, d, mid in s.links],
+         "overlay": {"symbols": []}, "bounds": bounds}
     if p.angle:
         lay_over(s, m)
     if title:
@@ -2482,11 +2483,11 @@ def describe(c: dict) -> str:
     return f"{end(c['from'])} to {end(c['to'])}, about {run:.0f} ft"
 
 
-def engine(*args) -> tuple[int, str]:
-    import subprocess
-    js = Path(__file__).resolve().parent / "artgen" / "artgen-maps.js"
-    done = subprocess.run(["node", str(js), *map(str, args)], capture_output=True, text=True)
-    return done.returncode, done.stdout + done.stderr
+def drawn(f: Path, across: int) -> str:
+    """Draws a map file beside it, a cell `across` pixels wide, and says where: a picture where there is a Chrome to set it, else its SVG."""
+    svg = f.with_suffix(".svg")
+    svg.write_text(atlas.ask("dungeon", "draw", f, "--ppu", across)["svg"])
+    return f"  drawn: {chrome.png(svg) or svg}"
 
 
 def write(s: Solver, out: Path, render: bool = True) -> list[str]:
@@ -2494,19 +2495,17 @@ def write(s: Solver, out: Path, render: bool = True) -> list[str]:
     f = out / f"{s.plan.bid}.json"
     f.write_text(json.dumps(dungeon_file(s), indent=1))
     said = []
-    code, text = engine("dungeon", "check", "--file", f, "--json")
     try:
-        got = json.loads(text[text.index("{"):])
+        got = atlas.ask("dungeon", "check", f)
         leaving = {f"corridors[{k}]" for k, c in enumerate(s.corridors) if "exit" in c["to"] or "exit" in c["from"]}
         clefts = {f"crosses corridor {k} " for k, c in enumerate(s.corridors) if c["id"] in s.crossable}
-        said += [f"  map {w.get('id', 'error')}: {w['path']}: {w['message']}" for w in got.get("errors", []) + got.get("warnings", [])
+        said += [f"  map {w.get('id', 'error')}: {w['path']}: {w['message']}" for w in got["errors"] + got["warnings"]
                  if not (w.get("id") == "outside-bounds" and w["path"] in leaving)
                  and not (w.get("id") == "corridors-cross" and any(c in w["message"] for c in clefts))]
-    except (ValueError, KeyError):
-        said.append(f"  map check: {text.strip()[:300]}")
-    if render:
-        engine("dungeon", "render", "--file", f, "--format", "png", "--out", out, "--ppu", 24)
-        said.append(f"  drawn: {out / (s.plan.bid + '.png')}")
+        if render:
+            said.append(drawn(f, 24))
+    except atlas.Unanswered as why:
+        said.append(f"  map check: {why}")
     return said
 
 
@@ -2836,7 +2835,7 @@ def levels(done: list[Solver], look: bool = True) -> dict[float, dict]:
             if len(first["via"]) == 4 and math.dist(first["via"][:2], first["via"][2:]) < K / 2:   # two rooms back to back on the border: a door
                 whole["corridors"].remove(first)
                 whole["connections"].append({"a": first["from"]["room"], "b": first["to"]["room"], "at": first["via"][:2],
-                                             "kind": first["doors"][0] or "open", "origin": "plan"})
+                                             "kind": first["doors"][0] or "open"})
         for c in whole["corridors"]:                    # a passage that joined a leg now part of the other block's
             if c["to"].get("corridor") in joined:
                 c["to"]["corridor"] = joined[c["to"]["corridor"]]
@@ -3096,7 +3095,7 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
             xy = [xy[0] + s.plan.xyz[0], xy[1] + s.plan.xyz[1]]
         if (shape := space.outline_value(r.props.get("outline"))) is not None:
             m.setdefault("areas", []).append({"points": [v for p in space.polygon(shape, xy[0], xy[1]) for v in cell(*p)],
-                                              "kind": "rock", "label": str(r.props.get("what", "")), "origin": "tables"})
+                                              "kind": "rock", "label": str(r.props.get("what", ""))})
     if bow := next((str(n.props["bow"]) for n in lines if n.name == "Design" and "bow" in n.props and str(n.args[0]) in bids), None):
         m = afloat(m, bow)
     return m, said + [f for s in solves for f in s.failed]
@@ -3119,7 +3118,7 @@ def afloat(m: dict, bow: str) -> dict:
     """A ship's map: a hull round its rooms, open water round that, on a sheet that holds both, each way off it run through the hull."""
     import dungeon
     m = {k: v for k, v in m.items() if k != "bounds"}
-    m = dungeon.fit({**m, "style": {**m["style"], "rock": "water"}, "hulls": [{"bow": bow[0], "origin": "plan"}]}, EDGE * K)
+    m = atlas.ask("dungeon", "fit", {**m, "style": {**m["style"], "rock": "water"}, "hulls": [{"bow": bow[0]}]}, "--margin", EDGE * K)
     on_lattice(m)
     for c in m["corridors"]:
         for e, near in ((c["from"], slice(0, 2)), (c["to"], slice(-2, None))):
@@ -3396,7 +3395,7 @@ def main(argv=None) -> int:
         f = out / f"level{z:+g}.json"
         f.write_text(json.dumps(m, indent=1))
         if not a.no_render:
-            engine("dungeon", "render", "--file", f, "--format", "png", "--out", out, "--ppu", 12)
+            print(drawn(f, 12))
         print(f"  the floor at {z:g} ft: {f}")
     return 1 if bad else 0
 

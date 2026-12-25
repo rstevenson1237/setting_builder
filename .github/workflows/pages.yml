@@ -27,7 +27,11 @@ on:
       - "tools/tabletop.py"
       - "tools/dungeon.py"
       - "tools/space.py"
-      - "tools/artgen/**"
+      - "tools/atlas/**"
+      - "tools/atlas.py"
+      - "tools/plan.py"
+      - "tools/terrain.py"
+      - "tools/chrome.py"
       - "tools/site_assets/**"
       - "tools/requirements-pdf.txt"
       - ".github/workflows/pages.yml"
@@ -55,12 +59,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
-      - uses: actions/cache@v4      # renders and artgen reads, keyed by what they were made from
+      - uses: actions/cache@v4      # maps and what was read off them, keyed by what they were made from
         with:
           path: .maps-cache
-          key: maps-${{ hashFiles('setting/**', 'tools/*.py', 'tools/artgen/artgen-maps.js') }}
+          key: maps-${{ hashFiles('setting/**', 'tools/*.py', 'tools/atlas/**') }}
           restore-keys: maps-
 
       - name: Validate setting content
