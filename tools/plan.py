@@ -3102,11 +3102,25 @@ def block_map(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     return m, said + [f for s in solves for f in s.failed]
 
 
+def on_lattice(m: dict) -> None:
+    """Moves what a cut sheet holds east and south by less than a square, until its rooms stand on the sheet's squares again."""
+    dx, dy = (-m["rooms"][0][k] % K for k in "xy")
+    flat = lambda pts: [round(v + (dy if i % 2 else dx), 3) for i, v in enumerate(pts)]
+    for thing in (*m["rooms"], *m["corridors"], *m["connections"], *m.get("areas", []), *(c[k] for c in m["corridors"] for k in ("from", "to"))):
+        for k in ("points", "via", "at", "port"):
+            if k in thing:
+                thing[k] = flat(thing[k])
+        if "x" in thing:
+            thing["x"], thing["y"] = thing["x"] + dx, thing["y"] + dy
+    m["cols"], m["rows"] = (math.ceil((m[k] + d) / K) * K for k, d in (("cols", dx), ("rows", dy)))
+
+
 def afloat(m: dict, bow: str) -> dict:
     """A ship's map: a hull round its rooms, open water round that, on a sheet that holds both, each way off it run through the hull."""
     import dungeon
     m = {k: v for k, v in m.items() if k != "bounds"}
     m = dungeon.fit({**m, "style": {**m["style"], "rock": "water"}, "hulls": [{"bow": bow[0], "origin": "plan"}]}, EDGE * K)
+    on_lattice(m)
     for c in m["corridors"]:
         for e, near in ((c["from"], slice(0, 2)), (c["to"], slice(-2, None))):
             if "exit" in e:

@@ -19,7 +19,7 @@ Read these rather than a description of them.
   - `Brief.md` - one KDL block: every count, mix and rate the build is built to, then the setting's outline and one node
     per region. Templates and schemas set none of their own. A step reads only its scope's slice; it never overrides a
     schema's rules or `STYLE.md`.
-  - `Maps.md` - the map configuration: the sheets, which maps the site and PDF show, the climate and the looks.
+  - `Maps.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, the climate and the looks.
 - `STYLE.md` - the tests every line at every level must pass.
 - `STEPS.md` - the authoritative, sequential build log. Every artifact created follows a
   numbered step here (e.g. `3d`) naming its template. Step ids grow by
