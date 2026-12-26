@@ -39,6 +39,7 @@ import campaign  # noqa: E402
 import playbooks  # noqa: E402
 import kdl  # noqa: E402
 import site_common as sc  # noqa: E402  - the two generic readers live there
+import mapfile
 import tables  # noqa: E402
 import templates as tp  # noqa: E402
 
@@ -279,7 +280,7 @@ def check_terrain(diag: Diagnostics, schema, brief):
         diag.error(path, msg)
     path = SETTING / terrain.FILE
     if not path.exists():
-        if any("land" in n.props for n in brief.sheets.values()):
+        if any("land" in n.props and not mapfile.file_of(name) for name, n in brief.sheets.items()):
             diag.warn(path, "missing - not built yet, owed to step 3b")
         return
     found = terrain.problems(SETTING, brief)
@@ -292,7 +293,7 @@ def check_terrain(diag: Diagnostics, schema, brief):
         if (SETTING / "Sheets.md").exists() else {}
     for name in brief.sheets:
         file = SETTING / f"{name}.json"
-        if (t := terrain.load(name)) is None or not file.exists():
+        if mapfile.file_of(name) or (t := terrain.load(name)) is None or not file.exists():
             continue
         held = [r for r in json.loads(file.read_text()).get("require", []) if r["id"] in {q["id"] for q in t.requirements()}]
         if held != t.requirements() or any(drawn.get((name, c)) != str(n.props["in"]) for c, n in t.areas.items()):
@@ -899,8 +900,13 @@ def check_sheets(diag: Diagnostics, brief):
     for d in sc.read_tables(sheets_md)[0].dicts():
         held[d["Sheet"], d["Region"]] = d
     sheets = {n: maps.Sheet(n, node) for n, node in brief.sheets.items()}
-    for name, sheet in sheets.items():
+    for name, sheet in list(sheets.items()):
         file = SETTING / f"{name}.json"
+        if done := mapfile.file_of(name):                    # its finished map is held to its brief, and to nothing else here
+            for p in mapfile.amiss(name, done):
+                diag.error(done, p)
+            del sheets[name]
+            continue
         missing = [c for c in sheet.codes if (name, c) not in held]
         if missing:
             diag.warn(sheets_md, f"sheet {name} holds no row for {', '.join(missing)} - owed to step 3b")
@@ -1186,8 +1192,8 @@ def check_blocks(diag: Diagnostics, setting):
     import maps
     drawn = {bid for region in setting.regions.values() for bid in maps.drawn_blocks(region)}
     for f in sorted((SETTING / "maps").glob("*.json")):
-        if f.stem not in drawn:
-            diag.error(f, "no block or floor has this map")
+        if f.stem not in drawn and f.stem not in tables.Brief(setting.schema).sheets:
+            diag.error(f, "no block, floor or sheet has this map")
     for code, region in setting.regions.items():
         blocks = maps.blocks_of(region)
         if not blocks:

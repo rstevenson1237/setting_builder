@@ -1028,12 +1028,16 @@ class Setting:
                 yield "error", path, (f"is neither a location file nor one of "
                                       f"{', '.join(r.folder.files)}")
         import mapfile
-        whole = set(r.locations()) and set(r.locations()) <= mapfile.mapped(r)
+        whole = set(r.locations()) and set(r.locations()) <= mapfile.mapped(r) | (set(mapfile.lands()) if r.rating.upper() == "WILD" else set())
         for stem in r.folder.files:
             path = r.dir / f"{stem}.md"
             if stem == "Design" and whole:
                 if path.exists():
                     yield "error", path, "its finished map holds what a design says: delete this file (step 3e)"
+                continue
+            if stem == "Ground" and r.code in mapfile.lands():
+                if path.exists():
+                    yield "error", path, "its sheet's finished map says what this does: delete this file (step 3b)"
                 continue
             if not path.exists() and stem not in r.folder.optional:
                 yield "warning", path, "missing - not built yet"
@@ -1080,6 +1084,10 @@ class Setting:
             yield "error", f"{n.name} names {code}, which Locations.md does not hold"
         missing = list(self._check_node(r, n))
         owed = [m for m in missing if isinstance(m, str)]
+        if stem == "Connections" and {"bearing", "distance"} & set(owed):
+            import mapfile
+            if mapfile.leg(str(code), str(n.props.get("to"))):   # their map gives both
+                owed = [m for m in owed if m not in ("bearing", "distance")]
         yield from (m for m in missing if not isinstance(m, str))
         if owed:
             step = {"Design": "3e", "Locations": "3d", "Seed": "3c"}.get(stem, "4a")

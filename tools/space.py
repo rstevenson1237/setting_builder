@@ -371,6 +371,15 @@ def own(node: kdl.Node) -> list | None:
         return None
 
 
+def on_map(region: str, code: str, on: dict) -> tuple[float, float, float] | None:
+    """A place on a finished outdoor map: east and north in feet from its region's way in on that sheet, and its height."""
+    if code not in (found := mapfile.lands()) or (at := on.get(region, {}).get(found[code][1]["id"])) is None:
+        return None
+    _, m, p = found[code]
+    per = mapfile.square(m)
+    return (p["at"][0] - at[0]) * per, (at[1] - p["at"][1]) * per, float(p.get("high", 0))
+
+
 def design_places(region) -> dict[str, list]:
     """The place, in its block's frame, of each location an approved design places."""
     held = {c.strip() for n in region.files.get("Design", []) if n.name == "Design" and n.props.get("approved")
@@ -391,6 +400,7 @@ def refresh():
     maps.world_for.cache_clear()
     maps.built.cache_clear()
     settled.cache_clear()
+    mapfile.lands.cache_clear()
 
 
 def settle(only: str | None = None) -> list[str]:
@@ -426,6 +436,8 @@ def offset(region, node: kdl.Node) -> tuple[float, float] | None:
     if node.name == "Location" and (t := settled().things.get(str(node.args[0]))):
         w = settled().within(t)
         return None if w[0] is None else (w[0], w[1])
+    if node.name == "Stop" and (t := next((t for t in settled().things.values() if t.kind == "stop" and t.region == region.code and t.line == node.line), None)):
+        return None if t.at[0] is None else (t.at[0], t.at[1])
     return None if (o := own(node)) is None else (o[0], o[1])
 
 
@@ -475,6 +487,9 @@ class Space:
             g = gazetteer.get(code)
             r = self.things[code] = Thing(code, "region", code, None, file=tables.GAZETTEER, line=g.line if g else 0)
             self._shape(r, g)
+            if code in (found := mapfile.lands()) and (at := self.on.get(code, {}).get(found[code][1]["id"])) is not None:
+                per = mapfile.square(found[code][1])
+                r.outline = ("poly", [((x - at[0]) * per, (at[1] - y) * per) for x, y in found[code][2]["outline"][0]])
             wild = region.rating.upper() == "WILD"
             danger = region.rating.upper() == "DANGEROUS"
             ground = {str(n.args[0]): n for n in region.files.get("Ground", []) if n.name == "At" and n.args}
@@ -541,7 +556,9 @@ class Space:
                     floor = t.parent.at[2] if t.parent.kind == "block" and t.parent.at[2] is not None else 0.0
                     if wild and mapped and loc in ground:   # its ground on the master map, from its parent's floor
                         t.ground = float(ground[loc].props["height"]) - floor
-                    if loc in designed and not forms(node):   # its tables state no place: the design's is
+                    if (here := on_map(code, loc, self.on)) is not None:
+                        t.at, t.by, t.ground = [here[0], here[1], None], "its map", here[2]
+                    elif loc in designed and not forms(node):   # its tables state no place: the design's is
                         t.at, t.by = [designed[loc][0], designed[loc][1], None], "design"
                     else:
                         self._own(t, node)
@@ -554,7 +571,10 @@ class Space:
                 if n.args:
                     s = self.things[f"{n.args[0]}/{i + 1}"] = Thing(f"{n.args[0]}/{i + 1}", "stop", code, r,
                                                                     file=region.dir / "Stops.md", line=n.line)
-                    self._own(s, n)
+                    if not forms(n) and (here := on_map(code, str(n.props.get("to", n.args[0])), self.on)) is not None:
+                        s.at, s.by = [here[0], here[1], None], "its map"      # a stop with no place of its own is where it leads
+                    else:
+                        self._own(s, n)
             for i, n in enumerate(n for n in region.files.get("Blocks", []) if n.name == "Void" and n.args):
                 if (up := self.things.get(str(n.args[0]))) is None or up.kind != "block":
                     continue
@@ -886,6 +906,8 @@ class Space:
             if None in mine[:2] + theirs[:2]:
                 continue
             p, q = polygon(t.outline, *mine[:2]), polygon(up.outline, *theirs[:2])
+            if t.by == "its map":
+                continue
             if (len(p) == 1 and not inside(p[0], q)) or (len(p) > 1 and area(p) - common(p, q) > TOUCH):
                 self.say("error", t.file, f"{'line ' + str(t.line) + ': ' if t.line else ''}{t.code} lies outside "
                                           f"{up.code}'s {said(up.outline)}", t.code)
@@ -920,7 +942,8 @@ class Space:
             if self.stair(region, n) and a.parent is not b.parent and plan and \
                     not meets(polygon(a.outline, *pa[:2]), polygon(b.outline, *pb[:2])):
                 self.say("error", file, f"{where} climbs, and {a.code} does not stand over or under {b.code}", a.code, b.code)
-            if a.parent is not b.parent and not rise and "bearing" not in n.props and not {a.code, b.code} <= self.mapped[a.region]:
+            if a.parent is not b.parent and not rise and "bearing" not in n.props and not {a.code, b.code} <= self.mapped[a.region] \
+                    and not {a.code, b.code} <= set(mapfile.lands()):
                 self.say("error", file, f"{where} joins two blocks or regions, and states no bearing and distance or climb",
                          a.code, b.code)
 
