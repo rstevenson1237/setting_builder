@@ -9,8 +9,8 @@ or a referee must invent to keep it going. Saved as `setting/checks/WalkJudgemen
   number of times it is walked.
 - at each location reached: its write-up's read-aloud, then each Feature a party would look at,
   then its Exits - nothing a party is not given.
-- the maps, drawn by `python3 tools/maps.py draw --out _maps`, and `python3 tools/space.py from
-  CODE to CODE` for where one place lies from another.
+- the maps, drawn by `python3 tools/maps.py draw --out _maps`, and `node tools/osr-map.mjs read
+  setting/maps/[Map].json CODE` for where one place lies from another.
 - the output of `python3 tools/validate_setting.py`.
 
 ## Instructions
@@ -41,5 +41,5 @@ Read for:
 - [Location Code] - [item]: [note] - [source] - [step]
 
 ## Owed to a tool
-- [A finding a tool could make] - [tools/validate_setting.py, tools/metrics.py or tools/space.py]
+- [A finding a tool could make] - [tools/validate_setting.py or tools/metrics.py]
 ```

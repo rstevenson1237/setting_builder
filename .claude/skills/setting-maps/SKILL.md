@@ -17,17 +17,19 @@ whoever writes a location all use that file.
 3. Design it in OSR VTT to that brief, with the skill there for its kind: `dungeon-design`, `terrain-design` for a sheet, or
    `town-design` for a SAFE or WILD block.
 4. Show it to the user. Only their word approves it.
-5. `python3 tools/mapfile.py approve FILE` takes it in once it meets its brief, and writes what the map now settles: a
-   DANGEROUS room's size and place into `Dressing.md`, a sheet's regions into `setting/Sheets.md`. It takes out of the tables
-   what only the map need say: where an outdoor location lies, and the way and distance between two places of one map.
-6. `python3 tools/space.py settle` places what follows from it, and `python3 tools/space.py` reports what does not fit.
+5. `python3 tools/mapfile.py approve FILE` takes it in once it meets its brief, and seals the approval to what is drawn: a map
+   drawn on afterwards is no longer approved.
+
+The tables never repeat a map: where a place lies, its size and shape, where a thing stands in a room, and the way and distance
+between two places of one map are read from it.
 
 A floor's DANGEROUS blocks are one map, named for the region.
 
 ## Writing from a map
 
 `node tools/osr-map.mjs read setting/maps/HB.json HB.4` says what a visitor finds at a place: its size, doors, what stands
-where, and what can be seen from it. The display's other commands are in its first lines. A write-up never contradicts it.
+where, and what can be seen from it. The display's other commands are in its first lines. A write-up never contradicts it:
+the validator compares each place's size, its Exits and its directions with the map.
 
 ## Changing a map
 
@@ -35,10 +37,14 @@ A map that is wrong is changed in OSR VTT and approved again. A way, a door or a
 the tables first. The validator holds each map to the tables and names where they part.
 
 A map marked `carried` came over from an earlier build as it looked, with the faults its file lists. It is designed again,
-from a brief, when it next needs a change.
+from a brief, when it next needs a change; a map with a brief beside it is never `carried`.
+
+After a new `tools/osr-map.mjs`, `python3 tools/mapfile.py refresh` makes every map's words anew. The drawings, and so their
+approvals, stand. `node tools/osr-map.mjs version` names the OSR VTT commit it was built from.
 
 ## Showing them
 
 `python3 tools/maps.py draw --out DIR` writes the pictures the site and PDF embed: the sheets and each WILD region's stretch
 of its sheet, as `setting/Maps.md`'s `show` line asks, and every block. `tools/tabletop.py` hands each region's maps to OSR
-VTT. Compare the pictures before and after a change to either tool, then run the validator and both builders' `--check`.
+VTT. `tools/section.py` draws the setting from the side.
+Compare the pictures before and after a change to any of them, then run the validator and both builders' `--check`.

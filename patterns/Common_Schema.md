@@ -22,13 +22,6 @@ value dice                    // Nd6 or Nd6+M; count= and bonus= bound it
 value percent                 // N%
 value feet                    // a whole number of feet, negative where a climb goes down
 value distance                // a number then a Distance_Unit: 40 feet, 1.5 miles
-value span                    // a distance, or a range of one: 400-2000 feet
-value point                   // "x,y" or "x,y,z": whole feet east, north and up of its parent's origin - the setting's
-                              // the master map's centre at the sea; west, south and down where negative
-value anchor                  // "CODE side": a sibling - a region, block or location under the same parent - then
-                              // north, east, south, west, above or below
-value outline                 // "rect W L", "circle R" or "poly x,y x,y x,y ...": feet round the thing's origin; a
-                              // poly is simple, with three points or more
 value finds                   // finds split by "; ", each prose then "(N cn, N wt)"
 value coin                    // N cn or N-M cn, low to high; or pennies
 value price                   // a coin; N% of the sum; or listed, at Procedures.md's prices
@@ -44,8 +37,6 @@ value entry                   // a title on each table the member names
 value pull                    // a roll table's name, or "Table: Title" for an entry table
 value relation out=bullets    // lines "- [Faction] - [Relation]", then any prose: one line for each other faction
 
-enum Room_Shape rect round octagon hexagon cave hall diamond   // in its width and length; a hexagon walled flat north and south;
-                                                       // hall: one passage wide and at least twice as long, a DANGEROUS room's only
 enum Compass north north-north-east north-east east-north-east east east-south-east south-east south-south-east south south-south-west south-west west-south-west west west-north-west north-west north-north-west
 enum Distance_Unit feet yards miles
 enum Time_Unit Round turn hour watch day week

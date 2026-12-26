@@ -32,10 +32,6 @@ node Region file="setting/region/Regions.md" {   // opens with the region's code
   die Region_Die            // setting/Brief.md's, per Procedures.md
   joins region list         // every region it borders, and the WILD region a DANGEROUS one opens from; a join is mutual
   tag string                // one phrase, the region one step past its name
-  xyz point opt drawn       // its way in from the setting's origin: x,y,z for a SAFE or DANGEROUS region, x,y for a WILD one;
-                            // written by `tools/space.py settle` from its sheet and joins
-  elevation span opt        // a WILD region's: the heights its locations keep to
-  outline outline opt drawn // its area, where no sheet's map draws it
 }
 
 enum Safe_Kind steading thorp village town seat hold   // a household; a few; trades; a market and authority;
@@ -45,8 +41,6 @@ enum Terrain hills mountains plains forest swamp desert jungle coast sea undergr
 enum Dangerous_Kind collection "single holding"   // a worked complex in blocks, sized by its die; one occupant's home, sized by what it holds -
                                                   // a lair or a seat, never a complex of rooms with no master
 
-enum Side n s e w           // the half of that side: w or e on a north or south one, n or s on an east or west one
-enum Yes_No yes no
 
 node Rung {                 // what the situation does next, true whether or not a party engages
   if string                 // what sets it off

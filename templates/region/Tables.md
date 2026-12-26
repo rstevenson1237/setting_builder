@@ -35,8 +35,8 @@ Write each table file its folder names that the region lacks and some type's `ra
 entry, and add to each Connections entry what stands in its way. Purpose first, where the folder has one;
 then each table in one pass.
 
-A DANGEROUS room's `xyz`, `width` and `length` are its map's, which `python3 tools/mapfile.py approve` writes. One under the sky states `open`, and one with water over its
-floor `flooded`, which its map draws.
+No entry states a size, a shape or where a thing stands in its room: the map draws them, and `setting/maps/[Map].kdl` asks for
+one that matters at the table. A Dressing states a `height` only where it is not its Conditions'.
 
 Each room gets the entries its type's `rate` line in `setting/Brief.md` gives, choosing within a range
 for a reason its tags give, and toward `setting/Brief.md`'s targets. The occupants the seed's `who`
@@ -52,7 +52,7 @@ A Person's name is written with its `form` per `patterns/Common_Schema.md`; a to
 name is recorded in `setting/Language.md` first. A Dressing's `mark` is the Identity of a
 faction that holds, passes through or contests the room; every faction a region's seed names in
 `who` is marked somewhere in it. A Dressing's `left` is each History event whose Left mark the
-room shows. A Hazard's `test` is Constitution with a `wound`, Fate with a `condition`, or Sanity; a Mystery that asks a Test states it the same way. A DANGEROUS Mystery, Hazard or Reward whose place in its room matters at the table states it in `at` and `against`, and its map draws it there; unstated, the map's designer places it. A DANGEROUS Encounter's `answers` is set where an alarm raised
+room shows. A Hazard's `test` is Constitution with a `wound`, Fate with a `condition`, or Sanity; a Mystery that asks a Test states it the same way. A DANGEROUS Encounter's `answers` is set where an alarm raised
 elsewhere in the region brings it out.
 
 A `Lock` goes where a way wants a gate, on whatever node the schema lets hold one, naming

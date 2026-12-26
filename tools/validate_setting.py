@@ -24,7 +24,6 @@ Exits 1 if any error is found, 0 otherwise (warnings never fail the run).
 """
 from __future__ import annotations
 
-import math
 import re
 import sys
 import tempfile
@@ -489,6 +488,36 @@ def check_directions(diag, path, src: str, lines: list[str]):
                         diag.warn(path, f"says {word} toward {m[0]}, but the way there runs {at[0]} - follow the map (step 4b)")
 
 
+def check_exit_directions(diag, path, src: str, body: str):
+    """A compass word an exit is told by, where a map holds the way, is one its door stands on, or lies toward, to within 45 degrees."""
+    import mapfile
+    import maps
+    world = maps.world_for(SETTING)
+    points = list(world.schema.setting_enums["Compass"])
+    of = lambda text: [m[0].lower() for m in COMPASS_RE.finditer(text) if m[0].lower() in points]
+    for approach, code, _ in sc.parse_exits(body):
+        door, at = maps.way_said(world, src, code)[0], maps.way(world, src, code) if mapfile.shared(src, code) else None
+        drawn = ([at[0]] if at else []) + of(door or "")
+        for word in of(approach) if drawn else ():
+            if all(abs((points.index(word) - points.index(d) + 8) % 16 - 8) > 2 for d in drawn):
+                diag.warn(path, f"Exits calls the way to {code} {word}, where its map draws it {' and '.join(dict.fromkeys(drawn))} - follow the map (step 4b)")
+
+
+SIZE_RE = re.compile(r"\b(\d+(?:\.\d+)?)(?: feet)? by (\d+(?:\.\d+)?) feet\b|\b(\d+(?:\.\d+)?) feet across\b")
+
+
+def check_size(diag, path, code: str, notes: str):
+    """The first size the Referee Notes give is the place's own, as its map draws it: west to east by north to south in a
+    dungeon, either way round in a settlement, to 5 feet or a seventh."""
+    import mapfile
+    if not (m := SIZE_RE.search(notes)) or not (drawn := mapfile.sizes().get(code)):
+        return
+    said = [float(m[1]), float(m[2])] if m[1] else [float(m[3])] * 2
+    near = lambda a, b: abs(a - b) <= max(5, b / 7)
+    if not any(near(said[0], a) and near(said[1], b) for a, b in drawn):
+        diag.warn(path, f"is {m[0]} in its Referee Notes, where its map draws it {drawn[0][0]:g} by {drawn[0][1]:g} feet - follow the map (step 4b)")
+
+
 FACTION_OCCUPANT_RE = re.compile(r"\((?:Hostile|Wary|Fearful|Neutral|Friendly), [^,()]+, Faction ?: [^)]+\)")
 
 
@@ -581,6 +610,7 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
             diag.warn(path, f"{fm.group(1)}: opens by repeating its name - a Feature's body says what it is, "
                             f"never its name again; owed to step 4b")
     check_directions(diag, path, f"{region_code}.{num}", [summary, notes] + feature_lines)
+    check_size(diag, path, f"{region_code}.{num}", notes)
 
     if not features:
         diag.error(path, "no Feature lines found (expected at least one **Name:** line)")
@@ -592,6 +622,7 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
     elif exits_line is not None:
         src = f"{region_code}.{num}"
         body = exits_line[len(EXITS_HEAD):].strip()
+        check_exit_directions(diag, path, src, body)
         descs = [d.strip(" ,") for d in EXIT_DEST_RE.split(body)]
         targets = EXIT_PAIR_RE.findall(body)
         seen_desc: dict[str, str] = {}
@@ -828,29 +859,6 @@ def check_maps(diag: Diagnostics, setting, brief):
         (diag.error if level == "error" else diag.warn)(path, msg)
 
 
-def check_places(diag: Diagnostics, setting, brief):
-    """A WILD or SAFE location on a sheet lies on that sheet, inside its region's border; and the dry fire, `tools/space.py`:
-    every region, block and location at its place in one space, and what does not fit."""
-    import maps
-    import space
-    for code, row in maps.sheet_rows().items():
-        region = setting.regions.get(code)
-        sheet = brief.sheets.get(row["sheet"])
-        if region is None or sheet is None:
-            continue
-        cell = maps.feet(sheet.props["square"])
-        cols, rows = maps.Sheet(row["sheet"], sheet).cols, maps.Sheet(row["sheet"], sheet).rows
-        for loc, n in region.locations().items():
-            if (o := space.offset(region, n)) is not None:
-                x, y = row["x"] + o[0] / cell, row["y"] - o[1] / cell
-                if not (0 <= x < cols and 0 <= y < rows):
-                    diag.error(region.dir / "Locations.md", f"{loc} lies off the {row['sheet']} sheet")
-                elif "area" in row and not maps.within(row["area"], x, y):
-                    diag.warn(region.dir / "Locations.md", f"{loc} lies outside {code}'s border on the {row['sheet']} sheet")
-    for level, file, msg, _ in space.Space(setting, brief).problems:
-        (diag.error if level == "error" else diag.warn)(file, msg)
-
-
 def check_hazards(diag: Diagnostics, setting, brief):
     """A Hazard's Test and cost follow its damage, and so do a Mystery's that asks one: Nuisance a
     Test of Fate, Damaging one of Constitution or Sanity, each for a `condition` Procedures.md
@@ -905,47 +913,6 @@ def check_hazards(diag: Diagnostics, setting, brief):
             if writeup.exists():
                 for cite in sorted({m.group(0) for m in TEST_CITE_RE.finditer(writeup.read_text())} - asked.get(writeup, set())):
                     diag.error(writeup, f"cites {cite}, which no Hazard or Mystery of {code} asks")
-
-
-def check_room_ground(diag: Diagnostics, setting):
-    """A DANGEROUS room its tags or its condition call flooded or roofless is drawn so: its Dressing states `flooded` or `open`."""
-    for region in setting.regions.values():
-        if region.rating.upper() != "DANGEROUS":
-            continue
-        locs = region.locations()
-        for n in (n for n in region.files.get("Dressing", []) if n.args and str(n.args[0]) in locs):
-            called = f"{locs[str(n.args[0])].props.get('tags', '')} {n.props.get('condition', '')}"
-            for word, prop in (("flooded", "flooded"), ("roofless", "open")):
-                if word in called and prop not in n.props:
-                    diag.error(region.dir / "Dressing.md", f"{n.args[0]} is called {word} and its Dressing states no `{prop}`, which its map draws (step 4a)")
-
-
-def check_room_places(diag: Diagnostics, setting):
-    """A Mystery, Hazard or Reward that states where it stands - `at`, `against` - is an entry of its location, has
-    one spelling for the place, and its write-up reads it out as `maps.place_said` gives it."""
-    import maps
-    for code, region in setting.regions.items():
-        dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
-        for stem, entries in region.files.items():
-            path = region.dir / f"{stem}.md"
-            for entry in entries:
-                for n in kdl.walk([entry]):
-                    if n.name not in ("Mystery", "Hazard", "Reward") or not ("at" in n.props or "against" in n.props):
-                        continue
-                    where, at, against = str(entry.args[0]), n.props.get("at"), n.props.get("against")
-                    if n is not entry:
-                        diag.error(path, f"{n.name} in {entry.name} {where} states where it stands: only an entry of "
-                                         "Challenges or Rewards stands in its room")
-                        continue
-                    d = dress.get(where)
-                    shape = str(d.props.get("shape", "rect")) if d else "rect"
-                    if fault := maps.place_fault(at, against, shape):
-                        diag.error(path, f"{n.name} {where}: {fault}")
-                        continue
-                    writeup = region.dir / f"{where.split('.')[1]}.md"
-                    said = maps.place_said(at, against, shape)
-                    if writeup.exists() and said not in writeup.read_text().lower():
-                        diag.error(writeup, f"its {n.name}'s place, stated in {stem}.md, is read out as {said!r} (step 4b)")
 
 
 def check_listed_prices(diag: Diagnostics, setting):
@@ -1086,56 +1053,41 @@ def check_blocks(diag: Diagnostics, setting):
                 elif c in owner:
                     diag.error(path, f"{c} is in blocks {owner[c]} and {bid}")
                 owner[c] = bid
-        dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
-        if region.rating.upper() == "DANGEROUS":
-            points, walks = list(setting.schema.setting_enums["Compass"]), maps.walks(code)
-            for n in region.files.get("Connections", []):
-                if not (w := walks.get((str(n.args[0]), str(n.props.get("to"))))):
-                    continue
-                where = f"line {n.line}: {n.args[0]} to {n.props['to']}"
-                if "wall" in n.props and abs((points.index(str(n.props["wall"])) - points.index(w[0]) + 8) % 16 - 8) > 2:
-                    diag.error(region.dir / "Connections.md", f"{where} leaves by the {n.props['wall']} wall, where its map draws it leaving {w[0]} - owed to step 4a")
-                if "bearing" in n.props or "distance" in n.props:
-                    diag.error(region.dir / "Connections.md", f"{where} states a bearing or distance, which its map gives: take it off")
-        for n in region.files.get("Connections", []):
-            for k in ("width", "height"):
-                for end in (str(n.args[0]), str(n.props.get("to"))) if k in n.props else ():
-                    d = dress.get(end)
-                    room = 0 if d is None else min(float(d.props.get("width", 0)), float(d.props.get("length", 0))) \
-                        if k == "width" else float(d.props.get("height", 0))
-                    if room and float(n.props[k]) > room:
-                        diag.error(region.dir / "Connections.md",
-                                   f"{n.args[0]} to {n.props.get('to')}: its {k} {n.props[k]} exceeds {end}'s {room:g}")
         for c in sorted(set(region.locations()) - set(owner), key=lambda c: int(c.split(".")[1])) \
                 if region.rating.upper() == "DANGEROUS" else ():
             diag.error(path, f"{c} is in no block")
         for n in region.files.get("Connections", []):
             a, b = str(n.args[0]), str(n.props.get("to"))
-            if owner.get(a) and owner.get(a) == owner.get(b) and str(n.props.get("climb", "0")).lstrip("-") not in ("", "0"):
+            if owner.get(a) and owner.get(a) == owner.get(b) and maps.climb(n):
                 diag.error(region.dir / "Connections.md", f"{a} to {b} climbs within block {owner[a]}; a way that climbs joins two blocks")
 
 
-def check_reversals(diag: Diagnostics, setting):
-    """The far side of a way reverses its bearing, at the same distance and the opposite climb."""
+def check_ways(diag: Diagnostics, setting, brief):
+    """A way between two regions says where it runs and how far where no map does and it does not climb, and only there; its
+    far side reads the other way round, at the same distance and the opposite climb."""
+    import mapfile
     import maps
     points = list(setting.schema.setting_enums["Compass"])
-    ways = {}
-    for region in setting.regions.values():
-        for n in region.files.get("Connections", []):
-            if n.args and "to" in n.props and "bearing" in n.props and str(n.props["bearing"]) in points:
-                ways[str(n.args[0]), str(n.props["to"])] = (region, n)
+    ways = {(str(n.args[0]), str(n.props["to"])): (region, n) for region in setting.regions.values()
+            for n in region.files.get("Connections", []) if n.args and "to" in n.props}
+    undrawn = [set(maps.Sheet(name, node).codes) for name, node in brief.sheets.items() if not mapfile.file_of(name)]
     for (a, b), (region, n) in sorted(ways.items()):
-        if (b, a) not in ways or a > b:
+        path, where = region.dir / "Connections.md", f"line {n.line}: {a} to {b}"
+        back = ways.get((b, a), (None, None))[1]
+        point, far, _ = maps.off_map(n)
+        if mapfile.shared(a, b):
+            if point:
+                diag.error(path, f"{where} states a way and a distance, which its map gives: take them off")
+        elif not point and a.split(".")[0] != b.split(".")[0] and not maps.climb(n) and not (back and maps.climb(back)) \
+                and not any({a.split(".")[0], b.split(".")[0]} <= codes for codes in undrawn):
+            diag.error(path, f'{where} is on no one map and does not climb: its orientation opens with its way and distance, "north 90 feet, out to the stern"')
+        if back is None or a > b:
             continue
-        m = ways[b, a][1]
-        flip = points[(points.index(str(n.props["bearing"])) + 8) % 16]
-        far = (str(m.props["bearing"]), maps.feet(str(m.props.get("distance", "0 feet"))))
-        if far != (flip, maps.feet(str(n.props.get("distance", "0 feet")))):
-            diag.error(region.dir / "Connections.md", f"line {n.line}: {a} to {b} is {n.props['bearing']}, "
-                       f"{n.props.get('distance')}; its far side should read {flip}, {n.props.get('distance')}")
-        if "climb" in n.props and "climb" in m.props and int(n.props["climb"]) != -int(m.props["climb"]):
-            diag.error(region.dir / "Connections.md", f"line {n.line}: {a} to {b} climbs {n.props['climb']}, "
-                       f"its far side {m.props['climb']}")
+        there = maps.off_map(back)
+        if point and there[:2] != (flip := points[(points.index(point) + 8) % 16], far):
+            diag.error(path, f"{where} runs {point} {far}; its far side should read {flip} {far}")
+        if "climb" in n.props and "climb" in back.props and maps.climb(n) != -maps.climb(back):
+            diag.error(path, f"{where} climbs {n.props['climb']}, its far side {back.props['climb']}")
 
 
 def check_marks(diag: Diagnostics, setting):
@@ -1577,46 +1529,6 @@ def report_pending(region_filter: str | None) -> int:
     return 0
 
 
-def stops_along(code: str) -> list[tuple[str, str]]:
-    """A Route's stops in order, each with how far along the route it lies from the first,
-    each leg measured straight between their places."""
-    import maps
-    import space
-    region = maps.world_for(SETTING).regions.get(code.split(".")[0])
-    stops = [n for n in (region.files.get("Stops", []) if region else []) if n.args and str(n.args[0]) == code]
-    at = [space.offset(region, n) for n in stops]
-    if len(stops) < 2 or None in at:
-        return []
-    out, run = [], 0.0
-    for k, n in enumerate(stops):
-        run += math.dist(at[k - 1], at[k]) if k else 0.0
-        miles = run / 5280
-        out.append((str(n.props.get("feature")), "at the start" if k == 0 else f"{miles:.1f} miles" if miles >= 0.1 else f"{round(run / 3)} yards"))
-    return out
-
-
-def check_stops_along(diag: Diagnostics, setting):
-    """Each Stop's Feature says how far along its route it lies, as `stops_along` measures it."""
-    for r in setting.regions.values():
-        for code in sorted({str(n.args[0]) for n in r.files.get("Stops", []) if n.args}):
-            path = r.dir / f"{code.split('.')[1]}.md"
-            if not path.exists():
-                continue
-            text = path.read_text()
-            for feature, said in stops_along(code):
-                m = re.search(rf"^\*\*(?:The )?{re.escape(feature.removeprefix('the '))}:\*\* ([^,;]*)", text, re.M | re.I)
-                if not m:
-                    continue
-                if said == "at the start":
-                    ok = "begins" in m[1] or "start" in m[1]
-                else:
-                    got = re.match(r"([\d.]+) (miles?|yards) along", m[1])
-                    want = float(said.split()[0]) * (1 if "mile" in said else 1 / 1760)
-                    ok = got is not None and abs(float(got[1]) * (1 if "mile" in got[2] else 1 / 1760) - want) <= 0.15
-                if not ok:
-                    diag.warn(path, f"{feature} lies {said} along the route, where the write-up says {m[1]!r} - owed to step 4b")
-
-
 def report_location(code: str) -> int:
     """Every entry the location holds, then every entry naming it."""
     regions = parse_regions(Diagnostics())
@@ -1627,8 +1539,6 @@ def report_location(code: str) -> int:
     own, named = setting.entries_at(code)
     for where, n in own:
         print(f"{where}: {kdl.dump(n)}")
-    if along := stops_along(code):
-        print("\nAlong the route, from its first stop: " + "; ".join(f"{f} {d}" for f, d in along))
     if named:
         print("\nNamed by:")
         for where, n in named:
@@ -1732,21 +1642,17 @@ def main() -> int:
     check_rumour_settling(diag)
     check_marks(diag, setting)
     check_maps(diag, setting, brief)
-    check_places(diag, setting, brief)
     check_blocks(diag, setting)
     check_hazards(diag, setting, brief)
-    check_room_places(diag, setting)
-    check_room_ground(diag, setting)
     check_listed_prices(diag, setting)
     check_outdoor_lore(diag, setting, schema)
     check_numbers(diag, setting, schema)
     check_member_cites(diag, setting, schema)
     check_history_order(diag, schema)
     check_lengths(diag, schema)
-    check_reversals(diag, setting)
+    check_ways(diag, setting, brief)
     check_judgement_outputs(diag, setting.codes)
     check_quest_truths(diag, schema)
-    check_stops_along(diag, setting)
 
     # A location reached from the region itself is no part of the stated graph.
     top = {c for r in setting.regions.values() for c, n in r.locations().items()

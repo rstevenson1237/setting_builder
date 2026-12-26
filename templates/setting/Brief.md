@@ -28,13 +28,6 @@ field of a region's brief runs, or each item of a list field and each row of a t
 An `architecture` or `construction` line in `setting` is how its SAFE or DANGEROUS regions are
 built, so a region states only where it differs.
 
-A region on a sheet of `setting/Maps.md` may hold, as requests for that sheet's map (step 3b):
-
-- one `ground` line, a terrain most of its area must have - at least 80% of it, or the `share` it states - optionally a `height`
-  its area stands at (a distance or `"N-M unit"` above the sea), then prose the writing reads;
-- `place` lines: another region on a sheet with it, a compass direction, and a distance or `"N-M unit"` from that
-  region's way in.
-
 ## Template
 # Brief
 
@@ -115,16 +108,13 @@ setting {
 }
 
 region A rating=SAFE die=d6 locations=10 {
-  ground grass height="100-200 feet" share="70%" "how the ground looks, for the writing"
-  outline "The settlement a party sets out from: who runs it, what is had there, and where its trouble shows."
+  outline "The settlement a party sets out from: who runs it, what is had there, where its trouble shows, and the ground it stands on."
   target Location.type Gate="1+"
   procedure "A thing a party does here that needs a procedure of its own."
 }
 
 region B rating=WILD die=d8 locations=10 {
-  ground forest height="200-800 feet" "how the ground looks, for the writing"
-  place A north "4-8 miles"
-  outline "The wild country between the settlement and the dungeon: what lairs there, what is ruined there, and where the way into the dungeon opens."
+  outline "The wild country between the settlement and the dungeon: what lairs there, what is ruined there, where the way into the dungeon opens, and what ground it is."
   target Location.type Lair="2+" Ruin="2+"
 }
 

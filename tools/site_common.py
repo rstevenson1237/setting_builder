@@ -652,9 +652,9 @@ def map_labels() -> list[str]:
     import maps
     world = maps.world_for(SETTING)
     out = [f"Sheet {f.stem}" for f in maps.shown_sheets(SETTING)] + (["Section"] if maps.section_svg(SETTING) else [])
-    rows = maps.sheet_rows(SETTING)
+    on = mapfile.lands(SETTING)
     for r in world.regions.values():
-        out += [f"Map of region {r.code}"] if maps.shown_wild(r) and r.code in rows else []
+        out += [f"Map of region {r.code}"] if maps.shown_wild(r) and r.code in on else []
         out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if mapfile.file_of(bid)]
     return out
 
@@ -777,7 +777,7 @@ EXIT_DEST_RE = re.compile(r'^\s*([A-Z]+\.\d+)\s+(.*)$')
 
 def exit_text(src: str, approach: str, dst: str) -> str:
     """An Exits line's approach with the way's position added from the map and tables - where it leaves the room,
-    then its walk or bearing and distance: a write-up states none of its own."""
+    then its walk, or its way and distance: a write-up states none of its own."""
     import maps
     said, rest = maps.way_said(maps.world_for(SETTING), src, dst)
     return ", ".join([(", " if "," in approach else " ").join(p for p in (approach, said) if p), *rest]).strip(", ")

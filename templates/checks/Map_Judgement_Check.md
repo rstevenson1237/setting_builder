@@ -35,7 +35,8 @@ an overlap, a missing citation - is also listed under Owed to a tool.
 - **Labels and marks read** - every code, stair and note can be read at both sizes, none laid
   over another or over a wall.
 - **Prose follows the map** - each direction a write-up gives that names no location code (an
-  arch east, a stair in the north wall) matches the map. The validator checks those that name one.
+  arch east, a stair in the north wall), and each thing it places in a room, matches the map. The validator checks each room's
+  size, its Exits and the directions that name a code.
 - **The block keeps its shape** - its stairs stand over the stairs they meet, and its places lie as its seed and outline say:
   a central hall central, a far tomb far.
 - **It plays** - a party meets choices where the seed implies them: loops, a second way to a
@@ -71,5 +72,5 @@ Confirmed on every item: [every block and sheet not named below]
 - [Each finding, as an action, with its source]
 
 ## Owed to a tool
-- [A finding a tool could make] - [tools/validate_setting.py, tools/metrics.py or tools/space.py]
+- [A finding a tool could make] - [tools/validate_setting.py or tools/metrics.py]
 ```

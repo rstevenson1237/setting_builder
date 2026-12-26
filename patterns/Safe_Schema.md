@@ -43,22 +43,13 @@ node Location {
                             // border passers, the departed, or its occupants
   tags tag list n=3
   type kind
-  at string opt             // "way in" where it stands at the region's way in; else prose for the reader
-  bearing Compass opt drawn // from its block's origin - the region's way in, unless the block states xyz - with distance; or xyz
-  distance distance opt drawn
-  xyz point opt drawn       // its centre from its block's origin, x,y,z
-  against anchor opt drawn  // touching another location of its block, its xyz then a slide across the side and a gap along it
 }
 node Dressing {
   obvious string
   former gloss opt
   condition tag opt
   ambiance gloss opt
-  width feet opt            // across, west to east as the room lies; a round room's diameter
-  length feet opt           // north to south
   height feet opt           // floor to roof, where it matters at the table
-  outline outline opt drawn // where it is no rectangle: its extent is its width and length
-  shape Room_Shape opt      // rect where unset
   layout string
   mark entry Factions list opt   // the faction whose Identity shows here
   left entry History list opt    // the event whose Left mark shows here
@@ -140,17 +131,13 @@ node Garrison {             // the standing force an Authority commands
 
 node Way {
   to location
-  bearing Compass drawn     // from this end
-  distance distance drawn
-  orientation gloss opt     // the same in words, for the reader
+  orientation string opt    // how it goes, in words, for the reader; first the way and distance from this end where
+                            // it does not climb and no one map holds both ends: "north 90 feet, out to the stern"
   one-of Secret opt
 }
 node Block {               // a map of its own, and the enclosure drawn round its locations
   name string
   locations location list
-  xyz point opt drawn       // its centre from its region's way in, x,y,z
-  against anchor opt drawn  // touching another block of its region, its xyz then a slide and a gap
-  outline outline opt drawn
   wall gloss opt            // its height and what stands on it
   towers gloss opt          // their shape and where they stand
 }

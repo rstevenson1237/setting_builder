@@ -14,8 +14,8 @@ run "--location [Location Code]"
 format {
   line header pattern="[Location Code] **[Location Name]** ([type]) - *[tags]*" hint="its three tags"
   line summary pattern="[Player Summary]" out="readaloud" hint="what a party sees on arriving, to be read aloud in the third person, with each Feature it names in **bold**"
-  line notes pattern="*[Referee Notes]*" hint="size, shape, and what the referee needs to run the location - never what its contents are a sign of"
-  line feature pattern="**[Feature Name]:** [feature]" count="many" hint="the feature, where it sits - where its entry states `at` or `against`, in the words `maps.place_said` gives them - and any act on it with its effect, never opening by repeating its name; a hidden exit is written here, in the Feature that hides it"
+  line notes pattern="*[Referee Notes]*" hint="size and shape as its map gives them, and what the referee needs to run the location - never what its contents are a sign of"
+  line feature pattern="**[Feature Name]:** [feature]" count="many" hint="the feature, where the map draws it, and any act on it with its effect, never opening by repeating its name; a hidden exit is written here, in the Feature that hides it"
   line exits pattern="**Exits:** [exits]" count="optional" hint="each exit as \"[make and condition] -> [Location Code] [Location Name]\", where it leaves the room and how far it runs left to the map, which the site and PDF add; an exit off the map ends \"-> [where it leads]\" and comes last"
 }
 cite Bestiary form="([Demeanor], [Number appearing], Bestiary : [Entry Name])" example="(Wary, 6, Bestiary : Soldier)" note="Demeanor the item its reaction opens with; Number appearing its Creature count, or of a Faction's present the share of each kind its members name, citing that kind's Field"
@@ -42,7 +42,7 @@ cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, E
   with its `price` and `per` in the Feature that sells it, a menu or sale as the goods, a service as
   the act.
 - A Stop is a Feature named for its `feature`, in the route's order, saying how far along the
-  route it lies, as `--location` measures it from the first stop; one with a `to` says where its path leads, by that
+  route it lies, as the map has it or, where it shows none, its `at`; one with a `to` says where its path leads, by that
   location's code.
 - A key is cited at the location it lies and at each location whose Lock names it.
 - A Feature that works magic does it once, or at a cost a party feels, per `setting/Genre.md`'s Magic

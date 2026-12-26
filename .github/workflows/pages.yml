@@ -24,7 +24,7 @@ on:
       - "tools/schema_graph.py"
       - "tools/maps.py"
       - "tools/tabletop.py"
-      - "tools/space.py"
+      - "tools/section.py"
       - "tools/mapfile.py"
       - "tools/osr-map.mjs"
       - "tools/chrome.py"

@@ -12,14 +12,13 @@ read "setting/region/Regions.md" part="the regions this one joins"
 read "setting/region/[Region Code]/Locations.md"
 field "Way.to" from="Entry.from, Location.type"
 field "Connection.to" from="Entry.from, Location.type"
-field "Connection.width" from="Conditions.width"
 field "Block.locations" from="Location.type"
 ```
 
 ## Instructions
 One entry per side of every way between two locations, with `to` and `type` set from this end, and `climb` where the way
-changes level. A way within one map states no `bearing` or `distance`, which the map gives; one that leaves every map
-states both, and the far side's entry reverses the bearing. What stands in a way - an Encounter, Hazard, Mystery,
+changes level. A way within one map says nothing of where it runs or how far, which the map gives; one between two maps that
+does not climb opens its `orientation` with both, and the far side's reverses them. What stands in a way - an Encounter, Hazard, Mystery,
 Secret or Lock - is added with the tables.
 Each side's `type` is the door at its own end. Where the two rooms touch, the way is one
 door in their shared wall, and both sides give it the same `type` and the same Secret; where a passage
@@ -30,7 +29,5 @@ location carries the gate its folder's `join` line names. A way to another regio
 region this one joins in `setting/region/Regions.md`.
 
 Where the schema holds Blocks, every location is in exactly one block and a way that climbs
-joins two blocks. A stair between blocks states a `climb` and no bearing or distance, the two rooms one over the
-other; a sloping way states a `climb`, a bearing and a distance. A Block or Connection states its
-passages' `width` and `height` only where they differ from the seed's Conditions, a
-Connection's within both rooms' outlines.
+joins two blocks. A stair stands one room over the other; a climbing way that also crosses ground opens its `orientation` with
+where it runs and how far.

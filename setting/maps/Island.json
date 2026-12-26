@@ -3,7 +3,7 @@
  "version": 1,
  "id": "Island",
  "kind": "terrain",
- "approved": "2026-12-26",
+ "approved": "2026-12-26 acd5a8183fe8",
  "name": "The Isle of the Serpent Crown",
  "scale": {"per":1,"unit":"miles"},
  "at": [-63360,142560,0],

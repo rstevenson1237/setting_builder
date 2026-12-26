@@ -51,5 +51,5 @@ Confirmed on every item: [every file not named below]
 - [Each finding, as an action, with its source: field, enum, range, comment, or gap]
 
 ## Owed to a tool
-- [A finding a tool could make] - [tools/validate_setting.py, tools/metrics.py or tools/space.py]
+- [A finding a tool could make] - [tools/validate_setting.py or tools/metrics.py]
 ```

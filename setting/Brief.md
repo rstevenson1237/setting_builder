@@ -98,52 +98,39 @@ setting {
 }
 
 region A rating=SAFE die=d6 locations=12 {
-  ground grass height="100-200 feet" share="70%" "gardens, palm groves and cleared ground on the south shore, a lagoon behind a reef, stockades of sharpened logs"
-  place D south "18-24 miles"
-  outline "The southern villages: three stockaded villages on the south shore of a peninsula, cut off from the rest of the island by a great wall of stone and logs across its neck, built by their ancestors after the rising, with one great gate. The villages are joined by a shore path and canoes on the lagoon. The largest holds the chiefs' house, where the egg-stone is kept, and the beach where strangers' boats land and the party's ship lies at anchor. Guides, canoes, food and a guest house are had here for trade. The lizard men raid by water round the wall's ends, and the war is felt in burned huts and the watch on the lagoon; at the gate the villages leave food each night for the huge thing that comes to it."
+  outline "The southern villages: three stockaded villages on the south shore of a peninsula, cut off from the rest of the island by a great wall of stone and logs across its neck, built by their ancestors after the rising, with one great gate. The villages are joined by a shore path and canoes on the lagoon. The largest holds the chiefs' house, where the egg-stone is kept, and the beach where strangers' boats land and the party's ship lies at anchor. Guides, canoes, food and a guest house are had here for trade. The lizard men raid by water round the wall's ends, and the war is felt in burned huts and the watch on the lagoon; at the gate the villages leave food each night for the huge thing that comes to it. Its ground: gardens, palm groves and cleared ground on the south shore, a lagoon behind a reef, stockades of sharpened logs."
   target Location.type Gate="1+"
   procedure "Hiring a guide and canoes."
   procedure "Passing the wall's gate, opened by the chiefs' word."
 }
 
 region B rating=WILD die=d8 locations=9 {
-  ground marsh height="0-300 feet" share="60%" "mangrove and reed swamp, black channels, hummocks and drowned trees"
-  place A north-east "6-9 miles"
-  outline "The southern swamps: the lizard men's enclaves on hummocks in the mangroves, the war's ground between them and the southern villages, and the channels the raiding parties use. Small lairs of leeches, crocodiles and worse sit between the enclaves."
+  outline "The southern swamps: the lizard men's enclaves on hummocks in the mangroves, the war's ground between them and the southern villages, and the channels the raiding parties use. Small lairs of leeches, crocodiles and worse sit between the enclaves. Its ground: mangrove and reed swamp, black channels, hummocks and drowned trees."
   target Location.type Lair="3+" Natural="2+"
 }
 
 region C rating=WILD die=d8 locations=10 {
-  ground scrub height="0-500 feet" share="40%" "beaches, sea cliffs and caves, and the western reef awash with broken hulls"
-  place D south-west "7-10 miles"
-  outline "The wreck coast: the western shore and its reef, where the mer people hold sea caves and the wrecks of a dozen ships, the pirates keep an anchorage in a cove, and the treasure hunters have a beach camp. The way into the drowned galleon is here."
+  outline "The wreck coast: the western shore and its reef, where the mer people hold sea caves and the wrecks of a dozen ships, the pirates keep an anchorage in a cove, and the treasure hunters have a beach camp. The way into the drowned galleon is here. Its ground: beaches, sea cliffs and caves, and the western reef awash with broken hulls."
   target Location.type Lair="2+" Ruin="3+"
   procedure "Diving the wrecks and the sea caves."
 }
 
 region D rating=WILD die=d10 locations=12 {
-  ground forest height="400-2000 feet" "jungle-covered hills, ridges and ravines, grassy clearings where the dinosaurs graze"
-  outline "The hill jungle: the island's centre, where cave men hunt from caves in the ridges and dinosaurs graze the clearings and hunt the trails. No village claims it; a party crossing between the shores crosses it. Small and medium lairs of fantastic beasts and humanoids are scattered through it, and the way into the troglodytes' warren is here."
+  outline "The hill jungle: the island's centre, where cave men hunt from caves in the ridges and dinosaurs graze the clearings and hunt the trails. No village claims it; a party crossing between the shores crosses it. Small and medium lairs of fantastic beasts and humanoids are scattered through it, and the way into the troglodytes' warren is here. Its ground: jungle-covered hills, ridges and ravines, grassy clearings where the dinosaurs graze."
   target Location.type Lair="4+" Natural="2+"
 }
 
 region E rating=WILD die=d8 locations=9 {
-  ground forest height="200-600 feet" "low jungle under a closed canopy, vine-choked ruins of the snake people's towns, a slow brown river"
-  place D east "5-8 miles"
-  outline "The eastern jungle: forbidden ground, the overgrown towns of the snake people's empire around the stepped pyramid, which stands over the canopy and is seen from the hills. Boundary posts carved with serpents mark its edge, where guides turn back. Cult patrols and bound men walk its roads, and small lairs fill the ruins. The way into the pyramid is here."
+  outline "The eastern jungle: forbidden ground, the overgrown towns of the snake people's empire around the stepped pyramid, which stands over the canopy and is seen from the hills. Boundary posts carved with serpents mark its edge, where guides turn back. Cult patrols and bound men walk its roads, and small lairs fill the ruins. The way into the pyramid is here. Its ground: low jungle under a closed canopy, vine-choked ruins of the snake people's towns, a slow brown river."
   target Location.type Ruin="3+" Lair="2+"
 }
 
 region F rating=SAFE die=d6 locations=10 {
-  ground grass height="100-200 feet" "fishing beaches, terraced gardens and stilt-houses at a river mouth on the north shore"
-  place D north "14-18 miles"
-  outline "The northern villages: two villages at a river mouth and a hunters' camp up the river, smaller and warier than the south. Fish, hill guides and word of the hill jungle are had here, at a higher price for anyone who has come from the south."
+  outline "The northern villages: two villages at a river mouth and a hunters' camp up the river, smaller and warier than the south. Fish, hill guides and word of the hill jungle are had here, at a higher price for anyone who has come from the south. Its ground: fishing beaches, terraced gardens and stilt-houses at a river mouth on the north shore."
 }
 
 region G rating=WILD die=d6 locations=8 {
-  ground scrub height="0-1200 feet" share="60%" "windward headlands of scrub and grass above cliffs, the rim of an old volcanic crater"
-  place F south-west "6-9 miles"
-  outline "The northern headlands: the island's windward corner, with a crater rim, sea-bird cliffs and the treasure hunters' second landing. Small lairs of flying beasts and a humanoid band's camp hold the high ground."
+  outline "The northern headlands: the island's windward corner, with a crater rim, sea-bird cliffs and the treasure hunters' second landing. Small lairs of flying beasts and a humanoid band's camp hold the high ground. Its ground: windward headlands of scrub and grass above cliffs, the rim of an old volcanic crater."
   target Location.type Lair="2+" Landmark="2+"
 }
 
