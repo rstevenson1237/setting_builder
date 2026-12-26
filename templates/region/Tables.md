@@ -9,10 +9,8 @@ table its rating's schema, `patterns/[Rating]_Schema.md`, names, each holding en
 template scope="[Region Code]" writes="setting/region/[Region Code]/[Table].md" shape="tables"
 read "setting/region/[Region Code]/Seed.md"
 read "setting/region/Regions.md" part="this region's die"
-read "setting/region/[Region Code]/Ground.md"
 read "setting/region/[Region Code]/Locations.md"
 read "setting/region/[Region Code]/Connections.md"
-read "setting/region/[Region Code]/Design.md" once="written"
 read "setting/region/[Region Code]/[Table].md"
 read "setting/Bestiary.md" part="titles, Numbers and Disposition"
 read "setting/Factions.md" part="titles, Identity and Fields"
@@ -37,9 +35,7 @@ Write each table file its folder names that the region lacks and some type's `ra
 entry, and add to each Connections entry what stands in its way. Purpose first, where the folder has one;
 then each table in one pass.
 
-Where the schema holds Blocks, each Dressing states the `width` and `length` its block is drawn from, and an
-`outline` where no `shape` draws the room. A DANGEROUS room's `xyz`, `width`, `length` and `shape` are its plan's
-`Place`'s, which `python3 tools/design.py apply` writes. One under the sky states `open`, and one with water over its
+A DANGEROUS room's `xyz`, `width` and `length` are its map's, which `python3 tools/mapfile.py approve` writes. One under the sky states `open`, and one with water over its
 floor `flooded`, which its map draws.
 
 Each room gets the entries its type's `rate` line in `setting/Brief.md` gives, choosing within a range
@@ -56,10 +52,10 @@ A Person's name is written with its `form` per `patterns/Common_Schema.md`; a to
 name is recorded in `setting/Language.md` first. A Dressing's `mark` is the Identity of a
 faction that holds, passes through or contests the room; every faction a region's seed names in
 `who` is marked somewhere in it. A Dressing's `left` is each History event whose Left mark the
-room shows. A Hazard's `test` is Constitution with a `wound`, Fate with a `condition`, or Sanity; a Mystery that asks a Test states it the same way. A DANGEROUS Mystery, Hazard or Reward whose place in its room matters at the table states it in `at` and `against`, and its map draws it there; unstated, the map places it by rule. A DANGEROUS Encounter's `answers` is set where an alarm raised
+room shows. A Hazard's `test` is Constitution with a `wound`, Fate with a `condition`, or Sanity; a Mystery that asks a Test states it the same way. A DANGEROUS Mystery, Hazard or Reward whose place in its room matters at the table states it in `at` and `against`, and its map draws it there; unstated, the map's designer places it. A DANGEROUS Encounter's `answers` is set where an alarm raised
 elsewhere in the region brings it out.
 
-A `Lock` goes where the design wants a gate, on whatever node the schema lets hold one, naming
+A `Lock` goes where a way wants a gate, on whatever node the schema lets hold one, naming
 its key; the key's `Keys.md` entry is written with it. Once the pass is written, the validator
 owes each key it has no place for: a stub Reward pulling `Keys: [name]`, in a location the lock
 does not bar, in this region or another. A key whose region is not yet written stays a warning

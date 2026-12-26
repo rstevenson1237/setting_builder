@@ -19,7 +19,7 @@ Read these rather than a description of them.
   - `Brief.md` - one KDL block: every count, mix and rate the build is built to, then the setting's outline and one node
     per region. Templates and schemas set none of their own. A step reads only its scope's slice; it never overrides a
     schema's rules or `STYLE.md`.
-  - `Maps.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, the climate and the looks.
+  - `Maps.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, and the looks.
 - `STYLE.md` - the tests every line at every level must pass.
 - `STEPS.md` - the authoritative, sequential build log. Every artifact created follows a
   numbered step here (e.g. `3d`) naming its template. Step ids grow by
@@ -48,7 +48,7 @@ Read these rather than a description of them.
   than it names. `Template_Schema.md` defines that fence.
 - `patterns/` - the KDL schemas, mirroring `setting/`: `Common_Schema.md` (the value
   types every field is written in), `Setting_Schema.md` (every setting file's fields),
-  `Region_Schema.md` (each rating's region `seed`, `brief`, `drawn` and `Design`), and one per rating
+  `Region_Schema.md` (each rating's region `seed`, `brief` and `drawn`), and one per rating
   (`Safe_Schema.md`, `Wild_Schema.md`, `Dangerous_Schema.md`) defining its location tables
   and every node they hold, shared with no other rating.
 - `setting/` - the whole of one setting: the three files it is configured by, then what is generated from them, mirroring the template set in the order STEPS.md lays
@@ -57,15 +57,15 @@ Read these rather than a description of them.
   `NamedCreatures.md`, `UniqueTreasures.md`, `LocalProcedures.md`), and `region/`, holding the Regional Gazetteer
   and one folder per region.
 - `setting/region/[Code]/` - one region: its seed, `Seed.md`, the table files its rating's
-  schema names, `Design.md` where its `setting/Brief.md` node asks for a design, and one `[LocationCode].md` per location, written from the tables. Its
+  schema names, and one `[LocationCode].md` per location, written from the tables. Its
   brief sits beside it at `setting/region/[Code].md`, written last.
+- `setting/maps/` - each finished map, designed in OSR VTT and approved, beside the `.kdl` saying what it had to provide.
 - `setting/checks/` - output of the judgement checks (STEPS.md step 5): non-mechanical
   review passes `tools/validate_setting.py` can't do, following the checklist format in
   the matching `templates/checks/*_Judgement_Check.md`. Nested under `setting/` so wiping the
   setting for a new build takes its judgement checks with it, rather than leaving them
   behind to bias the next one.
-- `.claude/` - Claude Code settings, skills and commands: `setting-maps`, `terrain-design`, `block-design`, `block-plan`
-  and `campaign-rules`.
+- `.claude/` - Claude Code settings, skills and commands: `setting-maps` and `campaign-rules`.
 - `archive/` - the previous location-level patterns, templates and tools, the `layouts/` drawn for the
   retired layout engine, `briefs/` of settings not in `setting/`, and closed `plans/`, held for review against this build. Read by no step.
 - `plans/` - proposals for framework changes not yet made: one folder per change, holding
@@ -92,22 +92,10 @@ Read these rather than a description of them.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
-  - `mapfile.py` - the finished maps in `setting/maps/`, held to the tables. `osr-map.mjs`, built by OSR VTT, draws one and reads it in words.
-  - `atlas/` - the maps themselves: a terrain, a dungeon and a settlement module, each a `Contract.md` saying what it owes, and its
-    numbers and look as KDL to edit (`levers.kdl`, `look.kdl`). TypeScript run by `node` 22.18 or later as it stands. `atlas.py` asks them for the Python tools
-    and keeps the answers.
-  - `chrome.py` - headless Chrome, for the booklets' PDFs and a plan's picture.
-  - `design.py` - step 3e: a block's `Design` solved and drawn, one solve accepted into `Design.md`, an approved design's places applied to the tables, and the design held to them. A DANGEROUS block is handed to `plan.py`; a SAFE or WILD block to `settlement.py`.
-  - `settlement.py` - a SAFE or WILD block's settlement: its design lines and ready layouts written out as the settlement module's graph, each seed scored on what the design states, and the accepted seed laid out again for its map.
-  - `plan.py` - a DANGEROUS block's plan: its layouts, rooms and routes placed on 10 ft squares and every route run between them, each place, facing, side and length a goal given up, and reported, before a way is left unrouted; the solve's map, and the places and ways `accept` writes.
-  - `diagram.py` - the blocks of one or more DANGEROUS regions as a diagram, read from their `Design.md` before it is solved: which joins which on a level and between levels, the loops they make, and any block with one way in.
-  - `dungeon.py` - what the validator reports of a DANGEROUS block: its map read back through the dungeon module's `check` and `facts`, held to the tables' ways.
+  - `mapfile.py` - the finished maps: writes the brief each is designed to, takes an approved one in, and holds it to the tables. `osr-map.mjs`, built by OSR VTT, draws one and reads it in words.
+  - `chrome.py` - headless Chrome, for the booklets' PDFs.
   - `space.py` - the dry fire: every region, block and location at a point in one space from the master map's centre at the sea, x east, y north, z up, in feet, and what does not fit - unplaced things, overlaps, things outside their parent's outline, and ways whose climb, bearing or distance disagree with where their ends lie. `from` states one place from another; `section` draws the whole from the side, which the site's home page and the PDF embed where `Maps.md` shows its `elevation`.
-  - `terrain.py` - step 3b: an island sheet's ground, `Terrain.md`, solved and drawn before any location is written: landforms placed by preference, the ways between regions counted, what must be seen checked, and a slot for each location the ground suits.
-  - `maps.py` - draws maps from the setting through `atlas/`. `place` puts each region on its sheets
-    from `setting/Maps.md`'s `sheet` lines and `setting/Brief.md`'s `ground` and `place` lines, or `setting/Terrain.md`, and writes `setting/Sheets.md` and each region's `outline` and `xyz`. `ground` writes each
-    region's `Ground.md`; `draw` builds each block's map from its tables, never committed, and renders sheets, regions, blocks and cuts to SVG,
-    which the site and PDF builders embed.
+  - `maps.py` - where each place lies on the finished maps and how a way between two runs, and `draw`, the pictures the site and PDF embed.
   - `kdl.py` - the KDL subset the location tables are written in.
   - `tables.py` - reads every region's tables and checks them against its rating's schema.
   - `templates.py` - reads each template's Context fence: what a step reads and the shape of what it writes. `start` configures a new setting from its templates.
@@ -124,13 +112,11 @@ python3 tools/validate_setting.py --read-set [STEP]     # what a step reads, per
 python3 tools/validate_setting.py --skeleton STEP [REGION]   # the shape of what a step writes
 python3 tools/validate_setting.py --brief setting|REGION # setting/Brief.md as a setting or region step reads it
 python3 tools/space.py [--only REGION]      # the dry fire: every place in the setting, and what does not fit
-python3 tools/space.py settle [REGION]      # write each xyz a thing owes where its sheet, joins or design give it
+python3 tools/space.py settle [REGION]      # write each xyz a thing owes where its map or joins give it
 python3 tools/space.py from CODE to CODE     # how far, which way and how far up or down one place lies from another
 python3 tools/space.py section --out F.svg  # the setting from the side: every block floor to roof, every way between two
-python3 tools/terrain.py solve|check|slots         # step 3b: an island's ground designed, checked, its places for locations listed
-python3 tools/design.py solve|accept|apply|check CODE   # step 3e: a block's design solved, accepted, applied to the tables, held to them
-python3 tools/plan.py solve --file F.md [BLOCK]   # a plan tried outside the setting
-python3 tools/diagram.py CODE [CODE ...] [--out F.svg]   # how a place's blocks join, on a level and between levels
+python3 tools/mapfile.py brief MAP          # what a map must provide, for whoever designs it
+python3 tools/mapfile.py approve FILE       # take in a map the user approved
 node tools/osr-map.mjs read setting/maps/[Map].json [CODE]   # a finished map in words: a place's size, doors, contents and views
 python3 tools/metrics.py                    # corpus, tells, budget and read-set report
 python3 tools/metrics.py --tells [PATH]     # every tell hit, listed, over any markdown

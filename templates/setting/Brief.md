@@ -28,20 +28,12 @@ field of a region's brief runs, or each item of a list field and each row of a t
 An `architecture` or `construction` line in `setting` is how its SAFE or DANGEROUS regions are
 built, so a region states only where it differs.
 
-A region on a sheet of `setting/Maps.md` may hold:
+A region on a sheet of `setting/Maps.md` may hold, as requests for that sheet's map (step 3b):
 
-- one `ground` line, a terrain its area must have - at least 80% of it, or the `share` it states - optionally a `height`
-  its area stands at (a distance or `"N-M unit"` above the sea), which is also the elevation a WILD region's locations
-  keep to, then prose the writing reads and the solver does not;
+- one `ground` line, a terrain most of its area must have - at least 80% of it, or the `share` it states - optionally a `height`
+  its area stands at (a distance or `"N-M unit"` above the sea), then prose the writing reads;
 - `place` lines: another region on a sheet with it, a compass direction, and a distance or `"N-M unit"` from that
-  region's way in;
-- a `wall` line: location codes in order along a wall, drawn on the sheet through each and on to the region's edge past both ends.
-
-A `design` line in a region asks for its blocks to be designed before their tables are written (step 3e); a
-DANGEROUS region's always are. It holds `fill`, the share of a block's ground its rooms cover; `pad`, the ground
-kept clear round each room; and `footprint`, the block's ground round its centre - a distance for a square, or
-`"rect W L"`, `"circle R"` or `"poly x,y x,y ..."` in feet - that a settlement is laid out on and a level's drawing comes
-as near as a readable layout allows. A `design` line with `block` (`block="A.b"`) sets these for that block alone.
+  region's way in.
 
 ## Template
 # Brief
@@ -125,7 +117,6 @@ setting {
 region A rating=SAFE die=d6 locations=10 {
   ground grass height="100-200 feet" share="70%" "how the ground looks, for the writing"
   outline "The settlement a party sets out from: who runs it, what is had there, and where its trouble shows."
-  design footprint="500 feet"
   target Location.type Gate="1+"
   procedure "A thing a party does here that needs a procedure of its own."
 }
@@ -139,7 +130,6 @@ region B rating=WILD die=d8 locations=10 {
 
 region C rating=DANGEROUS die=d8 locations=12 {
   outline "The dungeon: who made it, who holds it now, what is worth taking, and its ways in and down."
-  design fill="25-45%" footprint="180 feet"
   target Location.type High=2 Medium=6 Low=4
   target Reward.contents Keys=1 Lore=1
 }

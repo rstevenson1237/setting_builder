@@ -24,7 +24,6 @@ Exits 1 if any error is found, 0 otherwise (warnings never fail the run).
 """
 from __future__ import annotations
 
-import json
 import math
 import re
 import sys
@@ -34,12 +33,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
-import atlas  # noqa: E402
 import campaign  # noqa: E402
 import playbooks  # noqa: E402
 import kdl  # noqa: E402
 import site_common as sc  # noqa: E402  - the two generic readers live there
-import mapfile
 import tables  # noqa: E402
 import templates as tp  # noqa: E402
 
@@ -135,31 +132,6 @@ def context_section(text: str) -> str:
     return m.group(1) if m else ""
 
 
-def check_designs(diag: Diagnostics, setting, brief):
-    """Every region's block designs against its tables: step 3e owes a DANGEROUS region, and any whose Brief.md node asks for one."""
-    import design
-    for level, path, msg in design.check(setting, brief):
-        (diag.error if level == "error" else diag.warn)(path, msg)
-
-
-def check_plan_examples(diag: Diagnostics):
-    """Every example plan and pattern of the block-plan skill solves with every way routed: what the skill shows, the solver does."""
-    import plan
-    for f in sorted(plan.EXAMPLES.glob("*.md")) + sorted(plan.PATTERNS.glob("*.md")):
-        lines = plan.lines_of(f)
-        for bid in plan.planned(lines):
-            s, said = plan.solve(lines, bid, seeds=3, others=plan.others_of(lines))   # that it routes, not its best seed
-            for m in said + (s.failed if s else ["no solve"]):
-                diag.error(f, f"{bid}: {m}")
-
-
-def check_settlement_layouts(diag: Diagnostics):
-    """Every ready layout of the block-design skill lays out whole, alone, at one seed of three."""
-    import settlement
-    for path, msg in settlement.try_layouts():
-        diag.error(path, msg)
-
-
 def check_read_set(diag: Diagnostics, schema):
     if not STEPS_MD.exists():
         return
@@ -230,11 +202,11 @@ def check_configuration(diag: Diagnostics, schema):
         stated = tables.Maps(tables.maps_file(start))
     told = tables.template_part(tables.MAPS, "Instructions")
     keys = {c.name: {k for m in stated.nodes if m.name == c.name for k in m.props} for c in stated.nodes}
-    for line, takes, held in (("scale", tables.SCALE, stated.scale), ("show", tables.SHOW, stated.show), ("climate", tables.CLIMATE, stated.climate)):
+    for line, takes, held in (("scale", tables.SCALE, stated.scale), ("show", tables.SHOW, stated.show)):
         for k in takes:
             if k not in keys.get(line, ()) or held[k] != takes[k][0]:
                 diag.error(where[tables.MAPS], f"its Template does not state {line} {k} at its default, {takes[k][0]}")
-    for k in {*tables.SHEET, *tables.SCALE, *tables.SHOW, *tables.CLIMATE, *(k for look in tables.LOOKS.values() for k in look)}:
+    for k in {*tables.SHEET, *tables.SCALE, *tables.SHOW, *(k for look in tables.LOOKS.values() for k in look)}:
         if f"`{k}`" not in told:
             diag.error(where[tables.MAPS], f"its Instructions do not explain `{k}`, which a line of Maps.md takes")
     for n in (n for n in tables.CONFIG if not is_fresh_start() and not (SETTING / n).exists()):
@@ -259,48 +231,6 @@ def check_quest_truths(diag: Diagnostics, schema):
         if f.get("Obstacle", "").strip() in ("misdescribed", "misplaced") and not f.get("Truth", "").strip():
             diag.warn(SETTING / "Quests.md", f"line {line}: {title} is {f['Obstacle'].strip()}, and its Truth does not say "
                                              f"what is so - owed to step 4d")
-
-
-def check_walls(diag: Diagnostics, brief, codes: set[str]):
-    """A Brief.md wall is at locations the tables hold."""
-    for code, region in brief.regions.items():
-        for n in region.children:
-            if n.name == "wall" and n.args:
-                for c in str(n.args[0]).split():
-                    if c not in codes:
-                        diag.error(tables.BRIEF, f"line {n.line}: region {code} wall names {c}, which no Locations.md holds - step 3d")
-
-
-def check_terrain(diag: Diagnostics, schema, brief):
-    """Terrain.md's design against its schema, the ground it lays out and what must be seen from where; and every ready
-    landform of the terrain-design skill, its slots on the ground they say."""
-    import maps
-    import terrain
-    for path, msg in terrain.landform_problems(schema):
-        diag.error(path, msg)
-    path = SETTING / terrain.FILE
-    if not path.exists():
-        if any("land" in n.props and not mapfile.file_of(name) for name, n in brief.sheets.items()):
-            diag.warn(path, "missing - not built yet, owed to step 3b")
-        return
-    found = terrain.problems(SETTING, brief)
-    for level, msg in found:
-        if level != "note":
-            (diag.error if level == "error" else diag.warn)(path, msg)
-    if any(level == "error" for level, _ in found):
-        return
-    drawn = {(d["Sheet"], d["Region"]): d["Way in"] for d in sc.read_tables(SETTING / "Sheets.md")[0].dicts()} \
-        if (SETTING / "Sheets.md").exists() else {}
-    for name in brief.sheets:
-        file = SETTING / f"{name}.json"
-        if mapfile.file_of(name) or (t := terrain.load(name)) is None or not file.exists():
-            continue
-        held = [r for r in json.loads(file.read_text()).get("require", []) if r["id"] in {q["id"] for q in t.requirements()}]
-        if held != t.requirements() or any(drawn.get((name, c)) != str(n.props["in"]) for c, n in t.areas.items()):
-            diag.warn(file, "is not the ground Terrain.md lays out now: run `python3 tools/maps.py place` - owed to step 3b")
-            continue
-        for _, msg in terrain.seen(t, file):
-            diag.error(path, msg)
 
 
 def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
@@ -537,12 +467,16 @@ CLAUSE_RE = re.compile(r"[,;:]|\.(?=\s|$)")
 def check_directions(diag, path, src: str, lines: list[str]):
     """The one compass word of a clause, where it is not what something faces, names the
     direction of each way from here whose code follows it, as the site's Exits give it, to
-    within 45 degrees."""
+    within 45 degrees. A route's stop is told from the stop, not from the route's own place."""
     import maps
     world = maps.world_for(SETTING)
     points = list(world.schema.setting_enums["Compass"])
     angle = lambda word: points.index(word) * 22.5
+    region = world.regions.get(src.split(".")[0])
+    stops = {str(n.props.get("feature", "")).lower() for n in (region.files.get("Stops", []) if region else []) if n.args and str(n.args[0]) == src}
     for line in lines:
+        if (head := re.match(r"\*\*(.+?):\*\*", line)) and head[1].lower() in stops:
+            continue
         for clause in CLAUSE_RE.split(line):
             found = list(COMPASS_RE.finditer(clause))
             words = [m for m in found if m[0].lower() in points]
@@ -887,65 +821,11 @@ def check_region_overview(diag: Diagnostics, setting, code: str):
     check_region_fields(diag, SETTING / "region" / f"{code}.md", r, tables.brief_holds(setting, r))
 
 
-def check_sheets(diag: Diagnostics, brief):
-    """The sheets Brief.md asks for exist as Sheets.md rows and as map files, each `place`
-    and `ground` request is met, and Ground.md is what `maps.py ground` would write now."""
+def check_maps(diag: Diagnostics, setting, brief):
+    """Every sheet, block and floor has its finished map, which meets its brief and holds what the tables say (`maps.wrong`)."""
     import maps
-    if not brief.sheets:
-        return
-    sheets_md, held = SETTING / "Sheets.md", {}
-    if not sheets_md.exists():
-        diag.warn(sheets_md, "missing - not built yet, owed to step 3b")
-        return
-    for d in sc.read_tables(sheets_md)[0].dicts():
-        held[d["Sheet"], d["Region"]] = d
-    sheets = {n: maps.Sheet(n, node) for n, node in brief.sheets.items()}
-    for name, sheet in list(sheets.items()):
-        file = SETTING / f"{name}.json"
-        if done := mapfile.file_of(name):                    # its finished map is held to its brief, and to nothing else here
-            for p in mapfile.amiss(name, done):
-                diag.error(done, p)
-            del sheets[name]
-            continue
-        missing = [c for c in sheet.codes if (name, c) not in held]
-        if missing:
-            diag.warn(sheets_md, f"sheet {name} holds no row for {', '.join(missing)} - owed to step 3b")
-            continue
-        if not file.exists():
-            diag.warn(file, "missing - not built yet, owed to step 3b")
-            continue
-        for c in sheet.codes:
-            sheet.at[c] = tuple(float(v) for v in held[name, c]["Way in"].split(","))
-        for c in sheet.codes:
-            for n in brief.regions[c].children:
-                if n.name == "place" and str(n.args[0]) in sheet.codes:
-                    q = maps.Request(c, n, sheet.square)
-                    if q.miss(sheet.at[c], sheet.at[q.of]) > 0.5:
-                        diag.error(tables.BRIEF, f"line {n.line}: region {c} place {q.of} {n.args[1]} {n.args[2]!r} "
-                                                 f"is unmet on {name}: {q.said(sheet.at[c], sheet.at[q.of])}")
-        report = atlas.ask("terrain", "check", file)
-        for e in report["errors"]:
-            diag.error(file, f"{e['path']}: {e['message']}")
-        for r in report["requirements"]:
-            if not r["met"]:
-                node = next((c for c in brief.regions.get(r["id"].split("-")[0], kdl.Node("", 0)).children
-                             if c.name == "ground"), None)
-                diag.error(tables.BRIEF, f"{'line ' + str(node.line) + ': ' if node else ''}{r['text']}")
-    for name, sheet in sheets.items():
-        held = json.loads(f.read_text()).get("gen") if (f := SETTING / f"{name}.json").exists() else None
-        want = maps.generated(sheet.land, sheet.climate)
-        if held and (off := [k for k in ("moisture", "roughness", "relief", "rivers") if k in held and held[k] != want[k]]):
-            diag.warn(f, f"is not in the climate Maps.md gives now ({', '.join(off)}): run `python3 tools/maps.py place` - owed to step 3b")
-    made = maps.ground_texts(brief.path, SETTING)
-    if isinstance(made, str):
-        diag.warn(sheets_md, made)
-        return
-    for code, text in made[0].items():
-        path = SETTING / "region" / code / "Ground.md"
-        if not path.exists():
-            diag.warn(path, "missing - not built yet, owed to step 3b")
-        elif path.read_text() != text:
-            diag.warn(path, "is not what `python3 tools/maps.py ground` writes now - owed to step 3g")
+    for level, path, msg in maps.wrong(setting, brief):
+        (diag.error if level == "error" else diag.warn)(path, msg)
 
 
 def check_places(diag: Diagnostics, setting, brief):
@@ -1044,7 +924,6 @@ def check_room_places(diag: Diagnostics, setting):
     """A Mystery, Hazard or Reward that states where it stands - `at`, `against` - is an entry of its location, has
     one spelling for the place, and its write-up reads it out as `maps.place_said` gives it."""
     import maps
-    import plan
     for code, region in setting.regions.items():
         dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
         for stem, entries in region.files.items():
@@ -1059,7 +938,7 @@ def check_room_places(diag: Diagnostics, setting):
                                          "Challenges or Rewards stands in its room")
                         continue
                     d = dress.get(where)
-                    shape = plan.SHAPES.get(str(d.props.get("shape", "rect")) if d else "rect", "rect")
+                    shape = str(d.props.get("shape", "rect")) if d else "rect"
                     if fault := maps.place_fault(at, against, shape):
                         diag.error(path, f"{n.name} {where}: {fault}")
                         continue
@@ -1207,17 +1086,17 @@ def check_blocks(diag: Diagnostics, setting):
                 elif c in owner:
                     diag.error(path, f"{c} is in blocks {owner[c]} and {bid}")
                 owner[c] = bid
-        for bid, block in maps.drawn_blocks(region).items():
-            for p in maps.block_file(region, block)[1]:
-                diag.error(path, f"{bid}: {p}")
-        for n in region.files.get("Blocks", []):
-            if n.name == "Rock" and n.args and str(n.args[0]) not in blocks:
-                diag.error(path, f"line {n.line}: a Rock in {n.args[0]}, which is no block")
         dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
         if region.rating.upper() == "DANGEROUS":
-            import dungeon
-            for level, where, msg in [x for block in blocks.values() for x in dungeon.problems(region, block)] + dungeon.map_problems(region):
-                (diag.error if level == "error" else diag.warn)(where, msg)
+            points, walks = list(setting.schema.setting_enums["Compass"]), maps.walks(code)
+            for n in region.files.get("Connections", []):
+                if not (w := walks.get((str(n.args[0]), str(n.props.get("to"))))):
+                    continue
+                where = f"line {n.line}: {n.args[0]} to {n.props['to']}"
+                if "wall" in n.props and abs((points.index(str(n.props["wall"])) - points.index(w[0]) + 8) % 16 - 8) > 2:
+                    diag.error(region.dir / "Connections.md", f"{where} leaves by the {n.props['wall']} wall, where its map draws it leaving {w[0]} - owed to step 4a")
+                if "bearing" in n.props or "distance" in n.props:
+                    diag.error(region.dir / "Connections.md", f"{where} states a bearing or distance, which its map gives: take it off")
         for n in region.files.get("Connections", []):
             for k in ("width", "height"):
                 for end in (str(n.args[0]), str(n.props.get("to"))) if k in n.props else ():
@@ -1667,10 +1546,6 @@ def report_pending(region_filter: str | None) -> int:
     for sev, path, msg in setting.check():
         if (sev == "warning" or "Coined here" in msg) and (Path(path) == scope or scope in Path(path).parents):
             owed.setdefault(rel(path), []).append(msg)
-    import design
-    for sev, path, msg in design.check(setting, tables.Brief(setting.schema)):
-        if sev == "warning" and (Path(path) == scope or scope in Path(path).parents):
-            owed.setdefault(rel(path), []).append(msg)
     history = tables.History()
     for r in setting.regions.values():
         for code in r.locations():
@@ -1762,9 +1637,6 @@ def report_location(code: str) -> int:
 
 
 def main() -> int:
-    if why := atlas.fault():
-        print(f"ERROR: tools/atlas: {why}")
-        return 1
     diag = Diagnostics()
     schema = tables.Schema()
     check_read_set(diag, schema)
@@ -1839,12 +1711,6 @@ def main() -> int:
                 check_location_file(diag, fpath, region_code, num, stub,
                                      f"{region_code}.{num}" in stated,
                                      all_locations, mundane_edges, hidden_edges, conditions)
-        for n in setting.regions[region_code].files.get("Design", []) if region_code in setting.regions else []:
-            if n.name == "Part" and n.args:                 # a location's part is a Feature of its write-up
-                label = f"{n.args[0]}{n.props.get('id', '')}"
-                fpath = rdir / f"{str(n.args[0]).split('.')[1]}.md"
-                if fpath.exists() and not re.search(rf"\b{re.escape(label)}\b", fpath.read_text()):
-                    diag.warn(fpath, f"holds no Feature for its part {label}, a room of it the map draws - owed to step 4b")
 
     check_writeup_citations(diag, setting, tables.History(), schema)
     check_setting_files(diag, schema, setting.codes)
@@ -1865,12 +1731,9 @@ def main() -> int:
         check_repeated_features(diag, region_code)
     check_rumour_settling(diag)
     check_marks(diag, setting)
-    check_sheets(diag, brief)
+    check_maps(diag, setting, brief)
     check_places(diag, setting, brief)
     check_blocks(diag, setting)
-    check_designs(diag, setting, brief)
-    check_plan_examples(diag)
-    check_settlement_layouts(diag)
     check_hazards(diag, setting, brief)
     check_room_places(diag, setting)
     check_room_ground(diag, setting)
@@ -1882,8 +1745,6 @@ def main() -> int:
     check_lengths(diag, schema)
     check_reversals(diag, setting)
     check_judgement_outputs(diag, setting.codes)
-    check_walls(diag, brief, setting.codes)
-    check_terrain(diag, schema, brief)
     check_quest_truths(diag, schema)
     check_stops_along(diag, setting)
 

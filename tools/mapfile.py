@@ -1,7 +1,7 @@
 """The finished maps, `setting/maps/[Map].json`: each designed in OSR VTT to what the setting asks of it, and handed back.
 
 `tools/osr-map.mjs` draws one and reads it in words; it is built by OSR VTT (`npm run build:map` there) and never edited here.
-A block or a floor with such a file is shown from it; any other is drawn from the tables.
+Every map the site, the PDF and the table show is one of them.
 
     python3 tools/mapfile.py brief HB                          what a map must provide, for whoever designs it
     python3 tools/mapfile.py brief A.a                         the same for a village, a castle or a quarter: a SAFE or WILD block
@@ -25,13 +25,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-import atlas
 import kdl
 import tables
 
 DISPLAY = Path(__file__).resolve().parent / "osr-map.mjs"
+CACHE = DISPLAY.parent.parent / ".maps-cache"
 OPENING = {"Open", "Archway", "Broken", "Crude", "Ladder", "Rope", "Chute", "Lift"}     # a way of these has no door to shut
 SHUT = {"door", "double", "locked", "barred", "portcullis"}
+
+
+class Unanswered(Exception):
+    """An ask the display cannot answer, and why."""
 
 
 def file_of(bid: str, setting: Path = tables.SETTING) -> Path | None:
@@ -41,10 +45,9 @@ def file_of(bid: str, setting: Path = tables.SETTING) -> Path | None:
 
 
 def mapped(region, setting: Path = tables.SETTING) -> set[str]:
-    """The locations of a region that its finished designed maps hold: no design of their blocks is written."""
+    """The locations of a region that its finished block maps hold."""
     codes = [region.code, *(str(n.args[0]) for n in region.files.get("Blocks", []) if n.name == "Block" and n.args)]
-    done = [m for c in codes if (f := file_of(c, setting)) and not (m := held(f)).get("carried")]
-    return {p["code"] for m in done for p in m["places"]}
+    return {p["code"] for c in codes if (f := file_of(c, setting)) for p in held(f)["places"]}
 
 
 @functools.cache
@@ -55,15 +58,15 @@ def held(file: Path) -> dict:
 def ask(command: str, file: Path, *flags):
     """What the display answers of a map file, kept under .maps-cache by the file and the display as they stand."""
     told = "\0".join([hashlib.sha256(DISPLAY.read_bytes()).hexdigest(), command, file.read_text(encoding="utf-8"), *map(str, flags)])
-    kept = atlas.CACHE / hashlib.sha256(told.encode()).hexdigest()
+    kept = CACHE / hashlib.sha256(told.encode()).hexdigest()
     if not kept.exists():
         try:
             done = subprocess.run(["node", DISPLAY, command, file, "--json", *map(str, flags)], capture_output=True, text=True, encoding="utf-8")
         except FileNotFoundError:
-            raise atlas.Unanswered("the maps need node, 22.18 or later") from None
+            raise Unanswered("the maps need node, 22.18 or later") from None
         if not done.stdout:
-            raise atlas.Unanswered(done.stderr.strip())
-        atlas.CACHE.mkdir(exist_ok=True)
+            raise Unanswered(done.stderr.strip())
+        CACHE.mkdir(exist_ok=True)
         kept.write_text(done.stdout, encoding="utf-8")
     return json.loads(kept.read_text(encoding="utf-8"))
 
@@ -76,6 +79,12 @@ def draw(file: Path, fit: str, *flags) -> str:
 def lands(setting: Path = tables.SETTING, kind: str = "terrain") -> dict[str, tuple[Path, dict, dict]]:
     """Each region and place on a finished outdoor map: the map's file, what it holds, and the place's own entry."""
     return {p["code"]: (f, m, p) for f in sorted((setting / "maps").glob("*.json")) if (m := held(f))["kind"] == kind for p in m["places"]}
+
+
+def border(code: str, setting: Path = tables.SETTING) -> list[tuple[float, float]] | None:
+    """The corners of a region's border on its finished sheet, in squares, or None where the map draws it none."""
+    m = lands(setting)[code][1]
+    return next(([tuple(q) for q in i["pts"]] for i in m["drawing"] if i["t"] == "border" and i.get("of") == code), None)
 
 
 def towns(setting: Path = tables.SETTING) -> dict[str, tuple[Path, dict, dict]]:
@@ -94,8 +103,13 @@ def middled(m: dict, p: dict) -> tuple[float, float, float]:
     return round((p["at"][0] - wide / 2) * per, 1), round((deep / 2 - p["at"][1]) * per, 1), float(p.get("high", 0))
 
 
+def shared(a: str, b: str, setting: Path = tables.SETTING) -> bool:
+    """Whether one finished map holds both places."""
+    return any({a, b} <= {p["code"] for p in held(f)["places"]} for f in (setting / "maps").glob("*.json"))
+
+
 def codes_of(block) -> list[str]:
-    """The locations a Block or a Design holds."""
+    """The locations a Block holds."""
     return [c.strip() for c in str(block.props.get("locations", "")).split(",") if c.strip()]
 
 
@@ -131,12 +145,17 @@ def fits(way, back, door: str | None) -> bool:
     return False
 
 
+def fresh(file: Path) -> list[str]:
+    """What a carried map's check finds that it did not come over with."""
+    return [f for f in ask("check", file) if f not in held(file)["faults"]]
+
+
 def problems(region, block, file: Path) -> list[str]:
     """What is wrong with a finished map: what its own check finds, then its places, ways and doors held to the tables'."""
     m, codes = held(file), set(codes_of(block))
     if not m.get("carried"):                               # its brief holds the tables' places, ways and doors
         return unmet(region, block, file) + ([] if m.get("approved") else ["nobody has approved it"])
-    out = ask("check", file)
+    out = fresh(file)
     drawn = {p["code"] for p in m["places"]}
     out += [f"{c} is not on it" for c in sorted(codes - drawn)] + [f"it shows {c}, which is not one of its locations" for c in sorted(drawn - codes)]
     doors: dict[tuple[str, str], list] = {}
@@ -145,13 +164,16 @@ def problems(region, block, file: Path) -> list[str]:
             doors.setdefault((w["a"], w["b"]), []).append(w["doors"][0])
             doors.setdefault((w["b"], w["a"]), []).append(w["doors"][-1])
     told = {(str(n.args[0]), str(n.props.get("to"))): n for n in region.files.get("Connections", []) if n.args}
-    leaves = {e["from"] for e in m["exits"]} | {w["a"] for w in m["ways"] if not w["b"]}
+    leaves, off = {e["from"] for e in m["exits"]}, {e["to"] for e in m["exits"] if not e["from"]}      # a settlement's way out is a street's end
+    leaves |= {w["a"] for w in m["ways"] if not w["b"]}
     for (a, b), n in told.items():
         if a not in drawn:
             continue
         if b not in codes:
-            out += [] if a in leaves else [f"{a} leads to {b}, but no way on the map leaves it there"]
+            out += [] if a in leaves or b in off else [f"{a} leads to {b}, but no way on the map leaves it there"]
         elif (a, b) not in doors:
+            if m["kind"] == "town" and any(k.name == "Secret" for k in n.children):
+                continue                                   # a settlement's map tells no secret
             out.append(f"{a} leads to {b}, but the map draws no way between them")
         elif not any(fits(n, told.get((b, a)), d) for d in doors[a, b]):
             kids = " and ".join(k.name for k in n.children if k.name in ("Lock", "Secret"))
@@ -202,13 +224,13 @@ def unmet(region, block, file: Path) -> list[str]:
 def amiss(sheet: str, file: Path) -> list[str]:
     """What is wrong with an outdoor sheet's finished map."""
     m = held(file)
-    return ask("check", file) if m.get("carried") else missed(country(sheet), file) + ([] if m.get("approved") else ["nobody has approved it"])
+    return fresh(file) if m.get("carried") else missed(country(sheet), file) + ([] if m.get("approved") else ["nobody has approved it"])
 
 
 def missed(text: str, file: Path) -> list[str]:
     """Where a map misses a brief."""
-    kept = atlas.CACHE / f"{hashlib.sha256(text.encode()).hexdigest()}.kdl"
-    atlas.CACHE.mkdir(exist_ok=True)
+    kept = CACHE / f"{hashlib.sha256(text.encode()).hexdigest()}.kdl"
+    CACHE.mkdir(exist_ok=True)
     kept.write_text(text, encoding="utf-8")
     return ask("check", file, "--brief", kept)
 
@@ -318,8 +340,8 @@ def country(sheet: str, setting: Path = tables.SETTING) -> str:
     """What a sheet's map must provide: its regions, how they join, and the places of its wild ones."""
     import maps
     world, names = maps.world_for(setting), maps.sc.parse_regions_gazetteer()
-    here = [code for code, row in maps.sheet_rows(setting).items() if row["sheet"] == sheet]
     page = maps.Sheet(sheet, tables.Brief(tables.Schema()).sheets[sheet])
+    here = [code for code in page.codes if maps.home_of(code).name == sheet]
     own = by_hand(sheet, setting)
     more = {(n.name, str(n.args[0])): n for n in own.children if n.name in ("region", "place")} if own else {}
 
@@ -331,6 +353,7 @@ def country(sheet: str, setting: Path = tables.SETTING) -> str:
     title = (setting / "region" / "Regions.md").read_text(encoding="utf-8").split("\n", 1)[0].split(" of ", 1)[1]
     out = [f"map {quoted(sheet)} kind=terrain name={quoted(title)} square={quoted(page.node.props['square'])} land={quoted(f'{page.cols}x{page.rows}')} {{"]
     out += [f"  {said(n)}" for n in own.children if n.name == "why"] if own else []
+    out += ["  look hexes=#true"] if maps.look("terrain").get("hexes") == "yes" else []
     out += [line("region", c, f"{names[c]['name']}. {names[c]['blurb']}") for c in here]
     joins = {c: str(names[c]["joins"]).replace(",", " ").split() for c in names}
     out += [f"  way {quoted(a)} {quoted(b)} by=open" for a in here for b in joins[a] if b in here and a < b]
@@ -360,17 +383,21 @@ def stood(m: dict, code: str, to: str) -> tuple[float, float] | None:
 
 def settle(region, m: dict) -> None:
     """Writes each place's size and middle, as an approved map draws them, into the region's Dressing. A map that says
-    nothing of where it lies is hung from its first way off it, whose place stays where it stood."""
-    import dungeon
+    nothing of where it lies is hung from its first way off it, whose place stays where it stood, or stands with its middle at the
+    region's own point where the tables place none."""
     import space
     path, per, boxes = region.dir / "Dressing.md", m["scale"]["per"], {p["code"]: p["box"] for p in m["places"]}
     middle = {c: ((x + x2) / 2 * per, (y + y2) / 2 * per) for c, (x, y, x2, y2) in boxes.items()}
     if "at" in m:
         east, north = m["at"][:2]
     else:
-        code = m["exits"][0]["from"]
-        old = next(space.point_of(n.props["xyz"]) for n in region.files["Dressing"] if str(n.args[0]) == code)
-        east, north = old[0] - middle[code][0], old[1] + middle[code][1]
+        stood_at = {str(n.args[0]): space.point_of(n.props["xyz"]) for n in region.files.get("Dressing", []) if "xyz" in n.props}
+        code = next((e["from"] for e in m["exits"] if e["from"] in stood_at), None)
+        if code:
+            east, north = stood_at[code][0] - middle[code][0], stood_at[code][1] + middle[code][1]
+        else:
+            wide, deep = ([v[i] for v in middle.values()] for i in (0, 1))
+            east, north = -(min(wide) + max(wide)) / 2, (min(deep) + max(deep)) / 2
     text = path.read_text(encoding="utf-8")
     for code, (x, y, x2, y2) in boxes.items():
         at = f'"{east + middle[code][0]:.0f},{north - middle[code][1]:.0f},0"'
@@ -378,12 +405,12 @@ def settle(region, m: dict) -> None:
         if (line := re.search(rf"^Dressing {re.escape(code)} .*$", text, re.M)):
             new = line[0]
             for k, v in said:
-                new = dungeon.with_prop(new, k, str(v))
+                new = with_prop(new, k, str(v))
             text = text.replace(line[0], new)
     path.write_text(text, encoding="utf-8")
 
 
-PLACED = ("slot", "xyz", "bearing", "distance", "against", "at")     # what says where a location stands
+PLACED = ("xyz", "bearing", "distance", "against", "at")     # what says where a location stands
 
 
 def rewrite(path: Path, change) -> None:
@@ -392,20 +419,25 @@ def rewrite(path: Path, change) -> None:
         path.write_text("\n".join(change(line, line.split(" ")) for line in path.read_text(encoding="utf-8").split("\n")), encoding="utf-8")
 
 
+def with_prop(line: str, key: str, value: str) -> str:
+    """A KDL entry line with `key` set to `value`, in place or, where it is new, last."""
+    if re.search(rf"\b{key}=(\"[^\"]*\"|\S+)", line):
+        return re.sub(rf"\b{key}=(\"[^\"]*\"|\S+)", f"{key}={value}", line, count=1)
+    return line.rstrip() + f" {key}={value}"
+
+
 def without(line: str, *keys: str) -> str:
-    import dungeon
+    """A KDL entry line with each of `keys` taken off."""
     for k in keys:
-        line = dungeon.without(line, k)
+        line = re.sub(rf"\s+{k}=(\"[^\"]*\"|\S+)", "", line)
     return line
 
 
 def settle_town(region, m: dict) -> None:
     """Drops from the tables what an approved map of a settlement says in their place: where its places stand, the way and
-    the distance between two of them, and the design of its blocks. Its blocks move so that the first way off
+    the distance between two of them. Its blocks move so that the first way off
     the map stays where it was, and at the height most of its places had."""
-    import dungeon
     import space
-    design = region.dir / "Design.md"
     places = {p["code"]: p for p in m["places"]}
     codes, hung = set(places), next((e["from"] for e in m["exits"] if e["from"]), m["places"][0]["code"])
     was, now = ({c: at(c) for c in codes} for at in (lambda c: space.settled().within(space.settled().things[c]), lambda c: middled(m, places[c])))
@@ -413,27 +445,24 @@ def settle_town(region, m: dict) -> None:
     rewrite(region.dir / "Locations.md", lambda s, w: without(s, *PLACED) if w[0] == "Location" and w[1] in codes else s)
     rewrite(region.dir / "Connections.md", lambda s, w: without(s, "bearing", "distance") if w[0] in ("Connection", "Way") and w[1] in codes
             and (to := re.search(r' to="([^"]+)"', s)) and to[1] in codes else s)
-    blocks = {str(n.args[0]) for stem in ("Blocks", "Design") for n in region.files.get(stem, []) if n.name in ("Block", "Design") and codes & set(codes_of(n))}
+    blocks = {str(n.args[0]) for n in region.files.get("Blocks", []) if n.name == "Block" and codes & set(codes_of(n))}
     if None not in was[hung][:2]:
         xyz = f'"{was[hung][0] - now[hung][0]:.0f},{was[hung][1] - now[hung][1]:.0f},{max(set(floors), key=floors.count) if floors else 0:.0f}"'
-        rewrite(region.dir / "Blocks.md", lambda s, w: dungeon.with_prop(s, "xyz", xyz) if w[0] == "Block" and w[1] in blocks else s)
-    for bid in blocks | {m["id"]}:
-        (region.dir / f"{bid}.json").unlink(missing_ok=True)
-    if design.exists():
-        kept = [s for s in design.read_text(encoding="utf-8").split("\n") if not (w := s.split(" "))[1:] or w[1] not in codes | blocks]
-        design.write_text("\n".join(kept), encoding="utf-8")
-        if not any(s.startswith("Design ") for s in kept):
-            design.unlink()
+        rewrite(region.dir / "Blocks.md", lambda s, w: with_prop(s, "xyz", xyz) if w[0] == "Block" and w[1] in blocks else s)
 
 
 def settle_sheet(m: dict) -> None:
     """Drops from the tables what an approved outdoor map says in their place - where its wild regions' places and stops
-    stand, the way and the distance between two of them, each region's outline, heights and `Ground.md`, a wild region's own
-    plan - and moves each dungeon along with the place it opens from."""
-    import dungeon
+    stand, the way and the distance between two of them, each region's outline and heights - and moves each dungeon along with
+    the place it opens from. A region new to the sheet takes the place of its code there as its way in, in Sheets.md."""
     import maps
     import space
-    world, places, rows = maps.world_for(tables.SETTING), {p["code"]: p for p in m["places"]}, maps.sheet_rows()
+    world, places = maps.world_for(tables.SETTING), {p["code"]: p for p in m["places"]}
+    path = tables.SETTING / "Sheets.md"
+    rows = {d["Region"]: dict(zip("xy", map(float, d["Way in"].split(",")))) for d in (maps.sc.read_tables(path)[0].dicts() if path.exists() else ()) if d["Sheet"] == m["id"]}
+    if new := [c for c in world.regions if c in places and c not in rows]:
+        text = path.read_text(encoding="utf-8").rstrip("\n") if path.exists() else f"Sheets of {m['name']}\n\n| Name | Sheet | Region | Way in |\n|---|---|---|---|"
+        path.write_text("\n".join([text, *(f"| {m['id']} {c} | {m['id']} | {c} | {places[c]['at'][0]:g},{places[c]['at'][1]:g} |" for c in new)]) + "\n", encoding="utf-8")
     moved: dict[str, tuple[float, float, float]] = {}
     for code, region in world.regions.items():
         if code not in places or code not in rows:
@@ -452,21 +481,19 @@ def settle_sheet(m: dict) -> None:
                         moved[c] = by
                         far += [t for n2 in world.regions[c].files.get("Connections", [])
                                 if (t := str(n2.props.get("to", "")).split(".")[0]) in world.regions and t not in places]
-    if all(r.rating.upper() != "SAFE" for c, r in world.regions.items() if c in places):     # a settlement is still drawn on the old ground
-        (tables.SETTING / f"{m['id']}.json").unlink(missing_ok=True)
     for code, region in world.regions.items():
         if code not in places:
             continue
-        (region.dir / "Ground.md").unlink(missing_ok=True)
         if region.rating.upper() == "WILD":
-            if set(region.locations()) <= set(places):      # no plan of its ground is drawn beside the sheet
-                for old in (region.dir / "Design.md", region.dir / "Blocks.md", *region.dir.glob("*.json")):
-                    old.unlink(missing_ok=True)
+            if set(region.locations()) <= set(places):      # no block of its own is drawn beside the sheet
+                (region.dir / "Blocks.md").unlink(missing_ok=True)
             rewrite(region.dir / "Locations.md", lambda s, w: without(s, *PLACED) if w[0] == "Location" and w[1] in places else s)
             kept, seen = {}, set()                          # a stop is where it leads, and a route's first is the route's own place
             for n in region.files.get("Stops", []):
-                if "to" not in n.props and "bearing" in n.props:
-                    kept[n.line] = None                    # a spot along its route: it stays as it is
+                there = region.locations().get(str(n.props.get("to"))) if str(n.props.get("to")) in places else None
+                if "bearing" in n.props and "to" not in n.props or there is not None and {"bearing", "xyz"} & set(n.props) and (
+                        (o := space.offset(region, n)) and (t := space.offset(region, there)) and math.dist(o[:2], t[:2]) > square(m)):
+                    kept[n.line] = None                    # a spot along its route, or where a path leaves it: it stays as it is
                 elif str(n.props.get("to")) not in places and ("to" in n.props or str(n.args[0]) in seen) and (o := space.offset(region, n)):
                     kept[n.line] = f'"{o[0]:.0f},{o[1]:.0f}"'
                 seen.add(str(n.args[0]))
@@ -475,15 +502,9 @@ def settle_sheet(m: dict) -> None:
                 i = next(lines)
                 if w[0] != "Stop" or i in kept and kept[i] is None:
                     return s
-                s = without(s.replace(' at="way in"', ""), "slot", "xyz", "bearing", "distance", "against")
-                return dungeon.with_prop(s, "xyz", kept[i]) if i in kept else s
+                s = without(s.replace(' at="way in"', ""), "xyz", "bearing", "distance", "against")
+                return with_prop(s, "xyz", kept[i]) if i in kept else s
             rewrite(region.dir / "Stops.md", stop_line)
-        else:                                              # a settlement's slot is of ground that no longer holds
-            import settlement
-            stands_at = {str(n.args[0]): at for n in region.files.get("Design", []) if n.name == "Design" and "slot" in n.props
-                         and (at := settlement.place_of(region, [n], str(n.args[0])))}
-            rewrite(region.dir / "Design.md", lambda s, w: dungeon.with_prop(without(s, "slot"), "xyz", '"%.0f,%.0f"' % stands_at[w[1]])
-                    if w[0] == "Design" and w[1] in stands_at else s)
         rewrite(region.dir / "Connections.md", lambda s, w: without(s, "bearing", "distance") if w[0] in ("Connection", "Way") and w[1] in places
                 and (to := re.search(r' to="([^"]+)"', s)) and to[1] in places else s)
 
@@ -492,18 +513,17 @@ def settle_sheet(m: dict) -> None:
             return s
         s = without(s, "outline", "elevation") if w[1] in places else s
         if w[1] in moved and (xyz := re.search(r' xyz="([^"]+)"', s)):
-            s = dungeon.with_prop(s, "xyz", '"' + ",".join(f"{float(v) + by:.0f}" for v, by in zip(xyz[1].split(","), moved[w[1]])) + '"')
+            s = with_prop(s, "xyz", '"' + ",".join(f"{float(v) + by:.0f}" for v, by in zip(xyz[1].split(","), moved[w[1]])) + '"')
         return s
     rewrite(tables.GAZETTEER, region_line)
 
 
 def block_of(bid: str):
-    """The region and the block a map is of. A SAFE or WILD region's code stands for its blocks on one map together."""
+    """The region and the block a map is of. A region's code stands for its blocks on one map together."""
     import maps
     for region in maps.world_for(tables.SETTING).regions.values():
-        blocks = maps.drawn_blocks(region)
-        if region.rating.upper() != "DANGEROUS":
-            blocks = {region.code: maps.together(region.code, own.values()), **own} if (own := maps.blocks_of(region)) else {}
+        own = maps.blocks_of(region)
+        blocks = ({region.code: maps.together(region.code, own.values())} if own else {}) | own | maps.drawn_blocks(region)
         if bid in blocks:
             return region, blocks[bid]
     raise SystemExit(f"no block or floor is {bid}")

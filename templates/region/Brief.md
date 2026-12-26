@@ -11,7 +11,6 @@ location.
 template scope="[Region Code]" writes="setting/region/[Region Code].md" shape="brief"
 read "setting/region/[Region Code]/Seed.md"
 read "setting/region/[Region Code]/[Table].md"
-read "setting/region/[Region Code]/Ground.md"
 field "Overview" from="Seed.comes, Seed.who, Seed.changing, Rung"
 field "View" from="View"
 field "Approach" from="Entry, Seed.crossing, Seed.off"

@@ -1027,18 +1027,8 @@ class Setting:
             if not path.stem.isdigit() and path.stem not in r.folder.files:
                 yield "error", path, (f"is neither a location file nor one of "
                                       f"{', '.join(r.folder.files)}")
-        import mapfile
-        whole = set(r.locations()) and set(r.locations()) <= mapfile.mapped(r) | set(mapfile.lands())
         for stem in r.folder.files:
             path = r.dir / f"{stem}.md"
-            if stem == "Design" and whole:
-                if path.exists():
-                    yield "error", path, "its finished map holds what a design says: delete this file (step 3e)"
-                continue
-            if stem == "Ground" and r.code in mapfile.lands():
-                if path.exists():
-                    yield "error", path, "its sheet's finished map says what this does: delete this file (step 3b)"
-                continue
             if not path.exists() and stem not in r.folder.optional:
                 yield "warning", path, "missing - not built yet"
         yield from self._check_locations(r)
@@ -1072,15 +1062,14 @@ class Setting:
         if any(c.line != n.line for c in kdl.walk(n.children)):
             yield "error", f"{n.name} spans several lines - an entry is one line"
         code = n.args[0] if len(n.args) == 1 else None
-        block = stem == "Blocks" or stem == "Design" and n.name not in ("Place", "Link", "Part") and not (   # a design's lines open with a block,
-            n.name == "Room" and code is not None and CODE_RE.fullmatch(str(code)))   # a Place, a Link and a location's Room with a location
-        if stem == "Seed" or stem == "Ground" and n.name != "At":
+        block = stem == "Blocks"
+        if stem == "Seed":
             if code != r.code:
                 yield "error", f"{n.name} opens with {n.args} - it opens with the region code {r.code}"
         elif code is None or not (BLOCK_RE if block else CODE_RE).fullmatch(str(code)) or not str(code).startswith(r.code + "."):
             yield "error", (f"{n.name} opens with {n.args} - an entry opens with one {r.code} "
                             f"{'block id, a lower-case letter after the dot' if block else 'location code'}")
-        elif stem not in ("Locations", "Blocks", "Design") and code not in r.locations():
+        elif stem not in ("Locations", "Blocks") and code not in r.locations():
             yield "error", f"{n.name} names {code}, which Locations.md does not hold"
         missing = list(self._check_node(r, n))
         owed = [m for m in missing if isinstance(m, str)]
@@ -1090,7 +1079,7 @@ class Setting:
                 owed = [m for m in owed if m not in ("bearing", "distance")]
         yield from (m for m in missing if not isinstance(m, str))
         if owed:
-            step = {"Design": "3e", "Locations": "3d", "Seed": "3c"}.get(stem, "4a")
+            step = {"Locations": "3d", "Seed": "3c"}.get(stem, "4a")
             yield "warning", f"{n.name} {n.args[0] if n.args else ''} is a stub owed to step {step} - lacks {', '.join(owed)}"
 
     def _check_node(self, r: Region, n: kdl.Node, within: str = ""):
@@ -1230,15 +1219,10 @@ class Setting:
     # -- one location ---------------------------------------------------------
 
     def entries_at(self, code: str) -> tuple[list, list]:
-        """(file, entry) for every entry this location holds, and for every entry naming it. A design is upstream of the
-        tables a write-up follows, so its entries are not counted - but for its Parts, rooms of the location no table
-        addresses, which its write-up holds."""
+        """(file, entry) for every entry this location holds, and for every entry naming it."""
         own, named = [], []
         for r in self.regions.values():
             for stem, entries in r.files.items():
-                if stem == "Design":
-                    own += [(f"{r.code}/{stem}", n) for n in entries if n.name == "Part" and n.args and n.args[0] == code]
-                    continue
                 for n in entries:
                     if n.args and n.args[0] == code:
                         own.append((f"{r.code}/{stem}", n))
@@ -1265,27 +1249,13 @@ class Setting:
 # and a region's locations=N counts its Location entries. `files` and `setting` are
 # measured against the setting files they govern.
 #
-# A region's `ground` and `place` lines are requests for the maps, and Maps.md, beside the brief,
-# holds the `sheet` lines they are met on; Brief.map_problems reads both. `Maps` reads what else it holds.
+# A region's `ground` and `place` lines are requests for its sheet's map (step 3b), and Maps.md, beside the brief,
+# holds the `sheet` lines; Brief.map_problems reads both. `Maps` reads what else it holds.
 
 BRIEF = SETTING / "Brief.md"
 MAPS = "Maps.md"                 # beside the brief: what the setting's maps are and how they are drawn
-TERRAIN_LOOK = Path(__file__).resolve().parent / "atlas" / "terrain" / "look.kdl"
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))? (\w+)")
-FILL_RE = re.compile(r"(\d+)(?:-(\d+))?%")
-PAD_RE = re.compile(r"(\d+) feet")
-
-
-def design_setting(key: str, v: str) -> str | None:
-    """What is wrong with one setting of a design, a `Design` line's or Brief.md's `design` line: fill="N%",
-    fill="N-M%" or pad="N feet"."""
-    if key == "fill" and (m := FILL_RE.fullmatch(v)) and int(m[1]) <= int(m[2] or m[1]) <= 100:
-        return None
-    if key == "pad" and (m := PAD_RE.fullmatch(v)) and int(m[1]) % 5 == 0:
-        return None
-    return f'takes fill="N%" or "N-M%" and pad="N feet", not {key}={v!r}'
-
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
 PROCEDURES = "Procedures"      # a region's own count, from its `procedure` lines, never a type's rate
 
@@ -1296,12 +1266,11 @@ def brief_nodes(path: Path = BRIEF) -> list[kdl.Node]:
 
 COLOUR_RE = re.compile(r"#[0-9a-fA-F]{6}")
 SIZE_RE = re.compile(r"\d+(\.\d+)? (feet|yards|miles)")
-LOOKS = {                                  # a `maps` look line's keys, by map kind: its values, or a colour, number or size
+LOOKS = {                                  # a `maps` look line's keys, by map kind: its values, or a colour or number
     "dungeon": {"hatch": ("band", "full", "none"), "rock": ("hatch", "solid", "none"),
-                "doors": ("bar", "square"), "preset": ("dark", "blueprint"), "squares": ("floor", "sheet"), "wall": "number",
+                "squares": ("floor", "sheet"), "wall": "number",
                 "rock-color": "colour", "floor": "colour", "ink": "colour", "grid": "colour", "wall-color": "colour"},
-    "settlement": {"theme": ("color", "bw")},
-    "terrain": {"theme": ("color", "bw"), "hexes": "size", "woods": ("forest", "jungle"), "wild": ("hexes", "smooth")},
+    "terrain": {"hexes": ("no", "yes")},
 }
 
 
@@ -1311,15 +1280,7 @@ SHOW = {                                   # a `maps` show line's keys: its valu
     "wild": ("yes", "no"),
     "elevation": YES_NO,
 }
-CLIMATE = {                                # a `maps` climate line's keys: its values, the first the default, or a default and its bounds
-    "snow": YES_NO,
-    "desert": YES_NO,
-    "moisture": (0.6, 0, 1),
-    "roughness": (0.3, 0, 1),
-    "relief": (0.2, 0, 1),
-    "rivers": (2, 0, 20),
-}
-SHEET = ("square", "extent", "regions", "ground", "land")   # a sheet line's keys
+SHEET = ("square", "extent", "regions")   # a sheet line's keys
 SCALE = {                                  # a `maps` scale line's keys, by map kind: the ground a square covers by default, and what each takes
     "dungeon": ("10 feet", "cells"),
     "settlement": ("10 feet", "cells"),
@@ -1342,22 +1303,18 @@ def fault(want, v: str) -> str | None:
         return None if SIZE_RE.fullmatch(v) and (n := size_feet(v)) and n % CELL_FEET == 0 else f'is not a whole number of {CELL_FEET} feet, as "10 feet"'
     if want == "square":
         return None if v == "sheet" or SIZE_RE.fullmatch(v) and size_feet(v) else 'is neither sheet nor a distance, as "1 miles"'
-    if want == "size":
-        return None if v == "no" or SIZE_RE.fullmatch(v) and float(v.split()[0]) else 'is neither no nor a distance, as "1 miles"'
-    lo, hi = (0.2, 4) if want == "number" else want[1:] if not isinstance(want[0], str) else (None, None)
-    if lo is None:
-        return None if v in want else f"is not one of {', '.join(want)}"
-    return None if re.fullmatch(r"\d+(\.\d+)?", v) and lo <= float(v) <= hi else f"is not a number from {lo:g} to {hi:g}"
+    if want == "number":
+        return None if re.fullmatch(r"\d+(\.\d+)?", v) and 0.2 <= float(v) <= 4 else "is not a number from 0.2 to 4"
+    return None if v in want else f"is not one of {', '.join(want)}"
 
 
 class Maps:
-    """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `scale`, `show`, `climate` and `look` lines
+    """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
     state over their defaults. A look's key left out is its map's own drawing."""
 
     def __init__(self, path: Path):
         self.path, self.problems, self.nodes = path, [], []
         self.show = {k: v[0] for k, v in SHOW.items()}
-        self.climate = {k: v[0] for k, v in CLIMATE.items()}
         self.scale = {k: v[0] for k, v in SCALE.items()}
         self.looks: dict[str, dict[str, str]] = {}
         try:
@@ -1372,8 +1329,8 @@ class Maps:
         for c in self.nodes:
             p = lambda msg, c=c: self.problems.append(f"line {c.line}: {msg}")
             kind = str(c.args[0]) if c.args else ""
-            if c.name in ("show", "climate"):
-                takes, held, what = (SHOW, self.show, "show") if c.name == "show" else (CLIMATE, self.climate, "climate")
+            if c.name == "show":
+                takes, held, what = SHOW, self.show, "show"
             elif c.name == "scale":
                 takes, held, what = {k: v[1] for k, v in SCALE.items()}, self.scale, "scale"
             elif c.name == "look" and kind in LOOKS:
@@ -1385,7 +1342,7 @@ class Maps:
                 if c.name == "sheet" and (bad := set(c.props) - set(SHEET)):
                     p(f"sheet {kind} takes {', '.join(SHEET)}, not {', '.join(sorted(bad))}")
                 elif c.name not in ("origin", "sheet"):
-                    p(f"maps holds origin, sheet, scale, show, climate and look lines, not {c.name}")
+                    p(f"maps holds origin, sheet, scale, show and look lines, not {c.name}")
                 continue
             for k, v in c.props.items():
                 if k not in takes:
@@ -1393,13 +1350,9 @@ class Maps:
                 elif msg := fault(takes[k], str(v)):
                     p(f"{what} {k}={str(v)!r} {msg}")
                 else:
-                    held[k] = float(v) if c.name == "climate" and not isinstance(takes[k][0], str) else str(v)
-        self.climate["rivers"] = int(self.climate["rivers"])
-        n, _, unit = self.looks.get("terrain", {}).get("hexes", "no").partition(" ")
+                    held[k] = str(v)
         for c in (c for c in self.nodes if c.name == "sheet"):
             square, _, of = str(c.props.get("square", "")).partition(" ")
-            if unit and of == unit and float(n) < float(square) / 4:
-                self.problems.append(f"look terrain hexes={n + ' ' + unit!r} is under a quarter of sheet {c.args[0]}'s square, {square} {of}")
             if self.scale["region"] != "sheet" and SIZE_RE.fullmatch(f"{square} {of}") and float(square):
                 k = size_feet(self.scale["region"]) / size_feet(f"{square} {of}")
                 if abs(max(k, 1 / k) - round(max(k, 1 / k))) > 1e-6:   # so that a square's edge is a square's edge on both
@@ -1502,8 +1455,6 @@ class Brief:
     def __init__(self, schema: Schema, path: Path = BRIEF):
         self.schema, self.path, self.problems = schema, path, [(path, p) for p in schema.brief_problems]
         self.targets, self.regions = [], {}
-        self.designs: dict[str, kdl.Node] = {}          # a region's design line, by its code: its blocks are designed at step 3e
-        self.block_designs: dict[str, kdl.Node] = {}    # a design line naming one block, by the block's id
         self.files = self.setting = self.origin = None
         self.sheets: dict[str, kdl.Node] = {}
         self.maps = Maps(maps_file(path))
@@ -1531,8 +1482,6 @@ class Brief:
                 for c in n.children:
                     if c.name == "target":
                         self._add(c, rating, code)
-                    elif c.name == "design":
-                        self._design(c, code)
                 if "locations" in n.props:
                     if bounds(n.props["locations"]) is None:
                         p("locations= is a count or range")
@@ -1548,16 +1497,11 @@ class Brief:
                 p(f"{n.name!r} is not files, setting, region or {', '.join(folders)}")
         self.problems += self.map_problems()
 
-    def terrains(self) -> list[str]:
-        """The terrains a sheet draws."""
-        return [str(n.args[0]) for n in kdl.parse(TERRAIN_LOOK.read_text())[0].children if n.name == "ground"]
-
     def map_problems(self) -> list[tuple[Path, str]]:
         """The `sheet` lines of Maps.md, and each region's `ground` and `place` lines."""
         out = []
         units = self.schema.setting_enums.get("Distance_Unit", {})
         compass = self.schema.setting_enums.get("Compass", {})
-        terrains = self.terrains()
         for n in self.maps.nodes:
             if n.name == "origin":
                 self.origin, origin_line = (str(n.args[0]) if n.args else ""), n.line
@@ -1574,12 +1518,6 @@ class Brief:
             m = EXTENT_RE.fullmatch(str(n.props.get("extent", "")))
             if not m or m.group(3) not in units:
                 p(f"sheet {name} extent is W by H then {' | '.join(units)}")
-            if "ground" in n.props and str(n.props["ground"]) not in terrains:
-                p(f"sheet {name} ground is a terrain: {' | '.join(terrains)}")
-            if "land" in n.props and str(n.props["land"]) != "island":
-                p(f"sheet {name} land is island: land in a sea, its ground designed in Terrain.md")
-            if "land" in n.props and "ground" in n.props:
-                p(f"sheet {name} has land and ground: an island's ground off its regions is the sea")
             codes = str(n.props.get("regions", "")).split()
             if not codes:
                 p(f"sheet {name} lists no regions")
@@ -1587,7 +1525,7 @@ class Brief:
                 if c not in self.regions:
                     p(f"sheet {name} lists {c}, which is no region")
                 elif str(self.regions[c].props.get("rating", "")).upper() == "DANGEROUS":
-                    p(f"sheet {name} lists {c}, a DANGEROUS region; those are drawn per block")
+                    p(f"sheet {name} lists {c}, a DANGEROUS region; its blocks have maps of their own")
         on = {c for s in self.sheets.values() for c in str(s.props.get("regions", "")).split()}
         for code, r in self.regions.items():
             grounds = [c for c in r.children if c.name == "ground"]
@@ -1596,8 +1534,6 @@ class Brief:
                 if c.name in ("ground", "place") and code not in on:
                     p(f"has a {c.name} line and is on no sheet")
                 elif c.name == "ground":
-                    if not c.args or str(c.args[0]) not in terrains:
-                        p(f"ground opens with a terrain: {' | '.join(terrains)}")
                     if len(grounds) > 1 and c is not grounds[0]:
                         p("has more than one ground line")
                     span = SPAN_RE.fullmatch(str(c.props["height"])) if "height" in c.props else None
@@ -1606,12 +1542,6 @@ class Brief:
                         p('ground height is a distance or a range, low to high, of its area: height="300-1200 feet"')
                     if "share" in c.props and not re.fullmatch(r"(\d{1,2}|100)%", str(c.props["share"])):
                         p('ground share is the least of its area the terrain covers, "N%": share="70%"')
-                elif c.name == "wall":
-                    codes = str(c.args[0]).split() if len(c.args) == 1 else []
-                    if len(codes) < 2 or not all(re.fullmatch(r"[A-Z]+\.\d+", x) for x in codes):
-                        p('wall is two or more location codes, in order along it: wall "A.3 A.1"')
-                    elif bad := [x for x in codes if x.split(".")[0] not in on]:
-                        p(f"wall names {', '.join(bad)}, of a region on no sheet")
                 elif c.name == "place":
                     other = str(c.args[0]) if c.args else ""
                     span = SPAN_RE.fullmatch(str(c.args[2])) if len(c.args) == 3 else None
@@ -1626,42 +1556,6 @@ class Brief:
         if self.origin is not None and self.origin not in self.sheets:
             out.append((self.maps.path, f"line {origin_line}: origin names a sheet, the master map whose centre at the sea is (0,0,0)"))
         return out
-
-    def _design(self, n: kdl.Node, code: str):
-        """A `design` line: `fill` and `pad`, which every block design of the region starts from, and `footprint`, the
-        ground its block is laid out on: a distance (a square) or an outline in feet."""
-        for k, v in n.props.items():
-            if k == "block":
-                if not str(v).startswith(f"{code}."):
-                    self.problems.append((self.path, f"line {n.line}: design block names one of region {code}'s blocks, {code}.a and on"))
-            elif k == "footprint":
-                if unit_problem("distance", str(v), self.schema.setting_enums) and not OUTLINE_RE.fullmatch(str(v)):
-                    self.problems.append((self.path, f"line {n.line}: design footprint is a distance or an outline "
-                                                     f"(\"rect W L\", \"circle R\", \"poly x,y ...\"), not {v!r}"))
-            elif problem := design_setting(k, str(v)):
-                self.problems.append((self.path, f"line {n.line}: design {problem}"))
-        if "block" in n.props:
-            self.block_designs[str(n.props["block"])] = n
-        else:
-            self.designs[code] = n
-        if code not in self.designs:                    # a region with only block lines still asks for a design
-            self.designs[code] = n
-
-    def footprint(self, code: str, block: str | None = None) -> tuple | None:
-        """The ground a block is laid out on, from the `design` line naming it, else its region's: an outline in feet
-        round the block's centre, a distance a square of that side."""
-        line = self.block_designs.get(block) if block else None
-        if line is None:
-            line = self.designs.get(code)
-            line = None if line is not None and "block" in line.props else line
-        v = str(line.props.get("footprint", "")) if line is not None else ""
-        if m := DISTANCE_RE.fullmatch(v):
-            side = float(m[1]) * UNIT_FEET.get(m[2], 1)
-            return "rect", side, side
-        if OUTLINE_RE.fullmatch(v):
-            kind, *rest = v.split()
-            return ("poly", [tuple(float(c) for c in q.split(",")) for q in rest]) if kind == "poly" else (kind, *map(float, rest))
-        return None
 
     def _add(self, n: kdl.Node, rating: str, region: str | None):
         if t := self._read(n, rating, region):
@@ -1948,7 +1842,6 @@ class Brief:
 # needs no edit: a commit with a `Checked: <path>, <path>` trailer naming it gives it that
 # commit's time.
 
-import os
 import subprocess
 
 BLAME_IGNORE = ".git-blame-ignore-revs"
@@ -2095,7 +1988,7 @@ def stale_brief(region: Region, history: History) -> list[str]:
     since, out = history.rev(brief), []
     for stem, entries in region.files.items():
         path = region.dir / f"{stem}.md"
-        times = history.line_times(path) if path.exists() and stem != "Design" else None
+        times = history.line_times(path) if path.exists() else None
         if not times:
             continue
         old = history.forms(since, path, region.folder)

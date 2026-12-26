@@ -613,7 +613,6 @@ def build_location(setting: sc.Setting, out: Path, code: str, num: int) -> None:
     body.append(f'<p class="{sc.line_class("summary", "player-summary")}">{render_inline(loc.player_summary, setting, page, skip_location=loc.code)}</p>')
     body.append(f'<p class="referee-notes">{render_inline(loc.referee_notes, setting, page, skip_location=loc.code)}</p>')
 
-    body.append(sc.cut_html(code, num, sc.maps_fit_site))
     feature_items = "".join(
         f'<li><span class="feature-label">{html.escape(label)}:</span> '
         f'{render_inline(text, setting, page, skip_location=loc.code)}</li>'

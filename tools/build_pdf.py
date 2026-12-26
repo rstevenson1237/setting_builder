@@ -154,7 +154,7 @@ def build_document(setting: sc.Setting) -> str:
                 f'<h2>{loc.code} {html.escape(loc.name)}{weight}</h2>'
                 f'<p class="{sc.line_class("summary", "player-summary")}">{ri(loc.player_summary, setting, skip_location=loc.code)}</p>'
                 f'<p class="referee-notes">{ri(loc.referee_notes, setting, skip_location=loc.code)}</p>'
-                f'{sc.cut_html(code, num, sc.maps_fit_pdf)}<ul class="feature-list">{feats}</ul>{exits_html}'
+                f'<ul class="feature-list">{feats}</ul>{exits_html}'
                 f'</section>'
             )
         parts.append('</div>')
