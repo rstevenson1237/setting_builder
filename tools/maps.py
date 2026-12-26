@@ -49,6 +49,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atlas                    # noqa: E402
 import kdl                      # noqa: E402,F401
+import mapfile                  # noqa: E402
 import site_common as sc        # noqa: E402
 import space                    # noqa: E402
 import tables                   # noqa: E402
@@ -1374,6 +1375,9 @@ def write_blocks(world, only: str | None = None) -> list[str]:
             continue
         engine = ENGINE.get(region.rating.upper())
         for bid, block in drawn_blocks(region).items():
+            if done := mapfile.file_of(bid):
+                out += [f"{bid}: {p}" for p in mapfile.problems(region, block, done)]
+                continue
             target, problems = built(code, bid)
             out += [f"{bid}: {p}" for p in problems]
             if target is None:
@@ -1633,6 +1637,9 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
 
 
 def block_svg(code: str, bid: str, fit: str = BLOCK_FIT, setting: Path = tables.SETTING) -> str | None:
+    """A block's or floor's map: its finished map file where it has one, else as the tables lay it out."""
+    if done := mapfile.file_of(bid, setting):
+        return shown(mapfile.draw(done, fit), f"Map of {bid}", f"Map of {bid}")
     file = built(code, bid, setting)[0]
     engine = ENGINE.get(world_for(setting).regions[code].rating.upper(), "dungeon")
     return render(engine, file, fit, label=f"Map of {bid}") if file else None

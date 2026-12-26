@@ -5,7 +5,7 @@ description: How this framework draws its maps - the sheets, each region's groun
 
 # Maps
 
-The tables, `setting/Brief.md` and `setting/Maps.md` are the source; `templates/setting/Maps.md` says what each map option does. Every map file is built from them, is never
+The tables, `setting/Brief.md` and `setting/Maps.md` are the source; `templates/setting/Maps.md` says what each map option does. Every map file but a finished one is built from them, is never
 committed and is never edited by hand: a wrong map is fixed in a table, a `setting/Brief.md` or `setting/Maps.md` line or
 the converter, then built again.
 
@@ -24,6 +24,14 @@ the converter, then built again.
 A request `place` or `terrain check` reports unmet goes to `setting/Brief.md`, `setting/Maps.md` or `setting/Terrain.md`, not to a new seed. The
 validator and both builders' `--check` run every map through its module's `check`; their findings name the
 step that fixes them.
+
+## The finished maps
+
+A dungeon with a file in `setting/maps/` is shown from that file, in the book and on the table; `tools/mapfile.py` holds it to the
+tables. OSR VTT makes the file and the display that draws it, `tools/osr-map.mjs`, which is its `npm run build:map`: neither is edited here.
+The display's other commands are in its first lines.
+
+`python3 tools/carry.py [REGION]` makes one from the tables as they stand. Run it again after `design.py apply` on that region.
 
 ## The modules
 

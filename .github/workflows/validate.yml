@@ -24,7 +24,7 @@ jobs:
       - uses: actions/cache@v4      # maps and what was read off them, keyed by what they were made from
         with:
           path: .maps-cache
-          key: maps-${{ hashFiles('setting/**', 'tools/*.py', 'tools/atlas/**') }}
+          key: maps-${{ hashFiles('setting/**', 'tools/*.py', 'tools/atlas/**', 'tools/osr-map.mjs') }}
           restore-keys: maps-
 
       - name: Run structural validator
