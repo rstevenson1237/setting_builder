@@ -558,6 +558,8 @@ class Space:
                         t.ground = float(ground[loc].props["height"]) - floor
                     if (here := on_map(code, loc, self.on)) is not None:
                         t.at, t.by, t.ground = [here[0], here[1], None], "its map", here[2]
+                    elif (here := mapfile.standing(loc)) is not None:       # a block stands at the middle of its map
+                        t.at, t.by = list(here), "its map"
                     elif loc in designed and not forms(node):   # its tables state no place: the design's is
                         t.at, t.by = [designed[loc][0], designed[loc][1], None], "design"
                     else:

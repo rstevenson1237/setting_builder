@@ -1028,7 +1028,7 @@ class Setting:
                 yield "error", path, (f"is neither a location file nor one of "
                                       f"{', '.join(r.folder.files)}")
         import mapfile
-        whole = set(r.locations()) and set(r.locations()) <= mapfile.mapped(r) | (set(mapfile.lands()) if r.rating.upper() == "WILD" else set())
+        whole = set(r.locations()) and set(r.locations()) <= mapfile.mapped(r) | set(mapfile.lands())
         for stem in r.folder.files:
             path = r.dir / f"{stem}.md"
             if stem == "Design" and whole:
