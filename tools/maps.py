@@ -809,22 +809,25 @@ def designed(region) -> set[str]:
     return {b for b in blocks_of(region) if mapfile.file_of(b) or mapfile.file_of(region.code)} | {str(n.args[0]) for n in region.files.get("Design", []) if n.name == "Design" and n.args and n.props.get("approved")}
 
 
+def together(name: str, blocks) -> kdl.Node:
+    """Several blocks as one Block, of the locations they hold between them."""
+    node = kdl.Node("Block", min(b.line for b in blocks))
+    node.args, node.props = [name], {"name": "", "locations": ", ".join(str(b.props["locations"]) for b in blocks)}
+    return node
+
+
 def drawn_blocks(region) -> dict[str, kdl.Node]:
     """What is drawn for a region, each as a Block of the locations its map holds: a DANGEROUS region's blocks as
     dungeons, those with approved plans on one floor together as one map, named for the region; a SAFE or WILD region's
     as settlements, those with approved designs in reach of one another together as one. Region and location maps are paused."""
     blocks = blocks_of(region)
-    if len(blocks) > 1 and mapfile.file_of(region.code):   # one finished map holds them all
-        node = kdl.Node("Block", min(b.line for b in blocks.values()))
-        node.args, node.props = [region.code], {"name": "", "locations": ", ".join(str(b.props["locations"]) for b in blocks.values())}
-        return {region.code: node}
+    if len(blocks) > 1 and (whole := mapfile.file_of(region.code)) and {c for b in blocks.values() for c in mapfile.codes_of(b)} <= {p["code"] for p in mapfile.held(whole)["places"]}:
+        return {region.code: together(region.code, blocks.values())}
     if region.rating.upper() in ("SAFE", "WILD") and len(blocks) > 1:
-        ready = {b: space.point_of(n.props.get("xyz")) for b, n in blocks.items() if b in designed(region)}
+        ready = {b: space.point_of(n.props.get("xyz")) for b, n in blocks.items() if b in designed(region) and not mapfile.file_of(b)}
         near = {b for b, p in ready.items() for o, q in ready.items() if b != o and p and q and math.dist(p[:2], q[:2]) <= NEIGHBOURS}
         if len(near) > 1:
-            node = kdl.Node("Block", min(blocks[b].line for b in near))
-            node.args, node.props = [region.code], {"name": "", "locations": ", ".join(str(blocks[b].props["locations"]) for b in blocks if b in near)}
-            return {region.code: node, **{b: n for b, n in blocks.items() if b not in near}}
+            return {region.code: together(region.code, [blocks[b] for b in blocks if b in near]), **{b: n for b, n in blocks.items() if b not in near}}
     if region.rating.upper() != "DANGEROUS" or len(blocks) < 2:
         return blocks if region.rating.upper() in ENGINE else {}
     import plan
@@ -837,9 +840,7 @@ def drawn_blocks(region) -> dict[str, kdl.Node]:
         if len(floor) < 2:
             out |= floor
             continue
-        node = kdl.Node("Block", min(b.line for b in floor.values()))
-        node.args = [f"{region.code}-{list(floors).index(z) + 1}" if several else region.code]
-        node.props = {"name": "", "locations": ", ".join(str(b.props["locations"]) for b in floor.values())}
+        node = together(f"{region.code}-{list(floors).index(z) + 1}" if several else region.code, floor.values())
         out[str(node.args[0])] = node
     return out
 
