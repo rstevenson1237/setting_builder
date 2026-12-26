@@ -1184,6 +1184,10 @@ def check_blocks(diag: Diagnostics, setting):
     """Every location of a region with Blocks.md is in one block at most - a DANGEROUS region's in exactly one, a SAFE
     or WILD one's otherwise on its region's ground - with a route from its entrance, and no way within a block climbs."""
     import maps
+    drawn = {bid for region in setting.regions.values() for bid in maps.drawn_blocks(region)}
+    for f in sorted((SETTING / "maps").glob("*.json")):
+        if f.stem not in drawn:
+            diag.error(f, "no block or floor has this map")
     for code, region in setting.regions.items():
         blocks = maps.blocks_of(region)
         if not blocks:

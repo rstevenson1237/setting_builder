@@ -4,7 +4,8 @@ https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; 
 A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `scales`, `creatures` and `maps`. Each map holds an `id`
 of its own, a `name`, its `cols` and `rows` in squares, `scale` (what a square measures, by Maps.md's
 `scale` line, so that a square of the table is a square of the site's map), `keys`, and its ground as one of
-- `dungeon`: the dungeon module's map file, for a DANGEROUS block, in cells of its own `scale`;
+- `map`: a finished map file (`tools/mapfile.py`), which has its own scale and size, so its map states no `cols`, `rows` or `scale`;
+- `dungeon`: the dungeon module's map file, for a DANGEROUS block with no finished map, in cells of its own `scale`;
 - `hexes`: for a region's stretch of its sheet drawn in hexes, each by its axial `q,r` (flat top) with its terrain, an id of osr-vtt's
   `content/terrain.kdl`, with `rivers`, `roads` and the region's `border` as lists of points. It has no `cols` or `rows`: a square is a
   hex, and `x`, `y` run from the middle of hex 0,0 in lengths of a hex's side;
@@ -23,12 +24,13 @@ import math
 import re
 
 import atlas
+import mapfile
 import maps
 import site_common as sc
 import space
 import tables
 
-FORMAT, VERSION = "setting-tabletop", 2
+FORMAT, VERSION = "setting-tabletop", 3
 MOST_PIXELS = 4000              # along a picture's longer side
 SHEET_PIXELS = 60               # to a sheet's square
 UNIT = {"ft": "feet", "yd": "yards", "mi": "miles"}
@@ -106,6 +108,10 @@ def picture(kind: str, file, pixels: int, *extra) -> str:
 
 def block_map(region: sc.Region, bid: str, block) -> dict | None:
     """A drawn block's map."""
+    if done := mapfile.file_of(bid):
+        m = mapfile.held(done)
+        at = {p["code"]: p["at"] for p in m["places"]}
+        return {"id": bid, "name": m["name"], "map": m, "keys": [key(region.locations[int(c.split(".")[1])], xy, set(at)) for c, xy in at.items()]}
     file = maps.built(region.code, bid)[0]
     if file is None:
         return None
@@ -204,7 +210,7 @@ def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
         return None
     blocks = maps.drawn_blocks(world.regions[code])
     held = [country_map(region, blocks), *(block_map(region, bid, b) for bid, b in blocks.items())]
-    held = [m for m in held if m and (m.get("dungeon") or m.get("hexes") or m.get("picture"))]
+    held = [m for m in held if m and (m.get("map") or m.get("dungeon") or m.get("hexes") or m.get("picture"))]
     if held and held[0]["id"] == code and len(held) > 1:   # each block leads back out, by its gate where it has one
         for m in (m for m in held[1:] if m["keys"]):
             gate = next((k for k in m["keys"] if region.locations[int(k["code"].split(".")[1])].weight == "Gate"), m["keys"][0])
@@ -220,6 +226,8 @@ def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
 
 def stands(m: dict, k: dict) -> bool:
     """Whether a key is on its map: within its squares, or on one of its hexes."""
+    if "map" in m:
+        return True
     if "hexes" not in m:
         return 0 <= k["x"] <= m["cols"] and 0 <= k["y"] <= m["rows"]
     q = round(k["x"] / 1.5)

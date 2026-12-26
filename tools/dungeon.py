@@ -13,6 +13,7 @@ from pathlib import Path
 
 import atlas
 import kdl
+import mapfile
 import maps
 import space
 import tables
@@ -328,10 +329,12 @@ def problems(region, block: kdl.Node) -> list[tuple[str, Path, str]]:
 
 
 def map_problems(region) -> list[tuple[str, Path, str]]:
-    """What is wrong with each map drawn of a region's approved plans (`defects`), as (level, file, message)."""
+    """What is wrong with each finished map of a region (`mapfile.problems`), and each drawn of its approved plans (`defects`), as (level, file, message)."""
     import plan
     ready = maps.designed(region) & set(plan.plans_of(region))
-    return [(level, region.dir / "Blocks.md", f"{bid}'s map: {d}")
-            for bid, block in drawn_blocks(region).items() if bid in ready or bid not in maps.blocks_of(region)
-            if (mapfile := built(region.code, bid)[0])
-            for level, d in defects(region, block, json.loads(mapfile.read_text()))]
+    done = {bid: file for bid in drawn_blocks(region) if (file := mapfile.file_of(bid))}
+    return [("error", file, d) for bid, file in done.items() for d in mapfile.problems(region, drawn_blocks(region)[bid], file)] + [
+            (level, region.dir / "Blocks.md", f"{bid}'s map: {d}")
+            for bid, block in drawn_blocks(region).items() if bid not in done and (bid in ready or bid not in maps.blocks_of(region))
+            if (laid := built(region.code, bid)[0])
+            for level, d in defects(region, block, json.loads(laid.read_text()))]

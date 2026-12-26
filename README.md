@@ -92,6 +92,7 @@ Read these rather than a description of them.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
+  - `mapfile.py` - the finished maps in `setting/maps/`, held to the tables. `osr-map.mjs`, built by OSR VTT, draws one and reads it in words.
   - `atlas/` - the maps themselves: a terrain, a dungeon and a settlement module, each a `Contract.md` saying what it owes, and its
     numbers and look as KDL to edit (`levers.kdl`, `look.kdl`). TypeScript run by `node` 22.18 or later as it stands. `atlas.py` asks them for the Python tools
     and keeps the answers.
@@ -130,6 +131,7 @@ python3 tools/terrain.py solve|check|slots         # step 3b: an island's ground
 python3 tools/design.py solve|accept|apply|check CODE   # step 3e: a block's design solved, accepted, applied to the tables, held to them
 python3 tools/plan.py solve --file F.md [BLOCK]   # a plan tried outside the setting
 python3 tools/diagram.py CODE [CODE ...] [--out F.svg]   # how a place's blocks join, on a level and between levels
+node tools/osr-map.mjs read setting/maps/[Map].json [CODE]   # a finished map in words: a place's size, doors, contents and views
 python3 tools/metrics.py                    # corpus, tells, budget and read-set report
 python3 tools/metrics.py --tells [PATH]     # every tell hit, listed, over any markdown
 python3 tools/metrics.py --carry [CODE]     # the table words each write-up carries and drops
