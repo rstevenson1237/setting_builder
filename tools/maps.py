@@ -818,7 +818,12 @@ def drawn_blocks(region) -> dict[str, kdl.Node]:
             return {region.code: node, **{b: n for b, n in blocks.items() if b not in near}}
     if region.rating.upper() != "DANGEROUS" or len(blocks) < 2:
         return blocks if region.rating.upper() in ENGINE else {}
+    import level
     import plan
+    if level.held(region.code):                          # one floor, drawn whole
+        node = kdl.Node("Block", min(b.line for b in blocks.values()))
+        node.args, node.props = [region.code], {"name": "", "locations": ", ".join(str(b.props["locations"]) for b in blocks.values())}
+        return {region.code: node}
     ready, floors = designed(region) & set(plan.plans_of(region)), {}
     for bid, b in blocks.items():
         z = (space.point_of(b.props.get("xyz")) or [0.0, 0.0, 0.0])[2] or 0.0
@@ -839,7 +844,12 @@ def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     """The map file for one block, by its region's rating, and what the tables leave it
     unable to draw."""
     if region.rating.upper() == "DANGEROUS":
+        import level
         import plan
+        if level.held(region.code):                      # designed on the virtual tabletop
+            m = level.block_map(region)
+            furnish(region, m)
+            return m, level.problems(region)
         ready = designed(region) & set(plan.plans_of(region))
         if str(block.args[0]) in ready or str(block.args[0]) not in blocks_of(region):
             m, problems = plan.block_map(region, block)
@@ -1633,6 +1643,9 @@ def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -
 
 
 def block_svg(code: str, bid: str, fit: str = BLOCK_FIT, setting: Path = tables.SETTING) -> str | None:
+    import level
+    if lv := level.held(code):                            # as the table drew it
+        return shown(lv["svg"], code, f"Map of {bid}")
     file = built(code, bid, setting)[0]
     engine = ENGINE.get(world_for(setting).regions[code].rating.upper(), "dungeon")
     return render(engine, file, fit, label=f"Map of {bid}") if file else None
