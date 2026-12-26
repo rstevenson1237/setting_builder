@@ -9,6 +9,7 @@ map "Island" {
   region "F" { ground "grassland, cultivatedfarmland, forest" least=80 }
   region "G" { ground "scrub, grassland, rock" least=80 }
   place "A.1" on="grassland"
+  place "A.3" on="water, deep-water, swamp, marsh"
   place "C.2" on="water"
   place "C.5" on="beach"
   place "C.7" on="rock"
