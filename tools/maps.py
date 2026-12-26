@@ -275,13 +275,13 @@ def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) ->
 
 
 def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
-    """A region's map: the stretch of its sheet its border holds, with its locations keyed."""
-    if code not in (on := mapfile.lands(setting)) or not mapfile.border(code, setting):
+    """A region's map: the stretch of its sheet its border holds, or its places where it has none, with its locations keyed."""
+    if code not in (on := mapfile.lands(setting)):
         return None
     file, m, _ = on[code]
     scale = tables.Maps(tables.maps_file()).scale["region"]
     finer = ["--square", f"{feet(scale) / mapfile.square(m):g}"] if scale != "sheet" else []
-    return shown(mapfile.draw(file, fit, "--part", code, *finer), f"Map of region {code}", f"Map of region {code}")
+    return shown(mapfile.draw(file, fit, "--part", code if mapfile.border(code, setting) else ",".join(c for c in on if c.split(".")[0] == code), *finer), f"Map of region {code}", f"Map of region {code}")
 
 
 def block_svg(bid: str, fit: str = BLOCK_FIT, setting: Path = tables.SETTING) -> str | None:

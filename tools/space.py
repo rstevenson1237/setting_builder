@@ -364,13 +364,14 @@ def own(node: kdl.Node) -> list | None:
         return None
 
 
-def on_map(region: str, code: str, on: dict) -> tuple[float, float, float] | None:
-    """A place on a finished outdoor map: east and north in feet from its region's way in on that sheet, and its height."""
+def on_map(region: str, code: str, on: dict) -> tuple[float, float, float | None] | None:
+    """A place on a finished outdoor map: east and north in feet from its region's way in on that sheet, and its height,
+    which a carried map only guesses at and so does not tell."""
     if code not in (found := mapfile.lands()) or (at := on.get(region, {}).get(found[code][1]["id"])) is None:
         return None
     _, m, p = found[code]
     per = mapfile.square(m)
-    return (p["at"][0] - at[0]) * per, (at[1] - p["at"][1]) * per, float(p.get("high", 0))
+    return (p["at"][0] - at[0]) * per, (at[1] - p["at"][1]) * per, None if m.get("carried") else float(p.get("high", 0))
 
 
 @functools.cache
@@ -517,7 +518,7 @@ class Space:
                         self._own(t, node)
                     if t.at[2] is None and not t.anchor:
                         t.at[2] = t.ground if t.ground is not None else None if wild else 0.0
-                        if t.ground is None and forms(node) != ["way in"]:   # a way in is the region's point
+                        if t.ground is None and t.by != "its map" and forms(node) != ["way in"]:   # a way in is the region's point
                             self.missing.append((t, "x,y,z", "3d" if forms(node) else "3f" if wild else "4a"))
                 self._shape(t, d, of_location=True)
             for i, n in enumerate(region.files.get("Stops", [])):

@@ -654,7 +654,7 @@ def map_labels() -> list[str]:
     out = [f"Sheet {f.stem}" for f in maps.shown_sheets(SETTING)] + (["Section"] if maps.section_svg(SETTING) else [])
     rows = maps.sheet_rows(SETTING)
     for r in world.regions.values():
-        out += [f"Map of region {r.code}"] if maps.shown_wild(r) and "area" in rows.get(r.code, {}) else []
+        out += [f"Map of region {r.code}"] if maps.shown_wild(r) and r.code in rows else []
         out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if mapfile.file_of(bid)]
     return out
 

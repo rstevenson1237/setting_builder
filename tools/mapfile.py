@@ -490,8 +490,10 @@ def settle_sheet(m: dict) -> None:
             rewrite(region.dir / "Locations.md", lambda s, w: without(s, *PLACED) if w[0] == "Location" and w[1] in places else s)
             kept, seen = {}, set()                          # a stop is where it leads, and a route's first is the route's own place
             for n in region.files.get("Stops", []):
-                if "to" not in n.props and "bearing" in n.props:
-                    kept[n.line] = None                    # a spot along its route: it stays as it is
+                there = region.locations().get(str(n.props.get("to"))) if str(n.props.get("to")) in places else None
+                if "bearing" in n.props and "to" not in n.props or there is not None and {"bearing", "xyz"} & set(n.props) and (
+                        (o := space.offset(region, n)) and (t := space.offset(region, there)) and math.dist(o[:2], t[:2]) > square(m)):
+                    kept[n.line] = None                    # a spot along its route, or where a path leaves it: it stays as it is
                 elif str(n.props.get("to")) not in places and ("to" in n.props or str(n.args[0]) in seen) and (o := space.offset(region, n)):
                     kept[n.line] = f'"{o[0]:.0f},{o[1]:.0f}"'
                 seen.add(str(n.args[0]))
