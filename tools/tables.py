@@ -1776,7 +1776,7 @@ class Brief:
 # which blame cannot look past, counts as old, and a write-up it changes keeps its time from
 # before. A line whose entry differs from the one the write-up was written from only in
 # members its schema has dropped is unchanged for it. A write-up or brief read again and found current
-# needs no edit: a commit with a `Checked: <path>, <path>` trailer naming it gives it that
+# needs no edit: a commit whose message has a `Checked: <path>, <path>` line naming it gives it that
 # commit's time.
 
 import subprocess
@@ -1839,13 +1839,14 @@ class History:
         return self._forms[key]
 
     def checked(self, path: Path) -> float:
-        """The time of the last commit whose `Checked:` trailer names the file, else 0."""
+        """The time of the last commit whose message has a `Checked:` line naming the file, else 0."""
         if self._checked is None:
             self._checked = {}
-            out = self._git("log", "--format=%ct%x09%(trailers:key=Checked,valueonly,separator=%x2C)") or ""
-            for line in out.splitlines():
-                when, _, names = line.partition("\t")
-                for name in filter(None, (n.strip() for n in names.split(","))):
+            # The whole message, since a squash merge puts the line where git sees no trailer.
+            for commit in (self._git("log", "--format=%ct%n%B%x00") or "").split("\0"):
+                when, _, message = commit.strip().partition("\n")
+                named = ",".join(re.findall(r"^Checked:(.*)$", message, re.M))
+                for name in filter(None, (n.strip() for n in named.split(","))):
                     self._checked[name] = max(self._checked.get(name, 0.0), float(when))
         return self._checked.get(str(path.relative_to(ROOT)), 0.0)
 
