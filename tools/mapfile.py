@@ -4,11 +4,13 @@
 A block or a floor with such a file is shown from it; any other is drawn from the tables.
 
     python3 tools/mapfile.py brief HB                          what a map must provide, for whoever designs it
+    python3 tools/mapfile.py brief Island                      the same for an outdoor sheet
     python3 tools/mapfile.py approve HB.json                   takes a map the user approved into setting/maps, once it meets its brief
     node tools/osr-map.mjs read setting/maps/HB.json HB.4      what a visitor finds at a place, for whoever writes it
 
 A brief is KDL. Its places, ways and scale come from the tables, and the rest from `setting/maps/[Map].kdl`, which holds what no
 table says: `map ID { why "..."; must ...; wish "..." }`, and a `place CODE size=...` where a room's size matters.
+A sheet's file may also say what ground a `region` or a `place` needs, and a `way` that must go by road or water.
 """
 from __future__ import annotations
 
@@ -221,6 +223,42 @@ def brief(region, bid: str, block, name: str, setting: Path = tables.SETTING) ->
     return "\n".join([*out, "}"]) + "\n"
 
 
+def country(sheet: str, setting: Path = tables.SETTING) -> str:
+    """What a sheet's map must provide: its regions, how they join, and the places of its wild ones."""
+    import maps
+    world, names = maps.world_for(setting), maps.sc.parse_regions_gazetteer()
+    here = [code for code, row in maps.sheet_rows(setting).items() if row["sheet"] == sheet]
+    page = maps.Sheet(sheet, tables.Brief(tables.Schema()).sheets[sheet])
+    own = next((n for n in kdl.parse((setting / "maps" / f"{sheet}.kdl").read_text(encoding="utf-8")) if n.name == "map"), None) \
+        if (setting / "maps" / f"{sheet}.kdl").exists() else None
+    more = {(n.name, str(n.args[0])): n for n in own.children if n.name in ("region", "place")} if own else {}
+
+    def line(kind: str, code: str, seen: str, **props) -> str:
+        n = more.get((kind, code))
+        told = "".join(f" {k}={quoted(v)}" for k, v in {**props, **(n.props if n else {})}.items())
+        return f"  {kind} {quoted(code)} {quoted(seen)}{told}" + (" { " + "; ".join(map(said, n.children)) + " }" if n and n.children else "")
+
+    title = (setting / "region" / "Regions.md").read_text(encoding="utf-8").split("\n", 1)[0].split(" of ", 1)[1]
+    out = [f"map {quoted(sheet)} kind=terrain name={quoted(title)} square={quoted(page.node.props['square'])} land={quoted(f'{page.cols}x{page.rows}')} {{"]
+    out += [f"  {said(n)}" for n in own.children if n.name == "why"] if own else []
+    out += [line("region", c, f"{names[c]['name']}. {names[c]['blurb']}") for c in here]
+    joins = {c: str(names[c]["joins"]).replace(",", " ").split() for c in names}
+    out += [f"  way {quoted(a)} {quoted(b)} by=open" for a in here for b in joins[a] if b in here and a < b]
+    for c in (c for c in here if world.regions[c].rating.upper() == "WILD"):
+        dress = {str(n.args[0]): n.props for n in world.regions[c].files.get("Dressing", []) if n.args}
+        out += [line("place", code, f"{n.props['name']}. {dress.get(code, {}).get('obvious', '')}", **{"in": c})
+                for code, n in world.regions[c].locations().items()]
+        for n in world.regions[c].files.get("Connections", []):
+            to = str(n.props.get("to", "")).split(".")[0]
+            if to in names and to not in here:
+                out.append(f"  way {quoted(n.args[0])} out={quoted(to)}")
+    told = {x for c in here if world.regions[c].rating.upper() == "WILD" for x in world.regions[c].locations()}
+    out += [line("place", c, world.regions[c.split(".")[0]].locations()[c].props["name"], **{"in": c.split(".")[0]})     # a place of a settled region that the country turns on
+            for kind, c in more if kind == "place" and c not in told]
+    out += [f"  {said(n)}" for n in own.children if n.name in ("must", "wish", "way")] if own else []
+    return "\n".join([*out, "}"]) + "\n"
+
+
 def stood(m: dict, code: str, to: str) -> tuple[float, float] | None:
     """Where in the world a map has its way from a place to another map's, in feet east and north."""
     e = next((e for e in m["exits"] if e["from"] == code and e["to"] == to), None)
@@ -270,6 +308,9 @@ def main() -> int:
         return 2
     if sys.argv[1] == "brief":
         import maps
+        if sys.argv[2] in tables.Brief(tables.Schema()).sheets:
+            print(country(sys.argv[2]), end="")
+            return 0
         region, block = block_of(sys.argv[2])
         print(brief(region, sys.argv[2], block, maps.sc.parse_regions_gazetteer()[region.code]["name"]), end="")
         return 0
