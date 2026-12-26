@@ -33,7 +33,8 @@ The display's other commands are in its first lines.
 
 A new map is designed in OSR VTT, with its `dungeon-design` skill, from a brief: `python3 tools/mapfile.py brief HB`. The brief takes
 its places and ways from the tables, and why the map is needed and what must be true of it from `setting/maps/HB.kdl`, written by hand.
-When the user approves the map, `python3 tools/mapfile.py approve FILE` takes it in. Then hold the region's write-ups to it:
+When the user approves the map, `python3 tools/mapfile.py approve FILE` takes it in and writes each room's size and place
+into `Dressing.md`; a DANGEROUS region whose finished maps hold all its rooms keeps no `Design.md`. Then hold the region's write-ups to it:
 `node tools/osr-map.mjs read setting/maps/HB.json` says what stands where.
 
 `python3 tools/carry.py [REGION]` makes one from the tables as they stand. Run it again after `design.py apply` on that region.

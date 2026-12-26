@@ -801,8 +801,8 @@ def blocks_of(region) -> dict[str, kdl.Node]:
 
 
 def designed(region) -> set[str]:
-    """The blocks of a region whose design the user has approved: their places come from step 3e."""
-    return {str(n.args[0]) for n in region.files.get("Design", []) if n.name == "Design" and n.args and n.props.get("approved")}
+    """The blocks of a region whose finished map or design the user has approved: their places come from step 3e."""
+    return {b for b in blocks_of(region) if mapfile.file_of(b) or mapfile.file_of(region.code)} | {str(n.args[0]) for n in region.files.get("Design", []) if n.name == "Design" and n.args and n.props.get("approved")}
 
 
 def drawn_blocks(region) -> dict[str, kdl.Node]:
@@ -810,6 +810,10 @@ def drawn_blocks(region) -> dict[str, kdl.Node]:
     dungeons, those with approved plans on one floor together as one map, named for the region; a SAFE or WILD region's
     as settlements, those with approved designs in reach of one another together as one. Region and location maps are paused."""
     blocks = blocks_of(region)
+    if len(blocks) > 1 and mapfile.file_of(region.code):   # one finished map holds them all
+        node = kdl.Node("Block", min(b.line for b in blocks.values()))
+        node.args, node.props = [region.code], {"name": "", "locations": ", ".join(str(b.props["locations"]) for b in blocks.values())}
+        return {region.code: node}
     if region.rating.upper() in ("SAFE", "WILD") and len(blocks) > 1:
         ready = {b: space.point_of(n.props.get("xyz")) for b, n in blocks.items() if b in designed(region)}
         near = {b for b, p in ready.items() for o, q in ready.items() if b != o and p and q and math.dist(p[:2], q[:2]) <= NEIGHBOURS}
@@ -839,6 +843,8 @@ def drawn_blocks(region) -> dict[str, kdl.Node]:
 def block_file(region, block: kdl.Node) -> tuple[dict | None, list[str]]:
     """The map file for one block, by its region's rating, and what the tables leave it
     unable to draw."""
+    if mapfile.file_of(str(block.args[0])):
+        return None, []
     if region.rating.upper() == "DANGEROUS":
         import plan
         ready = designed(region) & set(plan.plans_of(region))

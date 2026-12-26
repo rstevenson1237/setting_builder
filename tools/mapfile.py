@@ -16,6 +16,8 @@ import datetime
 import functools
 import hashlib
 import json
+import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +35,13 @@ def file_of(bid: str, setting: Path = tables.SETTING) -> Path | None:
     """A block's or floor's finished map, where it has one."""
     file = setting / "maps" / f"{bid}.json"
     return file if file.exists() else None
+
+
+def mapped(region, setting: Path = tables.SETTING) -> set[str]:
+    """The locations of a region that its finished designed maps hold: no design of their blocks is written."""
+    codes = [region.code, *(str(n.args[0]) for n in region.files.get("Blocks", []) if n.name == "Block" and n.args)]
+    done = [m for c in codes if (f := file_of(c, setting)) and not (m := held(f)).get("carried")]
+    return {p["code"] for m in done for p in m["places"]}
 
 
 @functools.cache
@@ -78,10 +87,9 @@ def fits(way, back, door: str | None) -> bool:
 def problems(region, block, file: Path) -> list[str]:
     """What is wrong with a finished map: what its own check finds, then its places, ways and doors held to the tables'."""
     m, codes = held(file), {c.strip() for c in str(block.props["locations"]).split(",")}
-    if m.get("carried"):
-        out = ask("check", file)
-    else:
-        out = unmet(region, block, file) + ([] if m.get("approved") else ["nobody has approved it"])
+    if not m.get("carried"):                               # its brief holds the tables' places, ways and doors
+        return unmet(region, block, file) + ([] if m.get("approved") else ["nobody has approved it"])
+    out = ask("check", file)
     drawn = {p["code"] for p in m["places"]}
     out += [f"{c} is not on it" for c in sorted(codes - drawn)] + [f"it shows {c}, which is not one of its locations" for c in sorted(drawn - codes)]
     doors: dict[tuple[str, str], list] = {}
@@ -101,9 +109,41 @@ def problems(region, block, file: Path) -> list[str]:
         elif not any(fits(n, told.get((b, a)), d) for d in doors[a, b]):
             kids = " and ".join(k.name for k in n.children if k.name in ("Lock", "Secret"))
             out.append(f"{a} to {b} is {n.props.get('type')}{f' with a {kids}' if kids else ''}, but the map draws {' and '.join(d or 'an opening' for d in doors[a, b])}")
-    if not m.get("carried"):
-        out += [f"the map joins {a} and {b}, which the tables do not" for a, b in doors if a < b and (a, b) not in told and (b, a) not in told]
     return out
+
+
+def stands(said: str) -> str:
+    """Where a thing stands, as a reader needs it: by the end of a wall, not by the foot."""
+    said = re.sub(r"(in|against) the ([\w-]+) wall, [\d.]+ feet from its ([\w-]+) end", r"\1 the \3 end of the \2 wall", said)
+    said = re.sub(r"the middle of the ([\w-]+) wall", r"the \1 wall", said)
+    return re.sub(r"the wall to the ([\w-]+)", r"the \1 wall", said)
+
+
+@functools.cache
+def walks(file: Path) -> dict[tuple[str, str], tuple[str, int, str]]:
+    """Each way between two places of a map, both ways round: the wall it leaves by, the walk from the middle of one
+    place to the middle of the other, to the nearest 5 feet, and where its door stands."""
+    m, out = held(file), {}
+    at, says = {p["code"]: p["at"] for p in m["places"]}, {p["code"]: p["says"] for p in m["places"]}
+    for w in m["ways"]:
+        a, b = w["a"], w["b"]
+        if not b:
+            continue
+        how = w["long"] + (math.dist(at[a], w["line"][0]) + math.dist(w["line"][-1], at[b])) * m["scale"]["per"]
+        for here, there in ((a, b), (b, a)):
+            door = next((d for s in says[here] if (d := re.match(rf"[\w -]+? (in the .*?wall.*?), (?:[\d.]+ feet wide, )?to (?:a passage to )?{re.escape(there)}\b", s))), None)
+            if door:
+                said = stands(door[1])
+                out[here, there] = (re.search(r"([\w-]+) wall", said)[1], round(how / 5) * 5, said)
+    return out
+
+
+@functools.cache
+def stairs(file: Path) -> dict[tuple[str, str], str]:
+    """Each stair, shaft or other way off a map, from its place to where it leads: where it stands."""
+    m = held(file)
+    return {(p["code"], e["to"]): stands(said[1]) for e in m["exits"] for p in m["places"] if p["code"] == e["from"]
+            for s in p["says"] if (said := re.match(rf"[\w -]+? ((?:in|against|toward) .*?), to {re.escape(e['to'])}\b", s))}
 
 
 def unmet(region, block, file: Path) -> list[str]:
@@ -190,6 +230,31 @@ def stood(m: dict, code: str, to: str) -> tuple[float, float] | None:
     return round(m["at"][0] + e["at"][0] * per, 1), round(m["at"][1] - e["at"][1] * per, 1)
 
 
+def settle(region, m: dict) -> None:
+    """Writes each place's size and middle, as an approved map draws them, into the region's Dressing. A map that says
+    nothing of where it lies is hung from its first way off it, whose place stays where it stood."""
+    import dungeon
+    import space
+    path, per, boxes = region.dir / "Dressing.md", m["scale"]["per"], {p["code"]: p["box"] for p in m["places"]}
+    middle = {c: ((x + x2) / 2 * per, (y + y2) / 2 * per) for c, (x, y, x2, y2) in boxes.items()}
+    if "at" in m:
+        east, north = m["at"][:2]
+    else:
+        code = m["exits"][0]["from"]
+        old = next(space.point_of(n.props["xyz"]) for n in region.files["Dressing"] if str(n.args[0]) == code)
+        east, north = old[0] - middle[code][0], old[1] + middle[code][1]
+    text = path.read_text(encoding="utf-8")
+    for code, (x, y, x2, y2) in boxes.items():
+        at = f'"{east + middle[code][0]:.0f},{north - middle[code][1]:.0f},0"'
+        said = (("width", round((x2 - x) * per)), ("length", round((y2 - y) * per)), ("xyz", at))
+        if (line := re.search(rf"^Dressing {re.escape(code)} .*$", text, re.M)):
+            new = line[0]
+            for k, v in said:
+                new = dungeon.with_prop(new, k, str(v))
+            text = text.replace(line[0], new)
+    path.write_text(text, encoding="utf-8")
+
+
 def block_of(bid: str):
     """The region and the block a dungeon's map is of."""
     import maps
@@ -210,12 +275,14 @@ def main() -> int:
         return 0
     file = Path(sys.argv[2])
     m = held(file)
-    if wrong := unmet(*block_of(m["id"]), file):
+    region, block = block_of(m["id"])
+    if wrong := unmet(region, block, file):
         print("\n".join(wrong), file=sys.stderr)
         return 1
     kind = '"kind": "dungeon",'
     text = file.read_text(encoding="utf-8").replace(kind, f'{kind}\n "approved": "{datetime.date.today().isoformat()}",', 1)
     (tables.SETTING / "maps" / f"{m['id']}.json").write_text(text, encoding="utf-8")
+    settle(region, m)
     return 0
 
 

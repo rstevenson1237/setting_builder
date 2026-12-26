@@ -35,7 +35,7 @@ side of each, and its `Void`s are the block's `Rock` or `Void` entries; what sta
 Where the schema holds Blocks, every location is in exactly one block and a way that climbs
 joins two blocks. A stair between blocks states a `climb` and no bearing or distance, the two rooms one over the
 other; a sloping way states a `climb`, a bearing and a distance. A way between two rooms of a
-block states neither, which its plan gives. A Block states a `poly` outline where its level is no
+block or of one finished map states neither, which its plan or the map gives. A Block states a `poly` outline where its level is no
 square, and a Rock entry for each stretch of it no room or passage takes. A Block or Connection states its
 passages' `width` and `height` only where they differ from the seed's Conditions, a
 Connection's within both rooms' outlines.

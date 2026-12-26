@@ -229,7 +229,10 @@ def walks(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], tu
     where its door stands, as `maps.wall_said` reads it out."""
     region = maps.world_for(setting).regions[code]
     compass, out = space.compass(), {}
-    for block in drawn_blocks(region).values():
+    for bid, block in drawn_blocks(region).items():
+        if done := mapfile.file_of(bid, setting):
+            out |= mapfile.walks(done)
+            continue
         file = built(region.code, str(block.args[0]))[0]
         rooms = {r["label"]: r for r in facts(json.loads(file.read_text()))["rooms"]} if file else {}
         for a, b, door_a, door_b, how, _ in passages(region, block) or ():
@@ -249,7 +252,10 @@ def stairs(code: str, setting: Path = tables.SETTING) -> dict[tuple[str, str], s
     against, as `maps.wall_said` reads it out."""
     region = maps.world_for(setting).regions[code]
     out = {}
-    for block in drawn_blocks(region).values():
+    for bid, block in drawn_blocks(region).items():
+        if done := mapfile.file_of(bid, setting):
+            out |= mapfile.stairs(done)
+            continue
         if not (file := built(region.code, str(block.args[0]))[0]):
             continue
         m = json.loads(file.read_text())

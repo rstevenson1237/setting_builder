@@ -1027,8 +1027,14 @@ class Setting:
             if not path.stem.isdigit() and path.stem not in r.folder.files:
                 yield "error", path, (f"is neither a location file nor one of "
                                       f"{', '.join(r.folder.files)}")
+        import mapfile
+        whole = set(r.locations()) and set(r.locations()) <= mapfile.mapped(r)
         for stem in r.folder.files:
             path = r.dir / f"{stem}.md"
+            if stem == "Design" and whole:
+                if path.exists():
+                    yield "error", path, "its finished map holds what a design says: delete this file (step 3e)"
+                continue
             if not path.exists() and stem not in r.folder.optional:
                 yield "warning", path, "missing - not built yet"
         yield from self._check_locations(r)

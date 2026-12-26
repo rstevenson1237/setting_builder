@@ -785,7 +785,7 @@ def exit_text(src: str, approach: str, dst: str) -> str:
     then its walk or bearing and distance: a write-up states none of its own."""
     import maps
     said, rest = maps.way_said(maps.world_for(SETTING), src, dst)
-    return ", ".join([" ".join(p for p in (approach, said) if p), *rest]).strip(", ")
+    return ", ".join([(", " if "," in approach else " ").join(p for p in (approach, said) if p), *rest]).strip(", ")
 
 
 def parse_exits(exits_raw: str) -> list[tuple[str, str, str]]:
