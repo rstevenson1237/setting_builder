@@ -44,6 +44,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kdl                      # noqa: E402
+import mapfile                  # noqa: E402
 import maps                     # noqa: E402
 import site_common as sc        # noqa: E402
 import tables                   # noqa: E402
@@ -440,6 +441,7 @@ def centre(d: kdl.Node | None) -> tuple[float, float] | None:
 class Space:
     def __init__(self, world: tables.Setting, brief: tables.Brief):
         self.world, self.brief = world, brief
+        self.mapped = {c: mapfile.mapped(r) for c, r in world.regions.items()}
         self.things: dict[str, Thing] = {}
         self.problems: list[tuple[str, Path | None, str, set]] = []
         self.joins = [(r, n) for r in world.regions.values() for n in r.files.get("Connections", [])
@@ -864,8 +866,8 @@ class Space:
         DANGEROUS region can lie within a SAFE one within a WILD one, its rooms under their ground."""
         for i, a in enumerate(group):
             for b in group[i + 1:]:
-                if a.kind == "location" and a.region != b.region:
-                    continue
+                if a.kind == "location" and (a.region != b.region or {a.code, b.code} <= self.mapped[a.region]):
+                    continue                             # a finished map draws no two of its places on one ground
                 pa, pb = self.frame(a, b)
                 if None in pa[:2] + pb[:2] or not meets(polygon(a.outline, *pa[:2]), polygon(b.outline, *pb[:2])):
                     continue
@@ -918,7 +920,7 @@ class Space:
             if self.stair(region, n) and a.parent is not b.parent and plan and \
                     not meets(polygon(a.outline, *pa[:2]), polygon(b.outline, *pb[:2])):
                 self.say("error", file, f"{where} climbs, and {a.code} does not stand over or under {b.code}", a.code, b.code)
-            if a.parent is not b.parent and not rise and "bearing" not in n.props:
+            if a.parent is not b.parent and not rise and "bearing" not in n.props and not {a.code, b.code} <= self.mapped[a.region]:
                 self.say("error", file, f"{where} joins two blocks or regions, and states no bearing and distance or climb",
                          a.code, b.code)
 

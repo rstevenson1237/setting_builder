@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dungeon                  # noqa: E402
 import kdl                      # noqa: E402
+import mapfile                  # noqa: E402
 import maps                     # noqa: E402
 import plan                     # noqa: E402
 import settlement               # noqa: E402
@@ -252,7 +253,7 @@ def check(world, brief) -> list[tuple[str, Path, str]]:
         made = groups(region)
         danger = region.rating.upper() == "DANGEROUS"
         if (danger or code in brief.designs) and (region.dir / "Locations.md").exists() \
-                and not any(g["design"].props.get("approved") for g in made.values()):
+                and not mapfile.mapped(region) and not any(g["design"].props.get("approved") for g in made.values()):
             why = "a DANGEROUS region's blocks are planned" if danger else f"Brief.md asks region {code} for a design"
             out.append(("warning", path if path.exists() else region.dir, f"{why}, and none is approved - owed to step 3e"))
         for bid, g in made.items():
