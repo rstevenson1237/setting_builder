@@ -22,7 +22,8 @@ throughout, and squares on a sheet.
 - `must` - what is held to the map, one a line: `loops=5`; two places `seen=`, `unseen=`, `near=`, `apart=` or a `walk=`
   from each other, with `least` or `most`; or a sentence, which the designer answers and the user judges.
 - `wish` - what is good to have.
-- `place` - a location's `size` in a dungeon or settlement, by feet or `tiny` to `huge`; its `side` of a settlement's walls,
+- `place` - a location's `size` in a dungeon or settlement, by feet or `tiny` to `huge`; in a dungeon `sky=yes`, a room under
+  the sky, or `water=yes`, one with water over its floor; its `side` of a settlement's walls,
   `inside`, `outside` or `below`; the ground it stands `on` outdoors, and the `least` or `most` feet above the sea.
 - `region` - on a sheet, the `ground` its area must have, the `least` or `most` of it a share in hundredths.
 - `way` - on a sheet, two regions or places joined `by` `road` or `water`; in a settlement, one that is no plain street.

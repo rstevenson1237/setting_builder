@@ -94,7 +94,7 @@ Read these rather than a description of them.
     nothing; the thresholds are the validator's.
   - `mapfile.py` - the finished maps: writes the brief each is designed to, takes an approved one in, and holds it to the tables. `osr-map.mjs`, built by OSR VTT, draws one and reads it in words.
   - `chrome.py` - headless Chrome, for the booklets' PDFs.
-  - `space.py` - the dry fire: every region, block and location at a point in one space from the master map's centre at the sea, x east, y north, z up, in feet, and what does not fit - unplaced things, overlaps, things outside their parent's outline, and ways whose climb, bearing or distance disagree with where their ends lie. `from` states one place from another; `section` draws the whole from the side, which the site's home page and the PDF embed where `Maps.md` shows its `elevation`.
+  - `section.py` - the setting from the side, drawn from the finished maps, which the site's home page and the PDF embed where `Maps.md` shows its `elevation`.
   - `maps.py` - where each place lies on the finished maps and how a way between two runs, and `draw`, the pictures the site and PDF embed.
   - `kdl.py` - the KDL subset the location tables are written in.
   - `tables.py` - reads every region's tables and checks them against its rating's schema.
@@ -111,12 +111,10 @@ python3 tools/validate_setting.py --location CODE       # one location's entries
 python3 tools/validate_setting.py --read-set [STEP]     # what a step reads, per its templates' fences
 python3 tools/validate_setting.py --skeleton STEP [REGION]   # the shape of what a step writes
 python3 tools/validate_setting.py --brief setting|REGION # setting/Brief.md as a setting or region step reads it
-python3 tools/space.py [--only REGION]      # the dry fire: every place in the setting, and what does not fit
-python3 tools/space.py settle [REGION]      # write each xyz a thing owes where its map or joins give it
-python3 tools/space.py from CODE to CODE     # how far, which way and how far up or down one place lies from another
-python3 tools/space.py section --out F.svg  # the setting from the side: every block floor to roof, every way between two
+python3 tools/section.py --out F.svg        # the setting from the side: every level floor to roof, every way between two
 python3 tools/mapfile.py brief MAP          # what a map must provide, for whoever designs it
 python3 tools/mapfile.py approve FILE       # take in a map the user approved
+python3 tools/mapfile.py refresh            # make every map's words anew after a new osr-map.mjs
 node tools/osr-map.mjs read setting/maps/[Map].json [CODE]   # a finished map in words: a place's size, doors, contents and views
 python3 tools/metrics.py                    # corpus, tells, budget and read-set report
 python3 tools/metrics.py --tells [PATH]     # every tell hit, listed, over any markdown

@@ -227,15 +227,6 @@ table Keys entry file="setting/Keys.md" cite=Keys layout="rows" {
 enum Ask retrieve find deliver destroy verify take collect recover message
 enum Reluctance unable burned shamed needed "turned back"
 enum Obstacle living guarded fragile watched contested misplaced misdescribed
-// -- Sheets.md: written by `tools/mapfile.py approve`, never by hand. Where each region's way in
-//    lies on each sheet setting/Maps.md asks for, in squares from the north-west corner; its home
-//    sheet is the finest listing it.
-table Sheets entry file="setting/Sheets.md" layout="rows" {
-  Name text                   // the sheet and the region, as "Frontier C"
-  Sheet text
-  Region text
-  "Way in" text
-}
 enum Pay fee share favour loan bait
 table Quests entry file="setting/Quests.md" cite=Quest layout="rows" {
   Name text

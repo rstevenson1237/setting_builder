@@ -3,7 +3,7 @@
  "version": 1,
  "id": "A.a",
  "kind": "town",
- "approved": "2026-12-26",
+ "approved": "2026-12-26 5efc8ce30d50",
  "name": "Puluni",
  "scale": {"per":10,"unit":"feet"},
  "land": {"base":"grassland","size":[82,64],"town":true},

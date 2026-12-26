@@ -14,9 +14,6 @@ Start from the Template: `python3 tools/templates.py start` copies it to `settin
 its default, but for the example `sheet`. A key left out takes its default; a look's, the map's own drawing. A look and a
 scale are part of what a new map must provide: a finished map keeps its own until it is designed again, but for `region`.
 
-**`origin`** - the master map: the sheet whose centre at the sea is (0,0,0), x east, y north, z up, in feet. Without
-one, the regions state their places from a point of their own.
-
 **`sheet`** - one line per terrain map, opening with its name. A DANGEROUS region is on none.
 
 - `square` - the ground one square covers, a distance: `"1 miles"`, `"25 yards"`.
@@ -57,7 +54,6 @@ This setting's maps: the sheets, what the site and PDF show, and how they are dr
 
 ```kdl
 maps {
-  origin Country
   sheet Country square="1 miles" extent="24 by 24 miles" regions="A B"
   scale dungeon="10 feet" settlement="10 feet" region=sheet
   show sheets=regions wild=yes elevation=no

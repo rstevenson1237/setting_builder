@@ -1,9 +1,9 @@
 # Locations of A Puluni
 
 ```kdl
-Location A.1 name="The Great Gate" tags="towering, barred, fed" type="Gate" xyz="0,-8450,0"
+Location A.1 name="The Great Gate" tags="towering, barred, fed" type="Gate"
 Location A.2 name="The Lagoon Beach" tags="sandy, crowded, drummed" type="Gate"
-Location A.3 name="The East Wall End" tags="stone-built, watched, sea-lapped" type="Gate" xyz="17688,-10032,-100"
+Location A.3 name="The East Wall End" tags="stone-built, watched, sea-lapped" type="Gate"
 Location A.4 name="The Guest House" tags="thatched, smoky, hospitable" type="Inn"
 Location A.5 name="The Beach Market" tags="noisy, bartering, open" type="Market"
 Location A.6 name="The Canoe Yard" tags="tarred, stacked, busy" type="Merchant"

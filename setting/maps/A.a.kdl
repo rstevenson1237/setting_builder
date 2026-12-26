@@ -1,13 +1,13 @@
 // What Puluni must do that no table says.
 map "A.a" {
   why "The party lands here from its ship, with days to spend before it sails. The beach shows every arrival to the drum, the market and the chiefs. Most errands are done on one street between the beach and the land gate, and the thing the war is about lies under its best guarded house."
-  place "A.2" kind="beach" side=outside
-  place "A.4" kind="inn" side=inside
-  place "A.5" side=inside
-  place "A.9" kind="temple" side=inside
-  place "A.10" kind="hall" side=inside
-  place "A.11" side=inside
-  place "A.12" side=below
+  place "A.2" size="40x80" kind="beach" side=outside
+  place "A.4" size="40x30" kind="inn" side=inside
+  place "A.5" size="70x50" side=inside
+  place "A.9" size="30x20" kind="temple" side=inside
+  place "A.10" size="50x40" kind="hall" side=inside
+  place "A.11" size="40x30" side=inside
+  place "A.12" size="15x15" side=below
   way "A.10" "A.12" by=down
   way "A.2" "A.5" by=street most=250
   way "A.5" "A.4" by=street most=150

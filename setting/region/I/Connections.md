@@ -13,5 +13,5 @@ Connection I.4 to="I.5" type="Wooden"
 Connection I.5 to="I.4" type="Wooden"
 Connection I.4 to="I.7" type="Wooden" { Lock key="The Captain's Key" }
 Connection I.7 to="I.4" type="Wooden"
-Connection I.1 to="C.9" type="Open" bearing="south" distance="90 feet" wall="north" orientation="out to the reef"
+Connection I.1 to="C.9" type="Open" orientation="south 90 feet, out to the reef"
 ```

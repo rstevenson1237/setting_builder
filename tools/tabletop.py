@@ -18,7 +18,6 @@ import re
 import mapfile
 import maps
 import site_common as sc
-import space
 import tables
 
 FORMAT, VERSION = "setting-tabletop", 3
@@ -90,12 +89,7 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
     _, m, _ = on[region.code]
     own, scale = {loc.code for loc in region.locations.values()}, tables.Maps(tables.maps_file()).scale["region"]
     per, unit = scale.split() if scale != "sheet" else (m["scale"]["per"], m["scale"]["unit"])
-    row, held = maps.sheet_rows()[region.code], maps.world_for(sc.SETTING).regions[region.code]
-    def at(code: str) -> list[float]:
-        if code in on:
-            return on[code][2]["at"]
-        east, north = space.offset(held, held.locations()[code])
-        return [row["x"] + east / mapfile.square(m), row["y"] - north / mapfile.square(m)]
+    at = lambda code: on[code if code in on else region.code][2]["at"]     # a place the sheet does not hold is keyed at its region's name
     return {"id": region.code, "name": region.name, "map": m, "scale": {"per": float(per), "unit": unit},
             "keys": [key(loc, at(loc.code), own) for loc in region.locations.values() if loc.code not in inside]}
 

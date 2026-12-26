@@ -13,7 +13,7 @@ Consult when running this check - deliberately broader than any single generatio
 - each region's `setting/region/[Code]/Locations.md`, its table files and its location files, each write-up with its entries from `python3 tools/validate_setting.py --location [Location Code]`.
 - `setting/Bestiary.md`, `setting/Factions.md`, `setting/Lore.md`, `setting/Keys.md`, `setting/NamedCreatures.md`, `setting/UniqueTreasures.md`, `setting/MagicalTomes.md`, `setting/Hoards.md`, `setting/LocalProcedures.md`, `setting/Rumours.md`, `setting/Quests.md` - recurring elements that should be tying levels together rather than sitting isolated.
 - the output of `python3 tools/validate_setting.py`, `python3 tools/metrics.py` and `python3 tools/metrics.py --tells setting/`.
-- the setting from the side, `python3 tools/space.py section --out section.svg`.
+- the setting from the side, `python3 tools/section.py --out section.svg`.
 
 ## Instructions
 Run this once the loop has exited and the briefs are written, in a context that wrote none
@@ -83,5 +83,5 @@ Confirmed on every item: [the setting level, if it has no finding, and every reg
 - [Each finding, as an action, with its source: schema, template, brief, or generator]
 
 ## Owed to a tool
-- [A finding a tool could make] - [tools/validate_setting.py, tools/metrics.py or tools/space.py]
+- [A finding a tool could make] - [tools/validate_setting.py or tools/metrics.py]
 ```

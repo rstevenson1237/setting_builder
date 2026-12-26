@@ -17,8 +17,7 @@ field "Location.name" from="Language.Coined here"
 Write the count `setting/Brief.md` sets for the region, in its targets' type mix.
 
 A location states no place: its map gives it one. A place it needs is said in `setting/maps/[Map].kdl` - the ground it
-stands on, what it sees, what lies a walk away. One that is on no map states its own, from the region's way in by bearing and
-distance, by `xyz`, or `against` a placed sibling.
+stands on, what it sees, what lies a walk away.
 
 A location's name carries no form: it is common, or points at a coinage `setting/Language.md`
 already records, and never coins one.

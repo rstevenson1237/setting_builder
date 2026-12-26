@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The setting's maps, each drawn from its finished file (`tools/mapfile.py`) as setting/Maps.md has them shown, and what the
-tables say of where things stand.
+"""The setting's maps, each drawn from its finished file (`tools/mapfile.py`) as setting/Maps.md has them shown.
 
   python3 tools/maps.py draw --out DIR [--fit WxH[mm|px]]
 
@@ -21,11 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kdl                      # noqa: E402,F401
 import mapfile                  # noqa: E402
 import site_common as sc        # noqa: E402
-import space                    # noqa: E402
 import tables                   # noqa: E402
 
 FEET = {"feet": 1, "yards": 3, "miles": 5280}
-BEARING_SLACK = 15              # degrees either side of a compass point
+OFF_MAP_RE = re.compile(r"((?:north|east|south|west)[a-z-]*) ([\d.]+ (?:feet|yards|miles))(?:, (.+))?")
 
 
 def feet(text: str) -> float:
@@ -62,9 +60,16 @@ def said(ft: float) -> str:
     return f"{n:g} {unit}"
 
 
+def off_map(n: kdl.Node) -> tuple[str, str, str]:
+    """What a Connection or a Way says of its course, as (Compass point, distance, words). Only a way no one map holds states
+    the first two, opening its `orientation`: "north 90 feet, out to the stern"."""
+    text = str(n.props.get("orientation", ""))
+    return (m[1], m[2], m[3] or "") if (m := OFF_MAP_RE.fullmatch(text)) else ("", "", text)
+
+
 def way(world, a: str, b: str) -> tuple[str, str] | None:
     """Where the way from location a to b runs, as (Compass point, distance): as their finished map has it, the wall it
-    leaves a room by and its walk to the next room, else its Connection's bearing and distance."""
+    leaves a room by and its walk to the next room, else as its Connection says."""
     region = world.regions.get(a.split(".")[0])
     if region is None:
         return None
@@ -72,14 +77,13 @@ def way(world, a: str, b: str) -> tuple[str, str] | None:
         return far
     if (w := walks(region.code).get((a, b))):
         return w[0], f"{w[1]} feet"
-    n = next((n for n in region.files.get("Connections", []) if n.args and str(n.args[0]) == a
-              and str(n.props.get("to")) == b and "bearing" in n.props and "distance" in n.props), None)
-    return (str(n.props["bearing"]), str(n.props["distance"])) if n else None
+    n = next((n for n in region.files.get("Connections", []) if n.args and str(n.args[0]) == a and str(n.props.get("to")) == b), None)
+    return off_map(n)[:2] if n and off_map(n)[0] else None
 
 
 def way_said(world, a: str, b: str) -> tuple[str | None, list[str]]:
     """Where the way from location a to b leaves a's room, as the referee reads it out, and what follows it: a
-    walk to the next room of its map, else its Connection's bearing and distance."""
+    walk to the next room of its map, else the way and distance its Connection says."""
     code = a.split(".")[0]
     if code in world.regions and (w := walks(code).get((a, b))):
         return w[2], [f"{w[1]} feet"]
@@ -110,6 +114,11 @@ def blocks_of(region) -> dict[str, kdl.Node]:
     return {str(n.args[0]): n for n in region.files.get("Blocks", []) if n.args and n.name == "Block"}
 
 
+def climb(n: kdl.Node) -> float:
+    """The feet a way rises to its far end, or falls where negative."""
+    return float(n.props.get("climb", 0) or 0)
+
+
 def together(name: str, blocks) -> kdl.Node:
     """Several blocks as one Block, of the locations they hold between them."""
     node = kdl.Node("Block", min(b.line for b in blocks))
@@ -125,13 +134,15 @@ def drawn_blocks(region) -> dict[str, kdl.Node]:
         return {region.code: together(region.code, blocks.values())}
     if region.rating.upper() != "DANGEROUS":
         return blocks
-    floors: dict = {}
-    for bid, b in blocks.items():
-        z = (space.point_of(b.props.get("xyz")) or [0.0, 0.0, 0.0])[2] or 0.0
-        floors.setdefault(bid if mapfile.file_of(bid) else z, {})[bid] = b
-    out, several = {}, sum(len(f) > 1 for f in floors.values()) > 1
-    for i, floor in enumerate(floors.values(), 1):
-        out |= floor if len(floor) < 2 else {(name := f"{region.code}-{i}" if several else region.code): together(name, floor.values())}
+    owner, floor = {c: bid for bid, b in blocks.items() for c in mapfile.codes_of(b)}, {bid: bid for bid in blocks}
+    for n in region.files.get("Connections", []):          # a way that does not climb joins two blocks of one floor
+        a, b = (owner.get(str(c)) for c in (n.args[0], n.props.get("to")))
+        if a and b and floor[a] != floor[b] and not climb(n) and not any(map(mapfile.file_of, (a, b))):
+            floor = {bid: floor[a] if f == floor[b] else f for bid, f in floor.items()}
+    floors = [{bid: blocks[bid] for bid in blocks if floor[bid] == f} for f in dict.fromkeys(floor.values())]
+    out, several = {}, sum(len(f) > 1 for f in floors) > 1
+    for i, held_by in enumerate(floors, 1):
+        out |= held_by if len(held_by) < 2 else {(name := f"{region.code}-{i}" if several else region.code): together(name, held_by.values())}
     return out
 
 
@@ -142,31 +153,6 @@ HAZARD_MARK = {"Pit": "pit", "Water": "pool", "Fire/Lava": "fire", "Broken/Weak 
                **dict.fromkeys(("Mechanical", "Spike", "Dart", "Hammer", "Gas", "Runes", "Field", "Attack"), "trap")}
 CONTAINER_MARK = {"coffin": "coffin", "sarcophag": "coffin", "tomb": "coffin", "barrel": "barrel", "crate": "crate",
                   "bones": "bones", "skull": "bones"}   # a word in a Reward's container, else a chest
-ROUND = ("round", "oval", "cave", "organic")     # a room with no straight walls, so no wall ends
-CORNERED = ("rect", "hall")
-
-
-def place_said(at: str | None, against: str | None, shape: str = "rect") -> str:
-    """A stated place in a room, as the referee reads it out."""
-    if against and at:
-        return f"against the {at} end of the {against} wall"
-    if against:
-        return f"in the {against} corner" if "-" in against and shape in CORNERED else f"against the {against} wall"
-    return "in the centre of the room" if at == "centre" else f"in the {at} part of the room"
-
-
-def place_fault(at: str | None, against: str | None, shape: str = "rect") -> str | None:
-    """Why a stated place has no single spelling, or None: with `against`, `at` is a point along that wall, and a
-    corner or a curved room has no ends."""
-    if not (at and against):
-        return None
-    if "-" in against or shape in ROUND:
-        what = "corner" if "-" in against and shape in CORNERED else "wall"
-        return f"the {against} {what} of {'an' if shape[0] in 'aeiou' else 'a'} {shape} room has no ends: state `against` alone"
-    ends = ("west", "east") if against in ("north", "south") else ("north", "south")
-    return None if at in ends else f"the {against} wall's ends are {' and '.join(ends)}"
-
-
 def held(region) -> dict[str, list[kdl.Node]]:
     """Each location's Mysteries, Hazards and Rewards, as its tables give them."""
     out: dict[str, list[kdl.Node]] = {}
@@ -233,24 +219,6 @@ def home_of(code: str) -> Sheet | None:
     return min((s for n, node in tables.Brief(tables.Schema()).sheets.items() if code in (s := Sheet(n, node)).codes), key=lambda s: s.square, default=None)
 
 
-def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
-    """Per region on a finished sheet, its row of Sheets.md: its way in there and its border's corners, in squares, where it has one."""
-    path, on, out = setting / "Sheets.md", mapfile.lands(setting), {}
-    for d in sc.read_tables(path)[0].dicts() if path.exists() else ():
-        code, sheet = d["Region"], d["Sheet"]
-        if code in on and on[code][1]["id"] == sheet:
-            x, y = (float(v) for v in d["Way in"].split(","))
-            area = mapfile.border(code, setting)
-            out[code] = {"sheet": sheet, "x": x, "y": y, **({"area": area} if area else {})}
-    return out
-
-
-def within(poly: list[tuple[float, float]], x: float, y: float) -> bool:
-    """Whether a point lies inside a polygon."""
-    edges = zip(poly, poly[1:] + poly[:1])
-    return bool(sum((y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1) for (x1, y1), (x2, y2) in edges) % 2)
-
-
 def shown_sheets(setting: Path = tables.SETTING) -> list[Path]:
     """The sheets the site and PDF show whole."""
     return [] if show("sheets") == "none" else sorted({f for f, _, _ in mapfile.lands(setting).values()}, key=lambda f: f.name)
@@ -262,11 +230,9 @@ def shown_wild(region) -> bool:
 
 
 def section_svg(setting: Path = tables.SETTING) -> str | None:
-    """The setting from the side (`space.section`), where Maps.md shows its elevation."""
-    if show("elevation") == "no":
-        return None
-    world = world_for(setting)
-    return space.section(space.Space(world, tables.Brief(world.schema))) or None
+    """The setting from the side (`tools/section.py`), where Maps.md shows its elevation."""
+    import section
+    return section.drawn(world_for(setting)) if show("elevation") == "yes" else None
 
 
 def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str:

@@ -58,5 +58,5 @@ Confirmed on every item: [templates/..., templates/...]
 - [Each finding, as an action, with its source: template or STEPS.md]
 
 ## Owed to a tool
-- [A finding a tool could make] - [tools/validate_setting.py, tools/metrics.py or tools/space.py]
+- [A finding a tool could make] - [tools/validate_setting.py or tools/metrics.py]
 ```

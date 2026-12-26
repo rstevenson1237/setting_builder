@@ -1,7 +1,11 @@
 // What the map of the galleon must do that no table says. `python3 tools/mapfile.py brief I.a` adds the rest.
 map "I.a" {
   why "A wreck gone down by the bow across the reef gap. A party goes from the dry stern forward into deeper water, and the strongbox lies at the deepest end behind the beast."
-  place "I.7" size="20x10"
+  place "I.7" water=yes size="20x10"
+  place "I.2" water=yes
+  place "I.4" water=yes
+  place "I.5" water=yes
+  place "I.1" sky=yes
   must "it reads at once as a ship: one hull, bluff at the stern and drawn in to the bow, with the sea round it"
   must "the way runs from the stern to the bow, each room wetter than the last but the galley"
   must apart="I.1,I.7" least=100

@@ -30,10 +30,6 @@ TIME_RE = re.compile(r"(\d+)(?:-(\d+))? ([A-Za-z]+)")
 RATING_TIME = {"SAFE": {"Round", "turn", "hour", "day", "week"}, "WILD": {"watch", "day"},
                "DANGEROUS": {"Round", "turn"}}      # the units a time in each rating is stated in
 DISTANCE_RE = re.compile(r"(-?\d+(?:\.\d+)?) (\w+)")   # negative: south or west
-POINT_RE = re.compile(r"-?\d+,-?\d+(?:,-?\d+)?")
-RUN_RE = re.compile(r"short|long|\d+|\d+ feet")
-ANCHOR_RE = re.compile(r"[A-Z]{1,2}(?:\.(?:\d+|[a-z]+))? (?:north|east|south|west|above|below)")
-OUTLINE_RE = re.compile(r"rect \d+ \d+|circle \d+|poly(?: -?\d+,-?\d+){3,}")
 
 
 @dataclass
@@ -49,7 +45,6 @@ class Member:
     props: dict = field(default_factory=dict)          # range=, count=, bonus=
     none: bool = False
     out: str = "line"                                  # how it is set down: Common_Schema.md's Out
-    drawn: bool = False                                # shown from its table, never written in a write-up
 
 
 @dataclass
@@ -236,13 +231,12 @@ class Schema:
 
     @staticmethod
     def _member(c) -> Member:
-        flags = {"opt", "list", "none", "drawn"}
+        flags = {"opt", "list", "none"}
         if c.name == "one-of":
             return Member("one-of", opt="opt" in c.args, nodes=[a for a in c.args if a not in flags])
         rest = [a for a in c.args[1:] if a not in flags]
         return Member(c.name, c.args[0] if c.args else "", rest[0] if rest else None, "opt" in c.args,
-                      "list" in c.args, c.props.get("n"), [], rest, c.props, "none" in c.args,
-                      drawn="drawn" in c.args)
+                      "list" in c.args, c.props.get("n"), [], rest, c.props, "none" in c.args)
 
     def _resolve_fields(self):
         """Every setting table's fields name a value, an enum or tables that exist."""
@@ -597,22 +591,6 @@ def value_problems(m: Member, v: str, enums: dict, words: dict):
     elif m.type in ("feet", "distance"):
         if msg := unit_problem(m.type, v, enums):
             yield msg
-    elif m.type == "span":
-        sp = SPAN_RE.fullmatch(v)
-        if not sp or sp.group(3) not in enums.get("Distance_Unit", {}):
-            yield f"{v!r} is not a distance or \"N-M unit\""
-    elif m.type == "run":
-        if not RUN_RE.fullmatch(v):
-            yield f"{v!r} is not short, long, a count of squares or \"N feet\""
-    elif m.type == "point":
-        if not POINT_RE.fullmatch(v):
-            yield f"{v!r} is not x,y or x,y,z in whole feet"
-    elif m.type == "anchor":
-        if not ANCHOR_RE.fullmatch(v):
-            yield f"{v!r} is not a code then north, east, south, west, above or below"
-    elif m.type == "outline":
-        if not OUTLINE_RE.fullmatch(v):
-            yield f"{v!r} is not rect W L, circle R or poly x,y x,y x,y ..., in whole feet"
     elif m.type == "percent":
         if not PERCENT_RE.fullmatch(v) or int(v[:-1]) > 100:
             yield f"{v!r} is not a percentage"
@@ -744,11 +722,6 @@ class Region:
     def seed(self, node: str) -> kdl.Node | None:
         """The region's first seed node of that name."""
         return next((n for n in self.files.get("Seed", []) if n.name == node), None)
-
-    def passage(self, block: kdl.Node, k: str) -> float:
-        """A block's passage width or height: its own, else the seed's Conditions."""
-        c = self.seed("Conditions")
-        return float(block.props.get(k, c.props.get(k, 0) if c else 0))
 
 
 def brief_holds(setting: "Setting", r: Region) -> dict[str, list[str]]:
@@ -1073,10 +1046,6 @@ class Setting:
             yield "error", f"{n.name} names {code}, which Locations.md does not hold"
         missing = list(self._check_node(r, n))
         owed = [m for m in missing if isinstance(m, str)]
-        if stem == "Connections" and {"bearing", "distance"} & set(owed):
-            import mapfile
-            if mapfile.leg(str(code), str(n.props.get("to"))):   # their map gives both
-                owed = [m for m in owed if m not in ("bearing", "distance")]
         yield from (m for m in missing if not isinstance(m, str))
         if owed:
             step = {"Locations": "3d", "Seed": "3c"}.get(stem, "4a")
@@ -1249,13 +1218,11 @@ class Setting:
 # and a region's locations=N counts its Location entries. `files` and `setting` are
 # measured against the setting files they govern.
 #
-# A region's `ground` and `place` lines are requests for its sheet's map (step 3b), and Maps.md, beside the brief,
-# holds the `sheet` lines; Brief.map_problems reads both. `Maps` reads what else it holds.
+# Maps.md, beside the brief, holds the `sheet` lines, which Brief.sheet_problems reads. `Maps` reads what else it holds.
 
 BRIEF = SETTING / "Brief.md"
 MAPS = "Maps.md"                 # beside the brief: what the setting's maps are and how they are drawn
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
-SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))? (\w+)")
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
 PROCEDURES = "Procedures"      # a region's own count, from its `procedure` lines, never a type's rate
 
@@ -1309,7 +1276,7 @@ def fault(want, v: str) -> str | None:
 
 
 class Maps:
-    """setting/Maps.md: its `origin` and `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
+    """setting/Maps.md: its `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
     state over their defaults. A look's key left out is its map's own drawing."""
 
     def __init__(self, path: Path):
@@ -1341,8 +1308,8 @@ class Maps:
             else:
                 if c.name == "sheet" and (bad := set(c.props) - set(SHEET)):
                     p(f"sheet {kind} takes {', '.join(SHEET)}, not {', '.join(sorted(bad))}")
-                elif c.name not in ("origin", "sheet"):
-                    p(f"maps holds origin, sheet, scale, show and look lines, not {c.name}")
+                elif c.name != "sheet":
+                    p(f"maps holds sheet, scale, show and look lines, not {c.name}")
                 continue
             for k, v in c.props.items():
                 if k not in takes:
@@ -1411,7 +1378,7 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
     whole = lambda name, arg=None: span(nodes, chunks[name, arg], end)
     if scope == "setting":
         keep = [whole(k) for k in ("files", "setting") if (k, None) in chunks]
-        if on := [n for n in Maps(maps_file(path)).nodes if n.name in ("origin", "sheet")]:
+        if on := [n for n in Maps(maps_file(path)).nodes if n.name == "sheet"]:
             keep.append(["maps {"] + ["  " + kdl.dump(n) for n in on] + ["}"])
     elif ("region", scope) in chunks:
         rating = str(nodes[chunks["region", scope]].props.get("rating", "")).lower()
@@ -1455,7 +1422,7 @@ class Brief:
     def __init__(self, schema: Schema, path: Path = BRIEF):
         self.schema, self.path, self.problems = schema, path, [(path, p) for p in schema.brief_problems]
         self.targets, self.regions = [], {}
-        self.files = self.setting = self.origin = None
+        self.files = self.setting = None
         self.sheets: dict[str, kdl.Node] = {}
         self.maps = Maps(maps_file(path))
         self.problems += [(self.maps.path, p) for p in self.maps.problems]
@@ -1482,6 +1449,8 @@ class Brief:
                 for c in n.children:
                     if c.name == "target":
                         self._add(c, rating, code)
+                    elif c.name not in ("outline", "procedure"):
+                        self.problems.append((path, f"line {c.line}: region {code} holds outline, target and procedure lines, not {c.name!r}"))
                 if "locations" in n.props:
                     if bounds(n.props["locations"]) is None:
                         p("locations= is a count or range")
@@ -1491,20 +1460,17 @@ class Brief:
             elif n.name in ("files", "setting"):
                 setattr(self, n.name, n)
                 for c in n.children if n.name == "setting" else ():
-                    if c.name in ("sheet", "origin"):
-                        self.problems.append((path, f"line {c.line}: a {c.name} line is {MAPS}'s"))
+                    if c.name == "sheet":
+                        self.problems.append((path, f"line {c.line}: a sheet line is {MAPS}'s"))
             else:
                 p(f"{n.name!r} is not files, setting, region or {', '.join(folders)}")
-        self.problems += self.map_problems()
+        self.problems += self.sheet_problems()
 
-    def map_problems(self) -> list[tuple[Path, str]]:
-        """The `sheet` lines of Maps.md, and each region's `ground` and `place` lines."""
+    def sheet_problems(self) -> list[tuple[Path, str]]:
+        """What is wrong with the `sheet` lines of Maps.md."""
         out = []
         units = self.schema.setting_enums.get("Distance_Unit", {})
-        compass = self.schema.setting_enums.get("Compass", {})
         for n in self.maps.nodes:
-            if n.name == "origin":
-                self.origin, origin_line = (str(n.args[0]) if n.args else ""), n.line
             if n.name != "sheet":
                 continue
             p = lambda msg, n=n: out.append((self.maps.path, f"line {n.line}: {msg}"))
@@ -1526,35 +1492,6 @@ class Brief:
                     p(f"sheet {name} lists {c}, which is no region")
                 elif str(self.regions[c].props.get("rating", "")).upper() == "DANGEROUS":
                     p(f"sheet {name} lists {c}, a DANGEROUS region; its blocks have maps of their own")
-        on = {c for s in self.sheets.values() for c in str(s.props.get("regions", "")).split()}
-        for code, r in self.regions.items():
-            grounds = [c for c in r.children if c.name == "ground"]
-            for c in r.children:
-                p = lambda msg, c=c: out.append((self.path, f"line {c.line}: region {code} {msg}"))
-                if c.name in ("ground", "place") and code not in on:
-                    p(f"has a {c.name} line and is on no sheet")
-                elif c.name == "ground":
-                    if len(grounds) > 1 and c is not grounds[0]:
-                        p("has more than one ground line")
-                    span = SPAN_RE.fullmatch(str(c.props["height"])) if "height" in c.props else None
-                    if "height" in c.props and (not span or span.group(3) not in units
-                                                or float(span.group(2) or span.group(1)) < float(span.group(1))):
-                        p('ground height is a distance or a range, low to high, of its area: height="300-1200 feet"')
-                    if "share" in c.props and not re.fullmatch(r"(\d{1,2}|100)%", str(c.props["share"])):
-                        p('ground share is the least of its area the terrain covers, "N%": share="70%"')
-                elif c.name == "place":
-                    other = str(c.args[0]) if c.args else ""
-                    span = SPAN_RE.fullmatch(str(c.args[2])) if len(c.args) == 3 else None
-                    if other not in on or other == code:
-                        p(f"place names {other!r}, which is not another region on a sheet")
-                    elif not any(set(str(s.props.get("regions", "")).split()) >= {code, other}
-                                 for s in self.sheets.values()):
-                        p(f"place names {other}, which shares no sheet with it")
-                    if len(c.args) != 3 or str(c.args[1]) not in compass or not span or span.group(3) not in units:
-                        p(f"place is another region, a Compass direction and a distance: "
-                          f'place A north "0-1 miles"')
-        if self.origin is not None and self.origin not in self.sheets:
-            out.append((self.maps.path, f"line {origin_line}: origin names a sheet, the master map whose centre at the sea is (0,0,0)"))
         return out
 
     def _add(self, n: kdl.Node, rating: str, region: str | None):
@@ -1838,7 +1775,7 @@ class Brief:
 # `git blame` looks past it and the write-ups the line feeds stay current; a line it adds,
 # which blame cannot look past, counts as old, and a write-up it changes keeps its time from
 # before. A line whose entry differs from the one the write-up was written from only in
-# `drawn` members has not changed for it. A write-up or brief read again and found current
+# members its schema has dropped is unchanged for it. A write-up or brief read again and found current
 # needs no edit: a commit with a `Checked: <path>, <path>` trailer naming it gives it that
 # commit's time.
 
@@ -1891,7 +1828,7 @@ class History:
         return (self.last(path) or ("HEAD", 0.0))[0]
 
     def forms(self, rev: str, path: Path, folder) -> set:
-        """Each entry of a table file as it stood at `rev`, its drawn members left out."""
+        """Each entry of a table file as it stood at `rev`, as a write-up reads it."""
         key = (rev, path)
         if key not in self._forms:
             try:
@@ -1922,9 +1859,9 @@ class History:
 
 
 def form(n: kdl.Node, folder) -> tuple:
-    """An entry as a write-up reads it: everything but its drawn members."""
-    drawn = {m.name for m in (folder.nodes.get(n.name, []) if folder else []) if m.drawn}
-    return (n.name, tuple(map(str, n.args)), tuple(sorted((k, str(v)) for k, v in n.props.items() if k not in drawn)),
+    """An entry as a write-up reads it: what its schema has it hold."""
+    known = {m.name for m in (folder.nodes.get(n.name, []) if folder else [])}
+    return (n.name, tuple(map(str, n.args)), tuple(sorted((k, str(v)) for k, v in n.props.items() if k in known)),
             tuple(form(c, folder) for c in n.children))
 
 
@@ -1956,7 +1893,7 @@ def stale(setting: Setting, code: str, history: History) -> list[str]:
         rcode, stem = where.split("/")
         folder = setting.regions[rcode].folder
         path = setting.regions[rcode].dir / f"{stem}.md"
-        if form(n, folder) not in history.forms(since, path, folder):     # else as written from, but what is drawn
+        if form(n, folder) not in history.forms(since, path, folder):     # else as written from
             deps.append((path, range(n.line - 1, n.line), f"{stem} {n.name} {n.args[0] if n.args else ''}".strip()))
         for node in kdl.walk([n]):
             for m in (folder.nodes.get(node.name, []) if folder else []):
