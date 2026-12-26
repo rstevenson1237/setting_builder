@@ -27,14 +27,20 @@ step that fixes them.
 
 ## The finished maps
 
-A dungeon with a file in `setting/maps/` is shown from that file, in the book and on the table; `tools/mapfile.py` holds it to the
+A dungeon or an outdoor sheet with a file in `setting/maps/` is shown from that file, in the book and on the table; `tools/mapfile.py` holds it to the
 tables. OSR VTT makes the file and the display that draws it, `tools/osr-map.mjs`, which is its `npm run build:map`: neither is edited here.
 The display's other commands are in its first lines.
 
 A new map is designed in OSR VTT, with its `dungeon-design` skill, from a brief: `python3 tools/mapfile.py brief HB`. The brief takes
 its places and ways from the tables, and why the map is needed and what must be true of it from `setting/maps/HB.kdl`, written by hand.
 When the user approves the map, `python3 tools/mapfile.py approve FILE` takes it in and writes each room's size and place
-into `Dressing.md`; a DANGEROUS region whose finished maps hold all its rooms keeps no `Design.md`. Then hold the region's write-ups to it:
+into `Dressing.md`; a DANGEROUS region whose finished maps hold all its rooms keeps no `Design.md`.
+
+An outdoor sheet is designed there with the `terrain-design` skill, from `python3 tools/mapfile.py brief Island`, once its regions'
+locations are named. Approving it takes out of the tables what the map now says: the place of each wild location, the way and the distance between
+two of them, each region's outline and its `Ground.md`. A sheet with a finished map needs no `Terrain.md`.
+
+Then hold the region's write-ups to it:
 `node tools/osr-map.mjs read setting/maps/HB.json` says what stands where.
 
 `python3 tools/carry.py [REGION]` makes one from the tables as they stand. Run it again after `design.py apply` on that region.

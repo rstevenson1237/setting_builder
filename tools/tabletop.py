@@ -181,6 +181,18 @@ def country_map(region: sc.Region, blocks: dict) -> dict | None:
     inside = {c.strip(): bid for bid, b in blocks.items() for c in str(b.props["locations"]).split(",")}
     if region.rating.upper() == "DANGEROUS" or all(loc.code in inside for loc in region.locations.values()):
         return None
+    if region.code in (on := mapfile.lands()):               # the whole sheet: the table shows this region's places, and opens on it
+        _, m, _ = on[region.code]
+        own, scale = {loc.code for loc in region.locations.values()}, tables.Maps(tables.maps_file()).scale["region"]
+        per, unit = scale.split() if scale != "sheet" else (m["scale"]["per"], m["scale"]["unit"])
+        row, held = maps.sheet_rows()[region.code], maps.world_for(sc.SETTING).regions[region.code]
+        def at(code: str) -> list[float]:
+            if code in on:
+                return on[code][2]["at"]
+            east, north = maps.space.offset(held, held.locations()[code])
+            return [row["x"] + east / mapfile.square(m), row["y"] - north / mapfile.square(m)]
+        return {"id": region.code, "name": region.name, "map": m, "scale": {"per": float(per), "unit": unit},
+                "keys": [key(loc, at(loc.code), own) for loc in region.locations.values() if loc.code not in inside]}
     if not (cut := maps.region_window(region.code)):
         return None
     file, areas, (x0, y0, w, h) = cut

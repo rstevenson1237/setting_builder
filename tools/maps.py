@@ -577,11 +577,13 @@ def said(ft: float) -> str:
 
 
 def way(world, a: str, b: str) -> tuple[str, str] | None:
-    """Where the way from location a to b runs, as (Compass point, distance): the wall it leaves
-    a placed room by and its walk to the next room, else its Connection's bearing and distance."""
+    """Where the way from location a to b runs, as (Compass point, distance): as their finished map has it, the wall it
+    leaves a placed room by and its walk to the next room, else its Connection's bearing and distance."""
     region = world.regions.get(a.split(".")[0])
     if region is None:
         return None
+    if (far := mapfile.leg(a, b)):
+        return far
     if region.rating.upper() == "DANGEROUS":
         import dungeon
         if (w := dungeon.walks(region.code).get((a, b))):
@@ -669,6 +671,8 @@ def ground_texts(brief_path: Path, setting: Path) -> tuple[dict[str, str], list[
     world = tables.Setting({c: g["rating"] for c, g in gazetteer.items()})
     skipped, off, texts = [], [], {}
     for code, row in sheet_rows(setting).items():
+        if code in mapfile.lands(setting):                  # its finished map says all this
+            continue
         sheet, radius, x, y = sheets[row["sheet"]], row["radius"], row["x"], row["y"]
         file = setting / f"{sheet.name}.json"
         ring = ",".join(f"{px:.1f},{py:.1f}" for px, py in row.get("area") or [
@@ -1491,10 +1495,16 @@ def sheet_rows(setting: Path = tables.SETTING) -> dict[str, dict]:
         return {}
     squares = {n: Sheet(n, node).square for n, node in tables.Brief(tables.Schema()).sheets.items()}
     outline = {str(n.args[0]): space.outline_value(n.props.get("outline")) for n in tables.gazetteer() if n.args}
+    on = mapfile.lands(setting)
     out = {}
     for d in sc.read_tables(path)[0].dicts():
         code, sheet = d["Region"], d["Sheet"]
         shape = outline.get(code)
+        if code in on and on[code][1]["id"] == sheet:       # a finished map draws it
+            x, y = (float(v) for v in d["Way in"].split(","))
+            area = [tuple(q) for q in on[code][2]["outline"][0]]
+            out[code] = {"sheet": sheet, "x": x, "y": y, "radius": math.ceil(max(math.dist(q, (x, y)) for q in area)), "area": area}
+            continue
         if sheet not in squares or not shape or shape[0] not in ("circle", "poly"):
             continue
         if code not in out or squares[sheet] < squares[out[code]["sheet"]]:
@@ -1595,7 +1605,8 @@ def with_borders(svg: str, areas: dict, across: float, walls: list = ()) -> str:
 
 def shown_sheets(setting: Path = tables.SETTING) -> list[Path]:
     """The sheets the site and PDF show whole."""
-    return [] if show("sheets") == "none" else sorted(setting.glob("*.json"))
+    return [] if show("sheets") == "none" else sorted({f.name: f for f in [
+        *setting.glob("*.json"), *(f for f, _, _ in mapfile.lands(setting).values())]}.values(), key=lambda f: f.name)
 
 
 def shown_wild(region) -> bool:
@@ -1612,7 +1623,9 @@ def section_svg(setting: Path = tables.SETTING) -> str | None:
 
 
 def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
-    """A sheet whole, showing its regions alone."""
+    """A sheet whole, showing its regions alone or, where Maps.md shows sheets=locations, every place."""
+    if done := mapfile.file_of(name, setting):
+        return shown(mapfile.draw(done, fit, *([] if show("sheets") == "locations" else ["--regions"])), f"Sheet {name}", f"Sheet {name}")
     if not (v := view(name, setting)):
         return None
     svg = render("terrain", hexed(v[0]), fit, label=f"Sheet {name}")
@@ -1635,6 +1648,11 @@ def region_window(code: str, setting: Path = tables.SETTING) -> tuple[Path, dict
 
 def region_svg(code: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str | None:
     """A region's map: its home sheet cropped to its area and a square round it, with its locations keyed."""
+    if code in (on := mapfile.lands(setting)):
+        file, m, _ = on[code]
+        scale = tables.Maps(tables.maps_file()).scale["region"]
+        finer = ["--square", f"{feet(scale) / mapfile.square(m):g}"] if scale != "sheet" else []
+        return shown(mapfile.draw(file, fit, "--part", code, *finer), f"Map of region {code}", f"Map of region {code}")
     if not (cut := region_window(code, setting)):
         return None
     file, areas, (x, y, w, h) = cut

@@ -249,6 +249,8 @@ def check(world, brief) -> list[tuple[str, Path, str]]:
     design is held to the tables."""
     out = []
     for code, region in world.regions.items():
+        if region.rating.upper() == "WILD" and region.locations() and set(region.locations()) <= set(mapfile.lands()):
+            continue                                       # its sheet's finished map is its design
         path = region.dir / "Design.md"
         made = groups(region)
         danger = region.rating.upper() == "DANGEROUS"

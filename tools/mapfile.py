@@ -67,8 +67,31 @@ def ask(command: str, file: Path, *flags):
     return json.loads(kept.read_text(encoding="utf-8"))
 
 
-def draw(file: Path, fit: str) -> str:
-    return ask("draw", file, "--fit", fit)["svg"]
+def draw(file: Path, fit: str, *flags) -> str:
+    return ask("draw", file, "--fit", fit, *flags)["svg"]
+
+
+@functools.cache
+def lands(setting: Path = tables.SETTING) -> dict[str, tuple[Path, dict, dict]]:
+    """Each region and place on a finished outdoor map: the map's file, what it holds, and the place's own entry."""
+    return {p["code"]: (f, m, p) for f in sorted((setting / "maps").glob("*.json")) if (m := held(f))["kind"] == "terrain" for p in m["places"]}
+
+
+def square(m: dict) -> float:
+    """How many feet a square of a map covers."""
+    import maps
+    return maps.feet(f"{m['scale']['per']} {m['scale']['unit']}")
+
+
+def leg(a: str, b: str, setting: Path = tables.SETTING) -> tuple[str, str] | None:
+    """The way from one place of an outdoor map to another, as (Compass point, distance): by road where one joins them, else straight."""
+    import maps
+    on = lands(setting)
+    if a not in on or b not in on or on[a][0] != on[b][0]:
+        return None
+    (_, m, p), (_, _, q) = on[a], on[b]
+    long = next((w["long"] for w in m["ways"] if {w["a"], w["b"]} == {a, b}), math.dist(p["at"], q["at"]) * m["scale"]["per"])
+    return maps.compass(q["at"][0] - p["at"][0], q["at"][1] - p["at"][1]), maps.said(long / m["scale"]["per"] * square(m))
 
 
 def fits(way, back, door: str | None) -> bool:
@@ -151,7 +174,17 @@ def stairs(file: Path) -> dict[tuple[str, str], str]:
 def unmet(region, block, file: Path) -> list[str]:
     """Where a designed map misses its brief."""
     import maps
-    text = brief(region, held(file)["id"], block, maps.sc.parse_regions_gazetteer()[region.code]["name"])
+    return missed(brief(region, held(file)["id"], block, maps.sc.parse_regions_gazetteer()[region.code]["name"]), file)
+
+
+def amiss(sheet: str, file: Path) -> list[str]:
+    """What is wrong with an outdoor sheet's finished map."""
+    m = held(file)
+    return ask("check", file) if m.get("carried") else missed(country(sheet), file) + ([] if m.get("approved") else ["nobody has approved it"])
+
+
+def missed(text: str, file: Path) -> list[str]:
+    """Where a map misses a brief."""
     kept = atlas.CACHE / f"{hashlib.sha256(text.encode()).hexdigest()}.kdl"
     atlas.CACHE.mkdir(exist_ok=True)
     kept.write_text(text, encoding="utf-8")
@@ -293,6 +326,87 @@ def settle(region, m: dict) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def settle_sheet(m: dict) -> None:
+    """Drops from the tables what an approved outdoor map says in their place - where its wild regions' places and stops
+    stand, the way and the distance between two of them, each region's outline, heights and `Ground.md`, a wild region's own
+    plan - and moves each dungeon along with the place it opens from."""
+    import dungeon
+    import maps
+    import space
+    world, places, rows = maps.world_for(tables.SETTING), {p["code"]: p for p in m["places"]}, maps.sheet_rows()
+
+    def rewrite(path: Path, change) -> None:
+        if path.exists():
+            path.write_text("\n".join(change(line, line.split(" ")) for line in path.read_text(encoding="utf-8").split("\n")), encoding="utf-8")
+
+    def without(line: str, *keys: str) -> str:
+        for k in keys:
+            line = dungeon.without(line, k)
+        return line
+
+    moved: dict[str, tuple[float, float, float]] = {}
+    for code, region in world.regions.items():
+        if code not in places or code not in rows:
+            continue
+        for loc, n in region.locations().items():
+            if loc in places and (o := space.offset(region, n)) is not None:
+                x, y = places[loc]["at"]
+                ways = [(c, w) for c, r in world.regions.items() if r.rating.upper() == "DANGEROUS"
+                        for w in r.files.get("Connections", []) if str(w.props.get("to")) == loc]
+                stood_at = space.settled().within(space.settled().things[loc])[2]
+                by = ((x - rows[code]["x"]) * square(m) - o[0], (rows[code]["y"] - y) * square(m) - o[1],     # a way that climbs keeps its climb
+                      places[loc]["high"] - stood_at if stood_at is not None and any(w.props.get("climb") for _, w in ways) else 0.0)
+                far = [c for c, _ in ways]
+                while far:                                  # and all that is reached through it
+                    if (c := far.pop()) not in moved:
+                        moved[c] = by
+                        far += [t for n2 in world.regions[c].files.get("Connections", [])
+                                if (t := str(n2.props.get("to", "")).split(".")[0]) in world.regions and t not in places]
+    if all(r.rating.upper() != "SAFE" for c, r in world.regions.items() if c in places):     # a settlement is still drawn on the old ground
+        (tables.SETTING / f"{m['id']}.json").unlink(missing_ok=True)
+    for code, region in world.regions.items():
+        if code not in places:
+            continue
+        (region.dir / "Ground.md").unlink(missing_ok=True)
+        if region.rating.upper() == "WILD":
+            if set(region.locations()) <= set(places):      # no plan of its ground is drawn beside the sheet
+                for old in (region.dir / "Design.md", region.dir / "Blocks.md", *region.dir.glob("*.json")):
+                    old.unlink(missing_ok=True)
+            rewrite(region.dir / "Locations.md", lambda s, w: without(s, "slot", "xyz", "bearing", "distance", "against", "at") if w[0] == "Location" and w[1] in places else s)
+            kept, seen = {}, set()                          # a stop is where it leads, and a route's first is the route's own place
+            for n in region.files.get("Stops", []):
+                if "to" not in n.props and "bearing" in n.props:
+                    kept[n.line] = None                    # a spot along its route: it stays as it is
+                elif str(n.props.get("to")) not in places and ("to" in n.props or str(n.args[0]) in seen) and (o := space.offset(region, n)):
+                    kept[n.line] = f'"{o[0]:.0f},{o[1]:.0f}"'
+                seen.add(str(n.args[0]))
+            lines = iter(range(1, 10 ** 6))
+            def stop_line(s: str, w: list[str]) -> str:
+                i = next(lines)
+                if w[0] != "Stop" or i in kept and kept[i] is None:
+                    return s
+                s = without(s.replace(' at="way in"', ""), "slot", "xyz", "bearing", "distance", "against")
+                return dungeon.with_prop(s, "xyz", kept[i]) if i in kept else s
+            rewrite(region.dir / "Stops.md", stop_line)
+        else:                                              # a settlement's slot is of ground that no longer holds
+            import settlement
+            stands_at = {str(n.args[0]): at for n in region.files.get("Design", []) if n.name == "Design" and "slot" in n.props
+                         and (at := settlement.place_of(region, [n], str(n.args[0])))}
+            rewrite(region.dir / "Design.md", lambda s, w: dungeon.with_prop(without(s, "slot"), "xyz", '"%.0f,%.0f"' % stands_at[w[1]])
+                    if w[0] == "Design" and w[1] in stands_at else s)
+        rewrite(region.dir / "Connections.md", lambda s, w: without(s, "bearing", "distance") if w[0] in ("Connection", "Way") and w[1] in places
+                and (to := re.search(r' to="([^"]+)"', s)) and to[1] in places else s)
+
+    def region_line(s: str, w: list[str]) -> str:
+        if w[0] != "Region":
+            return s
+        s = without(s, "outline", "elevation") if w[1] in places else s
+        if w[1] in moved and (xyz := re.search(r' xyz="([^"]+)"', s)):
+            s = dungeon.with_prop(s, "xyz", '"' + ",".join(f"{float(v) + by:.0f}" for v, by in zip(xyz[1].split(","), moved[w[1]])) + '"')
+        return s
+    rewrite(tables.GAZETTEER, region_line)
+
+
 def block_of(bid: str):
     """The region and the block a dungeon's map is of."""
     import maps
@@ -316,14 +430,15 @@ def main() -> int:
         return 0
     file = Path(sys.argv[2])
     m = held(file)
-    region, block = block_of(m["id"])
-    if wrong := unmet(region, block, file):
+    land = m["kind"] == "terrain"
+    region, block = (None, None) if land else block_of(m["id"])
+    if wrong := missed(country(m["id"]), file) if land else unmet(region, block, file):
         print("\n".join(wrong), file=sys.stderr)
         return 1
-    kind = '"kind": "dungeon",'
+    kind = f'"kind": "{m["kind"]}",'
     text = file.read_text(encoding="utf-8").replace(kind, f'{kind}\n "approved": "{datetime.date.today().isoformat()}",', 1)
+    settle_sheet(m) if land else settle(region, m)         # from the tables as they stand without it
     (tables.SETTING / "maps" / f"{m['id']}.json").write_text(text, encoding="utf-8")
-    settle(region, m)
     return 0
 
 
