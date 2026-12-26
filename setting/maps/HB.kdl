@@ -1,0 +1,16 @@
+// What the map of the Pyramid's Halls must do that no table says. `python3 tools/mapfile.py brief HB` adds the rest.
+map "HB" {
+  why "The cult lives here between the temple above and the god below. A party comes down the shaft into the watch, and must pass it by stealth, by the captives' side or by force before the bell brings every snake man; the pens, the treasury and the stair pull it three different ways."
+  place "HB.4" size="10x80"
+  place "HB.5" size="large"
+  place "HB.8" size="large"
+  must loops=5
+  must apart="HB.1,HB.9" least=200
+  must apart="HB.1,HB.13" least=150
+  must unseen="HB.1,HB.4"
+  must unseen="HB.13,HB.4"
+  must "the watch, the pens and the quarters each open off the Long Hall, so whoever holds it holds the level"
+  must "a party can come from the pens to the quarters or the stair without setting foot in the Long Hall"
+  must "the winch rope and the sanctum stair lie at opposite ends, with the guards between"
+  wish "built rooms are square and set close; only the cistern and the ways to it are natural rock"
+}

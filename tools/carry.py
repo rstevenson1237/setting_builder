@@ -11,21 +11,12 @@ import json
 import subprocess
 import sys
 
+import mapfile
 import maps
 import space
 import tables
 
 HERE = maps.atlas.HERE.parent
-
-
-def colours(said: dict) -> dict:
-    """Maps.md's `look dungeon` as a map file's look."""
-    ink = said.get("ink", "#000000")
-    hatch, rock = said.get("hatch", "band"), said.get("rock", "none" if said.get("hatch") == "none" else "hatch")
-    out = {"paper": "#ffffff", "rock": said.get("rock-color", "#ffffff") if rock == "solid" else "#ffffff",
-           "hatch": ink if rock == "hatch" else "", "floor": said.get("floor", "#ffffff"), "ink": ink,
-           "wall": said.get("wall-color", ink), "grid": said.get("grid", "#b5b5b5"), "thick": round(float(said.get("wall", 1)) * 0.7, 2), "fine": True}
-    return out | ({"full": True} if hatch == "full" else {}) | ({"squares": True} if said.get("squares") == "sheet" else {})
 
 
 def carried(region, bid: str, block, name: str) -> str | None:
@@ -48,7 +39,7 @@ def carried(region, bid: str, block, name: str) -> str | None:
             r = next(r for r in m["rooms"] if r.get("label") == k["n"])
             at = [round(p[0] - (r["x"] + r["w"] / 2) * cell), round(p[1] + (r["y"] + r["h"] / 2) * cell), p[2] or 0]
     raw = {"format": "osr-map", "version": 1, "id": bid, "kind": "dungeon", "name": str(block.props.get("name") or name),
-           "scale": {"per": per * cell, "unit": "feet"}, **({"at": at} if at else {}), "look": colours(maps.look("dungeon")),
+           "scale": {"per": per * cell, "unit": "feet"}, **({"at": at} if at else {}), "look": mapfile.colours(maps.look("dungeon")),
            **({"around": "sea"} if m["style"].get("rock") == "water" else {}), "carried": True, "drawing": drawing, "answers": []}
     done = subprocess.run(["node", HERE / "osr-map.mjs", "write", "-"], input=json.dumps(raw), capture_output=True, text=True)
     if done.returncode:
