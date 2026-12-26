@@ -100,11 +100,7 @@ setting {
 region A rating=SAFE die=d6 locations=12 {
   ground grass height="100-200 feet" share="70%" "gardens, palm groves and cleared ground on the south shore, a lagoon behind a reef, stockades of sharpened logs"
   place D south "18-24 miles"
-  wall "A.3 A.1"
   outline "The southern villages: three stockaded villages on the south shore of a peninsula, cut off from the rest of the island by a great wall of stone and logs across its neck, built by their ancestors after the rising, with one great gate. The villages are joined by a shore path and canoes on the lagoon. The largest holds the chiefs' house, where the egg-stone is kept, and the beach where strangers' boats land and the party's ship lies at anchor. Guides, canoes, food and a guest house are had here for trade. The lizard men raid by water round the wall's ends, and the war is felt in burned huts and the watch on the lagoon; at the gate the villages leave food each night for the huge thing that comes to it."
-  design footprint="500 feet"
-  design block="A.b" footprint="250 feet"
-  design block="A.c" footprint="200 feet"
   target Location.type Gate="1+"
   procedure "Hiring a guide and canoes."
   procedure "Passing the wall's gate, opened by the chiefs' word."
@@ -142,7 +138,6 @@ region F rating=SAFE die=d6 locations=10 {
   ground grass height="100-200 feet" "fishing beaches, terraced gardens and stilt-houses at a river mouth on the north shore"
   place D north "14-18 miles"
   outline "The northern villages: two villages at a river mouth and a hunters' camp up the river, smaller and warier than the south. Fish, hill guides and word of the hill jungle are had here, at a higher price for anyone who has come from the south."
-  design footprint="500 feet"
 }
 
 region G rating=WILD die=d6 locations=8 {
@@ -154,35 +149,30 @@ region G rating=WILD die=d6 locations=8 {
 
 region HA rating=DANGEROUS die=d10 locations=10 {
   outline "The stepped pyramid, its upper temple: the terraces, the stair and the shrine on top, held by the cult's bound men and the first of the snake people. Its way in opens from the eastern jungle, and a shaft leads down."
-  design fill="25-45%" footprint="140 feet"
   target Location.type High=2 Medium=5 Low=3
   target Reward.contents Lore=1
 }
 
 region HB rating=DANGEROUS die=d8 locations=14 {
   outline "The stepped pyramid, the cult's halls: the snake people's living halls, the captives' pens and the cult's treasury, inside the pyramid's body."
-  design fill="25-45%" footprint="180 feet"
   target Location.type High=3 Medium=7 Low=4
   target Reward.contents Hoards=1 Keys=1 Lore=1
 }
 
 region HC rating=DANGEROUS die=d6 locations=8 {
   outline "The stepped pyramid, the god's sanctum: the sacrifice hall and the cavern below the pyramid where the god sleeps, and the serpent crown on the last emperor's bones. Its god is a Named Creature, and the crown its Unique Treasure."
-  design fill="25-45%" pad="0 feet" footprint="140 feet"
   target Location.type High=3 Medium=3 Low=2
   target Reward.contents "Unique Treasures"=1 "Magical Tomes"=1
 }
 
 region I rating=DANGEROUS die=d6 locations=7 {
   outline "The drowned galleon: a medium lair, a great ship sunk across a reef gap off the wreck coast, its hold half in air, held by the mer people and a sea beast they keep, with the reef's best treasure aboard."
-  design fill="35-55%" footprint="rect 50 140"
   target Location.type High=2 Medium=3 Low=2
   target Reward.contents Hoards=1
 }
 
 region J rating=DANGEROUS die=d6 locations=8 {
   outline "The troglodytes' warren: a medium lair in a sinkhole in the hill jungle, caves held by a troglodyte band that raids cave men and travellers alike."
-  design fill="35-55%" footprint="120 feet"
   target Location.type High=2 Medium=4 Low=2
 }
 ```

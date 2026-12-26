@@ -624,7 +624,7 @@ def _figure(svg: str | None, caption: str, key: MapKey | None = None) -> str:
 def sheets_html(fit: str, key: MapKey | None = None) -> str:
     """Every terrain sheet whole: the play map, its labels linked where a link target is given."""
     import maps
-    return "".join(_figure(maps.sheet_svg(f.stem, fit), f"{f.stem}, drawn from the setting's tables", key)
+    return "".join(_figure(maps.sheet_svg(f.stem, fit), f"{f.stem}, the setting's map", key)
                    for f in maps.shown_sheets(SETTING))
 
 
@@ -634,20 +634,15 @@ def section_html() -> str:
     return _figure(maps.section_svg(SETTING), "The setting from the side, drawn from its places")
 
 
-def cut_html(code: str, num: int, fit: str) -> str:
-    """Paused: no location cut is drawn (`maps.cut_svg` draws one)."""
-    return ""
-
-
 def drawn_html(code: str, fit: str, key: MapKey | None = None) -> str:
-    """A region's maps, from its tables: a WILD region's stretch of its sheet with its locations keyed,
+    """A region's maps: a WILD region's stretch of its sheet with its locations keyed,
     a SAFE region's settlement, a DANGEROUS region's dungeons."""
     import maps
     region = maps.world_for(SETTING).regions.get(code)
     if region is None:
         return ""
     wild = _figure(maps.region_svg(code, fit), f"{code}, its locations keyed", key) if maps.shown_wild(region) else ""
-    return wild + "".join(_figure(maps.block_svg(code, bid, fit), f"{bid} {b.props.get('name', '')}".strip(), key)
+    return wild + "".join(_figure(maps.block_svg(bid, fit), f"{bid} {b.props.get('name', '')}".strip(), key)
                    for bid, b in maps.drawn_blocks(region).items())
 
 
@@ -660,7 +655,7 @@ def map_labels() -> list[str]:
     rows = maps.sheet_rows(SETTING)
     for r in world.regions.values():
         out += [f"Map of region {r.code}"] if maps.shown_wild(r) and "area" in rows.get(r.code, {}) else []
-        out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if mapfile.file_of(bid) or maps.built(r.code, bid)[0]]
+        out += [f"Map of {bid}" for bid in maps.drawn_blocks(r) if mapfile.file_of(bid)]
     return out
 
 

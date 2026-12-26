@@ -49,8 +49,8 @@ node Dressing {
   ambiance gloss opt
   width feet                // across, west to east as the room lies; a round room's diameter
   length feet               // north to south
-  xyz point opt drawn       // x,y,z: its centre from its block's, its floor from the block's floor; its plan's, written by `tools/design.py apply`;
-                            // a block states it for every room or for none
+  xyz point opt drawn       // x,y,z: its centre from its block's, its floor from the block's floor; written, with its
+                            // width and length, by `tools/mapfile.py approve` from its map; a block states it for every room or for none
   against anchor opt drawn  // touching another room of its block, its xyz then a slide across the side and a gap along it
   outline outline opt drawn // a "poly" where no shape draws the room: its extent its width and length, centred
                             // on its place
@@ -108,7 +108,7 @@ node Hazard {
   wound Wound_Type opt      // a Lethal Test of Constitution's: one of setting/Brief.md's Procedures wounds
   condition gloss opt       // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
   tests number range="1-3" opt   // a Lethal Test's severity
-  at Part opt               // where it stands in its room, set in from the walls; unstated, its map's rule places it
+  at Part opt               // where it stands in its room, set in from the walls; unstated, its map's designer places it
   against Side opt          // the wall it stands against, found as a Connection's `wall` is; with `at`, that end of it
   one-of Secret
 }
@@ -120,14 +120,14 @@ node Mystery {
   wound Wound_Type opt
   condition gloss opt
   tests number range="1-3" opt
-  at Part opt               // where it stands in its room, set in from the walls; unstated, its map's rule places it
+  at Part opt               // where it stands in its room, set in from the walls; unstated, its map's designer places it
   against Side opt          // the wall it stands against, found as a Connection's `wall` is; with `at`, that end of it
   one-of Secret
 }
 node Reward {
   container gloss
   contents pull Contents_Type
-  at Part opt               // where it stands in its room, set in from the walls; unstated, its map's rule places it
+  at Part opt               // where it stands in its room, set in from the walls; unstated, its map's designer places it
   against Side opt          // the wall it stands against, found as a Connection's `wall` is; with `at`, that end of it
   one-of Encounter Hazard Mystery Secret Lock opt
 }
@@ -150,14 +150,9 @@ node Block {               // one level: a map of its own
   xyz point opt drawn       // x,y,z: its centre from its region's origin, the first block's usually 0,0,0; written by
                             // `tools/space.py settle`, a later one over or under the block a climbing way joins it to
   against anchor opt drawn  // touching another block of its region, its xyz then a slide and a gap
-  outline outline opt drawn // the ground its rooms lie in, its plan's; stated where they state xyz
+  outline outline opt drawn // the ground its rooms lie in
   width feet opt            // of its passages, where they differ from the seed's Conditions
   height feet opt
-}
-node Rock {                // ground within a block that no room or passage takes: a shaft, a collapse, a solid core
-  what gloss                // what fills it, written on its map
-  outline outline           // feet round its xyz
-  xyz point opt             // its centre from its block's; the block's centre where unstated
 }
 node Secret {              // what sets off or opens the thing it sits on, and what gives it away
   trigger gloss
@@ -176,8 +171,7 @@ folder Dangerous type=Dangerous_Type {
   Challenges Encounter Hazard Mystery
   Rewards Reward
   Procedures Procedure
-  Blocks Block Rock
+  Blocks Block
   Connections Connection
-  Design Design Layout Room Route Void Place Link Part
 }
 ```

@@ -376,12 +376,6 @@ def gazetteer_skeleton(schema: tb.Schema) -> str:
                       members_line(schema.shared_nodes.get("Region", []), "Region", "[Region Code]"), "```"])
 
 
-def terrain_skeleton(schema: tb.Schema) -> str:
-    import terrain
-    return "\n".join(["# Terrain of [Setting Name]", "", "```kdl"]
-                     + [members_line(schema.shared_nodes[n], n, "[Sheet]" if n == "Land" else "[Region Code]") for n in terrain.DESIGN] + ["```"])
-
-
 def region_skeleton(schema: tb.Schema, shape: str, files: list[str], rating: str | None,
                     code: str | None, setting: tb.Setting | None) -> str:
     out = []
@@ -410,14 +404,12 @@ def region_skeleton(schema: tb.Schema, shape: str, files: list[str], rating: str
         else:
             rated = {s for r in f.rates.values() for s in r}
             unwanted = {s for s in rated if all(r.get(s, (0, 0))[1] == 0 for r in f.rates.values())}   # no type's rate gives one
-            for stem in [s for s in f.files if s not in ("Seed", "Ground", *unwanted)] if files == ["*"] else files:
+            for stem in [s for s in f.files if s not in ("Seed", *unwanted)] if files == ["*"] else files:
                 if stem not in f.files:
                     continue
-                block, place = f"{c}.[a-z]", "[Location Code]"       # a Design's lines open with a block, but a Place and a Link with a location
-                opens = lambda n: [place, block] if stem == "Design" and n == "Room" else \
-                    [block if stem == "Blocks" or stem == "Design" and n not in ("Place", "Link", "Part") else place]   # a Room: a location, or rooms none holds
+                opens = f"{c}.[a-z]" if stem == "Blocks" else "[Location Code]"
                 out += [f"# {stem} of {c} [Region Name]", "", "```kdl"] + \
-                       [node_line(f, n, o) for n in f.files[stem] for o in opens(n)] + ["```", ""]
+                       [node_line(f, n, opens) for n in f.files[stem]] + ["```", ""]
         out.append("")
     return "\n".join(out).rstrip() + "\n"
 
@@ -477,8 +469,6 @@ def skeleton(t: Template, schema: tb.Schema, step: str | None, code: str | None 
     for s in t.shapes:
         if s == "gazetteer":
             out.append(gazetteer_skeleton(schema))
-        elif s == "terrain":
-            out.append(terrain_skeleton(schema))
         elif s in SHAPES:
             stems = [Path(w).stem for w in t.writes(step)] if s == "tables" else []
             files = stems if stems and "[Table]" not in stems else ["*"]

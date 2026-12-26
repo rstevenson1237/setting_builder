@@ -2,4 +2,3 @@
 __pycache__/
 *.pyc
 .maps-cache/
-/setting/region/*/*.json

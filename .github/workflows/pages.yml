@@ -23,16 +23,10 @@ on:
       - "tools/kdl.py"
       - "tools/schema_graph.py"
       - "tools/maps.py"
-      - "tools/settlement.py"
       - "tools/tabletop.py"
-      - "tools/dungeon.py"
       - "tools/space.py"
-      - "tools/atlas/**"
-      - "tools/atlas.py"
       - "tools/mapfile.py"
       - "tools/osr-map.mjs"
-      - "tools/plan.py"
-      - "tools/terrain.py"
       - "tools/chrome.py"
       - "tools/site_assets/**"
       - "tools/requirements-pdf.txt"
@@ -66,7 +60,7 @@ jobs:
       - uses: actions/cache@v4      # maps and what was read off them, keyed by what they were made from
         with:
           path: .maps-cache
-          key: maps-${{ hashFiles('setting/**', 'tools/*.py', 'tools/atlas/**', 'tools/osr-map.mjs') }}
+          key: maps-${{ hashFiles('setting/**', 'tools/*.py', 'tools/osr-map.mjs') }}
           restore-keys: maps-
 
       - name: Validate setting content

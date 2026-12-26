@@ -162,31 +162,6 @@ node Secret {              // the way into a Secret location: what opens it, wha
   when gloss opt
 }
 
-node Ground {               // written by `tools/maps.py ground`, never by hand: the region as its sheet draws it
-  sheet string              // its home sheet
-  square string             // its way in on that sheet, as "column,row"
-  height feet               // the ground at its way in, above the sea
-  ground string list        // the terrain its area holds, by share
-}
-node Feature {              // a river, road, hill or hollow in the region's area
-  kind Feature_Kind
-  bearing Compass           // from the region's way in, to the nearest of it
-  distance distance
-  runs Compass opt          // the way a river or road runs, to its far end
-  height feet opt           // a hill's or hollow's
-}
-node Site {                 // a slot of one of its landforms in Terrain.md: ground made to suit a location, which stands there by naming it
-  slot string               // [landform].[slot]
-  bearing Compass
-  distance distance
-  takes text                // what would stand there, and why there
-}
-node At {                   // the ground at a location
-  ground Ground_Type
-  height feet
-  slope Slope
-}
-
 folder Safe type=Safe_Type {
   Locations Location
   Dressing Dressing
@@ -196,10 +171,8 @@ folder Safe type=Safe_Type {
   Rewards Reward opt
   Challenges Encounter Hazard Mystery opt          // a Secret's only
   Procedures Procedure
-  Blocks Block Void opt                            // Void: ground in a Block that no location takes, drawn as open ground
+  Blocks Block opt
   Connections Way
-  Ground Ground Feature Site At                         // written by code
-  Design Design Layout Fill Plot Street Tie Fabric Watch Void Place opt
   top Inn Merchant Bank Market Authority Temple Gate   // reached from the region itself, so never joined to one another
   join Secret Inn Merchant Bank Market Authority Temple Gate gate=Secret   // the only type that connects within its region, and the Way into it carries a Secret
 }

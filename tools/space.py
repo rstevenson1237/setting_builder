@@ -14,16 +14,13 @@ ancestors'.
 
 A SAFE or DANGEROUS region states x,y,z; a WILD one states x,y, and stands at the origin's level, so
 its locations' heights are their own. A region's point is its way in. Every block and location
-states x,y,z, but a WILD location on the master map may leave z to its ground there, or name a `slot` of Terrain.md's landforms, and a WILD
-region's `elevation` bounds its locations' heights. Where a region states fewer axes than it should,
-the master sheet gives its plan and a SAFE one's ground, and a way's climb, bearing and distance
+states x,y,z or stands where its finished map draws it, and a WILD region's `elevation` bounds its locations' heights. Where a region states fewer axes than it should,
+the master sheet gives its plan, and a way's climb, bearing and distance
 from a placed region give the rest; a climbing way between two DANGEROUS blocks sets one block's
 centre over the other's. `settle` writes what these give. A thing placed `against`
 a sibling starts at its origin, slides across the side by its xyz, moves out along the side
 until their outlines last touch, then takes its xyz along the side as a gap; above or below,
 its floor meets the other's roof.
-
-A void is ground in a SAFE or WILD block that no location takes: a location whose outline meets one is a problem.
 
 Prints each thing's place in its parent and in the setting, its outline and its floor and roof,
 then each problem; exits 1 on an error. `settle` writes into Regions.md the place of each region
@@ -48,7 +45,6 @@ import mapfile                  # noqa: E402
 import maps                     # noqa: E402
 import site_common as sc        # noqa: E402
 import tables                   # noqa: E402
-import terrain                  # noqa: E402
 
 TOUCH = 1.0                     # square feet two outlines may share and still only touch
 CIRCLE = 128                    # sides of the polygon a circle is measured as
@@ -328,7 +324,7 @@ def vector(bearing: str, d: float) -> tuple[float, float]:
 
 
 FORMS = (("way in", ("at",)), ("bearing and distance", ("bearing", "distance")), ("xyz", ("xyz",)),
-         ("against", ("against",)), ("slot", ("slot",)))
+         ("against", ("against",)))
 
 
 def forms(node: kdl.Node) -> list[str]:
@@ -360,9 +356,6 @@ def own(node: kdl.Node) -> list | None:
         return [0.0, 0.0, None]
     if got == ["xyz"]:
         return point_of(p["xyz"])
-    if got == ["slot"]:                              # of a landform of Terrain.md
-        at = terrain.slot_place(str(node.args[0]).split(".")[0], str(p["slot"]))
-        return [*at, None] if at else None
     if "bearing" not in p or "distance" not in p:
         return None
     try:
@@ -380,14 +373,6 @@ def on_map(region: str, code: str, on: dict) -> tuple[float, float, float] | Non
     return (p["at"][0] - at[0]) * per, (at[1] - p["at"][1]) * per, float(p.get("high", 0))
 
 
-def design_places(region) -> dict[str, list]:
-    """The place, in its block's frame, of each location an approved design places."""
-    held = {c.strip() for n in region.files.get("Design", []) if n.name == "Design" and n.props.get("approved")
-            for c in str(n.props.get("locations", "")).split(",")}
-    return {str(n.args[0]): p for n in region.files.get("Design", [])
-            if n.name == "Place" and n.args and str(n.args[0]) in held and (p := point_of(n.props.get("xyz")))}
-
-
 @functools.cache
 def settled() -> "Space":
     """The setting's places, resolved once a run."""
@@ -398,17 +383,18 @@ def settled() -> "Space":
 def refresh():
     """Forget the tables read so far, after a tool has written them."""
     maps.world_for.cache_clear()
-    maps.built.cache_clear()
+    maps.walks.cache_clear()
+    maps.stairs.cache_clear()
+    mapfile.held.cache_clear()
     settled.cache_clear()
     mapfile.lands.cache_clear()
 
 
 def settle(only: str | None = None) -> list[str]:
     """Writes `xyz` for each region, block and location that states fewer axes than it should but whose
-    sheet, joins, design or parent give them all, rounded to whole feet: a region's into Regions.md, a
+    sheet, joins or parent give them all, rounded to whole feet: a region's into Regions.md, a
     block's into Blocks.md, a DANGEROUS room's into Dressing.md, any other location's into Locations.md
     in place of a bearing and distance. Never moves an axis a thing states. Returns what it wrote."""
-    import dungeon
     s, wrote = settled(), {}
     for t, axes, _ in s.missing:
         got = t.at[:len(axes.split(","))]
@@ -421,8 +407,8 @@ def settle(only: str | None = None) -> list[str]:
         for i, line in enumerate(lines):
             if (m := re.match(r"(\w+) (\S+) ", line)) and (m[1], m[2]) in things:
                 for k in ("bearing", "distance"):
-                    line = dungeon.without(line, k)
-                lines[i] = dungeon.with_prop(line, "xyz", f'"{things[(m[1], m[2])][0]}"')
+                    line = mapfile.without(line, k)
+                lines[i] = mapfile.with_prop(line, "xyz", f'"{things[(m[1], m[2])][0]}"')
                 said.append(f"{m[2]} at {things[(m[1], m[2])][0]}, by {things[(m[1], m[2])][1] or 'its place'}")
         path.write_text("\n".join(lines))
     if said:
@@ -441,19 +427,9 @@ def offset(region, node: kdl.Node) -> tuple[float, float] | None:
     return None if (o := own(node)) is None else (o[0], o[1])
 
 
-def centre(d: kdl.Node | None) -> tuple[float, float] | None:
-    """A DANGEROUS room's centre (east, north) from its block's, where its Dressing places it."""
-    if d is not None and "against" in d.props:
-        t = settled().things.get(str(d.args[0]))
-        return (t.at[0], t.at[1]) if t and t.at[0] is not None else None
-    c = point_of(d.props.get("xyz")) if d is not None else None
-    return (c[0], c[1]) if c else None
-
-
 class Space:
     def __init__(self, world: tables.Setting, brief: tables.Brief):
         self.world, self.brief = world, brief
-        self.mapped = {c: mapfile.mapped(r) for c, r in world.regions.items()}
         self.things: dict[str, Thing] = {}
         self.problems: list[tuple[str, Path | None, str, set]] = []
         self.joins = [(r, n) for r in world.regions.values() for n in r.files.get("Connections", [])
@@ -475,7 +451,6 @@ class Space:
         rows = sc.read_tables(tables.SETTING / "Sheets.md")[0].dicts() if (tables.SETTING / "Sheets.md").exists() else []
         self.squares = {n: maps.Sheet(n, node).square for n, node in self.brief.sheets.items()}
         self.on = {}                                    # region -> {sheet: (column, row)}
-        self.sea = {}                                   # region -> the ground at its way in, above the sea
         for d in rows:
             self.on.setdefault(d["Region"], {})[d["Sheet"]] = tuple(float(v) for v in d["Way in"].split(","))
         self.centre = {}                                # sheet -> its centre, in squares
@@ -489,14 +464,9 @@ class Space:
             self._shape(r, g)
             if code in (found := mapfile.lands()) and (at := self.on.get(code, {}).get(found[code][1]["id"])) is not None:
                 per = mapfile.square(found[code][1])
-                r.outline = ("poly", [((x - at[0]) * per, (at[1] - y) * per) for x, y in found[code][2]["outline"][0]])
+                r.outline = ("poly", [((x - at[0]) * per, (at[1] - y) * per) for x, y in area]) if (area := mapfile.border(code)) else r.outline
             wild = region.rating.upper() == "WILD"
             danger = region.rating.upper() == "DANGEROUS"
-            ground = {str(n.args[0]): n for n in region.files.get("Ground", []) if n.name == "At" and n.args}
-            g0 = next((n for n in region.files.get("Ground", []) if n.name == "Ground"), None)
-            if g0 is not None and "height" in g0.props:
-                self.sea[code] = float(g0.props["height"])
-            mapped = g0 is not None and self.master is not None and str(g0.props.get("sheet")) == self.master
             c = point_of(g.props.get("xyz")) if g is not None else None
             if c and wild and c[2] is not None:
                 self.say("error", r.file, f"line {r.line}: {code} is WILD and states a z: its locations take their "
@@ -506,17 +476,9 @@ class Space:
             elif wild:
                 r.at[2] = 0.0                           # a WILD region's heights are its locations', above the origin
             if not c or (c[2] is None and not wild):
-                self.missing.append((r, "x,y" if wild else "x,y,z", "3b" if code in self.on else "4a"))
+                self.missing.append((r, "x,y" if wild else "x,y,z", "3f" if code in self.on else "4a"))
             dress = {str(n.args[0]): n for n in region.files.get("Dressing", []) if n.args}
-            home, blocks = {}, dict(maps.blocks_of(region))
-            drawn = [n for n in region.files.get("Design", []) if danger and n.name == "Design" and n.args and str(n.args[0]) not in blocks]
-            if drawn:                                       # before Blocks.md is written, a block stands where its design puts it
-                import plan
-                new = {str(n.args[0]) for n in drawn}
-                heads = [n for n in plan.expand(region.files["Design"]) if n.name == "Design" and str(n.args[0]) in new]
-                for n in heads:
-                    n.props["outline"] = plan.lying(n) if n.props.get("outline") else None
-                blocks |= {str(n.args[0]): n for n in heads}
+            home, blocks = {}, maps.blocks_of(region)
             for i, (bid, block) in enumerate(blocks.items()):
                 b = self.things[bid] = Thing(bid, "block", code, r, file=region.dir / "Blocks.md", line=block.line)
                 self._shape(b, block)
@@ -527,12 +489,11 @@ class Space:
                     b.at, b.by = [c[0], c[1], c[2] if c[2] is not None else 0.0], "xyz"
                 elif not danger or i == 0:
                     b.at, b.by = [0.0, 0.0, 0.0], "the region's origin"
-                if not b.anchor and (c is None or c[2] is None) and block.name == "Block":
+                if not b.anchor and (c is None or c[2] is None):
                     self.missing.append((b, "x,y,z", "4a" if danger else "3f"))
                 for m in str(block.props.get("locations", "")).split(","):
                     home[m.strip()] = b
             conditions = region.seed("Conditions")
-            designed = design_places(region)                 # an approved design places a location its tables have not yet
             for loc, node in region.locations().items():
                 d = dress.get(loc)
                 t = self.things[loc] = Thing(loc, "location", code, home.get(loc, r))
@@ -541,11 +502,6 @@ class Space:
                     p = d.props if d is not None else {}
                     t.height = float(p.get("height", conditions.props.get("height", 0) if conditions else 0))
                     c, by = point_of(p.get("xyz")), "xyz"
-                    if c is None and loc in designed:
-                        c, by = designed[loc], "design"
-                    elif c and loc in designed and math.dist(c[:2], designed[loc][:2]) > 0.5:
-                        self.say("error", t.file, f"{loc} lies at {fmt(c[0])},{fmt(c[1])} in the tables and at "
-                                                  f"{fmt(designed[loc][0])},{fmt(designed[loc][1])} in its design", loc)
                     if not self._anchored(t, d):
                         t.at = [c[0], c[1], c[2] or 0.0] if c else [None, None, 0.0]
                         t.by = by if c else ""
@@ -553,21 +509,16 @@ class Space:
                             self.missing.append((t, "x,y,z", "4a"))
                 else:
                     t.file, t.line = region.dir / "Locations.md", node.line
-                    floor = t.parent.at[2] if t.parent.kind == "block" and t.parent.at[2] is not None else 0.0
-                    if wild and mapped and loc in ground:   # its ground on the master map, from its parent's floor
-                        t.ground = float(ground[loc].props["height"]) - floor
                     if (here := on_map(code, loc, self.on)) is not None:
                         t.at, t.by, t.ground = [here[0], here[1], None], "its map", here[2]
                     elif (here := mapfile.standing(loc)) is not None:       # a block stands at the middle of its map
                         t.at, t.by = list(here), "its map"
-                    elif loc in designed and not forms(node):   # its tables state no place: the design's is
-                        t.at, t.by = [designed[loc][0], designed[loc][1], None], "design"
                     else:
                         self._own(t, node)
                     if t.at[2] is None and not t.anchor:
                         t.at[2] = t.ground if t.ground is not None else None if wild else 0.0
                         if t.ground is None and forms(node) != ["way in"]:   # a way in is the region's point
-                            self.missing.append((t, "x,y,z", "3e" if loc in designed else "3d"))
+                            self.missing.append((t, "x,y,z", "3d" if forms(node) else "3f" if wild else "4a"))
                 self._shape(t, d, of_location=True)
             for i, n in enumerate(region.files.get("Stops", [])):
                 if n.args:
@@ -577,14 +528,6 @@ class Space:
                         s.at, s.by = [here[0], here[1], None], "its map"      # a stop with no place of its own is where it leads
                     else:
                         self._own(s, n)
-            for i, n in enumerate(n for n in region.files.get("Blocks", []) if n.name == "Void" and n.args):
-                if (up := self.things.get(str(n.args[0]))) is None or up.kind != "block":
-                    continue
-                c = point_of(n.props.get("xyz")) or [0.0, 0.0, 0.0]
-                v = self.things[f"{n.args[0]}/void{i + 1}"] = Thing(f"{n.args[0]}/void{i + 1}", "void", code, up, [c[0], c[1], c[2] or 0.0],
-                                                                    "xyz" if "xyz" in n.props else "block's centre",
-                                                                    file=region.dir / "Blocks.md", line=n.line)
-                self._shape(v, n)
 
     def _shape(self, t: Thing, node: kdl.Node | None, of_location: bool = False):
         """A thing's outline, and what is wrong with it: a poly with no area or crossing itself,
@@ -613,13 +556,10 @@ class Space:
             return self._anchored(t, node)
         elif got and (o := own(node)) is not None:
             t.at, t.by = o, got[0]
-        elif got == ["slot"]:
-            self.say("error", t.file, f"line {t.line}: {t.code} stands at slot {node.props['slot']}, which Terrain.md's landforms do not hold", t.code)
         elif got:
             self.say("error", t.file, f"line {t.line}: {t.code} states a bearing or a distance without the other", t.code)
-        else:
-            self.say("error", t.file, f'line {t.line}: {t.code} states no place: slot, bearing and distance, xyz, against, '
-                                      f'or at="way in" (step 3d)', t.code)
+        elif self.world.regions[t.region].rating.upper() == "WILD" and (home := maps.home_of(t.region)) and mapfile.file_of(home.name):
+            self.say("error", t.file, f"line {t.line}: {t.code} states no place, and its sheet's finished map does not hold it", t.code)
         return False
 
     def _anchored(self, t: Thing, node: kdl.Node | None) -> bool:
@@ -760,16 +700,13 @@ class Space:
         return min(both, key=lambda s: self.squares[s]) if both else None
 
     def _from_master(self, r: Thing) -> bool:
-        """A region on the master sheet: its way in's square from the sheet's centre, and a SAFE one's ground there."""
+        """A region on the master sheet: its way in's square from the sheet's centre."""
         if self.master is None or self.master not in self.on.get(r.code, {}):
             return False
         done = False
         if r.at[0] is None:
             r.at[:2] = self.on_master(r.code)
             r.by, done = f"sheet {self.master}", True
-        if r.at[2] is None and self.world.regions[r.code].rating.upper() == "SAFE" and r.code in self.sea:
-            r.at[2] = self.sea[r.code]
-            r.by, done = (r.by + "; " if r.by else "") + f"its ground on sheet {self.master}", True
         return done
 
     def on_master(self, code: str) -> list[float]:
@@ -809,42 +746,6 @@ class Space:
                 return done
             r.by, done = (r.by + "; " if r.by else "") + f"plan {how}", True
         return done
-
-    def stairs_from(self, code: str) -> list[str]:
-        """The DANGEROUS rooms a stair from room `code` reaches: by a climbing Connection either way, or by a
-        design's Route with a stair, which is all there is before the Connections are written."""
-        far = []
-        for r in self.world.regions.values():
-            for n in r.files.get("Connections", []):
-                if n.args and self.stair(r, n) and code in (str(n.args[0]), str(n.props["to"])):
-                    far.append(str(n.props["to"]) if str(n.args[0]) == code else str(n.args[0]))
-            for n in r.files.get("Design", []):
-                ends = [e.split(":")[0].strip() for e in str(n.props.get("ends", "")).split(",")]
-                if n.name == "Route" and n.props.get("stair") and code in ends and len(ends) == 2:
-                    far.append(ends[1 - ends.index(code)])
-        rated = lambda c: (g := self.world.regions.get(c.split(".")[0])) is not None and g.rating.upper() == "DANGEROUS"
-        return [f for f in dict.fromkeys(far) if rated(f)]
-
-    def pin(self, code: str) -> tuple[float, float, float, float] | None:
-        """The room a way that climbs from room `code` reaches, as (east, north, width, length) from
-        the centre of `code`'s block: from where both lie, else from the far room's own block,
-        whose centre a stair's two blocks share until placed."""
-        t = self.things.get(code)
-        for far in self.stairs_from(code):
-            f = self.things.get(far)
-            if f is None or f.at[0] is None or f.outline is None:
-                continue
-            if t is None:                       # a room not yet written: its block is its region's first, centred on the region's origin
-                near, far = self.absolute(self.things[code.split(".")[0]]), self.absolute(f)
-            else:
-                near, far = self.frame(t.parent, f)
-            x, y = (far[0] - near[0], far[1] - near[1]) if None not in near[:2] + far[:2] else (f.at[0], f.at[1])
-            if f.outline[0] == "poly":          # a polygon room: the box it fits in
-                w, l = (max(v) - min(v) for v in zip(*f.outline[1]))
-            else:
-                w, l = (2 * f.outline[1],) * 2 if f.outline[0] == "circle" else f.outline[1:3]
-            return x, y, w, l
-        return None
 
     # -- what does not fit --------------------------------------------------------------
 
@@ -888,7 +789,7 @@ class Space:
         DANGEROUS region can lie within a SAFE one within a WILD one, its rooms under their ground."""
         for i, a in enumerate(group):
             for b in group[i + 1:]:
-                if a.kind == "location" and (a.region != b.region or {a.code, b.code} <= self.mapped[a.region]):
+                if a.kind == "location" and (a.region != b.region or {a.code, b.code} <= mapfile.mapped(self.world.regions[a.region])):
                     continue                             # a finished map draws no two of its places on one ground
                 pa, pb = self.frame(a, b)
                 if None in pa[:2] + pb[:2] or not meets(polygon(a.outline, *pa[:2]), polygon(b.outline, *pb[:2])):
@@ -944,8 +845,7 @@ class Space:
             if self.stair(region, n) and a.parent is not b.parent and plan and \
                     not meets(polygon(a.outline, *pa[:2]), polygon(b.outline, *pb[:2])):
                 self.say("error", file, f"{where} climbs, and {a.code} does not stand over or under {b.code}", a.code, b.code)
-            if a.parent is not b.parent and not rise and "bearing" not in n.props and not {a.code, b.code} <= self.mapped[a.region] \
-                    and not {a.code, b.code} <= set(mapfile.lands()):
+            if a.parent is not b.parent and not rise and "bearing" not in n.props and not mapfile.shared(a.code, b.code):
                 self.say("error", file, f"{where} joins two blocks or regions, and states no bearing and distance or climb",
                          a.code, b.code)
 
@@ -957,10 +857,6 @@ class Space:
                 if math.dist(want, r.at[:2]) > sq:
                     self.say("error", r.file, f"line {r.line}: {r.code} lies at {point(r.at[:2])}, where its way in on sheet "
                                               f"{self.master} is {point(want)}", r.code)
-                if self.world.regions[r.code].rating.upper() == "SAFE" and r.code in self.sea and r.at[2] is not None \
-                        and abs(r.at[2] - self.sea[r.code]) > NEAR:
-                    self.say("error", r.file, f"line {r.line}: {r.code} stands at {fmt(r.at[2])} feet, where its ground "
-                                              f"on sheet {self.master} is {fmt(self.sea[r.code])}", r.code)
             asked = next((c for c in self.brief.regions.get(r.code, kdl.Node("", 0)).children if c.name == "ground"), None)
             m = tables.SPAN_RE.fullmatch(str(asked.props.get("height", ""))) if asked is not None else None
             if m and self.world.regions[r.code].rating.upper() == "SAFE" and r.at[2] is not None:

@@ -51,10 +51,9 @@ node Location {
   at string opt             // "way in" where it stands at the region's way in; else prose for the reader
   bearing Compass opt drawn // from its block's origin - the region's way in, unless the block states xyz - with distance; or xyz
   distance distance opt drawn
-  xyz point opt drawn       // its centre from its block's origin, x,y,z; z unset on the master map, it stands on its ground
+  xyz point opt drawn       // its centre from its block's origin, x,y,z; z unset, it stands on its ground
   against anchor opt drawn  // touching another location of its block, its xyz then a slide across the side and a gap along it
-  slot string opt drawn     // the slot of a landform it stands at, from its Ground.md's Sites, [landform].[slot], or another region's
-}                           // as [Region].[landform].[slot]: it moves as the landform does
+}
 node Dressing {
   obvious string
   former gloss opt
@@ -135,11 +134,10 @@ node Procedure {
 }
 node Stop {                 // a place of interest on a Route, listed in order from where the route starts
   feature gloss             // the Feature its write-up gives it
-  at string opt             // as a Location's at, and its bearing, distance, xyz and slot, from its region's way in
+  at string opt             // as a Location's at, and its bearing, distance and xyz, from its region's way in
   bearing Compass opt drawn
   distance distance opt drawn
   xyz point opt drawn
-  slot string opt drawn
   sight string              // what a party finds there and can do
   to location opt           // where a path from it leads, in this region or another: a Route is then a
                             // slice through the region, the stops its way to what lies off it
@@ -159,31 +157,6 @@ node Secret {              // the way into a Secret location: what opens it, wha
   when gloss opt
 }
 
-node Ground {               // written by `tools/maps.py ground`, never by hand: the region as its sheet draws it
-  sheet string              // its home sheet
-  square string             // its way in on that sheet, as "column,row"
-  height feet               // the ground at its way in, above the sea
-  ground string list        // the terrain its area holds, by share
-}
-node Feature {              // a river, road, hill or hollow in the region's area
-  kind Feature_Kind
-  bearing Compass           // from the region's way in, to the nearest of it
-  distance distance
-  runs Compass opt          // the way a river or road runs, to its far end
-  height feet opt           // a hill's or hollow's
-}
-node Site {                 // a slot of one of its landforms in Terrain.md: ground made to suit a location, which stands there by naming it
-  slot string               // [landform].[slot]
-  bearing Compass
-  distance distance
-  takes text                // what would stand there, and why there
-}
-node At {                   // the ground at a location
-  ground Ground_Type
-  height feet
-  slope Slope
-}
-
 folder Wild type=Wild_Type {
   Locations Location
   Dressing Dressing
@@ -192,11 +165,9 @@ folder Wild type=Wild_Type {
   Purchases Purchase opt
   Procedures Procedure
   People Person opt                                // one named person a party can deal with, where no faction speaks for them
-  Blocks Block Void opt                            // Void: ground in a Block that no location takes, drawn as open ground
+  Blocks Block opt
   Stops Stop                                       // a Route's only
   Connections Way
-  Ground Ground Feature Site At                         // written by code
-  Design Design Layout Fill Plot Street Tie Fabric Watch Void Place opt
   top Landmark Route  // reached from the region itself, so never joined to one another
   join Hidden Landmark Route  // a type connects only to these within its region
   join Secret Landmark Route gate=Secret  // and the Way into it carries a Secret

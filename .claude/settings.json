@@ -1,14 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node tools/atlas/atlas.ts:*)",
+      "Bash(node tools/osr-map.mjs *)",
+      "Bash(python3 tools/mapfile.py brief *)",
       "Bash(python3 tools/validate_setting.py *)",
       "Bash(python3 tools/space.py *)",
       "Bash(python3 tools/maps.py *)",
       "Bash(python3 tools/metrics.py *)",
       "Bash(python3 tools/build_site.py *)",
-      "Bash(python3 tools/build_pdf.py *)",
-      "Bash(python3 tools/design.py *)"
+      "Bash(python3 tools/build_pdf.py *)"
     ],
     "ask": [
       "Bash(git push*)"
