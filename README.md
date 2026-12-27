@@ -57,6 +57,7 @@ Read these rather than a description of them.
   schema names, and one `[LocationCode].md` per location, written from the tables. Its
   brief sits beside it at `setting/region/[Code].md`, written last.
 - `setting/maps/` - each finished map, designed in OSR VTT and approved, beside the `.kdl` saying what it had to provide.
+- `setting/ideas/` - what the setting may draw on and has not used yet. A step takes from it by hand; the site and PDF never show it.
 - `setting/checks/` - output of the judgement checks (STEPS.md step 5): non-mechanical
   review passes `tools/validate_setting.py` can't do, following the checklist format in
   the matching `templates/checks/*_Judgement_Check.md`. Nested under `setting/` so wiping the

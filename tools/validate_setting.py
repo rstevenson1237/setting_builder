@@ -1461,11 +1461,11 @@ SEED_FILES = {"Procedures.md", "Language.md", *tables.CONFIG}
 
 
 def is_fresh_start() -> bool:
-    """True when setting/ holds no generated content yet - seeds and .gitkeep don't count."""
+    """True when setting/ holds no generated content yet - seeds, ideas and .gitkeep don't count."""
     if not SETTING.exists():
         return True
     return not any(
-        p.is_file() and p.name != ".gitkeep" and p.name not in SEED_FILES
+        p.is_file() and p.name != ".gitkeep" and p.name not in SEED_FILES and p.parent != SETTING / "ideas"
         for p in SETTING.rglob("*")
     )
 
