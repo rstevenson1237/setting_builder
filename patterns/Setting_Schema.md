@@ -97,6 +97,35 @@ table Factions entry file="setting/Factions.md" cite=Faction {
   Fields entry Bestiary list none
 }
 
+// -- Peoples. Where someone is from: how a referee voices, feeds and dresses anyone the party meets.
+//    A people is at home in its regions and met anywhere, holds no opinion as one, and is
+//    neither a faction nor a creature kind.
+table Peoples entry file="setting/Peoples.md" cite=People {
+  Home region list            // then where in them, and how they live there
+  Look text                   // what tells them at sight: dress and what they carry, before the body
+  Tongue entry Language
+  Speech text                 // how they bend it: a turn of phrase or two a referee can say aloud
+  Names text                  // how a name is made, with some ready to use
+  Fare text                   // a dish, a drink, and how a stranger is fed
+  Goods entry Goods list      // what they are known for, each from one of their regions
+  Custom text                 // one thing they do that no other people does, and what keeping or breaking it brings a stranger
+}
+
+// -- Goods. What a region grows, gathers or makes that no other does as well. A forage is what
+//    the rules' Forage or Hunt finds in a WILD region: its common on a COMPLICATION, its rare on a SUCCESS.
+enum Good_Kind forage crop food drink textile craft art material
+enum Rarity common rare
+enum Brew_Kind potion salve oil powder poison incense     // what the rules' Alchemy makes
+table Goods entry file="setting/Goods.md" cite=Good stat="Rarity Value Wt" {
+  Kind Good_Kind
+  From region list            // where it grows or is made
+  Rarity Rarity opt           // a forage's
+  Description text            // what it is and how it is known, by look, smell or taste; for a forage, the ground it grows on
+  Brews Brew_Kind opt         // then what one dose does, plainly enough to adjudicate
+  Value coin                  // of one, where it comes from
+  Wt number
+}
+
 // -- The past and the rules. An event is a fact, never a clock aimed at the party, stated
 //    in two sentences at most. A truth is a class, shows at more than one rating, sharpens
 //    setting/BRIEF.md's genre and never overrides it; a mystery or open truth says it is one.

@@ -3,6 +3,7 @@ name: Validate setting content
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]     # a map may wait for approval only while the pull request is a draft
   push:
     branches: [main]
 
@@ -28,7 +29,7 @@ jobs:
           restore-keys: maps-
 
       - name: Run structural validator
-        run: python3 tools/validate_setting.py
+        run: python3 tools/validate_setting.py ${{ github.event.pull_request.draft && '--draft' || '' }}
 
       - name: Check the site and PDF show everything the schema and setting hold
         run: |

@@ -586,6 +586,8 @@ def report_targets() -> None:
     print("TARGETS")
     brief = tables.Brief(setting.schema)
     for code, rows in brief.realized(setting).items():
+        if code in tables.waiting():
+            continue
         for t, label, wanted, got, of in rows:
             lo, hi = tables.entries_allowed(wanted, of)
             mark = "" if lo <= got <= hi else "  <- off"

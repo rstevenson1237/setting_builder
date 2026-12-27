@@ -15,7 +15,7 @@ field "Quests.Giver" from="Person.quest, Person.wants"
 
 ## Instructions
 Write the quests `setting/BRIEF.md` asks for, each following its fields in `patterns/Setting_Schema.md`.
-A quest whose object lies at a location is written from what that location holds. A quest a
+A quest whose object lies in a region not laid out yet points to the region. One whose object lies at a location is written from what that location holds. A quest a
 Person gives is set in that Person's `quest`, in the region's `People.md` (SAFE or WILD); a
 Person who gives none keeps the slot empty. A giver in a DANGEROUS region is an Encounter's
 faction or creature there, named in the Giver by its location. The Object is what that

@@ -24,6 +24,7 @@ node Person {               // as SAFE's: one named person a party can deal with
   personality gloss
   wants string              // of a stranger, and what it offers for it
   knows string              // what a party can learn from them
+  people entry Peoples opt  // where they are from, which their speech, dress and table show; every Person's, where the setting has Peoples
   member entry Factions opt // the faction they belong to, where they belong to one
   quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4e)
 }
@@ -31,7 +32,7 @@ node Person {               // as SAFE's: one named person a party can deal with
 node Seed {
   terrain Terrain
   comes text                // what a party sees crossing in, and what brings anyone
-  who entry Bestiary Factions "Named Creatures" list   // who is out here; the tables place them
+  who entry Bestiary Factions "Named Creatures" Peoples list   // who is out here; the tables place them
   changing text             // what is changing, and who is behind it and who is hurt
   crossing time opt         // the best route, end to end
   off time opt              // and off it
@@ -114,6 +115,7 @@ node Reward {              // nothing is pristine outdoors
 node Purchase {
   type Purchase_Type
   item string
+  good entry Goods opt      // the good it is
   price price
   per gloss opt             // what one price buys: "a night", "each"
   limit gloss opt           // the stock, hours or terms that cap it

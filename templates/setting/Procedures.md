@@ -39,6 +39,7 @@ format {
   Condition, with what each result costs; Lethal a Test of a severity of one to three, its `tests`,
   of Constitution for a Wound or of Sanity for a Madness. `setting/BRIEF.md`'s `lethality` is a
   house rule a hazard can cite: what a failed Lethal Test costs a first-level character.
+  Where the setting has Goods, two more say what Forage or Hunt finds and how a good is brewed.
 - **Wounds** - a d6 table for each Type, the effect plain enough to apply without looking
   anything up.
 - **Madness** - a Test of Sanity is cited only where it exists.

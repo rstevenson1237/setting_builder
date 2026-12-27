@@ -26,6 +26,8 @@ A `U` is one the build neither confirms nor denies: its Settled at is `none`, th
 party would look, and nothing written there answers it. A rumour the build does settle is
 T, P or F.
 
+A rumour whose answer lies in a region not laid out yet is settled at that region's code.
+
 A rumour that points off the map says so - `Settled at: none` - a decision on
 the page. Without it, a deliberate lead beyond
 the edge of the setting and a dangling reference to something nobody ever wrote read

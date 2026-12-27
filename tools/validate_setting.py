@@ -19,7 +19,8 @@ reserved for content that exists but is wrong (malformed, inconsistent with
 something else that exists, or an unresolved/malformed citation).
 
 Usage: python3 tools/validate_setting.py [--pending [REGION] | --location CODE | --read-set [STEP]
-                                         | --skeleton STEP [REGION] | --brief setting|REGION]
+                                         | --skeleton STEP [REGION] | --brief setting|REGION | --draft]
+--draft, for a draft pull request, makes a map waiting for the user's approval a warning.
 Exits 1 if any error is found, 0 otherwise (warnings never fail the run).
 """
 from __future__ import annotations
@@ -789,7 +790,6 @@ def check_statblocks(diag: Diagnostics, path: Path, label: str, expect_special: 
     value; this warns only on a *systematic* absence of deviation - a file where nothing
     carries a bonus, or every MA sits on its average, has not decided anything."""
     if not path.exists():
-        diag.warn(path, "missing - not built yet")
         return
     blocks = [b for b in parse_statblocks(path) if b["ad"] is not None]
     if not blocks:
@@ -833,11 +833,13 @@ def check_region_overview(diag: Diagnostics, setting, code: str):
     check_region_fields(diag, SETTING / "region" / f"{code}.md", r, tables.brief_holds(setting, r))
 
 
-def check_maps(diag: Diagnostics, setting, brief):
+def check_maps(diag: Diagnostics, setting, brief, draft: bool):
     """Every sheet, block and floor has its finished map, which meets its brief and holds what the tables say (`maps.wrong`)."""
+    import mapfile
     import maps
     for level, path, msg in maps.wrong(setting, brief):
-        (diag.error if level == "error" else diag.warn)(path, msg)
+        late = draft and msg == mapfile.UNSEEN
+        (diag.error if level == "error" and not late else diag.warn)(path, msg)
 
 
 def check_hazards(diag: Diagnostics, setting, brief):
@@ -907,9 +909,54 @@ def check_listed_prices(diag: Diagnostics, setting):
     goods = set().union(*(stem(c) for c in re.findall(r"^\| ([^|]+) \|", m.group(1), re.M)))
     for code, region in setting.regions.items():
         for n in region.files.get("Purchases", []):
-            if n.props.get("price") == "listed" and not stem(str(n.props.get("item", ""))) & goods:
+            if n.props.get("price") == "listed" and not n.props.get("good") and not stem(str(n.props.get("item", ""))) & goods:
                 diag.warn(region.dir / "Purchases.md",
                           f"Purchase {n.args[0]}: {n.props.get('item')!r} is priced listed, and Procedures.md's Coin and Prices lists nothing like it")
+
+
+def check_goods(diag: Diagnostics, setting, schema, brief):
+    """Goods.md and Peoples.md against the regions: each region laid out is the home of as many goods as its rating's `goods`
+    line asks, a people's goods come from its homes, a forage alone has a Rarity, and each Person is from somewhere. A write-up
+    says what a listed Purchase costs there and cites the good it is."""
+    goods, peoples = (tables.setting_entries(schema, t) or [] for t in ("Goods", "Peoples"))
+    held = {t: v for t, _, v in goods}
+    codes_in = lambda v: {c.strip() for c in v.split(" - ")[0].split(",") if c.strip()}
+    lever = brief.lever("Goods")
+    want = tables.bounds(lever.props.get("forage")) if lever else None
+    for title, line, v in goods:
+        forage, coin = v.get("Kind", "").startswith("forage"), tables.COIN_RE.fullmatch(v.get("Value", ""))
+        if forage != bool(v.get("Rarity", "").strip()):
+            diag.error(SETTING / "Goods.md", f"line {line}: {title} {'is a forage with no Rarity' if forage else 'has a Rarity, which only a forage takes'}")
+        if forage and want and coin and not want[0] <= int(coin[1]) <= want[1]:
+            diag.warn(SETTING / "Goods.md", f"line {line}: {title} is worth {coin[0]} - BRIEF.md's Goods asks {lever.props['forage']} cn of a forage")
+    lever = brief.lever("Peoples")
+    want = tables.bounds(lever.props.get("goods")) if lever else None
+    for title, line, v in peoples:
+        own = [g.strip() for g in v.get("Goods", "").split(",") if g.strip()]
+        if want and not want[0] <= len(own) <= want[1]:
+            diag.warn(SETTING / "Peoples.md", f"line {line}: {title} is known for {len(own)} goods - BRIEF.md asks for {lever.props['goods']}")
+        home = codes_in(v.get("Home", ""))
+        for g in own:
+            if g in held and not {c[0] for c in codes_in(held[g].get("From", ""))} & {c[0] for c in home}:
+                diag.warn(SETTING / "Peoples.md", f"line {line}: {title} is known for {g}, which comes from none of its homes")
+    for code, r in setting.regions.items():
+        asks = brief.goods.get(r.rating.lower(), {}) if goods and r.files.get("Seed") else {}
+        for kind, there in tables.region_goods(schema, code).items():
+            b = tables.bounds(asks[kind]) if kind in asks else None
+            if b and not b[0] <= len(there) <= b[1]:
+                diag.warn(SETTING / "Goods.md", f"{code} is the home of {len(there)} {kind} goods - its rating asks for {asks[kind]}, owed to step 3a")
+        for n in r.files.get("People", []) if peoples else []:
+            if n.name == "Person" and n.args and not n.props.get("people"):
+                diag.warn(r.dir / "People.md", f"Person {n.args[0]} {n.props.get('name', '')} is of no people - owed to step 4a")
+        for n in r.files.get("Purchases", []):
+            path = r.dir / f"{str(n.args[0]).partition('.')[2]}.md" if n.args else r.dir
+            if not path.is_file():
+                continue
+            text, item = path.read_text(), n.props.get("item")
+            if (cn := tables.charged(schema, r, n.props)) and not re.search(rf"\b{cn} cn\b", text):
+                diag.warn(path, f"does not say {item!r} costs {cn} cn, its listed price by the region's prices - owed to step 4d")
+            if (good := n.props.get("good")) and f"(Good: {good})" not in text:
+                diag.warn(path, f"does not cite (Good: {good}), which its Purchases sell - owed to step 4d")
 
 
 def check_outdoor_lore(diag: Diagnostics, setting, schema):
@@ -1077,7 +1124,7 @@ def check_marks(diag: Diagnostics, setting):
     path = SETTING / "Factions.md"
     names = tables.titles(path)
     dressed = [r for r in setting.regions.values() if r.files.get("Dressing")]
-    if not names or not dressed:
+    if not names or not dressed or len(dressed) < len(setting.regions):    # a faction may show first in a region still to come
         return
     marked = {x.strip() for r in dressed for n in r.files["Dressing"]
               for x in str(n.props.get("mark", "")).split(",") if x.strip()}
@@ -1530,7 +1577,7 @@ def report_location(code: str) -> int:
     return 0
 
 
-def main() -> int:
+def main(draft: bool = False) -> int:
     diag = Diagnostics()
     schema = tables.Schema()
     check_read_set(diag, schema)
@@ -1625,10 +1672,11 @@ def main() -> int:
         check_repeated_features(diag, region_code)
     check_rumour_settling(diag)
     check_marks(diag, setting)
-    check_maps(diag, setting, brief)
+    check_maps(diag, setting, brief, draft)
     check_blocks(diag, setting)
     check_hazards(diag, setting, brief)
     check_listed_prices(diag, setting)
+    check_goods(diag, setting, schema, brief)
     check_outdoor_lore(diag, setting, schema)
     check_numbers(diag, setting, schema)
     check_member_cites(diag, setting, schema)
@@ -1644,6 +1692,8 @@ def main() -> int:
            or n.props.get("type") in r.folder.top}
     for line in report_topology(regions, region_locs, region_edges, top):
         print(f"TOPOLOGY: {line}")
+    if late := sorted(tables.waiting()):
+        print(f"WAITING: {len(late)} regions not in play, per BRIEF.md: {', '.join(late)}")
     if regions:
         print()
 
@@ -1667,4 +1717,4 @@ if __name__ == "__main__":
         sys.exit(report_skeleton(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
     if len(sys.argv) > 1 and sys.argv[1] == "--read-set":
         sys.exit(report_read_set(sys.argv[2] if len(sys.argv) > 2 else None))
-    sys.exit(main())
+    sys.exit(main(draft="--draft" in sys.argv[1:]))

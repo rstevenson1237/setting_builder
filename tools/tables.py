@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SETTING = ROOT / "setting"
 PATTERNS = ROOT / "patterns"
 SHARED = ("Common", "Setting", "Region")   # the shared schemas, widest first; every other is a rating's
-DRAWN = ("Conditions", "Inhabitants", "Services", "Procedures", "Loot", "Alarm", "Leads", "Secrets")   # site_common.drawn
+DRAWN = ("Conditions", "Inhabitants", "Services", "Goods", "Procedures", "Loot", "Alarm", "Leads", "Secrets")   # site_common.drawn
 
 CODE_RE = re.compile(r"([A-Z]+)\.(\d+)")
 BLOCK_RE = re.compile(r"([A-Z]+)\.([a-z]+)")
@@ -25,6 +25,7 @@ OPEN = 10 ** 9
 FEET_RE = re.compile(r"-?\d+")
 PERCENT_SUM_RE = re.compile(r"\d+% of the sum")
 FIND_RE = re.compile(r".+ \(([\d,]+) cn, ([\d,]+) wt\)")
+MULTIPLE_RE = re.compile(r"x(\d+(?:\.\d+)?)")
 COIN_RE = re.compile(r"(\d+)(?:-(\d+))? cn")
 TIME_RE = re.compile(r"(\d+)(?:-(\d+))? ([A-Za-z]+)")
 RATING_TIME = {"SAFE": {"Round", "turn", "hour", "day", "week"}, "WILD": {"watch", "day"},
@@ -336,7 +337,7 @@ def names_table(f: Folder, node: str, table: str) -> bool:
 
 
 def titles(path: Path) -> set[str] | None:
-    """A setting table's entry titles: its ### headings, else its first column."""
+    """A setting table's entry titles: its ### headings, else its first column, else its ## headings."""
     if not path.exists():
         return None
     text = path.read_text()
@@ -344,6 +345,8 @@ def titles(path: Path) -> set[str] | None:
     if heads:
         return heads
     rows = [l for l in text.splitlines() if l.strip().startswith("|")]
+    if not rows:
+        return set(re.findall(r"^## (.+?)\s*$", text, re.M))
     return {l.strip().strip("|").split("|")[0].strip() for l in rows[2:]}
 
 
@@ -355,6 +358,13 @@ def titles(path: Path) -> set[str] | None:
 
 DICE_RE = re.compile(r"(\d+)d6(?:\s*([+-])\s*(\d+))?")
 PLACE_RE = re.compile(r"[A-Z]+\.\d+(?:\s*,\s*[A-Z]+\.\d+)*\b")
+AHEAD_RE = re.compile(r"([A-Z]{1,2}(?:\.\d+)?(?:\s*,\s*[A-Z]{1,2}(?:\.\d+)?)*)(?= - |$)")     # a place naming a region ahead of its locations
+
+
+def ahead(m: Member, v: str) -> list[str]:
+    """The regions a place field names by their own code, until their locations are written; a from= field names none."""
+    p = AHEAD_RE.match(v) if m.type == "place" and "from" not in m.props else None
+    return [c for c in re.split(r"\s*,\s*", p[1]) if "." not in c] if p else []
 
 
 def setting_entries(schema: Schema, name: str) -> list[tuple[str, int, dict[str, str]]] | None:
@@ -402,6 +412,9 @@ def check_setting_files(schema: Schema, codes: set[str]):
                         else check_field(schema, m, v, codes)
                     for msg in checks:
                         yield "error", path, line, f"{title} {m.name}: {msg}"
+                    for c in ahead(m, v):
+                        if any(x.startswith(f"{c}.") for x in codes):
+                            yield "stub", path, line, f"{title} {m.name}: {c} has its locations now - name the one, owed to step 4e"
 
 
 RELATION_RE = re.compile(r"- (.+?) - (\w+)\b")
@@ -607,6 +620,9 @@ def value_problems(m: Member, v: str, enums: dict, words: dict):
     elif m.type == "rule":
         if v not in campaign.rules():
             yield f"{v!r} is no rule of campaign/; a rule is named as (Rule: Name) cites it"
+    elif m.type == "multiple":
+        if not MULTIPLE_RE.fullmatch(v):
+            yield f"{v!r} is not xN or xN.N"
     elif m.type == "price":
         if v != "listed" and not PERCENT_SUM_RE.fullmatch(v):
             yield from value_problems(Member(m.name, "coin"), v, enums, words)
@@ -642,13 +658,21 @@ def check_field(schema: Schema, m: Member, v: str, codes: set[str], enums: dict 
     if m.out == "bullets" and not re.search(r"^- ", v, re.M):
         yield "holds no `- ` line - it is set down as one per item"
     if m.type == "place":
-        p = PLACE_RE.match(v)
+        p, regions = PLACE_RE.match(v), {str(n.args[0]) for n in gazetteer() if n.args}
+        if early := ahead(m, v):
+            p = AHEAD_RE.match(v)
+            yield from (f"{c} is no region" for c in early if c not in regions)
         if not p:
             yield f"{v[:30]!r} opens with no location code" + (" or none" if m.none else "")
         else:
             for c in re.findall(r"[A-Z]+\.\d+", p.group(0)):
                 if c not in codes:
                     yield f"{c} is not a location"
+    elif m.type == "region":
+        regions = {str(n.args[0]) for n in gazetteer() if n.args}
+        for c in (x.strip() for x in v.split(" - ")[0].split(",")):
+            if c not in regions:
+                yield f"{c!r} is no region"
     elif m.type == "entry":
         for x in ([i.strip() for i in v.split(",")] if m.is_list else [v]):
             have = set().union(*(titles(ROOT / schema.tables[t][1]) or set() for t in m.args))
@@ -997,7 +1021,8 @@ class Setting:
             yield "warning", r.dir, f"{r.rating} has no folder in {self.schema.path.name}"
             return
         if not r.dir.exists():
-            yield "warning", r.dir, "not laid out yet - owed to step 3a"
+            if r.code not in waiting():
+                yield "warning", r.dir, "not laid out yet - owed to step 3a"
             return
         for path in sorted(r.dir.glob("*.md")):
             if not path.stem.isdigit() and path.stem not in r.folder.files:
@@ -1204,6 +1229,47 @@ class Setting:
         return own, named
 
 
+# -- goods and prices -----------------------------------------------------------
+
+def listed(path: Path = SETTING / "Procedures.md") -> dict[str, int]:
+    """Each good, service and hireling Procedures.md's Coin and Prices gives one price in cn, by its name without its article."""
+    m = re.search(r"\n## Coin and Prices\n(.*?)(?=\n## |\Z)", path.read_text(), re.S) if path.exists() else None
+    return {bare(name): int(cn) for name, cn in re.findall(r"^\| ([^|]+?) \| (\d+) cn \|", m[1], re.M)} if m else {}
+
+
+def bare(name: str) -> str:
+    return re.sub(r"^(?:a|an|the)\s+", "", name.strip().lower())
+
+
+def like(item: str, prices: dict[str, int]) -> int | None:
+    """The price of the listed thing an item is a kind of: the one the most of whose words, and all of them, are the item's."""
+    words = lambda t: set(re.findall(r"[a-z]+(?:-[a-z]+)*", t.lower()))
+    hits = [(len(words(name)), cn) for name, cn in prices.items() if words(name) <= words(item)]
+    return max(hits)[1] if hits else None
+
+
+def region_goods(schema: Schema, code: str) -> dict[str, list[tuple[str, dict[str, str]]]]:
+    """The goods at home in a region, as (title, fields): its forage by Rarity, and the rest as made."""
+    out: dict[str, list] = {k: [] for k in GOODS}
+    for title, _, v in setting_entries(schema, "Goods") or [] if "Goods" in schema.fields else []:
+        if code in [c.strip() for c in v.get("From", "").split(" - ")[0].split(",")]:
+            kind = v.get("Rarity", "").strip() if v.get("Kind", "").startswith("forage") else "made"
+            out.get(kind, []).append((title, v))
+    return out
+
+
+def charged(schema: Schema, r: "Region", p: dict) -> int | None:
+    """What a Purchase priced `listed` costs in its region, in cn: its good's Value, else the listed price of the thing it
+    names, by the seed's `prices`; None where neither gives one."""
+    if p.get("price") != "listed":
+        return None
+    goods = {t: v.get("Value", "") for t, _, v in setting_entries(schema, "Goods") or []} if p.get("good") else {}
+    value = COIN_RE.fullmatch(goods.get(p.get("good"), ""))
+    cn = int(value[1]) if value else listed().get(bare(str(p.get("item", ""))))
+    by = MULTIPLE_RE.fullmatch(str(seed.props.get("prices", "x1"))) if (seed := r.seed("Seed")) else None
+    return None if cn is None else max(1, round(cn * float(by[1] if by else 1)))
+
+
 # -- BRIEF.md ------------------------------------------------------------------
 #
 # One kdl block: `files`, a node per schema folder (its `rate` lines are loaded by Schema),
@@ -1225,6 +1291,7 @@ class Setting:
 
 BRIEF = SETTING / "BRIEF.md"
 GENRE = ("reference", "lethality", "magic", "society", "characters", "reward", "naming")   # the lines `genre` holds, one each
+GOODS = ("common", "rare", "made")      # a forage by its Rarity, and any other good
 MAPS = "MAPS.md"                 # beside the brief: what the setting's maps are and how they are drawn
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
@@ -1258,6 +1325,18 @@ SCALE = {                                  # a `maps` scale line's keys, by map 
     "region": ("sheet", "square"),
 }
 CELL_FEET = 5                              # what a dungeon's and a settlement's squares are made of
+
+
+def waiting() -> set[str]:
+    """The regions BRIEF.md names and its `play` line leaves out, not laid out yet: none of them owes anything. With no
+    such line, every region is in play."""
+    try:
+        nodes = brief_nodes()
+    except SyntaxError:
+        return set()
+    play = [c for n in nodes if n.name == "setting" for c in n.children if c.name == "play"]
+    named = {str(n.args[0]) for n in nodes if n.name == "region" and n.args}
+    return {c for c in named - {str(a) for p in play for a in p.args} if not (SETTING / "region" / c).exists()} if play else set()
 
 
 def size_feet(v: str) -> float:
@@ -1427,6 +1506,7 @@ class Brief:
         self.schema, self.path, self.problems = schema, path, [(path, p) for p in schema.brief_problems]
         self.targets, self.regions = [], {}
         self.files = self.setting = None
+        self.goods: dict[str, dict[str, str]] = {}      # a rating -> the goods each of its regions is the home of
         self.sheets: dict[str, kdl.Node] = {}
         self.maps = Maps(maps_file(path))
         self.problems += [(self.maps.path, p) for p in self.maps.problems]
@@ -1441,8 +1521,12 @@ class Brief:
                 for c in n.children:
                     if c.name == "target":
                         self._add(c, folders[n.name], None)
+                    elif c.name == "goods":
+                        if bad := [k for k, v in c.props.items() if k not in GOODS or bounds(v) is None]:
+                            p(f"{n.name} goods takes {', '.join(GOODS)}, each a count or range, not {', '.join(bad)}")
+                        self.goods[n.name] = {k: str(v) for k, v in c.props.items()}
                     elif c.name not in ("rate", "words"):
-                        p(f"{n.name} holds rate, words and target lines, not {c.name!r}")
+                        p(f"{n.name} holds rate, goods, words and target lines, not {c.name!r}")
             elif n.name == "region":
                 code = str(n.args[0]) if n.args else ""
                 rating = str(n.props.get("rating", "")).title()
@@ -1464,6 +1548,9 @@ class Brief:
             elif n.name in ("files", "setting"):
                 setattr(self, n.name, n)
                 for c in n.children if n.name == "setting" else ():
+                    if c.name == "play":
+                        codes = {str(r.args[0]) for r in nodes if r.name == "region" and r.args}
+                        self.problems += [(path, f"line {c.line}: play names {a}, which is no region") for a in c.args if str(a) not in codes]
                     if c.name == "sheet":
                         self.problems.append((path, f"line {c.line}: a sheet line is {MAPS}'s"))
             elif n.name == "genre":
@@ -1667,16 +1754,15 @@ class Brief:
                                if d.get("Quality", "").lower() == q]
                         shares(f"Treasure II {q}", {"with an effect": s},
                                ["with an effect" if h else "" for h in has])
-                elif c.name == "price" and "normal" in c.props:
-                    base = float(c.props["normal"])
+                elif c.name == "price":
+                    prices = listed()
                     for q, rng in c.props.items():
-                        b = bounds(str(rng).rstrip("x")) if q != "normal" else None
-                        if b:
-                            got = [num(d.get("Value")) / base for d in tabs["II"]
-                                   if d.get("Quality", "").lower() == q and num(d.get("Value"))]
+                        if b := bounds(str(rng).rstrip("x")):
+                            got = [num(d.get("Value")) / base for d in tabs["II"] if d.get("Quality", "").lower() == q
+                                   and num(d.get("Value")) and (base := like(d.get("Item", ""), prices))]
                             out = sum(1 for g in got if not b[0] <= g <= b[1])
-                            rows.append((f"Treasure II {q} price", f"{rng} of {c.props['normal']}",
-                                         f"{len(got) - out} of {len(got)} in range", out > 0))
+                            rows.append((f"Treasure II {q} price", f"{rng} its listed price",
+                                         f"{len(got) - out} of {len(got)} listed in range", out > 0))
             if "ceiling" in t.props:
                 for r, vs in values.items():
                     if vs:

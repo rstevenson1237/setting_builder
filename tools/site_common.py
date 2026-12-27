@@ -390,9 +390,10 @@ def _inhabitants(r, setting) -> list[str]:
             at = n.args[0] if n.args else ""
             p = n.props
             if n.name == "Person":
+                people = f"(People: {p['people']})" if p.get("people") else ""
                 quest = f"gives (Quest: {p['quest']})" if p.get("quest") else ""
                 member = f"(Faction: {p['member']})" if p.get("member") else ""
-                out.append(f"{at} **{p.get('name')}**, {p.get('role')}{' ' + member if member else ''} - "
+                out.append(f"{at} **{p.get('name')}**, {' '.join(x for x in (str(p.get('role')), people, member) if x)} - "
                            + _also(f"wants {p.get('wants')}", f"knows {p.get('knows')}", quest))
             elif n.name in ("NamedCreature", "Faction"):
                 out.append(f"{at} {_who(n)}" + (f" - {p['members']}" if p.get("members") else ""))
@@ -441,10 +442,25 @@ def _services(r) -> list[str]:
                          [n] if n is top and n.name == "Purchase" else []:
                     p = c.props
                     who = f" (Named Creature: {n.props.get('named')}) sells" if c is not n else ""
-                    price = "at the listed price" if p.get("price") == "listed" else p.get("price")
+                    price = p.get("price")
+                    if price == "listed":
+                        price = f"{cn} cn" if (cn := tb.charged(schema(), r, p)) else "at the listed price"
+                    if p.get("good"):
+                        price = f"(Good: {p['good']}), {price}"
                     out.append(f"{top.args[0]}{who} {p.get('item')} - {price}{' ' + p['per'] if p.get('per') else ''}"
                                + (f" ({p['limit']})" if p.get("limit") else ""))
     return out + _procedures(r)
+
+
+def _goods(r) -> list[str]:
+    """What the region is the home of: its forage as Forage or Hunt finds it, then what it makes."""
+    out = []
+    for kind, goods in tb.region_goods(schema(), r.code).items():
+        for title, v in goods:
+            brews = v.get("Brews", "").split(" - ")[0].strip()
+            out.append(f"(Good: {title}) - " + _also(f"{kind} forage" if kind != "made" else v.get("Kind", "").split(" - ")[0],
+                                                     v.get("Value"), brews and f"brews a {brews}"))
+    return out
 
 
 GUARDS = {"Encounter": "watched", "Hazard": "trapped", "Mystery": "behind a mystery", "Secret": "hidden"}
@@ -512,7 +528,7 @@ def _secrets(r) -> list[str]:
     return out
 
 
-DRAWERS = {"Conditions": lambda r, s: _conditions(r), "Inhabitants": _inhabitants, "Services": lambda r, s: _services(r), "Procedures": lambda r, s: _procedures(r),
+DRAWERS = {"Conditions": lambda r, s: _conditions(r), "Inhabitants": _inhabitants, "Services": lambda r, s: _services(r), "Goods": lambda r, s: _goods(r), "Procedures": lambda r, s: _procedures(r),
            "Loot": lambda r, s: _loot(r), "Alarm": lambda r, s: _alarm(r), "Leads": lambda r, s: _leads(r),
            "Secrets": lambda r, s: _secrets(r)}
 

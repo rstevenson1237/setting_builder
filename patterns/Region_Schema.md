@@ -14,7 +14,7 @@ each region, by rating, beside its tables:
   by the first field naming it, and named by exactly that one; a list field that holds no
   location is left out. How long each field or item runs is `setting/BRIEF.md`'s `words`.
 - what is `drawn` from the seed and the tables beside the brief, never written: Conditions,
-  Inhabitants, Services, Procedures, Loot, Alarm, Leads, Secrets.
+  Inhabitants, Services, Goods, Procedures, Loot, Alarm, Leads, Secrets.
 
 Every brief sentence carries something usable at the table - a name, count, price, place,
 distance or ruling; why a place exists or how it feels is cut. A brief is read beside the
@@ -68,7 +68,7 @@ region Safe {
                                     // or heard there, a secret shown only as what a party can notice
     Tables text out=table   // d6 Events
   }
-  drawn Inhabitants Services Loot Leads Secrets
+  drawn Inhabitants Services Goods Loot Leads Secrets
 }
 
 region Wild {
@@ -82,7 +82,7 @@ region Wild {
     Places text list out=bullets holds=rest     // what is noticed or heard there, a secret shown only as what a party can notice
     Tables text out=table   // d6 Encounter
   }
-  drawn Inhabitants Services Loot Procedures Leads Secrets
+  drawn Inhabitants Services Goods Loot Procedures Leads Secrets
 }
 
 region Dangerous {
