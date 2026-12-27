@@ -123,6 +123,7 @@ A Wound is rolled on its Type's table, 1 the worst and 6 the mildest, and leaves
 - **Exposed** - Disadvantage on Combat and Skill rolls; until a night's Rest in shelter with water and a fire
 - **Lost** - Navigate moves the party to a random hex beside its own; until a river, a trail, a town or a castle is reached, or a guide met
 - **Geased** - Disadvantage on every roll on a day spent on anything but its terms; until they are met or a cleric or wizard lifts it
+- **Moonstruck** - takes the biter's shape on each night of the full moon and is played by the Referee until dawn; until wolfsbane is taken before the first such moon, or a high cleric lifts it
 - **Petrified** - turned to stone; until the magic is undone
 
 ## Coin and Prices
