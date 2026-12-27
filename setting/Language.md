@@ -157,5 +157,9 @@ Coined here:
 - Thurroth = thur + roth - mammoth hide
 - Mirsith = mir + sith - sun in sap, amber
 - Banon = ban + -on - great flint, a knife
+- Hinghan = hin + ghan - north hill, a family's name
+- Banghan = ban + ghan - flint hill, a family's name
+- Sithnuth = sith + nuth - moss of light
+- Hrunnuth = hrun + nuth - ice moss
 - Rosghan = ros + ghan - red hill, a family's name
 - Thunghan = thun + ghan - thunder hill, a family's name

@@ -4,7 +4,7 @@ Rumours of The Outland
 |---|---|---|---|
 | 1 | Three graves at Passfoot were dug open from above, by somebody with a spade. | T | AA.8, AA.10 |
 | 2 | Something flies out of the one standing tower at dusk and is back before light. | T | BA |
-| 3 | The goblins under the Broken Castle will sell a party the way through, and keep to the price. | P | BA |
+| 3 | The goblins under the Broken Castle will sell a party the way through, and keep to the price. The price is false: coming back is charged again. | P | B.2 |
 | 4 | An elf town stands inside the west wood, and it sells silver to anyone who has not cut a live tree. | T | AB |
 | 5 | The king is alive, and walled up in his own cellars. | U | none, the crypts under the Broken Castle |
 | 6 | The sexton of Passfoot has been selling the dead. The seller is false: it is the chandler. | P | AA.9, AA.10 |

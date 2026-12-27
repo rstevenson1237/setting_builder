@@ -145,3 +145,27 @@ Numbers: 4
 Sign: a sound
 Disposition: Levels its lance at a stranger, calls for a name and a badge, and offers a challenge to anyone mounted or a toll to anyone not.
 Description: Harness and a horn reach a party first. A rider in mail on a horse in cloth to the hocks, one beast on shield and horse alike, it keeps the roads, fords and grass within a day's ride of the castle that feeds it. It levels its lance at a stranger, calls for a name and a badge, and offers the mounted a challenge and everyone else a toll.
+
+### Manticore
+Type: Fantasy
+AD: 6d6+1
+Special: Flies. Three times a day it throws its tail spines at everyone in a space 30 feet across, within a bowshot, Lethal (Test of Constitution, 1d, Piercing).
+MA: 2
+Sight: A lion the size of a cart horse with leather wings, a tail like a mace full of spines, and a man's bearded face that moves its lips as it flies.
+Range: Bald heights a morning's flight from a road, eating people, whom it prefers to anything.
+Numbers: 1
+Sign: a mark
+Disposition: Lands out of reach and asks each of a party for a name, and says them over while it chooses.
+Description: Spines as long as an arm, stuck in the turf, reach a party first. A lion the size of a cart horse with leather wings, a mace of spines for a tail and a man's bearded face, it lives on bald heights a morning's flight from a road and eats people before anything else. It lands out of reach, asks each of a party for a name, and says them over while it chooses.
+
+### Gargoyle
+Type: Construct
+AD: 4d6
+Special: Harmed only by magic or silver. Flies, badly. Sitting still, it is not told from carving.
+MA: 2
+Sight: A horned, winged beast of grey stone, its claws worn smooth on the wall it sits on and its eyes a shade too deep.
+Range: The walls of old castles, where it was carved or came to sit. It eats nothing.
+Numbers: 4
+Sign: a mark
+Disposition: Watches without moving until something flies over the wall or climbs it, then drops.
+Description: Scores in stone, in fours, reach a party first. A horned, winged beast of grey stone, its claws worn smooth and its eyes a shade too deep, it sits on the walls of old castles and eats nothing. It watches without moving until something flies over the wall or climbs it, then drops.
