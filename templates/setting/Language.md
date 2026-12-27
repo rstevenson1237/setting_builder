@@ -9,9 +9,9 @@ and appended to every time a proper noun is coined.
 ## Context
 ```kdl
 template scope="setting" writes="setting/Language.md" shape="Language"
-read "setting/Setting.md"
-read "setting/Bestiary.md"
-read "setting/Factions.md"
+read "setting/Setting.md" once="written"
+read "setting/Bestiary.md" once="written"
+read "setting/Factions.md" once="written"
 field "Language.Coined here" from="Person.name, Person.form, Named Creatures.Form, Factions.Form, Location.name"
 ```
 

@@ -41,7 +41,7 @@ import templates as tp  # noqa: E402
 
 SETTING = ROOT / "setting"
 PATTERNS = ROOT / "patterns"
-STEPS_MD = ROOT / "STEPS.md"
+STEPS_MD = tp.STEPS_MD
 
 ARTICLES = ("the ", "a ", "an ")
 
@@ -81,36 +81,21 @@ def names_match(a: str, b: str) -> bool:
 # ---------------------------------------------------------------------------
 # The read-set: STEPS.md -> templates/ -> patterns/*_Schema.md
 #
-# A step names its template(s), and a template's fence (tools/templates.py) names what it
-# reads; each is recorded once, so every name must resolve. A review step (phase 6)
+# A step names its templates, and a template's fence names what it reads (tools/templates.py reads both);
+# each is recorded once, so every name must resolve. A review step
 # reads what it judges rather than what it generates from, and its Context stays prose.
 # ---------------------------------------------------------------------------
 
 TEMPLATES = ROOT / "templates"
-# A template is cited by its path under templates/, folder included.
-TEMPLATE_CITE_RE = re.compile(r'\btemplates/((?:[a-z]+/)?[A-Za-z_]+\.md)\b')
 SCHEMA_CITE_RE = re.compile(r'\bpatterns/([A-Za-z_\[\]]+\.md)\b')
-TEMPLATE_STEP_CITE_RE = re.compile(r'\b[Ss]tep\s+([0-9]+[a-z])\b')
-STEP_BODY_RE = re.compile(r'^\s*-\s+([0-9]+[a-z])\.(.*?)(?=\n\s*-\s+[0-9]+[a-z]\.|\n[0-9]\.|\Z)',
-                          re.S | re.M)
-
-
-def step_bodies() -> dict[str, str]:
-    """Every STEPS.md step id mapped to its own text."""
-    if not STEPS_MD.exists():
-        return {}
-    return {m.group(1): m.group(2) for m in STEP_BODY_RE.finditer(STEPS_MD.read_text())}
-
-
-def is_review(sid: str) -> bool:
-    return sid[0] == "5"
+STEP_CITE_RE = re.compile(r'\b(?:[Ss]tep|owed to|at)\s+([0-9][a-z])\b')
 
 
 def read_set() -> dict[str, tuple[set, set]]:
     """Per step, the templates it names and the schemas those templates read."""
     out = {}
-    for sid, body in step_bodies().items():
-        names = set(TEMPLATE_CITE_RE.findall(body))
+    for sid, step in tp.steps().items():
+        names = set(step.templates)
         schemas = set()
         for n in names:
             path = TEMPLATES / n
@@ -134,27 +119,28 @@ def context_section(text: str) -> str:
 def check_read_set(diag: Diagnostics, schema):
     if not STEPS_MD.exists():
         return
-    bodies, steps = step_bodies(), read_set()
-    for sid, (names, _) in sorted(steps.items()):
-        body = bodies.get(sid, "").strip()
-        if not names and "python3 tools/" not in body and not body.startswith("Retired"):
-            diag.warn(STEPS_MD, f"step {sid} names no template")
-        for name in sorted(names):
-            if not (TEMPLATES / name).exists():
-                diag.error(STEPS_MD, f"step {sid} names templates/{name}, which does not exist")
+    try:
+        known, steps = tp.steps(), read_set()
+    except SyntaxError as e:
+        diag.error(STEPS_MD, str(e))
+        return
+    for problem in tp.step_problems(schema):
+        diag.error(STEPS_MD, problem)
+    for path in sorted({*TEMPLATES.rglob("*.md"), *PATTERNS.glob("*.md"), *(ROOT / ".claude" / "skills").rglob("*.md"),
+                        *(ROOT / "tools").glob("*.py"), ROOT / "README.md", STEPS_MD}):
+        for sid in sorted(set(STEP_CITE_RE.findall(path.read_text())) - set(known)):
+            diag.error(path, f"cites step {sid}, which STEPS.md does not define")
     for name in sorted({n for ns, _ in steps.values() for n in ns}):
         path = TEMPLATES / name
         if not path.exists():
             continue
         text = path.read_text()
-        for sid in sorted(set(TEMPLATE_STEP_CITE_RE.findall(text)) - set(steps)):
-            diag.error(path, f"cites step {sid}, which STEPS.md does not define")
         for f in sorted(set(SCHEMA_CITE_RE.findall(text))):
             if "[" not in f and not (PATTERNS / f).exists():
                 diag.error(path, f"cites patterns/{f}, which does not exist")
         context = context_section(text)
         citing = {sid for sid, (ns, _) in steps.items() if name in ns}
-        if all(is_review(sid) for sid in citing):
+        if all(known[sid].review for sid in citing):
             for need in STANDING_CONTEXT:
                 if f"`{need}`" not in context:
                     diag.error(path, f"Context does not name {need}, which every step reads")
@@ -163,12 +149,10 @@ def check_read_set(diag: Diagnostics, schema):
         if t is None:
             diag.error(path, "Context is prose - a generation template's Context is a ```kdl fence")
             continue
-        for problem in tp.problems(t, schema, set(steps)):
+        for problem in tp.problems(t, schema):
             diag.error(path, problem)
-        for sid in sorted({str(n.args[0]) for n in t.nodes if n.name == "step" and n.args} - citing):
-            diag.error(path, f"has a step {sid} line, but STEPS.md {sid} does not cite it")
-        if TEMPLATE_STEP_CITE_RE.search(re.sub(r"```kdl.*?```", "", context, flags=re.S)):
-            diag.error(path, "Context is conditional on a step outside its step lines")
+        if STEP_CITE_RE.search(context):
+            diag.error(path, "Context is conditional on a step - one Context serves every step")
 
 
 CHECKS = SETTING / "checks"
@@ -232,9 +216,9 @@ def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
     """A judgement check records findings and nothing else; the walk's routes and findings name real places and steps."""
     if not CHECKS.is_dir():
         return
-    bodies = step_bodies()
+    steps = tp.steps()
     for path in sorted(CHECKS.glob("*.md")):
-        owner = next((s for s, b in bodies.items() if f"setting/checks/{path.name}" in b), "5")
+        owner = next((s.id for s in steps.values() if f"setting/checks/{path.name}" in s.writes()), "5")
         if n := len(CONFIRMED_RE.findall(path.read_text())):
             diag.warn(path, f"{n} item line(s) read Confirmed - a check records findings only; owed to step {owner}")
     walk = CHECKS / "WalkJudgementCheck.md"
@@ -255,7 +239,7 @@ def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
         code = re.match(r"([A-Z]+\.\d+)\b", line)
         if not code or code.group(1) not in codes:
             diag.error(walk, f"finding opens with no known location code: {line[:60]}")
-        if not set(re.findall(r"\b([1-9][0-9]*[a-z])\b", line)) & set(bodies):
+        if not set(re.findall(r"\b([1-9][0-9]*[a-z])\b", line)) & set(steps):
             diag.error(walk, f"finding names no STEPS.md step that owes it: {line[:60]}")
 
 
@@ -300,7 +284,7 @@ def report_skeleton(step: str, code: str | None) -> int:
     for n in sorted(names):
         t = tp.load(TEMPLATES / n)
         drawn = tables.template_part(Path(n).name, "Template") if t and Path(n).name in tables.CONFIG else \
-            tp.skeleton(t, schema, step, code, setting) if t else None
+            tp.skeleton(t, schema, code, setting) if t else None
         print(f"templates/{n}" + ("" if drawn else ": its own ## Template is the shape" if t is None
                                   else ": no schema or format gives its shape"))
         if drawn:
@@ -315,14 +299,14 @@ def report_read_set(step_filter: str | None) -> int:
     if not steps:
         print("STEPS.md defines no steps - nothing to report.")
         return 0
-    for sid, (names, schemas) in sorted(steps.items()):
+    for sid, (names, schemas) in steps.items():
         if step_filter and sid != step_filter:
             continue
-        print(f"{sid}{'  (review pass)' if is_review(sid) else ''}")
+        print(f"{sid}{'  (review pass)' if tp.steps()[sid].review else ''}")
         print(f"  templates : {', '.join(sorted(names)) or '(none)'}")
         print(f"  schemas   : {', '.join(sorted(schemas)) or '(none)'}")
         reads = list(dict.fromkeys(line for n in sorted(names) if (TEMPLATES / n).exists()
-                                   and (t := tp.load(TEMPLATES / n)) for line in tp.read_lines(t, schema, sid)))
+                                   and (t := tp.load(TEMPLATES / n)) for line in tp.read_lines(t, schema)))
         if reads:
             print(f"  standing  : {', '.join(tp.STANDING)}")
             print("  reads     : " + "\n              ".join(reads))
@@ -1402,7 +1386,7 @@ def check_rumour_settling(diag: Diagnostics):
 def check_top_level_files(diag: Diagnostics):
     """Every file the setting's first steps write: what they cite templates for."""
     built = {w for sid, (names, _) in read_set().items() if sid[0] in "012"
-             for n in names if (t := tp.load(TEMPLATES / n)) for w in t.writes(sid)}
+             for n in names if (t := tp.load(TEMPLATES / n)) for w in t.writes()}
     for path in sorted(SETTING.parent / w for w in built):
         if not path.exists():
             diag.warn(path, "missing - not built yet")

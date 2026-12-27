@@ -1,6 +1,6 @@
 ---
 name: setting-maps
-description: How this framework gets and shows its maps - the outdoor sheets, the dungeons and the settlements - each designed in OSR VTT from a brief written here, approved by the user and kept as one finished file in setting/maps/. Use when a step asks for a map (3b, 3f, 4a); when a map must change, looks wrong or is reported by the validator; when writing from a map; or when changing tools/maps.py or tools/mapfile.py.
+description: How this framework gets and shows its maps - the outdoor sheets, the dungeons and the settlements - each designed in OSR VTT from a brief written here, approved by the user and kept as one finished file in setting/maps/. Use when a step asks for a map (3b, 3f, 4g); when a map must change, looks wrong or is reported by the validator; when writing from a map; or when changing tools/maps.py or tools/mapfile.py.
 ---
 
 # Maps

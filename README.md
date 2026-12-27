@@ -20,12 +20,9 @@ Read these rather than a description of them.
     schema's rules or `CLAUDE.md`'s style tests.
   - `MAPS.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, and the looks.
   - `BRIEF.md` and `MAPS.md` are in capitals to mark the low-level levers, built first; everything else is built to them.
-- `CLAUDE.md` - the standing instructions, with the style tests every line at every level must pass.
-- `STEPS.md` - the authoritative, sequential build log. Every artifact created follows a
-  numbered step here (e.g. `3d`) naming its template. Step ids grow by
-  suffix and are never renumbered without explicit user request - `templates/` cite step
-  ids and `tools/validate_setting.py` resolves those citations against this file (including
-  its compile-list regex), so a renumber means updating both alongside every prose citation.
+- `STEPS.md` - the build, as one KDL block: its steps in order, each naming the templates it follows. A new step takes
+  the next free letter of its phase and stands where it is run; no id is renumbered without the user's explicit request,
+  since the templates, schemas and tools cite them. The validator checks each citation.
 - `campaign/` - the rules the setting is written against, as their author wrote them: a setting
   file cites a rule there as `(Rule: Name)` rather than restating it, and the validator holds
   each citation to a heading. The repository is its source; a change to it follows the
@@ -36,7 +33,7 @@ Read these rather than a description of them.
   how a file is written.
 - `setting/Procedures.md` - the setting's Campaign Playbook: what the rules in `campaign/` leave to a setting, and its house rules, each citing the rule it fills or adjusts as `(Rule: Name)`. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry, which extends one rule.
 - `CLAUDE.md` - always loaded as system context; the rules needing active re-checking on
-  every request.
+  every request, with the style tests every line at every level must pass.
 
 ## Directories
 
@@ -45,13 +42,13 @@ Read these rather than a description of them.
   checks, whose `## Template` is the checklist each fills; a file the setting is configured by has one too, holding its defaults. A template is cited by its path,
   folder included. A template's Context is a KDL fence naming exactly what it reads, down to
   the members a field reads, and the `format` of a file no schema shapes; don't pull in more
-  than it names. `Template_Schema.md` defines that fence.
+  than it names. `Template_Schema.md` defines that fence, and `STEPS.md`'s.
 - `patterns/` - the KDL schemas, mirroring `setting/`: `Common_Schema.md` (the value
   types every field is written in), `Setting_Schema.md` (every setting file's fields),
   `Region_Schema.md` (each rating's region `seed`, `brief` and `drawn`), and one per rating
   (`Safe_Schema.md`, `Wild_Schema.md`, `Dangerous_Schema.md`) defining its location tables
   and every node they hold, shared with no other rating.
-- `setting/` - the whole of one setting: the three files it is configured by, then what is generated from them, mirroring the template set in the order STEPS.md lays
+- `setting/` - the whole of one setting: the two files it is configured by, then what is generated from them, mirroring the template set in the order STEPS.md lays
   out: setting-level artifacts, Treasure Tables I-V, the two living artifacts
   (`Procedures.md`, `Language.md`), the registries (`Lore.md`, `Keys.md`, `Quests.md`,
   `NamedCreatures.md`, `UniqueTreasures.md`, `LocalProcedures.md`), and `region/`, holding the Regional Gazetteer

@@ -825,9 +825,9 @@ class Setting:
         return out
 
     def _check_placements(self):
-        """Every place field with a from= against the tables, both ways, each owed to 4a: a
-        location the tables place an entry at, to its field; a location the field names and
-        no entry there holds, to a stub there."""
+        """Every place field with a from= against the tables, both ways: a
+        location the tables place an entry at is owed to its field, at step 4f; a location the field names and
+        no entry there holds, to a stub there, at step 4a."""
         placed = self.placements(opened=True)
         for table, fields in self.schema.fields.items():
             fields = [m for m in fields if "from" in m.props]
@@ -841,7 +841,7 @@ class Setting:
                     held = placed.get((table, title, m.name), set())
                     for c in sorted(held - listed):
                         yield "warning", path, (f"line {line}: {title} {m.name} lacks {c}, where a "
-                                                f"{m.props['from']} names it - owed to step 4a")
+                                                f"{m.props['from']} names it - owed to step 4f")
                     for c in sorted(listed - held):
                         yield "warning", path, (f"line {line}: {title} {m.name} names {c}, where no "
                                                 f"{m.props['from']} names it yet - owed to step 4a")
@@ -1119,7 +1119,7 @@ class Setting:
         if have is None:
             yield "warning", f"{title!r} - {file} is not built yet"
         elif title not in have:
-            yield "warning", f"{title!r} is not on {file} yet - owed to step 4a"
+            yield "warning", f"{title!r} is not on {file} yet - owed to step 4f"
 
     def _check_counts(self, r: Region):
         """Each file with counts holds each node its line names: exactly N where it says N,

@@ -267,7 +267,7 @@ def wrong(world: tables.Setting, brief: tables.Brief) -> list[tuple[str, Path, s
         for bid, block in drawn_blocks(region).items():
             done = mapfile.file_of(bid)
             out += [("error", done, p) for p in mapfile.problems(region, block, done)] if done else [
-                ("warning", region.dir / "Blocks.md", f"{bid} has no finished map - owed to step 4a")]
+                ("warning", region.dir / "Blocks.md", f"{bid} has no finished map - owed to step 4g")]
     return out
 
 
