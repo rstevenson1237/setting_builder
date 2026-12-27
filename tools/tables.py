@@ -668,7 +668,7 @@ def gazetteer(path: Path = GAZETTEER) -> list[kdl.Node]:
 
 def gazetteer_problems(schema: Schema, nodes: list[kdl.Node]) -> list[tuple[int, str]]:
     """(line, fault) for each Region node against its schema node: its members, the codes
-    (one or two letters, in order, a first letter either one region or a group of them), and
+    (one or two letters, in order, a group's first letter alone only for the WILD region it lies in), and
     the joins - each a region, never itself, and mutual."""
     members = schema.shared_nodes.get("Region", [])
     enums, out = schema.setting_enums, []
@@ -680,8 +680,8 @@ def gazetteer_problems(schema: Schema, nodes: list[kdl.Node]) -> list[tuple[int,
             out.append((n.line, f"Region {code} is one or two capital letters"))
         elif i and codes[i - 1] and code <= codes[i - 1]:
             out.append((n.line, f"Region {code} follows {codes[i - 1]} out of order - codes ascend"))
-        elif len(code) == 1 and any(len(c) == 2 and c[0] == code for c in codes):
-            out.append((n.line, f"Region {code} is a group's first letter, so every code starting {code} has two"))
+        elif len(code) == 1 and str(n.props.get("rating", "")) != "WILD" and any(len(c) == 2 and c[0] == code for c in codes):
+            out.append((n.line, f"Region {code} is a group's first letter, so it is WILD or every code starting {code} has two"))
         if code in codes[:i]:
             out.append((n.line, f"Region {code} is written twice"))
         for k in n.props:

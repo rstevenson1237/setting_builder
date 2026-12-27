@@ -58,48 +58,169 @@ dangerous {
 // -- This setting --------------------------------------------------------------
 
 genre {
-  reference "1981 Basic/Expert Dungeons & Dragons: a safe place to set out from, wild country round it, and dungeons under it, explored for treasure and returned from."
-  lethality "High at the start and easing with experience: a first-level character falls to one or two blows, and poison can kill outright. Death is permanent at any level a party begins at."
-  magic "Present but scarce. A few people cast, and seldom. Magic items are found, never bought; most are a potion or a scroll, and anything greater is rare and remembered."
-  society "Settled places stand a day or more apart, built small on the edge of something great and long ruined. A lord, council or chief holds each and the road beside it, and no law reaches the wild or the dungeon. No side is good except by what it does; a stranger's is read from their speech, the marks they wear and what they do on meeting, never from a label."
-  characters "Adventurers of the classes in class/, with what they carry, no standing and nobody coming for them."
-  reward "Treasure carried back to safety: it buys gear, training and standing, and what a party learns is worth as much."
-  naming "Plain and descriptive, in the common tongue, for what the party names. Names coined from the tongues in setting/Language.md belong to the peoples who speak them."
+  reference "Original Dungeons & Dragons of 1974 and the country its rules imply: a board of woods, hills, swamp and desert, a few small towns, castles whose owners challenge whoever passes, and dungeons under the ruined ones. Knights and enchanted woods stand beside dinosaurs, cave men and the beasts of another planet, and nobody in it finds that strange."
+  lethality "High at the start and easing with experience: a first-level character falls to one or two blows, poison can kill outright, and the wild does not scale to who enters it. A party that looks before it closes can nearly always leave. Death is permanent, unless one of the few high clerics who can undo it is reached within days and paid."
+  magic "Known, feared and in few hands. A wizard in a tower can do nearly anything and will lay a geas on a stranger as readily as talk; everyone else sees a spell cast once or twice in a life. Magic items are found or taken, never bought, and a lord on the road may demand one as toll."
+  society "Civilisation by a thread: nine towns of a few hundred to a few thousand, walled, days apart, with the castles between them. Each castle rules what can be ridden in a day and answers to nobody. There was one king, of the five middle towns, and there is none now. No law reaches past sight of a wall. Law and Chaos are sides people declare and fight for; neither says whether a person keeps their word."
+  characters "Adventurers of the classes in class/, new to Passfoot, with what they carry, no lord and nobody coming for them."
+  reward "Treasure carried back over the pass: it buys gear, hirelings and standing, and in time a castle of one's own, whose holder must keep the country a day's ride round it clear. What is known of a lord, a road or a lair is worth coin to the next lord along."
+  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Shut Desert. Coined names, from the tongues in setting/Language.md, belong to the elves of the woods and to the riders of the Combed Desert."
 }
 
 setting {
-  test walks=3 "What a party does here from arrival to leaving, naming each kind of place the setting must prove in play."
-  outline "What the setting is: its settled places, the wild country between them, its dungeon, and who holds each."
-  pressure "What is already going wrong, who it hurts, and what it does if nobody acts. Not aimed at the party."
-  architecture "How its SAFE regions are built."
-  construction "How its DANGEROUS regions are built."
-  history "An event as a fact: one line for each the files node counts, oldest first."
-  truth "A rule of the setting a party can use or run into, one line each."
-  procedures "What this setting asks of its hazards, travel and Tests."
-  tongue "the common tongue, and who speaks it"
-  tongue "a second tongue, and who speaks it"
-  bestiary Bandit Wolf Skeleton                      // up front; the rest added as a location needs them
-  bestiary-note "What sets this setting's creatures apart."
-  faction "the first faction: who they are, what they hold and what they want"
-  relations "Which factions hold each other at Friendly, Tolerated, Antipathy or Hatred. Every pair not named is Neutral."
-  rumours "What the rumours point at."
-  quest "a thing wanted, who wants it and what they pay"
+  test walks=3 "A hex-crawl that starts small and opens as it is walked: a party sets out from Passfoot, crosses open country by the day, goes down under the Broken Castle and back, and next session picks any edge of the map it has seen and goes that way. Every region is built only when play comes near it, and nothing built early closes off what a later one may be."
+  outline "A wild inland country 190 miles by 170, on the map of the Outdoor Survival board: two rivers from one, two swamps, two deserts, mountains in long walls, and woods over a quarter of it. Nine towns, twenty-six castles, and the wild between them, thick with monsters by the kind of ground: lycanthropes, centaurs and stranger things in the woods; cave men, mammoths, giants and dragons in the mountains; dinosaurs and the dead in the swamps; nomads in one desert and another world's beasts in the other. Regions A to Z are the board's own stretches of ground, each WILD; a town or a dungeon takes the letter of the region it lies in and one more. What is not yet built is in setting/ideas/IdeaBoard.md."
+  pressure "The king of the five middle towns kept the castles from each other's throats. A year ago his seat over the pass was broken in one night from the air and he did not come out. Since then each lord takes tolls on what was the king's road, the river pirates come down as far as the river town, and the dead of the towns' graveyards, whom the king's chaplain used to lay, get up after dark. Each month a castle on the Forkland's edge sends riders to claim it, and the towns have nobody to send back."
+  architecture "Built small for a hard winter and a bad night: timber and thatch inside one wall of timber on stone, one or two gates barred at dusk, wells within, graveyards without."
+  construction "Built under something: cellars below a castle, crypts below the cellars, and below those the halls of whoever was there first, each level cut by different hands in a different stone, with more than one way between any two."
+  history "Another people held the hills before men came, and cut halls under the pass; they are gone and nobody agrees where."
+  history "Wizards opened a gate in the western desert to somewhere with two moons, and what walked through it stayed."
+  history "Settlers came down the river from the north, built nine towns, and lost the country between them to the castles raised to protect it."
+  history "One lord took the pass, was crowned by the five middle towns, and ruled from it until the night his castle was broken from the air."
+  truth "A lord met on the road by daylight will offer a joust to anyone armed and mounted: the loser's armour to the winner, or a safe night in the castle to a loser who fought fairly."
+  truth "The dead of the towns rise at night until the words are said over each grave, and only the Order's clerics still have them."
+  truth "Silver hurts what wears a man's shape by day, and Underwood is the only town that sells it openly."
+  truth "Whoever holds a castle and keeps its country clear for a season is called its lord by all the others, whatever they were before."
+  truth "A wizard's geas ends when its terms are met to the letter, and wizards word them in haste."
+  procedures "Travel is by the hex, 5 miles across: three a day on foot over grass, fewer in wood, hill, swamp and desert, more by boat. A party can lose its way, most often in swamp and desert, seldom on a river. Meeting a castle's people on the road is its own procedure: the challenge, the toll, the geas. Disease in the swamps, thirst in the deserts, cold on the snow. Dragons and riders on flying beasts are seen from far off over open ground."
+  tongue "the common tongue, spoken in every town and castle"
+  tongue "the elves' tongue, spoken in the woods and in Underwood, and by centaurs and the things of the forest"
+  tongue "the riders' tongue, from the other side of the desert gate, spoken in the Combed Desert"
+  bestiary Bandit Goblin Orc Skeleton Ghoul Werewolf Wolf Caveman Griffon Dragon "Giant Spider"   // up front; the rest added as a location needs them
+  bestiary-note "The classic monsters under their classic names, each made this country's own by where it is met and what it wants. Names that belong to a novel are replaced with the common ones: treant, halfling, and new ones for the desert gate's beasts."
+  faction "the Five Towns: the wardens of the middle towns, two in the Forkland, two on the West Bank and one on the Middle Plain, who want the road safe and cannot agree on a king"
+  faction "the Order: armed clerics of Law, one brotherhood across the country with a few castles of its own, who lay the dead, take a tithe and want the next king to be theirs"
+  faction "the free lords: fighters in castles, each for themselves, with griffons, rocs or giants in service, who respect a good joust and want the Forkland"
+  faction "the black castle: the necromancer of the Sunken Country and those who take their orders, who want the king's crypt under the pass"
+  faction "the river pirates: crews out of the Fork Swamp, who live on the river trade and want no king at all"
+  relations "The Five Towns and the river pirates hold each other at Hatred. The Order and the black castle hold each other at Hatred. The free lords and the Five Towns hold each other at Antipathy."
+  relations "The Five Towns hold the Order Friendly; the Order holds the Five Towns Tolerated. The black castle and the river pirates hold each other Tolerated. Every pair not named is Neutral."
+  rumours "Twelve, each pointing at a place or person within three days of Passfoot, or at the first sight of something further off: the Broken Castle and what broke it, the pass and the desert beyond, both woods, the river town, the pirates, and one each at the black castle and the desert gate."
+  quest "the king's crown, or proof he is dead, from under the Broken Castle: the Five Towns' wardens pay for either"
+  quest "the book of burial words from the castle chapel, wanted by the Order's cleric in Passfoot before the next new moon"
+  quest "a free lord's squire, taken at the pass and held for ransom by the goblins, whose lord will not admit the loss"
+  quest "whoever in the Forkland's woods is a man by day, wanted by Underwood alive"
+  quest "a barge of iron sunk by pirates in the Fork Swamp, wanted by the river town's smiths"
 }
 
-region A rating=SAFE die=d6 locations=10 {
-  outline "The settlement a party sets out from: who runs it, what is had there, where its trouble shows, and the ground it stands on."
+region A rating=WILD die=d8 locations=10 {
+  outline "The Forkland: the wedge of country between the west river and the east river, with the Fork Swamp at its point and the Wishbone Hills closing its base. Two woods, a short ridge between them, and open grass down to both banks. It holds two towns, AA at the hills' foot and AB inside the western wood, and no castle, so each lord round it claims it and none keeps it. Its ground: grass, two woods, a ridge, a river on two sides."
+}
+
+region AA rating=SAFE die=d6 locations=10 {
+  outline "Passfoot: the walled village a party starts from, on the grass at the Wishbone Hills' foot, where the track over the pass begins. The west wood is a morning's walk, the east wood closer, the Broken Castle in plain sight above. A few hundred people, a warden chosen by the households, an inn, a smith, a chapel of the Order and a market that sells what comes back from the hills. The graveyard is outside the wall and the gates are barred at dusk because of it. Its ground: open grass at a hill's foot, a stream, a wall of timber on stone."
   target Location.type Gate="1+"
-  procedure "A thing a party does here that needs a procedure of its own."
+  procedure "Being let in after the gates are barred."
 }
 
-region B rating=WILD die=d8 locations=10 {
-  outline "The wild country between the settlement and the dungeon: what lairs there, what is ruined there, where the way into the dungeon opens, and what ground it is."
-  target Location.type Lair="2+" Ruin="2+"
+region AB rating=SAFE die=d6 locations=8 {
+  outline "Underwood: the town inside the Forkland's western wood, twenty miles from AA, older than the other towns and built among standing trees. Its people are elves and those who have lived beside them; they sell bows, silver and safe passage through the wood, and take no coin from anyone who has cut a live tree. Its ground: old forest, clearings, a spring."
+  target Location.type Gate="1+"
 }
 
-region C rating=DANGEROUS die=d8 locations=12 {
-  outline "The dungeon: who made it, who holds it now, what is worth taking, and its ways in and down."
-  target Location.type High=2 Medium=6 Low=4
-  target Reward.contents Keys=1 Lore=1
+region B rating=WILD die=d8 locations=8 {
+  outline "The Wishbone Hills: three arms of steep hill meeting in one knot, the wall between the Forkland, the Middle Plain and the desert. A pass crosses the east arm from AA to the desert's edge, under the Broken Castle; a second castle, held, stands at the south arm's tip. Cave men hunt the tops and flying beasts nest there. The way into BA is here. Its ground: ridges, one pass, caves."
+}
+
+region BA rating=DANGEROUS die=d8 locations=14 {
+  outline "The dungeon under the Broken Castle: the king's own seat until it was thrown down from the air, and cellars, crypts and older halls below, dug by whoever held the pass before him. What broke it nests in its one standing tower; goblins hold the cellars and sell the way through; the dead king's household keeps the crypts. Ways in: the fallen gatehouse, a cleft in the hillside, and the tower from above. Ways down go on past what is drawn."
+  target Location.type High=3 Medium=7 Low=4
+  target Reward.contents Hoards=1 Keys=1 Lore=2
+}
+
+region C rating=WILD die=d8 locations=8 {
+  outline "The Shut Desert: dry ground ringed by hills but for a gap to the north and one to the south-west, crossed by nomads and by dervishes who allow no one at their wells. Blue dragons hunt it. No one has settled it. Its ground: sand and stone flats under a rim of hills."
+}
+
+region D rating=WILD die=d8 locations=10 {
+  outline "The West Bank: the open plain along the west river's far side, from the High Pass to the Hook Wood, with a small forked ridge and its castle in the middle. It holds two towns: the river town at the Wishbone's western tip, the only one on the water and the richest, and a second on the grass under the High Pass. Its ground: grass, a river bank with fords, one low ridge."
+}
+
+region E rating=WILD die=d8 locations=8 {
+  outline "The Fork Swamp: where the one river out of the north becomes two. Every boat north or south spends a day in it. Black channels, sunk barges, river pirates, and what lives in deep water. Its ground: swamp and open channel."
+}
+
+region F rating=WILD die=d8 locations=8 {
+  outline "The River Wood: a dense wood on the west river's near bank, with a castle in it at the end of a cut road. Its ground: forest, one road, a river edge with a ford."
+}
+
+region G rating=WILD die=d8 locations=9 {
+  outline "The Middle Plain: grass from the Wishbone's southern foot to the lower river, with one town under the hills between a wood and the desert's back wall. Its ground: grass, a ford on the lower river."
+}
+
+region H rating=WILD die=d10 locations=10 {
+  outline "The White Wall: the largest southern range, snow on its eastern heads, round the Shut Desert from north-east to south-west. Two castles stand at its southern foot, one at the end of a pass to the desert. Giants, dragons and cave men. Its ground: high mountain, snow, one pass."
+}
+
+region I rating=WILD die=d10 locations=12 {
+  outline "The East Valley: the long plain either side of the east river, between the Forkland and the eastern woods, cut by two bare ridges with a pass through each. A castle on the nearer ridge overlooks the river and takes its toll. One town lies far out at the eastern edge. Its ground: grass, two ridges, a river with five fords."
+}
+
+region J rating=WILD die=d10 locations=10 {
+  outline "The High Pass: the great northern range, snow on its heads, with one road through it from north to south and a castle at each end and one at its middle. Its ground: high mountain, snow, one long pass."
+}
+
+region K rating=WILD die=d8 locations=9 {
+  outline "The North Wood: a tall wood between the High Pass and the river, with two castles in it a day apart and no road to either. Its ground: old forest, two pools."
+}
+
+region L rating=WILD die=d6 locations=8 {
+  outline "The Bank Wood: forest from the river's east side to the first eastern ridge, with nobody's castle in it. Its ground: forest and swamp edge."
+}
+
+region M rating=WILD die=d10 locations=10 {
+  outline "The Great West Wood: the largest forest, between the Combed Desert and the High Pass, with a castle at its heart, another on its western edge and one road across its south. Its ground: old forest, one road."
+}
+
+region N rating=WILD die=d8 locations=10 {
+  outline "The Hook Wood: a round wood with a castle in it, joined by a neck of trees to a long one that curls south and west round the Sunken Country. Its ground: forest."
+}
+
+region O rating=WILD die=d10 locations=10 {
+  outline "The Sunken Country: the great south-western swamp, a black castle on a mere at its middle and one sunken road through it, shut in on the east by trees and a ridge. Great lizards out of an older age live in its deep parts, and the dead do not stay down in it. Its ground: deep swamp, a mere, a rim of trees and a ridge."
+}
+
+region P rating=WILD die=d8 locations=9 {
+  outline "The Long Wood: a wood running to the southern edge, a cut road and a castle in its head, a second castle on a pool at its foot. Its ground: forest, one road, two pools."
+}
+
+region Q rating=WILD die=d8 locations=8 {
+  outline "The Bow Wood: a narrow bent wood across the south-east with one gap cut through it. Its ground: forest, a day across at its widest."
+}
+
+region R rating=WILD die=d8 locations=8 {
+  outline "The Far Ridge: the south-eastern ridge, a castle over its one pass, and the empty grass behind it to the edge of what anyone has seen. Its ground: a ridge, one pass, grass."
+}
+
+region S rating=WILD die=d6 locations=8 {
+  outline "The South Plain: a strip of grass between the White Wall and the Bow Wood, open to the south, with a frontier town at the edge. Its ground: grass."
+}
+
+region T rating=WILD die=d6 locations=8 {
+  outline "The West Gap: a pocket of grass behind the desert's last ridge, with a frontier town on the western edge whose only roads are the desert and the Hook Wood. Its ground: grass."
+}
+
+region U rating=WILD die=d8 locations=9 {
+  outline "The Southwest Corner: where the swamp's waters run out, a dark wood on its west and river flats on its east, with a castle under the Sunken Country's ridge. Its ground: forest, grass, three small rivers with fords."
+}
+
+region V rating=WILD die=d10 locations=10 {
+  outline "The Combed Desert: steppe and sand under four parallel ridges, open to the west, where a gate to another world stood or stands: beasts with too many legs graze it and tall green riders hunt them. Castles hold both ends of its southern ridge. Its ground: desert, four ridges with grass between them, one pass."
+}
+
+region W rating=WILD die=d8 locations=8 {
+  outline "The Lone Mountains: a knot of snow-headed mountains in the empty north-west, held by nobody who has said so. Its ground: high mountain."
+}
+
+region X rating=WILD die=d8 locations=9 {
+  outline "The North Plain: the widest grass, from the western edge to the North Wood, with one town at the northern edge and one castle at the tip of the Great West Wood. Its ground: grass."
+}
+
+region Y rating=WILD die=d8 locations=9 {
+  outline "The Corner Wood: the north-eastern forest and the bare ridge beside it, a castle on each. Its ground: forest, a ridge."
+}
+
+region Z rating=WILD die=d8 locations=8 {
+  outline "The East Wood: the forest between the east river and the eastern edge, a castle on a pool in the middle of it. Its ground: forest."
 }
 ```
