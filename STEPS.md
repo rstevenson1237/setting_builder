@@ -10,8 +10,8 @@ that owes it, and `--pending` lists what each still owes.
 
 0. Configure the setting: run `python3 tools/templates.py start`, which writes each file below from its template's defaults, then set it to what the user asks for
    - 0a. Create `setting/Genre.md`, following `templates/setting/Genre.md`.
-   - 0b. Create `setting/Brief.md`, following `templates/setting/Brief.md`.
-   - 0c. Create `setting/Maps.md`, following `templates/setting/Maps.md`.
+   - 0b. Create `setting/BRIEF.md`, following `templates/setting/BRIEF.md`.
+   - 0c. Create `setting/MAPS.md`, following `templates/setting/MAPS.md`.
 1. Establish the framework
    - 1a. Seed `setting/Procedures.md`, following `templates/setting/Procedures.md`.
    - 1b. Seed `setting/Language.md`, following `templates/setting/Language.md`.
@@ -25,7 +25,7 @@ that owes it, and `--pending` lists what each still owes.
    - 2g. Tailor `setting/Procedures.md` and `setting/Language.md`, following `templates/setting/Procedures.md` and `templates/setting/Language.md`.
 3. Build the regions
    - 3a. Create `setting/region/Regions.md`, following `templates/region/Region_Gazetteer.md`.
-   - 3b. For each sheet of `setting/Maps.md` with no finished map in `setting/maps/`, create `setting/maps/[Sheet].kdl`, following `templates/setting/Map.md`, starting from the regions' outlines in `setting/Brief.md`.
+   - 3b. For each sheet of `setting/MAPS.md` with no finished map in `setting/maps/`, create `setting/maps/[Sheet].kdl`, following `templates/setting/Map.md`, starting from the regions' outlines in `setting/BRIEF.md`.
    - 3c. For each region, create its folder and its seed, `setting/region/[Code]/Seed.md`, following `templates/region/Region.md`.
    - 3d. Create each region's `Locations.md`, following `templates/region/Locations.md`.
    - 3e. Create each region's `Connections.md`, and its `Blocks.md` where its rating's schema asks for one, following `templates/region/Connections.md`.

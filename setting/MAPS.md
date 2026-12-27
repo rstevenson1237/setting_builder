@@ -1,7 +1,7 @@
 # Maps
 
 This setting's maps: the sheets, what the site and PDF show, and how they are drawn.
-`templates/setting/Maps.md` says what each line takes.
+`templates/setting/MAPS.md` says what each line takes.
 
 ```kdl
 maps {

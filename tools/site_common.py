@@ -629,7 +629,7 @@ def sheets_html(fit: str, key: MapKey | None = None) -> str:
 
 
 def section_html() -> str:
-    """The setting from the side, where Maps.md shows its elevation."""
+    """The setting from the side, where MAPS.md shows its elevation."""
     import maps
     return _figure(maps.section_svg(SETTING), "The setting from the side, drawn from its places")
 

@@ -10,7 +10,7 @@ Consult when running this check:
 - `templates/region/Location.md` (and any other template that consumes a pattern) - to see how a pattern's output actually lands on the page.
 - where a build exists, the table files of a sample of regions - at least one per rating - to see what the schemas' fields and nodes actually hold.
 - where a build exists, this pass's `setting/checks/SettingJudgementCheck.md`: run this check after it, and start from its findings traced to a schema, which are this pass's best evidence.
-- `setting/Brief.md`, and the user's requests in the session or pull request that asked for this pass - for the unhoused-content item.
+- `setting/BRIEF.md`, and the user's requests in the session or pull request that asked for this pass - for the unhoused-content item.
 
 ## Instructions
 Record **findings only**, each as Needs Attention with the file, the item and a note. A

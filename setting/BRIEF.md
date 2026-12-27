@@ -1,6 +1,6 @@
 # Brief
 
-This setting's design requests. `templates/setting/Brief.md` says what each line holds and takes.
+This setting's design requests. `templates/setting/BRIEF.md` says what each line holds and takes.
 
 ```kdl
 // -- Framework levers ----------------------------------------------------------

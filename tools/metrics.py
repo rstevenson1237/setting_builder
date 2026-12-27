@@ -578,7 +578,7 @@ def report_mix() -> None:
 
 
 def report_targets() -> None:
-    """Each Brief.md target against what each region's tables hold, then each files and
+    """Each BRIEF.md target against what each region's tables hold, then each files and
     setting lever against the setting files. A value outside what it allows is
     marked; whether that matters is the 5b check's."""
     import tables
@@ -641,7 +641,7 @@ def report_budget() -> None:
 # it. The variable half is walked with the graph tools/validate_setting.py
 # --read-set walks, from the same entry points.
 #
-# The region seed and Brief.md's region slice are per-region, so each is
+# The region seed and BRIEF.md's region slice are per-region, so each is
 # reported as its own range rather than folded into one number that would be
 # right for no region.
 # ---------------------------------------------------------------------------
@@ -668,7 +668,7 @@ def report_read_set(step: str = "4b") -> None:
         print(f"  {n:24s} : {file_words(p):6,}")
     import tables
     codes = [str(n.args[0]) for n in tables.brief_nodes() if n.name == "region" and n.args]
-    avg = report_range("Brief.md region slice", {c: words(tables.brief_slice(c)) for c in codes})
+    avg = report_range("BRIEF.md region slice", {c: words(tables.brief_slice(c)) for c in codes})
     avg += report_range("region seed", {p.parent.name: file_words(p) for p in sorted(REGION.glob("[A-Z]/Seed.md"))}
                         if REGION.exists() else {})
     print(f"  {'fixed context':24s} : {fixed + avg:6,} (with the mean region slice and seed)")

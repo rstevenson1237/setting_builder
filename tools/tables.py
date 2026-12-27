@@ -62,7 +62,7 @@ class Folder:
     counts: dict[str, dict[str, int]] = field(default_factory=dict)   # file -> node -> exactly N entries, else 1+
     brief: list[Member] = field(default_factory=list)   # setting/region/[Code].md's fields
     drawn: list[str] = field(default_factory=list)      # what is drawn from the tables beside it
-    words: dict[str, int] = field(default_factory=dict) # Brief.md's cap on each brief field, or each item
+    words: dict[str, int] = field(default_factory=dict) # BRIEF.md's cap on each brief field, or each item
     region_path: Path | None = None                     # the schema holding seed and brief
     optional: set[str] = field(default_factory=set)     # files a region of this rating may leave out
 
@@ -95,7 +95,7 @@ def bounds(rate) -> tuple[int, int] | None:
 class Schema:
     """patterns/*_Schema.md: the shared Common, Setting and Region schemas, then one per
     rating holding its folder, each a scope over the ones before it. Region_Schema.md
-    gives each folder its seed and brief; Brief.md's node for its rating, its rates."""
+    gives each folder its seed and brief; BRIEF.md's node for its rating, its rates."""
 
     def __init__(self, root: Path = PATTERNS, brief: Path | None = None):
         self.problems: list[tuple[Path, str]] = []
@@ -1201,7 +1201,7 @@ class Setting:
         return own, named
 
 
-# -- Brief.md ------------------------------------------------------------------
+# -- BRIEF.md ------------------------------------------------------------------
 #
 # One kdl block: `files`, a node per schema folder (its `rate` lines are loaded by Schema),
 # `setting`, and a `region` per region. A folder node's and a region node's targets are
@@ -1218,10 +1218,10 @@ class Setting:
 # and a region's locations=N counts its Location entries. `files` and `setting` are
 # measured against the setting files they govern.
 #
-# Maps.md, beside the brief, holds the `sheet` lines, which Brief.sheet_problems reads. `Maps` reads what else it holds.
+# MAPS.md, beside the brief, holds the `sheet` lines, which Brief.sheet_problems reads. `Maps` reads what else it holds.
 
-BRIEF = SETTING / "Brief.md"
-MAPS = "Maps.md"                 # beside the brief: what the setting's maps are and how they are drawn
+BRIEF = SETTING / "BRIEF.md"
+MAPS = "MAPS.md"                 # beside the brief: what the setting's maps are and how they are drawn
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
 PROCEDURES = "Procedures"      # a region's own count, from its `procedure` lines, never a type's rate
@@ -1276,7 +1276,7 @@ def fault(want, v: str) -> str | None:
 
 
 class Maps:
-    """setting/Maps.md: its `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
+    """setting/MAPS.md: its `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
     state over their defaults. A look's key left out is its map's own drawing."""
 
     def __init__(self, path: Path):
@@ -1326,7 +1326,7 @@ class Maps:
                     self.problems.append(f"scale region={self.scale['region']!r} neither divides sheet {c.args[0]}'s square, {square} {of}, nor is a multiple of it")
 
 
-CONFIG = ("Genre.md", "Brief.md", MAPS)     # what a setting is configured by (step 0), each started from its template
+CONFIG = ("Genre.md", "BRIEF.md", MAPS)     # what a setting is configured by (step 0), each started from its template
 
 
 def maps_file(brief: Path = BRIEF) -> Path:
@@ -1353,9 +1353,9 @@ def template_part(name: str, heading: str) -> str:
 
 
 def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
-    """Brief.md as one step reads it, None for an unknown scope, under its template's Instructions. "setting":
-    `files`, `setting` and the sheets of Maps.md. A region code: its rating's node, `setting`'s test, outline and pressure, the
-    sheets of Maps.md listing it, and its own node."""
+    """BRIEF.md as one step reads it, None for an unknown scope, under its template's Instructions. "setting":
+    `files`, `setting` and the sheets of MAPS.md. A region code: its rating's node, `setting`'s test, outline and pressure, the
+    sheets of MAPS.md listing it, and its own node."""
     nodes = brief_nodes(path)
     if not nodes:
         return None
@@ -1394,7 +1394,7 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
     else:
         return None
     body = "\n\n".join("\n".join(k) for k in keep)
-    return f"# Brief\n\n{template_part('Brief.md', 'Instructions')}\n```kdl\n{body}\n```\n"
+    return f"# Brief\n\n{template_part('BRIEF.md', 'Instructions')}\n```kdl\n{body}\n```\n"
 
 
 @dataclass
@@ -1467,7 +1467,7 @@ class Brief:
         self.problems += self.sheet_problems()
 
     def sheet_problems(self) -> list[tuple[Path, str]]:
-        """What is wrong with the `sheet` lines of Maps.md."""
+        """What is wrong with the `sheet` lines of MAPS.md."""
         out = []
         units = self.schema.setting_enums.get("Distance_Unit", {})
         for n in self.maps.nodes:
@@ -1736,7 +1736,7 @@ class Brief:
         return out
 
     def procedure_problems(self, setting: Setting) -> list[str]:
-        """Each region's Procedure entries against its `procedure` lines in Brief.md."""
+        """Each region's Procedure entries against its `procedure` lines in BRIEF.md."""
         out = []
         for code, n in self.regions.items():
             r = setting.regions.get(code)
@@ -1745,23 +1745,23 @@ class Brief:
             asked = sum(1 for c in n.children if c.name == "procedure")
             held = len(r.files.get(PROCEDURES, []))
             if held != asked:
-                out.append(f"{code} has {held} Procedure entries; Brief.md asks for {asked} procedure lines")
+                out.append(f"{code} has {held} Procedure entries; BRIEF.md asks for {asked} procedure lines")
         return out
 
     def region_problems(self, gaz: dict[str, dict]) -> list[str]:
-        """Each region Brief.md names against setting/region/Regions.md: same codes, in
+        """Each region BRIEF.md names against setting/region/Regions.md: same codes, in
         order, each with the rating and die asked for."""
         if not gaz or not self.regions:
             return []
         out = []
         if list(self.regions) != list(gaz):
-            out.append(f"Brief.md names regions {', '.join(self.regions)}; the gazetteer holds "
+            out.append(f"BRIEF.md names regions {', '.join(self.regions)}; the gazetteer holds "
                        f"{', '.join(gaz)}")
         for code, n in self.regions.items():
             g = gaz.get(code)
             for k in ("rating", "die"):
                 if g and k in n.props and str(n.props[k]).upper() != str(g.get(k, "")).upper():
-                    out.append(f"{code} is {k} {g.get(k)!r}; Brief.md asks for {n.props[k]!r}")
+                    out.append(f"{code} is {k} {g.get(k)!r}; BRIEF.md asks for {n.props[k]!r}")
         return out
 
 

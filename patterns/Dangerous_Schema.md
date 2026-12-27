@@ -93,7 +93,7 @@ node Hazard {
   type Hazard_Type
   damage Damage_Type
   test Test
-  wound Wound_Type opt      // a Lethal Test of Constitution's: one of setting/Brief.md's Procedures wounds
+  wound Wound_Type opt      // a Lethal Test of Constitution's: one of setting/BRIEF.md's Procedures wounds
   condition gloss opt       // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
   tests number range="1-3" opt   // a Lethal Test's severity
   one-of Secret

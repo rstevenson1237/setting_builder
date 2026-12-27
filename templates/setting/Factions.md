@@ -22,10 +22,10 @@ format {
 ```
 
 ## Instructions
-List the factions `setting/Brief.md` names, each following its fields in `patterns/Setting_Schema.md`.
+List the factions `setting/BRIEF.md` names, each following its fields in `patterns/Setting_Schema.md`.
 A faction whose title is coined carries a `Gloss`, what the common tongue calls it, taken
-from `setting/Brief.md`'s line for it; prose that names the faction to a party uses the gloss.
+from `setting/BRIEF.md`'s line for it; prose that names the faction to a party uses the gloss.
 
 Each entry's Relations lists every other faction once, by the Relation it holds toward that
-faction; where `setting/Brief.md` names one, that is the Relation. A parenthetical in the table is a
+faction; where `setting/BRIEF.md` names one, that is the Relation. A parenthetical in the table is a
 second name the line may add: `- The Zhakuk - Hatred (fear)`.

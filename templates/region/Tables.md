@@ -38,12 +38,12 @@ then each table in one pass.
 No entry states a size, a shape or where a thing stands in its room: the map draws them, and `setting/maps/[Map].kdl` asks for
 one that matters at the table. A Dressing states a `height` only where it is not its Conditions'.
 
-Each room gets the entries its type's `rate` line in `setting/Brief.md` gives, choosing within a range
-for a reason its tags give, and toward `setting/Brief.md`'s targets. The occupants the seed's `who`
+Each room gets the entries its type's `rate` line in `setting/BRIEF.md` gives, choosing within a range
+for a reason its tags give, and toward `setting/BRIEF.md`'s targets. The occupants the seed's `who`
 names are placed as Encounters - in a SAFE region as People, Named Creatures and Faction members, and a
 Garrison at an Authority; in a WILD region one person a party deals with by name, as a quest's
 giver, is a Person; in a DANGEROUS region that one is a Named Creature, its entry's Asks what it
-bargains for and a Purchase under it what it sells - and a `procedure` line in the region's node of `setting/Brief.md` as a
+bargains for and a Purchase under it what it sells - and a `procedure` line in the region's node of `setting/BRIEF.md` as a
 Procedure entry at the location it fits, any type and at most one a location. A room a
 Purpose's `signs` names carries a sign of it. An entry that will not fit its room is a finding
 for the Setting Judgement Check, never moved or dropped here.

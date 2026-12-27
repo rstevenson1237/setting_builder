@@ -45,6 +45,6 @@ approvals, stand. `node tools/osr-map.mjs version` names the OSR VTT commit it w
 ## Showing them
 
 `python3 tools/maps.py draw --out DIR` writes the pictures the site and PDF embed: the sheets and each WILD region's stretch
-of its sheet, as `setting/Maps.md`'s `show` line asks, and every block. `tools/tabletop.py` hands each region's maps to OSR
+of its sheet, as `setting/MAPS.md`'s `show` line asks, and every block. `tools/tabletop.py` hands each region's maps to OSR
 VTT. `tools/section.py` draws the setting from the side.
 Compare the pictures before and after a change to any of them, then run the validator and both builders' `--check`.

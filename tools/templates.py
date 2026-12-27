@@ -192,8 +192,8 @@ def resolve(name: str, schema: tb.Schema) -> bool:
 
 
 def brief_names() -> set[str]:
-    """Every line a BRIEF:[name] source can name: the nodes of Brief.md's Template and the lines they hold."""
-    return {x.name for n in kdl.fenced(tb.template_part("Brief.md", "Template")) for x in [n, *n.children]}
+    """Every line a BRIEF:[name] source can name: the nodes of BRIEF.md's Template and the lines they hold."""
+    return {x.name for n in kdl.fenced(tb.template_part("BRIEF.md", "Template")) for x in [n, *n.children]}
 
 
 def is_file(source: str) -> bool:
@@ -203,7 +203,7 @@ def is_file(source: str) -> bool:
 def source_problem(x: str, schema: tb.Schema, reads: set[str]) -> str | None:
     """What is wrong with one source a field pulls from, or None where it resolves."""
     if x.startswith("BRIEF:"):
-        return None if x[6:].split(".")[0] in brief_names() else f"{x!r} names no Brief.md line"
+        return None if x[6:].split(".")[0] in brief_names() else f"{x!r} names no BRIEF.md line"
     if is_file(x):
         return None if x in reads else f"{x!r} is a file the template does not read"
     return None if resolve(x, schema) else f"{x!r} names no node, table, member, field or brief field"

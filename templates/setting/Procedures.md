@@ -44,7 +44,7 @@ format {
 - **Madness** - a Test of Sanity is cited only where it exists.
 - **Conditions** - every Condition a Test or a Wound row names.
 - **Coin and Prices** - each coin the setting knows besides cn and its ratio to cn, and the
-  fees for changing coin and reselling goods at `setting/Brief.md`'s `exchange` and `resale`. Then
+  fees for changing coin and reselling goods at `setting/BRIEF.md`'s `exchange` and `resale`. Then
   the ordinary goods and services a Purchase prices against, in cn and wt, and a
   hireling's wage by the day, the notes' where they give one.
 - **Downtime and Upkeep** - what each downtime move, a month's upkeep and the tithes the
@@ -52,7 +52,7 @@ format {
 - **Time and Distance** - each rating's time and distance as the rules give them, and what
   the setting adds: a party's pace on its roads and waters; its Tracker line gives a
   DANGEROUS turn and how long a light lasts, which the PDF's turn tracker is drawn from.
-- **Weather** - the rules' bands, rows as `setting/Brief.md`'s `weather` writes them.
+- **Weather** - the rules' bands, rows as `setting/BRIEF.md`'s `weather` writes them.
 - **Encounters** - the distance rows, 1 an instant surprise to 6 signs or tracks only, and
   the six Danger bands, 6 to 1, each in a line a region's Brief can instance.
-- **Carousing** - spread as `setting/Brief.md`'s `carousing` sets.
+- **Carousing** - spread as `setting/BRIEF.md`'s `carousing` sets.

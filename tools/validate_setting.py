@@ -122,7 +122,7 @@ def read_set() -> dict[str, tuple[set, set]]:
     return out
 
 
-STANDING_CONTEXT = ("setting/Genre.md", "STYLE.md", "setting/Brief.md")   # what a review template's prose Context names
+STANDING_CONTEXT = ("setting/Genre.md", "STYLE.md", "setting/BRIEF.md")   # what a review template's prose Context names
 
 
 def context_section(text: str) -> str:
@@ -188,7 +188,7 @@ GENRE_RE = re.compile(r"^- \*\*(.+?)\*\* - ", re.M)
 
 def check_configuration(diag: Diagnostics, schema):
     """The templates a setting is configured from: each Template a brief and maps with nothing wrong, every key of
-    Maps.md stated there at its default and explained; and Genre.md answering each question once, in order."""
+    MAPS.md stated there at its default and explained; and Genre.md answering each question once, in order."""
     text = {n: tables.template_part(n, "Template") for n in tables.CONFIG}
     where = {n: TEMPLATES / "setting" / n for n in tables.CONFIG}
     with tempfile.TemporaryDirectory() as tmp:
@@ -207,7 +207,7 @@ def check_configuration(diag: Diagnostics, schema):
                 diag.error(where[tables.MAPS], f"its Template does not state {line} {k} at its default, {takes[k][0]}")
     for k in {*tables.SHEET, *tables.SCALE, *tables.SHOW, *(k for look in tables.LOOKS.values() for k in look)}:
         if f"`{k}`" not in told:
-            diag.error(where[tables.MAPS], f"its Instructions do not explain `{k}`, which a line of Maps.md takes")
+            diag.error(where[tables.MAPS], f"its Instructions do not explain `{k}`, which a line of MAPS.md takes")
     for n in (n for n in tables.CONFIG if not is_fresh_start() and not (SETTING / n).exists()):
         diag.error(SETTING / n, "missing - owed to step 0")
     asked = GENRE_RE.findall(tables.template_part("Genre.md", "Instructions"))
@@ -218,7 +218,7 @@ def check_configuration(diag: Diagnostics, schema):
 
 
 def walks_asked() -> int | None:
-    """How many times step 5e walks Brief.md's `test` line."""
+    """How many times step 5e walks BRIEF.md's `test` line."""
     test = next((c for n in tables.brief_nodes() if n.name == "setting" for c in n.children if c.name == "test"), None)
     v = test.props.get("walks") if test else None
     return int(v) if v is not None and re.fullmatch(r"[1-9][0-9]*", str(v)) else None
@@ -251,7 +251,7 @@ def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
     if want is None:
         diag.error(tables.BRIEF, "the setting's test line has no walks=N, the times step 5e walks it")
     elif len(routes) != want:
-        diag.error(walk, f"holds {len(routes)} route(s); Brief.md's test line asks for walks={want}")
+        diag.error(walk, f"holds {len(routes)} route(s); BRIEF.md's test line asks for walks={want}")
     for i, route in enumerate(routes, 1):
         for c in sorted({c for c in re.findall(r"[A-Z]+\.\d+", route)} - codes):
             diag.error(walk, f"route {i} names {c}, which no Locations.md holds")
@@ -264,13 +264,13 @@ def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
 
 
 def check_brief_slices(diag: Diagnostics):
-    """Each slice --brief prints holds its nodes as Brief.md does, `setting` cut to the
+    """Each slice --brief prints holds its nodes as BRIEF.md does, `setting` cut to the
     lines a region's slice keeps."""
     nodes = tables.brief_nodes()
     whole = {(n.name, n.args[0] if n.name == "region" and n.args else None): n for n in nodes}
     for scope in ["setting"] + [str(n.args[0]) for n in nodes if n.name == "region" and n.args]:
         for n in kdl.fenced(tables.brief_slice(scope)):
-            if n.name == "maps":                    # the sheets, Maps.md's
+            if n.name == "maps":                    # the sheets, MAPS.md's
                 continue
             want = whole.get((n.name, n.args[0] if n.name == "region" and n.args else None))
             kids = want and [c for c in want.children
@@ -280,11 +280,11 @@ def check_brief_slices(diag: Diagnostics):
 
 
 def report_brief(scope: str) -> int:
-    """Brief.md as a step of that scope reads it."""
+    """BRIEF.md as a step of that scope reads it."""
     text = tables.brief_slice(scope)
     if text is None:
         codes = [str(n.args[0]) for n in tables.brief_nodes() if n.name == "region" and n.args]
-        print(f"Brief.md has no slice {scope!r}: one of setting, {', '.join(codes)}")
+        print(f"BRIEF.md has no slice {scope!r}: one of setting, {', '.join(codes)}")
         return 1
     print(text, end="")
     return 0
@@ -733,7 +733,7 @@ def check_setting_files(diag: Diagnostics, schema, codes: set):
 # ---------------------------------------------------------------------------
 
 def check_treasure_tables(diag: Diagnostics, brief):
-    """Each roll table numbered 1 to the rolls Brief.md's files node sets."""
+    """Each roll table numbered 1 to the rolls BRIEF.md's files node sets."""
     paths = [(SETTING / f"Treasure{i}.md", "Treasure") for i in range(1, 6)] + [(SETTING / "Magic.md", "Magic")]
     for path, lever in paths:
         if not path.exists():
@@ -742,7 +742,7 @@ def check_treasure_tables(diag: Diagnostics, brief):
         rolls = n.props.get("rolls") if n else None
         rownums = [int(x) for x in re.findall(r"^\|\s*(\d+)\s*\|", path.read_text(), re.M)]
         if isinstance(rolls, int) and rownums != list(range(1, rolls + 1)):
-            diag.error(path, f"expected {rolls} rows numbered 1-{rolls}, per Brief.md, found {rownums}")
+            diag.error(path, f"expected {rolls} rows numbered 1-{rolls}, per BRIEF.md, found {rownums}")
 
 
 def check_rumours(diag: Diagnostics):
@@ -892,7 +892,7 @@ def check_hazards(diag: Diagnostics, setting, brief):
                         elif not wound:
                             diag.error(path, f"{what} {where}: a Lethal Test of Constitution costs a wound")
                         elif wound not in wounds:
-                            diag.error(path, f"{what} {where}: wound {wound!r} is not among Brief.md's Procedures wounds, {' '.join(wounds)}")
+                            diag.error(path, f"{what} {where}: wound {wound!r} is not among BRIEF.md's Procedures wounds, {' '.join(wounds)}")
                         else:
                             cite = f"(Test of Constitution, {count}d, {wound})"
                     elif wound or count:
@@ -1135,7 +1135,7 @@ def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[
         for item in items if cap else ():
             n = len(re.sub(r"^- [A-Z., and0-9]*?- ", "", item).split())
             if n > cap:
-                diag.warn(path, f"{m.name}: {item[:40]!r}... runs {n} words - Brief.md's words cap it at {cap}")
+                diag.warn(path, f"{m.name}: {item[:40]!r}... runs {n} words - BRIEF.md's words cap it at {cap}")
         if m.name in holds:
             named = []
             for item in items:
@@ -1183,7 +1183,7 @@ def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[
         cap = folder.words.get("Tables")
         for raw in lines[start + 1:] if cap else ():
             if re.match(r'^\d+[.)]\s', raw.strip()) and len(raw.split()) > cap + 1:
-                diag.warn(path, f"Tables: row {raw.strip()[:30]!r}... runs {len(raw.split()) - 1} words - Brief.md's words cap it at {cap}")
+                diag.warn(path, f"Tables: row {raw.strip()[:30]!r}... runs {len(raw.split()) - 1} words - BRIEF.md's words cap it at {cap}")
 
 
 def _holder(holds: dict[str, list[str]], code: str) -> str:
@@ -1292,7 +1292,7 @@ def check_forced_damage(diag: Diagnostics, path: Path, text: str, conditions):
 
 
 def check_procedures(diag: Diagnostics, brief):
-    """Brief.md's Procedures wounds names Wound_Types; the file's sections and tables are
+    """BRIEF.md's Procedures wounds names Wound_Types; the file's sections and tables are
     its format's (check_formats)."""
     lever = brief.lever("Procedures")
     for t in (str(lever.props.get("wounds", "")).split() if lever else []):

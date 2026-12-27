@@ -17,7 +17,7 @@ the site and PDF gather from every entry into one list, each term with the names
 
 // -- Procedures.md: what the ruleset assumes a setting provides, once for the whole setting:
 //    how a hazard is stated (a trigger, a Test, a count of Tests, a penalty), a Wound table
-//    for each damage Type setting/Brief.md lists and a Madness table where it asks for one, the
+//    for each damage Type setting/BRIEF.md lists and a Madness table where it asks for one, the
 //    Conditions, the coin and ordinary prices, time and distance, weather, encounter
 //    distance, the Danger bands and carousing. It restates none of the ruleset and holds
 //    nothing that belongs to one place. Tailoring adjusts, never replaces.

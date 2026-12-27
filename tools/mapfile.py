@@ -272,7 +272,7 @@ def said(n) -> str:
 
 
 def colours(said: dict) -> dict:
-    """Maps.md's `look dungeon` as a map file's look."""
+    """MAPS.md's `look dungeon` as a map file's look."""
     ink = said.get("ink", "#000000")
     hatch, rock = said.get("hatch", "band"), said.get("rock", "none" if said.get("hatch") == "none" else "hatch")
     out = {"paper": "#ffffff", "rock": said.get("rock-color", "#ffffff") if rock == "solid" else "#ffffff",

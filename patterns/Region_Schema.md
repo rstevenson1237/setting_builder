@@ -12,7 +12,7 @@ each region, by rating, beside its tables:
   item opening with the codes it is about. `holds=` names location types, `entrance`
   (a location joined to a region that is not DANGEROUS) or `rest`; each location is held
   by the first field naming it, and named by exactly that one; a list field that holds no
-  location is left out. How long each field or item runs is `setting/Brief.md`'s `words`.
+  location is left out. How long each field or item runs is `setting/BRIEF.md`'s `words`.
 - what is `drawn` from the seed and the tables beside the brief, never written: Conditions,
   Inhabitants, Services, Procedures, Loot, Alarm, Leads, Secrets.
 
@@ -29,7 +29,7 @@ node Region file="setting/region/Regions.md" {   // opens with the region's code
   form Place_Form           // of the name
   gloss gloss               // what a tongue name means; `none` where the name is plain
   rating Rating
-  die Region_Die            // setting/Brief.md's, per Procedures.md
+  die Region_Die            // setting/BRIEF.md's, per Procedures.md
   joins region list         // every region it borders, and the WILD region a DANGEROUS one opens from; a join is mutual
   tag string                // one phrase, the region one step past its name
 }

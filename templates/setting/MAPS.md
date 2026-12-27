@@ -1,4 +1,4 @@
-# Maps.md
+# MAPS.md
 
 ## Purpose
 The setting's map configuration: the terrain sheets, the scale each kind of map is drawn at, which maps the site and PDF
@@ -6,11 +6,11 @@ show, and the look of the dungeons and the sheets.
 
 ## Context
 ```kdl
-template scope="setting" writes="setting/Maps.md"
+template scope="setting" writes="setting/MAPS.md"
 ```
 
 ## Instructions
-Start from the Template: `python3 tools/templates.py start` copies it to `setting/Maps.md`. It states every option at
+Start from the Template: `python3 tools/templates.py start` copies it to `setting/MAPS.md`. It states every option at
 its default, but for the example `sheet`. A key left out takes its default; a look's, the map's own drawing. A look and a
 scale are part of what a new map must provide: a finished map keeps its own until it is designed again, but for `region`.
 
@@ -50,7 +50,7 @@ alike. A whole sheet's squares are its own `square`.
 # Maps
 
 This setting's maps: the sheets, what the site and PDF show, and how they are drawn.
-`templates/setting/Maps.md` says what each line takes.
+`templates/setting/MAPS.md` says what each line takes.
 
 ```kdl
 maps {

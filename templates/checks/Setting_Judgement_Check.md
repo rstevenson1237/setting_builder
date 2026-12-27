@@ -6,7 +6,7 @@ A non-mechanical review pass over the generated `setting/` content - confirming,
 ## Context
 Consult when running this check - deliberately broader than any single generation step, since cross-level coherence is the thing being judged:
 - `setting/Genre.md` - the throughline every level should still be expressing.
-- `setting/Brief.md`
+- `setting/BRIEF.md`
 - `STYLE.md` - the tests judged against below.
 - `setting/Setting.md`, `setting/History.md`, `setting/Truths.md` - what every region should be reinforcing.
 - `setting/region/Regions.md` and each region's seed, `setting/region/[Code]/Seed.md`, and brief, `setting/region/[Code].md` - what every location in that region should be reinforcing.
@@ -24,13 +24,13 @@ a missing citation - is also listed under Owed to a tool, so the next pass need 
 
 **Record against the content as generated, before anything is fixed.** This pass is a
 diagnosis of the framework as much as of the setting: every finding names its
-likely source - a schema line, a template line, a `setting/Brief.md` line, or the generator
+likely source - a schema line, a template line, a `setting/BRIEF.md` line, or the generator
 alone - so a defect an edit later hides has already been traced to what produced it. Its
 findings are the evidence `templates/checks/Schema_Judgement_Check.md` starts from.
 
 ### Setting-level, once per pass
 
-- **The brief was delivered** - take `setting/Brief.md` line by line, and record each request the setting does not deliver. A count asked for is counted; a shape asked for (entrances per block, a gap left for the referee, a mix of peoples) is checked against the graph and the rooms, not the brief's claim about them.
+- **The brief was delivered** - take `setting/BRIEF.md` line by line, and record each request the setting does not deliver. A count asked for is counted; a shape asked for (entrances per block, a gap left for the referee, a mix of peoples) is checked against the graph and the rooms, not the brief's claim about them.
 - **Genre held across levels** - take `setting/Genre.md`'s answers one by one and look for each where the setting should deliver it: the Magic level answer in what the Treasure tables actually hold, the Lethality answer in what a hazard or creature can do, the Reward answer in what a party can carry home and sell, the Naming answer in the names on the map. Record any answer given differently at a lower level - a mechanic the reference does not have, a kind of creature it does not lean on, a history deeper than it wants - and any authored plot where a situation should be.
 - **The tests, hardest at the top** - apply `STYLE.md`'s tests, as written there, to every sentence of the setting-level files and each region's seed and brief, line by line. They fail most often above the location level, because a location has to be run at a table and a seed does not.
 - **Discrete and discoverable, not vague** - is content built from concrete, specific, discoverable details (a named object, a specific trigger, a specific creature or faction presence) that a player can find and act on, rather than an atmospheric motif repeated without ever cashing out into something discoverable?

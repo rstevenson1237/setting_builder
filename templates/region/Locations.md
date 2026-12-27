@@ -14,7 +14,7 @@ field "Location.name" from="Language.Coined here"
 ```
 
 ## Instructions
-Write the count `setting/Brief.md` sets for the region, in its targets' type mix.
+Write the count `setting/BRIEF.md` sets for the region, in its targets' type mix.
 
 A location states no place: its map gives it one. A place it needs is said in `setting/maps/[Map].kdl` - the ground it
 stands on, what it sees, what lies a walk away.

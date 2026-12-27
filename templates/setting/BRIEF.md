@@ -1,4 +1,4 @@
-# Brief.md
+# BRIEF.md
 
 ## Purpose
 The setting's design requests: every count, mix and rate it is built to, and what this one setting holds.
@@ -6,11 +6,11 @@ Templates and schemas set none of their own.
 
 ## Context
 ```kdl
-template scope="setting" writes="setting/Brief.md"
+template scope="setting" writes="setting/BRIEF.md"
 ```
 
 ## Instructions
-Start from the Template: `python3 tools/templates.py start` copies it to `setting/Brief.md`. Its levers are the
+Start from the Template: `python3 tools/templates.py start` copies it to `setting/BRIEF.md`. Its levers are the
 framework's defaults; its `setting` and `region` nodes are an example of each line, for the user's own to replace. The brief
 never overrides a schema's rules or `STYLE.md`.
 
@@ -31,7 +31,7 @@ built, so a region states only where it differs.
 ## Template
 # Brief
 
-This setting's design requests. `templates/setting/Brief.md` says what each line holds and takes.
+This setting's design requests. `templates/setting/BRIEF.md` says what each line holds and takes.
 
 ```kdl
 // -- Framework levers ----------------------------------------------------------
