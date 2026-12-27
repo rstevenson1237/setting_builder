@@ -751,15 +751,17 @@ def check_rumours(diag: Diagnostics):
                              f"build neither confirms nor denies, settled at none")
 
 
-def check_faction_glosses(diag: Diagnostics, schema):
-    """A faction whose title is coined carries a Gloss, what the common tongue calls it; a
+def check_glosses(diag: Diagnostics, schema):
+    """An entry whose title is coined carries a Gloss, what the common tongue calls it, in each table with that field; a
     plain title carries none."""
-    for title, _line, v in tables.setting_entries(schema, "Factions") or []:
-        coined, gloss = v.get("Form", "").split(" ")[0] == "tongue", v.get("Gloss", "").strip()
-        if coined and not gloss:
-            diag.error(SETTING / "Factions.md", f"{title} is a tongue title with no Gloss - what the common tongue calls it")
-        elif gloss and not coined:
-            diag.error(SETTING / "Factions.md", f"{title} is a plain title with a Gloss - only a coined title takes one")
+    for table in (t for t, fields in schema.fields.items() if any(m.name == "Gloss" for m in fields)):
+        path = ROOT / schema.tables[table][1]
+        for title, _line, v in tables.setting_entries(schema, table) or []:
+            coined, gloss = v.get("Form", "").split(" ")[0] == "tongue", v.get("Gloss", "").strip()
+            if coined and not gloss:
+                diag.error(path, f"{title} is a tongue title with no Gloss - what the common tongue calls it")
+            elif gloss and not coined:
+                diag.error(path, f"{title} is a plain title with a Gloss - only a coined title takes one")
 
 
 # A stat line's AD field is "Xd6+N" per patterns/Setting_Schema.md; its Type and MA
@@ -1663,7 +1665,7 @@ def main(draft: bool = False) -> int:
     for problem in brief.procedure_problems(setting):
         diag.warn(tables.BRIEF, problem)
     check_rumours(diag)
-    check_faction_glosses(diag, schema)
+    check_glosses(diag, schema)
     check_top_level_files(diag)
     check_statblocks(diag, SETTING / "Bestiary.md", "Bestiary", expect_special=True)
     check_statblocks(diag, SETTING / "NamedCreatures.md", "Named Creature", expect_special=True)

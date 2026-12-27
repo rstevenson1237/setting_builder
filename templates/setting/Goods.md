@@ -8,10 +8,12 @@ What each region grows, gathers or makes: the trade of the towns, and what a par
 template scope="setting" writes="setting/Goods.md" shape="Goods"
 read "setting/Procedures.md" part="House Rules, Conditions, Coin and Prices"
 read "setting/Setting.md"
+read "setting/Language.md" part="roots and Coined here"
 read "setting/Magic.md" part="titles"
 read "setting/region/Regions.md"
 read naming="Goods" once="written"
 field "Goods.From" from="Region.name, Seed.terrain"
+field "Goods.Form" from="Language.Coined here"
 field "Goods.Value" from="BRIEF:Goods.forage"
 field "Goods.Description" sentences="1-2"
 ```

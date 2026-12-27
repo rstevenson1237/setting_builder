@@ -101,10 +101,12 @@ table Factions entry file="setting/Factions.md" cite=Faction {
 //    A people is at home in its regions and met anywhere, holds no opinion as one, and is
 //    neither a faction nor a creature kind.
 table Peoples entry file="setting/Peoples.md" cite=People {
+  Form Name_Form              // of its title
+  Gloss gloss opt             // as a faction's
   Home region list            // then where in them, and how they live there
   Look text                   // what tells them at sight: dress and what they carry, before the body
-  Tongue entry Language
-  Speech text                 // how they bend it: a turn of phrase or two a referee can say aloud
+  Tongue entry Language       // their own, which their goods and names are coined in
+  Speech text                 // how they bend the common tongue: a turn of phrase or two a referee can say aloud
   Names text                  // how a name is made, with some ready to use
   Fare text                   // a dish, a drink, and how a stranger is fed
   Goods entry Goods list      // what they are known for, each from one of their regions
@@ -117,6 +119,8 @@ enum Good_Kind forage crop food drink textile craft art material
 enum Rarity common rare
 enum Brew_Kind potion salve oil powder poison incense     // what the rules' Alchemy makes
 table Goods entry file="setting/Goods.md" cite=Good stat="Rarity Value Wt" {
+  Form Name_Form              // of its title: tongue where the people who make or gather it have their own word
+  Gloss gloss opt             // as a faction's
   Kind Good_Kind
   From region list            // where it grows or is made
   Rarity Rarity opt           // a forage's

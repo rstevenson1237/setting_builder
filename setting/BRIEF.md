@@ -68,7 +68,7 @@ genre {
   society "Civilisation by a thread: nine towns of a few hundred to a few thousand, walled, days apart, with the castles between them. Each castle rules what can be ridden in a day and answers to nobody. There was one king, of the five middle towns, and there is none now. No law reaches past sight of a wall. Law and Chaos are sides people declare and fight for; neither says whether a person keeps their word."
   characters "Adventurers of the classes in class/, new to Passfoot, with what they carry, no lord and nobody coming for them."
   reward "Treasure carried back over the pass: it buys gear, hirelings and standing, and in time a castle of one's own, whose holder must keep the country a day's ride round it clear. What is known of a lord, a road or a lair is worth coin to the next lord along."
-  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Shut Desert. Coined names, from the tongues in setting/Language.md, belong to the elves of the woods and to the riders of the Combed Desert."
+  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Shut Desert. Coined names, from the tongues in setting/Language.md, belong to the peoples who speak them: about half of the peoples and goods are titled so, each with a plain word beside it, and anyone from such a people may carry one."
 }
 
 setting {
@@ -89,7 +89,9 @@ setting {
   procedures "Travel is by the hex, 5 miles across: two a watch at the rules' pace on any ground, with rough ground told by a lower Difficulty die, and more by boat. A party can lose its way, most often in swamp and desert, seldom on a river. Meeting a castle's people on the road is its own procedure: the challenge, the toll, the geas. Disease in the swamps, thirst in the deserts, cold on the snow. Dragons and riders on flying beasts are seen from far off over open ground."
   tongue "the common tongue, spoken in every town and castle"
   tongue "the elves' tongue, spoken in the woods and in Underwood, and by centaurs and the things of the forest"
-  tongue "the riders' tongue, from the other side of the desert gate, spoken in the Combed Desert"
+  tongue "the riders' tongue, from the other side of the desert gate, spoken in the Combed Desert, and badly by the desert nomads"
+  tongue "the Reed Talk, spoken by the boat people of the two swamps: soft, open and even"
+  tongue "the High Speech, spoken by the cave people of the hills and mountains: short, shut words"
   people "the Ford Folk: the settlers' children, farmers and carters of the middle towns, who came down the river; known for barley, blue cloth and hard cheese"
   people "the Wood Elves: at home in Underwood and the woods west of the river, older than the towns; known for bows, silver and a leaf wine"
   people "the Reed People: boat people of the two swamps and the river between, born on the water; known for smoked eel, black sailcloth and crab"

@@ -458,7 +458,7 @@ def _goods(r) -> list[str]:
     for kind, goods in tb.region_goods(schema(), r.code).items():
         for title, v in goods:
             brews = v.get("Brews", "").split(" - ")[0].strip()
-            out.append(f"(Good: {title}) - " + _also(f"{kind} forage" if kind != "made" else v.get("Kind", "").split(" - ")[0],
+            out.append(f"(Good: {title}) - " + _also(v.get("Gloss"), f"{kind} forage" if kind != "made" else v.get("Kind", "").split(" - ")[0],
                                                      v.get("Value"), brews and f"brews a {brews}"))
     return out
 

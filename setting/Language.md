@@ -56,6 +56,11 @@ Roots:
 - ran - a direction, west
 Coined here:
 - Halrin = hal + rin - tree by the stream, a name
+- Lomarash = lomar + -ash - those under the trees
+- Sorelrin = sorel + rin - stream of leaves, a wine
+- Sheilorin = shei + lorin - woven silver, a thread
+- Nolanhal = nolan + hal - bow tree, the stave yew
+- Vailil = vail + -il - little light, a mushroom
 
 ## The Riders' Tongue
 Spoken by: arrived - the green riders of the Combed Desert, who speak it aloud only to strangers and to beasts, and the nomads who trade with them, badly.
@@ -84,3 +89,70 @@ Roots:
 - puur - a colour, red
 - tog - a direction, west
 Coined here:
+- Zodkorut = zod + kor + -ut - those of the sand's waters
+- Korzod = kor + zod - water's sand, salt
+- Puurtuuz = puur + tuuz - red making, a carpet
+- Jazuur = ja- + zuur - no light, a black drink
+
+## The Reed Talk
+Spoken by: present - the boat people of the two swamps, who use it across water, to each other and to eels.
+Consonants: b, g, l, m, n, ng, p, w, y
+Vowels: a, e, o, oa, oo, ua
+Syllable: CV, always open, said evenly with no part leaned on
+Affixes: -ne - place; -mo - plural; -le - smallness; po- - negation
+Roots:
+- moa - water
+- nge - mud, ground
+- pelo - a reed, growth
+- yoo - mist, smoke, weather
+- lua - a colour, black
+- gela - a colour, red
+- lame - a hand
+- melo - a child, a person born
+- boa - a boat
+- noowa - cloth, a making
+- bapa - a gift, exchange
+- lano - a lamp, light
+- yema - the dead, what is dry
+- wena - an eel
+- goma - a crab, a claw
+- wole - a heron
+- lo - a number, two
+- pua - a direction, upstream
+Coined here:
+- Boamelo = boa + melo - boat-born
+- Wenayoo = wena + yoo - eel in smoke
+- Noowalua = noowa + lua - black cloth
+- Gomagela = goma + gela - red claw, a crab
+
+## The High Speech
+Spoken by: present - the cave people of the hills and the high ranges, short words with a hand to finish them.
+Consonants: b, gh, h, hr, l, m, n, r, s, th
+Vowels: a, i, o, u
+Syllable: CVC, shut like a door
+Affixes: -um - place; -ith - plural; -on - greatness; na- - negation
+Roots:
+- ghan - a hill, ground
+- hrun - ice, water
+- thun - thunder, weather
+- nuth - moss, growth
+- ros - a colour, red
+- hom - a hand, body
+- ban - flint, an edge, a making
+- bas - a gift, exchange
+- sith - the sun, light
+- mun - the dead, a long sleep
+- bor - a number, a hand of them
+- hin - a direction, north
+- thur - a mammoth
+- roth - a hide
+- mir - sap, amber
+- ghor - a cave
+- hon - a hunter
+- lus - a wolf
+Coined here:
+- Ghanhonith = ghan + hon + -ith - hunters of the hills
+- Thurroth = thur + roth - mammoth hide
+- Mirsith = mir + sith - sun in sap, amber
+- Banon = ban + -on - great flint, a knife
+- Thunghan = thun + ghan - thunder hill, a family's name
