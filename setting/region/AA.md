@@ -17,11 +17,11 @@ Plan: The King's Road runs from the north gate AA.1 past the inn AA.3, the marke
 Places:
 - AA.3 - Beds, meals, hired hands, and two strangers with work to offer. One lance with a red boar stands in a rack nobody touches.
 - AA.4 - Castle steel, mending, and a price for any iron. A helm on the shelf has run like wax.
-- AA.5 - Salvage at a fifth off its price, bows, mules and talk. Square coins with a hole lie in the scale pan.
+- AA.5 - Salvage at a fifth off its price, bows, mules, blue cloth and dried grave-flowers. Square coins with a hole lie in the scale pan.
 - AA.6 - The warden hears strangers out and has a crown's worth of work in writing. A family's complaint names the sexton.
 - AA.7 - Holy water, and a board of names with three written in twice. The cleric has lost most of her voice.
 - AA.8 - Half the mounds ringed with iron, three pits boarded over. After dark the unringed ones shift.
-- AA.9 - Rope, light and rations. One coffin of six has no sawdust in it.
+- AA.9 - Cord, light and hard bread. One coffin of six has no sawdust in it.
 - AA.10 - Ice, a stone table, and a mourner who asks whom the party has lost.
 
 Tables:
