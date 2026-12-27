@@ -37,7 +37,7 @@ format {
   rule it adjusts. The first is how a hazard's `Damage_Type` sets its Test and cost:
   Nuisance a Test of Fate for a Condition; Damaging a Test of Constitution or Sanity for a
   Condition, with what each result costs; Lethal a Test of a severity of one to three, its `tests`,
-  of Constitution for a Wound or of Sanity for a Madness. `setting/Genre.md`'s Lethality answer is a
+  of Constitution for a Wound or of Sanity for a Madness. `setting/BRIEF.md`'s `lethality` is a
   house rule a hazard can cite: what a failed Lethal Test costs a first-level character.
 - **Wounds** - a d6 table for each Type, the effect plain enough to apply without looking
   anything up.

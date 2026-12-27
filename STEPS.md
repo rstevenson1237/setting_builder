@@ -9,7 +9,6 @@ Every step closes by running `python3 tools/validate_setting.py`; a warning name
 that owes it, and `--pending` lists what each still owes.
 
 0. Configure the setting: run `python3 tools/templates.py start`, which writes each file below from its template's defaults, then set it to what the user asks for
-   - 0a. Create `setting/Genre.md`, following `templates/setting/Genre.md`.
    - 0b. Create `setting/BRIEF.md`, following `templates/setting/BRIEF.md`.
    - 0c. Create `setting/MAPS.md`, following `templates/setting/MAPS.md`.
 1. Establish the framework

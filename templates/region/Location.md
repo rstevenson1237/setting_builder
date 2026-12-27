@@ -45,8 +45,8 @@ cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, E
   route it lies, as the map has it or, where it shows none, its `at`; one with a `to` says where its path leads, by that
   location's code.
 - A key is cited at the location it lies and at each location whose Lock names it.
-- A Feature that works magic does it once, or at a cost a party feels, per `setting/Genre.md`'s Magic
-  level; a lasting boon is a Reward from the Magic table, never a fixture.
+- A Feature that works magic does it once, or at a cost a party feels, per `setting/BRIEF.md`'s
+  `magic`; a lasting boon is a Reward from the Magic table, never a fixture.
 - A Local Procedure is the thing a party can start - the table, the game - cited from its
   Feature; its rules stay in the entry.
 - Ground, height and what can be seen are as the map says; a Feature never contradicts it.

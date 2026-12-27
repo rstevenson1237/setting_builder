@@ -5,7 +5,7 @@ A non-mechanical review pass over `templates/` - confirming, by human or model j
 
 ## Context
 Consult when running this check:
-- `setting/Genre.md`, `setting/BRIEF.md` and `CLAUDE.md`'s style tests - the standards a template's Instructions should be sharpening, not drifting from.
+- `setting/BRIEF.md` and `CLAUDE.md`'s style tests - the standards a template's Instructions should be sharpening, not drifting from.
 - `STEPS.md` - the declared build order and phase bookkeeping; a template's Context and its pending markers should match the step it is used in.
 - every generation template in `templates/` - the `*_Judgement_Check.md` files are not in scope; they are reviewed by being run.
 - `python3 tools/validate_setting.py --read-set` - which templates and schemas each step reads.

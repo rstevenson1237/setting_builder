@@ -96,7 +96,7 @@ def tree_words(paths) -> tuple[int, int]:
 #    spent qualifying rather than naming.
 RATHER_RE = re.compile(r'\brather than\b', re.I)
 
-# 2. The absence claim. Genre.md: a claim about absence across time or space is
+# 2. The absence claim. A claim about absence across time or space is
 #    one no party can check and no referee can adjudicate. Its shape is a
 #    negative or exclusive quantifier reaching for a scope - "nobody has moved
 #    it in years", "matching nothing else here" - or one of the exclusivity
@@ -110,7 +110,7 @@ ABSENCE_REACH_RE = re.compile(
 ABSENCE_IDIOM_RE = re.compile(
     r'\b(the only|only one|matching nothing|unlike anything)\b', re.I)
 
-# 3. The conclusion tell. Genre.md's third test: state what is true and visible,
+# 3. The conclusion tell. CLAUDE.md's third style test: state what is true and visible,
 #    never what the players will conclude. These are the connectives a written
 #    conclusion arrives on - the room's mechanic read off the page for the
 #    reader after it has already been stated.
@@ -598,7 +598,7 @@ def report_targets() -> None:
 
 def report_budget() -> None:
     print("BUDGET")
-    authorities = [ROOT / n for n in ("CLAUDE.md", "README.md", "setting/Genre.md", "STEPS.md")]
+    authorities = [ROOT / n for n in ("CLAUDE.md", "README.md", "STEPS.md")]
     layers = [
         ("authorities", [p for p in authorities if p.exists()]),
         ("templates/", sorted((ROOT / "templates").glob("*.md"))
@@ -646,7 +646,7 @@ def report_budget() -> None:
 # right for no region.
 # ---------------------------------------------------------------------------
 
-FIXED_CONTEXT = ("CLAUDE.md", "README.md", "setting/Genre.md",
+FIXED_CONTEXT = ("CLAUDE.md", "README.md",
                  "templates/region/Location.md",
                  "setting/Truths.md", "setting/Procedures.md", "setting/Language.md")
 

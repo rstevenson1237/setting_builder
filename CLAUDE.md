@@ -2,7 +2,7 @@
 
 Loaded on every request; it holds only what must be re-checked each time.
 
-- Re-read `setting/Genre.md` at every generation step.
+- At every generation step, re-read the step's slice of `setting/BRIEF.md`: `python3 tools/validate_setting.py --brief setting|REGION`.
 - Every framework file is the minimal set. After writing one, review it: state it more
   simply and more generally where possible, and cut any line that records work trajectory,
   restates what is true elsewhere, or enforces an edge case as the general rule. Decisions

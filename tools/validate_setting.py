@@ -9,7 +9,7 @@ constraints (Lore/Keys/NamedCreatures/UniqueTreasures).
 
 This is a structural linter, not a genre/content reviewer - it cannot judge
 whether a Feature reads as "situations not authored plots" or whether magic
-stays rare per Genre.md. That judgment still belongs to whoever (or
+stays as rare as BRIEF.md's genre asks. That judgment still belongs to whoever (or
 whichever model) drafts and reviews the content by hand.
 
 A file that is simply missing - a region, a location, a setting-level
@@ -122,7 +122,7 @@ def read_set() -> dict[str, tuple[set, set]]:
     return out
 
 
-STANDING_CONTEXT = ("setting/Genre.md", "setting/BRIEF.md")   # what a review template's prose Context names
+STANDING_CONTEXT = ("setting/BRIEF.md",)   # what a review template's prose Context names
 
 
 def context_section(text: str) -> str:
@@ -183,12 +183,9 @@ def check_check_templates(diag: Diagnostics):
             diag.error(path, f"its Template has no {OWED_HEAD!r} section")
 
 
-GENRE_RE = re.compile(r"^- \*\*(.+?)\*\* - ", re.M)
-
-
 def check_configuration(diag: Diagnostics, schema):
     """The templates a setting is configured from: each Template a brief and maps with nothing wrong, every key of
-    MAPS.md stated there at its default and explained; and Genre.md answering each question once, in order."""
+    MAPS.md stated there at its default, and every key and genre line explained."""
     text = {n: tables.template_part(n, "Template") for n in tables.CONFIG}
     where = {n: TEMPLATES / "setting" / n for n in tables.CONFIG}
     with tempfile.TemporaryDirectory() as tmp:
@@ -208,13 +205,12 @@ def check_configuration(diag: Diagnostics, schema):
     for k in {*tables.SHEET, *tables.SCALE, *tables.SHOW, *(k for look in tables.LOOKS.values() for k in look)}:
         if f"`{k}`" not in told:
             diag.error(where[tables.MAPS], f"its Instructions do not explain `{k}`, which a line of MAPS.md takes")
+    told = tables.template_part(tables.BRIEF.name, "Instructions")
+    for k in tables.GENRE:
+        if f"`{k}`" not in told:
+            diag.error(where[tables.BRIEF.name], f"its Instructions do not explain genre's `{k}`")
     for n in (n for n in tables.CONFIG if not is_fresh_start() and not (SETTING / n).exists()):
         diag.error(SETTING / n, "missing - owed to step 0")
-    asked = GENRE_RE.findall(tables.template_part("Genre.md", "Instructions"))
-    answers = [(where["Genre.md"], text["Genre.md"])] + [(p, p.read_text()) for p in [SETTING / "Genre.md"] if p.exists()]
-    for path, said in answers:
-        if GENRE_RE.findall(said) != asked:
-            diag.error(path, f"answers {', '.join(GENRE_RE.findall(said)) or 'nothing'}, where the questions are {', '.join(asked)}")
 
 
 def walks_asked() -> int | None:

@@ -12,12 +12,11 @@ current by construction, and any summary of them here would not be.
 
 Read these rather than a description of them.
 
-- `setting/Genre.md`, `setting/BRIEF.md` and `setting/MAPS.md` - what this setting is configured by, edited directly by
+- `setting/BRIEF.md` and `setting/MAPS.md` - what this setting is configured by, edited directly by
   the user; a request in the user's own prompt carries the same weight. Each starts as a copy of its template's defaults
   (`python3 tools/templates.py start`), and the template says what every option takes.
-  - `Genre.md` - the thematic spine (era, tone, magic level, structure).
-  - `BRIEF.md` - one KDL block: every count, mix and rate the build is built to, then the setting's outline and one node
-    per region. Templates and schemas set none of their own. A step reads only its scope's slice; it never overrides a
+  - `BRIEF.md` - one KDL block: every count, mix and rate the build is built to, the genre every step
+    keeps to, then the setting's outline and one node per region. Templates and schemas set none of their own. A step reads only its scope's slice; it never overrides a
     schema's rules or `CLAUDE.md`'s style tests.
   - `MAPS.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, and the looks.
   - `BRIEF.md` and `MAPS.md` are in capitals to mark the low-level levers, built first; everything else is built to them.
@@ -105,7 +104,7 @@ Read these rather than a description of them.
 ## Commands
 
 ```sh
-python3 tools/templates.py start            # a new setting: Genre.md, BRIEF.md and MAPS.md from their templates' defaults
+python3 tools/templates.py start            # a new setting: BRIEF.md and MAPS.md from their templates' defaults
 python3 tools/validate_setting.py           # structural lint
 python3 tools/validate_setting.py --pending [REGION]    # what each step still owes
 python3 tools/validate_setting.py --location CODE       # one location's entries, and those naming it

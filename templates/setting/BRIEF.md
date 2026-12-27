@@ -1,7 +1,7 @@
 # BRIEF.md
 
 ## Purpose
-The setting's design requests: every count, mix and rate it is built to, and what this one setting holds.
+The setting's design requests: every count, mix and rate it is built to, the genre it keeps to, and what this one setting holds.
 Templates and schemas set none of their own.
 
 ## Context
@@ -11,10 +11,19 @@ template scope="setting" writes="setting/BRIEF.md"
 
 ## Instructions
 Start from the Template: `python3 tools/templates.py start` copies it to `setting/BRIEF.md`. Its levers are the
-framework's defaults; its `setting` and `region` nodes are an example of each line, for the user's own to replace. The brief
-never overrides a schema's rules or `CLAUDE.md`'s style tests.
+framework's defaults, and its `genre` an old-school one, each line for the user to keep, edit or replace; its `setting`
+and `region` nodes are an example of each line, for the user's own to replace. The brief never
+overrides a schema's rules or `CLAUDE.md`'s style tests.
 
 - `files`, `safe`, `wild` and `dangerous` hold the framework's levers. Change a value to customise it.
+- `genre` holds what every step reads and nothing in the setting contradicts, one line each:
+  - `reference` - the work modelled on, and what it sets against what.
+  - `lethality` - what one wrong roll costs.
+  - `magic` - who works magic, how often, at what cost.
+  - `society` - how settled and how ruined the country is, how far a power's writ reaches, the sides, and how a stranger's is read.
+  - `characters` - who the party are, and what stands behind them.
+  - `reward` - what they are after, and what having it does.
+  - `naming` - which tongue proper nouns are coined from, and which are left plain.
 - `setting` holds this setting's outline and what it asks of the setting files.
 - `region` holds one region each, in gazetteer order: its rating, die, location count and
   outline, and any target of its own.
@@ -87,6 +96,16 @@ dangerous {
 }
 
 // -- This setting --------------------------------------------------------------
+
+genre {
+  reference "1981 Basic/Expert Dungeons & Dragons: a safe place to set out from, wild country round it, and dungeons under it, explored for treasure and returned from."
+  lethality "High at the start and easing with experience: a first-level character falls to one or two blows, and poison can kill outright. Death is permanent at any level a party begins at."
+  magic "Present but scarce. A few people cast, and seldom. Magic items are found, never bought; most are a potion or a scroll, and anything greater is rare and remembered."
+  society "Settled places stand a day or more apart, built small on the edge of something great and long ruined. A lord, council or chief holds each and the road beside it, and no law reaches the wild or the dungeon. No side is good except by what it does; a stranger's is read from their speech, the marks they wear and what they do on meeting, never from a label."
+  characters "Adventurers of the classes in class/, with what they carry, no standing and nobody coming for them."
+  reward "Treasure carried back to safety: it buys gear, training and standing, and what a party learns is worth as much."
+  naming "Plain and descriptive, in the common tongue, for what the party names. Names coined from the tongues in setting/Language.md belong to the peoples who speak them."
+}
 
 setting {
   test walks=3 "What a party does here from arrival to leaving, naming each kind of place the setting must prove in play."

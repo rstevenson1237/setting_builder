@@ -6,7 +6,7 @@ the maps' own `check` cannot see: whether the drawing reads as the place the tab
 Saved as `setting/checks/MapJudgementCheck.md`.
 
 ## Context
-- `setting/Genre.md` and `setting/BRIEF.md` - each region's outline.
+- `setting/BRIEF.md` - its genre, and each region's outline.
 - each region's seed, `setting/region/[Code]/Seed.md`, its `Dressing.md`,
   `Connections.md` and `Blocks.md`, and its write-ups; each map's `setting/maps/[Map].kdl`.
 - the maps, drawn by one command, `python3 tools/maps.py draw --out _maps --fit 1600x1600px`,
@@ -55,7 +55,7 @@ an overlap, a missing citation - is also listed under Owed to a tool.
 - **It shows its regions alone** - each region's name inside its border, and each way into a
   DANGEROUS region marked with that region's code.
 - **Its edges keep the genre** - nothing a sheet draws at a region's edge (a forest, a river,
-  a road) contradicts `setting/Genre.md`.
+  a road) contradicts `setting/BRIEF.md`'s `genre`.
 
 ## Template
 ```

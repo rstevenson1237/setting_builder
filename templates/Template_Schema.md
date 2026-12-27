@@ -7,7 +7,7 @@ names the member its line opens with; every other member is a property. A review
 
 ```kdl
 // -- Every template reads these, so none lists them.
-enum Standing "setting/Genre.md" "setting/BRIEF.md" "patterns/Common_Schema.md"
+enum Standing "setting/BRIEF.md" "patterns/Common_Schema.md"
 
 value path                  // a repository path; a bracketed name such as [Region Code] stands for each one
 value step                  // a STEPS.md step id, as 4a

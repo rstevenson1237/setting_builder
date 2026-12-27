@@ -43,7 +43,7 @@ node Ruling {               // what this ground changes from setting/Procedures.
 }
 
 node Location {
-  name string               // per setting/Genre.md's Naming, after the rest is decided; named only where
+  name string               // per setting/BRIEF.md's naming, after the rest is decided; named only where
                             // something refers to it again. In whose mouth: border passers,
                             // the departed, or its occupants
   tags tag list n=3

@@ -25,7 +25,7 @@ notices and hears, and restates no place, size, height, person or price they sho
 enum Rating SAFE WILD DANGEROUS
 enum Region_Die d4 d6 d8 d10 d12
 node Region file="setting/region/Regions.md" {   // opens with the region's code; one or two capital letters, ascending; a first letter holds one region or a group (FA, FB), never both
-  name string               // per setting/Genre.md's Naming
+  name string               // per setting/BRIEF.md's naming
   form Place_Form           // of the name
   gloss gloss               // what a tongue name means; `none` where the name is plain
   rating Rating

@@ -34,7 +34,7 @@ node Conditions {           // every room, unless a Dressing says otherwise
 }
 
 node Location {
-  name string               // per setting/Genre.md's Naming, after the rest is decided; named only where
+  name string               // per setting/BRIEF.md's naming, after the rest is decided; named only where
                             // something refers to it again. In whose mouth: border passers,
                             // the departed, or its occupants
   tags tag list n=3

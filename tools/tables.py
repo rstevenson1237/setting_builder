@@ -1204,7 +1204,7 @@ class Setting:
 # -- BRIEF.md ------------------------------------------------------------------
 #
 # One kdl block: `files`, a node per schema folder (its `rate` lines are loaded by Schema),
-# `setting`, and a `region` per region. A folder node's and a region node's targets are
+# `genre`, `setting`, and a `region` per region. A folder node's and a region node's targets are
 # measured against the tables:
 #
 #   target Node.member Value="N%"|N ...  share, or count, of Node entries whose member is
@@ -1221,6 +1221,7 @@ class Setting:
 # MAPS.md, beside the brief, holds the `sheet` lines, which Brief.sheet_problems reads. `Maps` reads what else it holds.
 
 BRIEF = SETTING / "BRIEF.md"
+GENRE = ("reference", "lethality", "magic", "society", "characters", "reward", "naming")   # the lines `genre` holds, one each
 MAPS = "MAPS.md"                 # beside the brief: what the setting's maps are and how they are drawn
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
@@ -1326,7 +1327,7 @@ class Maps:
                     self.problems.append(f"scale region={self.scale['region']!r} neither divides sheet {c.args[0]}'s square, {square} {of}, nor is a multiple of it")
 
 
-CONFIG = ("Genre.md", "BRIEF.md", MAPS)     # what a setting is configured by (step 0), each started from its template
+CONFIG = ("BRIEF.md", MAPS)     # what a setting is configured by (step 0), each started from its template
 
 
 def maps_file(brief: Path = BRIEF) -> Path:
@@ -1354,7 +1355,7 @@ def template_part(name: str, heading: str) -> str:
 
 def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
     """BRIEF.md as one step reads it, None for an unknown scope, under its template's Instructions. "setting":
-    `files`, `setting` and the sheets of MAPS.md. A region code: its rating's node, `setting`'s test, outline and pressure, the
+    `files`, `genre`, `setting` and the sheets of MAPS.md. A region code: its rating's node, `genre`, `setting`'s test, outline and pressure, the
     sheets of MAPS.md listing it, and its own node."""
     nodes = brief_nodes(path)
     if not nodes:
@@ -1377,12 +1378,12 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
               for i, n in enumerate(nodes)}
     whole = lambda name, arg=None: span(nodes, chunks[name, arg], end)
     if scope == "setting":
-        keep = [whole(k) for k in ("files", "setting") if (k, None) in chunks]
+        keep = [whole(k) for k in ("files", "genre", "setting") if (k, None) in chunks]
         if on := [n for n in Maps(maps_file(path)).nodes if n.name == "sheet"]:
             keep.append(["maps {"] + ["  " + kdl.dump(n) for n in on] + ["}"])
     elif ("region", scope) in chunks:
         rating = str(nodes[chunks["region", scope]].props.get("rating", "")).lower()
-        keep = [whole(rating)] if (rating, None) in chunks else []
+        keep = [whole(k) for k in (rating, "genre") if (k, None) in chunks]
         if ("setting", None) in chunks:
             node, own = nodes[chunks["setting", None]], whole("setting")
             close = node.line - 2 + len(own)       # the line of its closing brace
@@ -1462,8 +1463,13 @@ class Brief:
                 for c in n.children if n.name == "setting" else ():
                     if c.name == "sheet":
                         self.problems.append((path, f"line {c.line}: a sheet line is {MAPS}'s"))
+            elif n.name == "genre":
+                if [c.name for c in n.children] != list(GENRE) or any(len(c.args) != 1 for c in n.children):
+                    p(f"genre holds one quoted line each of {', '.join(GENRE)}, in that order")
             else:
-                p(f"{n.name!r} is not files, setting, region or {', '.join(folders)}")
+                p(f"{n.name!r} is not files, genre, setting, region or {', '.join(folders)}")
+        if nodes and not any(n.name == "genre" for n in nodes):
+            self.problems.append((path, "holds no genre node, which every step reads"))
         self.problems += self.sheet_problems()
 
     def sheet_problems(self) -> list[tuple[Path, str]]:
