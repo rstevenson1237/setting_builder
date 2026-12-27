@@ -39,7 +39,7 @@ Roots:
 - hal - a tree
 - beshan - an oak
 - sorel - a leaf
-- douv - a hollow, a glen
+- doul - a hollow, a glen
 - rin - running water
 - lomar - ground under trees
 - vail - light through leaves
