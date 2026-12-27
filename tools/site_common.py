@@ -949,6 +949,7 @@ def load_prose() -> list[ProseFile]:
 def load_setting() -> Setting:
     s = Setting()
     s.name, s.tagline, s.outline = parse_setting()
+    s.name = s.name or "Untitled Setting"              # until step 2a names it
     s.tables = load_tables()
     s.prose = load_prose()
 
