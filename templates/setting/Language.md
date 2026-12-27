@@ -9,15 +9,15 @@ and appended to every time a proper noun is coined.
 ## Context
 ```kdl
 template scope="setting" writes="setting/Language.md" shape="Language"
-read "setting/Setting.md"
-read "setting/Bestiary.md"
-read "setting/Factions.md"
+read "setting/Setting.md" once="written"
+read "setting/Bestiary.md" once="written"
+read "setting/Factions.md" once="written"
 field "Language.Coined here" from="Person.name, Person.form, Named Creatures.Form, Factions.Form, Location.name"
 ```
 
 ## Instructions
 Each tongue states who speaks it, its consonants and vowels, its syllable shape, its
-affixes, and its roots, for each tongue `setting/Brief.md` names. Consonants and vowels are written
+affixes, and its roots, for each tongue `setting/BRIEF.md` names. Consonants and vowels are written
 as the letters a name spells them with, digraphs included; the syllable opens with its
 pattern, in C, V and parentheses round what is optional, which every root fits once or more.
 Every root, affix and coinage is spelled from its own tongue's letters alone.

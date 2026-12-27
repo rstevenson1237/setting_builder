@@ -5,7 +5,7 @@ A non-mechanical review pass over `templates/` - confirming, by human or model j
 
 ## Context
 Consult when running this check:
-- `setting/Genre.md`, `setting/Brief.md` and `STYLE.md` - the standards a template's Instructions should be sharpening, not drifting from.
+- `setting/BRIEF.md` and `CLAUDE.md`'s style tests - the standards a template's Instructions should be sharpening, not drifting from.
 - `STEPS.md` - the declared build order and phase bookkeeping; a template's Context and its pending markers should match the step it is used in.
 - every generation template in `templates/` - the `*_Judgement_Check.md` files are not in scope; they are reviewed by being run.
 - `python3 tools/validate_setting.py --read-set` - which templates and schemas each step reads.
@@ -26,14 +26,14 @@ Every template:
   rating, units, counts and phases the way STEPS.md and every other template do? A pending
   marker naming the wrong step is a finding here.
 - **One context, no step instructions** - does one Context serve every step citing the
-  template, with what only one step reads in that step's `step` line, and do its
+  template, and do its
   Instructions say how the artifact is written, leaving what each step does to `STEPS.md`?
   A line that only says "at 4d, do X" is STEPS.md's.
 - **Genre drift guardrails** - where an authored plot, commonplace magic or a nearer
   authority could creep in (History, Factions, Treasure, Location Features), do its
   Instructions push against it?
 - **No defaults** - does it state a count, mix or rate itself, or fall back on one where
-  `setting/Brief.md` is silent? Each belongs in `setting/Brief.md`, which the template reads.
+  `setting/BRIEF.md` is silent? Each belongs in `setting/BRIEF.md`, which the template reads.
 - **Every field is used** - is every field it asks for read by a later step, rolled at the
   table, or used by a referee running the artifact?
 

@@ -7,7 +7,7 @@ block's or floor's, once its tables are written. The map is designed in OSR VTT 
 ## Context
 ```kdl
 template scope="[Region Code]" writes="setting/maps/[Map].kdl"
-read "setting/Maps.md"
+read "setting/MAPS.md"
 read "setting/region/[Region Code]/Seed.md" once="written"
 read "setting/region/[Region Code]/Locations.md" once="written"
 read "setting/region/[Region Code]/Connections.md" once="written"

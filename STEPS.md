@@ -1,44 +1,102 @@
 # Steps
 
-The build, in order. Each step names what it creates and the template it follows; the
-template's Context names what to read, and `python3 tools/validate_setting.py --read-set
-STEP` lists it; `--skeleton STEP [REGION]` prints the shape its schema or its format gives
-what the step writes.
+The build: every step in the order it is run, by number and by place. `templates/Template_Schema.md` says what each line
+holds. A step follows the templates it names: each says what it reads and what it writes.
+`python3 tools/validate_setting.py --read-set STEP` lists the first, and `--skeleton STEP [REGION]` draws the shape of the
+second.
 
-Every step closes by running `python3 tools/validate_setting.py`; a warning names the step
-that owes it, and `--pending` lists what each still owes.
+A pull request holds one phase. A small setting takes each phase for every region at once. A large one takes 3 to 5 for one
+region, then again for the next; what its other regions will hold is left empty, and is no finding at 5.
 
-0. Configure the setting: run `python3 tools/templates.py start`, which writes each file below from its template's defaults, then set it to what the user asks for
-   - 0a. Create `setting/Genre.md`, following `templates/setting/Genre.md`.
-   - 0b. Create `setting/Brief.md`, following `templates/setting/Brief.md`.
-   - 0c. Create `setting/Maps.md`, following `templates/setting/Maps.md`.
-1. Establish the framework
-   - 1a. Seed `setting/Procedures.md`, following `templates/setting/Procedures.md`.
-   - 1b. Seed `setting/Language.md`, following `templates/setting/Language.md`.
-2. Build the setting
-   - 2a. Create `setting/Setting.md`, following `templates/setting/Setting.md`.
-   - 2b. Create `setting/History.md`, following `templates/setting/History.md`.
-   - 2c. Create `setting/Truths.md`, following `templates/setting/Truths.md`.
-   - 2d. Create `setting/Bestiary.md`, following `templates/setting/Bestiary.md`.
-   - 2e. Create `setting/Factions.md`, following `templates/setting/Factions.md`.
-   - 2f. Create `setting/Treasure1.md` through `setting/Treasure5.md`, following `templates/setting/Treasure.md`, and `setting/Magic.md`, following `templates/setting/Magic.md`.
-   - 2g. Tailor `setting/Procedures.md` and `setting/Language.md`, following `templates/setting/Procedures.md` and `templates/setting/Language.md`.
-3. Build the regions
-   - 3a. Create `setting/region/Regions.md`, following `templates/region/Region_Gazetteer.md`.
-   - 3b. For each sheet of `setting/Maps.md` with no finished map in `setting/maps/`, create `setting/maps/[Sheet].kdl`, following `templates/setting/Map.md`, starting from the regions' outlines in `setting/Brief.md`.
-   - 3c. For each region, create its folder and its seed, `setting/region/[Code]/Seed.md`, following `templates/region/Region.md`.
-   - 3d. Create each region's `Locations.md`, following `templates/region/Locations.md`.
-   - 3e. Create each region's `Connections.md`, and its `Blocks.md` where its rating's schema asks for one, following `templates/region/Connections.md`.
-   - 3f. Design each sheet's map in OSR VTT, as the `setting-maps` skill says: `python3 tools/mapfile.py brief [Sheet]` says what it must provide, and `approve` takes in the one the user approves.
-4. Layer the content, one region at a time (a block at a time in a collection) - 4a to 4d repeat until a pass changes nothing; then 4e
-   - 4a. Seed: create each table file and fill every entry, Purpose first, following `templates/region/Tables.md`, and write every setting entry a table names, creating its registry file where it is missing, or bring its Found at or Appears at in line with the tables, following `templates/setting/Bestiary.md`, `templates/setting/Factions.md`, `templates/setting/NamedCreatures.md`, `templates/setting/Lore.md`, `templates/setting/Keys.md`, `templates/setting/UniqueTreasures.md`, `templates/setting/MagicalTomes.md`, `templates/setting/Hoards.md` and `templates/setting/LocalProcedures.md`, recording a tongue or family name's coinage in `setting/Language.md` before it is used, following `templates/setting/Language.md`; write a `Lock` where a way wants a gate; then resolve what the validator now owes 4a - a stub Reward pulling `Keys: [name]` for each lock without its key, and a stub for each entry whose Found at or Appears at names a location no table holds it. Then give each block or floor that has no finished map one, a floor at a time down the stairs: create `setting/maps/[Map].kdl`, following `templates/setting/Map.md`, then design it as 3f does a sheet's: `python3 tools/mapfile.py brief [Block]`, the user's approval, then `approve`.
-   - 4b. Write: every location whose write-up is missing or stale, rewriting only the lines its changed entries touch, following `templates/region/Location.md`, a place on a finished map as `node tools/osr-map.mjs read setting/maps/[Map].json CODE` says it is drawn; a stale write-up its changes leave true is recorded as checked by a `Checked: [path]` line in the commit message, as is a stale brief at 4e.
-   - 4c. Check: run `python3 tools/validate_setting.py` and `python3 tools/metrics.py`, and send each reading outside its range to the step that owes it - a stub or an unmet target to 4a, a stale write-up or a tell to 4b, an open thread to 4d. A pass that leaves none ends the loop.
-   - 4d. Thread: write `setting/Rumours.md` and `setting/Quests.md`, following `templates/setting/Rumours.md` and `templates/setting/Quests.md`, leaving a row's Settled at or Points to empty until the region holding its answer has a pass; set each Person's `quest`, and each Named Creature's Quest, to the quest they give; bring each `setting/Lore.md` entry in line with the Rumours, Quests, History and Truths now written, following `templates/setting/Lore.md`; and fill each Truth's Handle and Codes, following `templates/setting/Truths.md`.
-   - 4e. Brief: write each region's brief, `setting/region/[Code].md`, that is missing or stale, following `templates/region/Brief.md`.
-5. Judge the build
-   - 5a. Create or update `setting/checks/TemplateJudgementCheck.md`, following `templates/checks/Template_Judgement_Check.md`.
-   - 5b. Create or update `setting/checks/SettingJudgementCheck.md`, following `templates/checks/Setting_Judgement_Check.md`.
-   - 5c. Create or update `setting/checks/SchemaJudgementCheck.md`, following `templates/checks/Schema_Judgement_Check.md`, starting from 5b's findings traced to a schema.
-   - 5d. Create or update `setting/checks/MapJudgementCheck.md`, following `templates/checks/Map_Judgement_Check.md`.
-   - 5e. Create or update `setting/checks/WalkJudgementCheck.md`, following `templates/checks/Walk_Judgement_Check.md`.
+Every step closes by running `python3 tools/validate_setting.py`: a warning names the step that owes it, and `--pending`
+lists what each still owes.
+
+```kdl
+phase "Configure the setting" {
+  command "python3 tools/templates.py start" for="setting/BRIEF.md and setting/MAPS.md, from their templates' defaults"
+  step "1a" template="setting/BRIEF.md" { does "Set it to what the user asks for." }
+  step "1b" template="setting/MAPS.md" { does "Set it to what the user asks for." }
+  step "1c" template="setting/Procedures.md" { does "Seed it from the rules and the brief." }
+  step "1d" template="setting/Language.md" { does "Seed the brief's tongues." }
+}
+
+phase "Build the setting" {
+  step "2a" template="setting/Setting.md"
+  step "2b" template="setting/History.md"
+  step "2c" template="setting/Truths.md"
+  step "2d" template="setting/Bestiary.md"
+  step "2e" template="setting/Factions.md"
+  step "2f" template="setting/Treasure.md, setting/Magic.md"
+  step "2g" template="setting/Procedures.md, setting/Language.md" { does "Tailor both to the setting now written." }
+  step "2h" template="region/Region_Gazetteer.md"
+  step "2i" template="setting/Map.md" each="sheet of setting/MAPS.md with no finished map" { does "Start from the regions' outlines in setting/BRIEF.md." }
+  step "2j" skill="setting-maps" each="sheet with no finished map" approve=user {
+    does "Draw its regions alone: 3d places their locations."
+    command "python3 tools/mapfile.py brief [Sheet]" for="what the map must provide, to design it in OSR VTT"
+    command "python3 tools/mapfile.py approve [File]" for="the map the user approved"
+  }
+}
+
+phase "Lay out the regions" each="region" {
+  step "3a" template="region/Region.md"
+  step "3b" template="region/Locations.md"
+  step "3c" template="region/Connections.md" {
+    does "Write Blocks.md where the rating's schema asks for one."
+    does "A way into a region not laid out yet waits for that region, which then writes both its sides."
+  }
+  step "3d" template="setting/Map.md" skill="setting-maps" each="sheet the regions stand on" approve=user {
+    does "Add to its .kdl what the ground must give each WILD region's locations, and to its map the locations."
+    command "python3 tools/mapfile.py brief [Sheet]" for="what the map must now provide"
+    command "python3 tools/mapfile.py approve [File]" for="the map the user approved"
+  }
+}
+
+phase "Layer the content" each="region, a block at a time in a collection" {
+  loop until="4f sends nothing back" {
+    step "4a" template="region/Tables.md" {
+      does "Create each table file and fill every entry, Purpose first."
+      does "Write a Lock where a way wants a gate."
+      does "Fill what the validator owes: a Reward pulling `Keys: [name]` for each lock without its key, and a stub for each entry whose Found at or Appears at names a location no table holds it."
+    }
+    step "4b" template="setting/Bestiary.md, setting/Factions.md, setting/NamedCreatures.md, setting/Lore.md, setting/Keys.md, setting/UniqueTreasures.md, setting/MagicalTomes.md, setting/Hoards.md, setting/LocalProcedures.md, setting/Language.md" {
+      does "Write every setting entry a table names, creating its file where it is missing, and bring its Found at or Appears at in line with the tables."
+      does "Record a tongue or family name's coinage before the name is used, at 4a too."
+    }
+    step "4c" template="setting/Map.md" skill="setting-maps" each="block or floor with no finished map, a floor at a time down the stairs" approve=user {
+      command "python3 tools/mapfile.py brief [Block]" for="what the map must provide, to design it in OSR VTT"
+      command "python3 tools/mapfile.py approve [File]" for="the map the user approved"
+    }
+    step "4d" template="region/Location.md" each="location whose write-up is missing or stale" {
+      command "node tools/osr-map.mjs read setting/maps/[Map].json [Code]" for="the place as its map draws it"
+      does "Rewrite only the lines its changed entries touch. One its changes leave true needs no edit: name it in a `Checked: [path]` line of the commit message."
+    }
+    step "4e" template="setting/Rumours.md, setting/Quests.md, setting/Lore.md, setting/Truths.md" {
+      does "Leave a row's Settled at or Points to empty until the region holding its answer has a pass."
+      does "Set each Person's `quest` and each Named Creature's Quest to the quest they give."
+      does "Bring each Lore entry in line with the Rumours, Quests, History and Truths now written, and fill each Truth's Handle and Codes."
+    }
+    step "4f" {
+      command "python3 tools/validate_setting.py"
+      command "python3 tools/metrics.py"
+      does "Send each reading outside its range to the step that owes it: a stub or an unmet target to 4a, a setting entry to 4b, a map to 4c, a stale write-up or a tell to 4d, an open thread to 4e."
+    }
+  }
+  step "4g" template="region/Brief.md" each="region whose brief is missing or stale" {
+    does "One its changes leave true is named in a `Checked: [path]` line, as at 4d."
+  }
+}
+
+phase "Judge the build" {
+  step "5a" template="checks/Setting_Judgement_Check.md"
+  step "5b" template="checks/Schema_Judgement_Check.md" { does "Start from 5a's findings traced to a schema." }
+  step "5c" template="checks/Template_Judgement_Check.md" { does "Start from 5a's findings traced to a template." }
+  step "5d" template="checks/Map_Judgement_Check.md"
+  step "5e" template="checks/Walk_Judgement_Check.md"
+  step "5f" {
+    does "Take each finding to the step that owes it, or to the schema, template or tool at fault, and put it right there; then run each later step its change makes stale."
+    does "Make each line under Owed to a tool a check in tools/validate_setting.py or tools/metrics.py."
+    does "Ask the user first where a finding would change setting/BRIEF.md, setting/MAPS.md or an approved map."
+    does "Cut each line from its check once it is settled: `--pending` lists those left."
+  }
+}
+```

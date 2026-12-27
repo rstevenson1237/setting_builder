@@ -3,11 +3,11 @@ https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; 
 
 A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `scales`, `creatures` and `maps`. Each map holds an `id`
 of its own, a `name`, its finished map file (`tools/mapfile.py`) as `map`, `keys` and, for open country, `scale`: what a square of the
-table measures there, by Maps.md's `scale` line.
+table measures there, by MAPS.md's `scale` line.
 A key holds a `code`, a `name`, a `note` (its write-up), its place `x`, `y` in squares, and `to`: each map or location
 beyond its own map that it leads to. A key where creatures are met has them in `creatures`, each a `name` and a `count`
 (a number, or a range such as 3-6).
-A file's `scales` are what a map drawn on the table starts from: a `square`, and a `hex` where Maps.md's terrain look has them.
+A file's `scales` are what a map drawn on the table starts from: a `square`, and a `hex` where MAPS.md's terrain look has them.
 A file's `rows` are the d6 table its rating rolls (Events, Encounter or Danger) by number, and `weather` and `distance` the Playbook's.
 Its `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`, `numbers`, a `note`, and `named` for a Named Creature.
 """
@@ -73,7 +73,7 @@ def block_map(region: sc.Region, bid: str) -> dict | None:
 
 
 def scales() -> dict:
-    """What a map drawn on the table starts from: Maps.md's dungeon scale and, where the terrain look has one, its hexes."""
+    """What a map drawn on the table starts from: MAPS.md's dungeon scale and, where the terrain look has one, its hexes."""
     square = {"square": tables.Maps(tables.maps_file()).scale["dungeon"]}
     sheets = tables.Brief(tables.Schema()).sheets
     hexes = {"hex": str(next(iter(sheets.values())).props["square"])} if sheets and maps.look("terrain").get("hexes") == "yes" else {}

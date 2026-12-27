@@ -9,7 +9,7 @@ enum opens with; its `glossary=`, a field whose `- ` items, each a term then ` =
 the site and PDF gather from every entry into one list, each term with the names using it.
 
 ```kdl
-// -- setting/Genre.md answers the genre questions of templates/setting/Genre.md. Nothing here answers one differently.
+// -- setting/BRIEF.md's genre governs every file here, and nothing here answers one of its lines differently.
 
 // -- Setting.md: its name, its form (a Place_Form, as a `Form:` line), a tag line no other setting of its genre fits, and an outline
 //    of two or three sentences: what the party does here, a pressure already going wrong
@@ -17,7 +17,7 @@ the site and PDF gather from every entry into one list, each term with the names
 
 // -- Procedures.md: what the ruleset assumes a setting provides, once for the whole setting:
 //    how a hazard is stated (a trigger, a Test, a count of Tests, a penalty), a Wound table
-//    for each damage Type setting/Brief.md lists and a Madness table where it asks for one, the
+//    for each damage Type setting/BRIEF.md lists and a Madness table where it asks for one, the
 //    Conditions, the coin and ordinary prices, time and distance, weather, encounter
 //    distance, the Danger bands and carousing. It restates none of the ruleset and holds
 //    nothing that belongs to one place. Tailoring adjusts, never replaces.
@@ -73,7 +73,7 @@ table "Named Creatures" entry file="setting/NamedCreatures.md" cite="Named Creat
   Asks text opt               // what it wants of a party, and what it offers for it
   Knows text opt
   Member entry Factions opt   // the faction it leads or belongs to
-  Quest entry Quests opt      // the quest it gives; left empty until Quests.md is written (step 4d)
+  Quest entry Quests opt      // the quest it gives; left empty until Quests.md is written (step 4e)
   Description text            // one to three sentences, as a Bestiary entry's
 }
 
@@ -99,7 +99,7 @@ table Factions entry file="setting/Factions.md" cite=Faction {
 
 // -- The past and the rules. An event is a fact, never a clock aimed at the party, stated
 //    in two sentences at most. A truth is a class, shows at more than one rating, sharpens
-//    setting/Genre.md and never overrides it; a mystery or open truth says it is one.
+//    setting/BRIEF.md's genre and never overrides it; a mystery or open truth says it is one.
 enum Age recent living old ancient   // within ten years; within living memory; recorded but not remembered; before any record
 table History entry file="setting/History.md" timeline=When {
   When Age                    // then the years ago, vaguer the older it is; entries run oldest first
@@ -152,7 +152,7 @@ enum Lasts once charges lasting
 table Magic roll file="setting/Magic.md" title="Magic Table" {
   "#" number
   Item text
-  Does text                   // plainly enough to adjudicate, at setting/Genre.md's Magic level
+  Does text                   // plainly enough to adjudicate, at setting/BRIEF.md's magic line
   Lasts Lasts
   Tell text                   // what shows it is magic before use
   Value number

@@ -1,7 +1,7 @@
 """templates/: each generation template's ```kdl fence under `## Context` - the scope it is
 written for, what it writes and in what shape, and what it reads, down to the members a
 field reads - checked against templates/Template_Schema.md and patterns/, and drawn as the
-skeleton of what a step writes."""
+skeleton of what a step writes. STEPS.md's fence, the steps that follow them, is read and checked here too."""
 from __future__ import annotations
 
 import re
@@ -15,6 +15,7 @@ import tables as tb
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
 TEMPLATE_SCHEMA = TEMPLATES / "Template_Schema.md"
+STEPS_MD = ROOT / "STEPS.md"
 
 
 def _grammar() -> tuple[dict[str, list[str]], dict[str, kdl.Node]]:
@@ -40,7 +41,7 @@ def holds(node: str) -> tuple[str, ...]:
 
 
 TOP = holds("fence")
-LINES = holds("step")                     # the read, run and field lines a step adds
+LINES = ("read", "run", "field")           # what a template reads
 LENGTH_UNITS = tuple(c.name for c in GRAMMAR["field"].children if c.args[:1] == ["length"])
 
 
@@ -102,13 +103,9 @@ class Template:
     def shapes(self) -> list[str]:
         return [s.strip() for s in self.prop("shape").split(",") if s.strip()]
 
-    def part(self, step: str | None = None) -> list[kdl.Node]:
-        """The read, run and field lines a step reads: the template's own, then its step's."""
-        out = [n for n in self.nodes if n.name in LINES]
-        for s in self.nodes:
-            if s.name == "step" and (step is None or str(s.args[0] if s.args else "") == step):
-                out += s.children
-        return out
+    def part(self) -> list[kdl.Node]:
+        """Its read, run and field lines."""
+        return [n for n in self.nodes if n.name in LINES]
 
     @property
     def format(self) -> list[kdl.Node]:
@@ -125,13 +122,14 @@ class Template:
     def cites(self) -> list[kdl.Node]:
         return [n for n in self.nodes if n.name == "cite"]
 
-    def writes(self, step: str | None = None) -> list[str]:
-        s = next((n for n in self.nodes if n.name == "step" and step and n.args and str(n.args[0]) == step), None)
-        return str(s.props.get("writes", "") if s is not None else self.prop("writes")).split()
+    def writes(self) -> list[str]:
+        return re.findall(r"(?:\[[^\]]*\]|\S)+", self.prop("writes"))      # a bracketed name may hold a space
 
 
 def load(path: Path) -> Template | None:
-    """A template's fence, or None where its Context is prose."""
+    """A template's fence, or None where its Context is prose or there is no such file."""
+    if not path.exists():
+        return None
     m = re.search(r"^## Context\n(.*?)(?=^## |\Z)", path.read_text(), re.S | re.M)
     if not m or "```kdl" not in m.group(1):
         return None
@@ -192,8 +190,8 @@ def resolve(name: str, schema: tb.Schema) -> bool:
 
 
 def brief_names() -> set[str]:
-    """Every line a BRIEF:[name] source can name: the nodes of Brief.md's Template and the lines they hold."""
-    return {x.name for n in kdl.fenced(tb.template_part("Brief.md", "Template")) for x in [n, *n.children]}
+    """Every line a BRIEF:[name] source can name: the nodes of BRIEF.md's Template and the lines they hold."""
+    return {x.name for n in kdl.fenced(tb.template_part("BRIEF.md", "Template")) for x in [n, *n.children]}
 
 
 def is_file(source: str) -> bool:
@@ -203,7 +201,7 @@ def is_file(source: str) -> bool:
 def source_problem(x: str, schema: tb.Schema, reads: set[str]) -> str | None:
     """What is wrong with one source a field pulls from, or None where it resolves."""
     if x.startswith("BRIEF:"):
-        return None if x[6:].split(".")[0] in brief_names() else f"{x!r} names no Brief.md line"
+        return None if x[6:].split(".")[0] in brief_names() else f"{x!r} names no BRIEF.md line"
     if is_file(x):
         return None if x in reads else f"{x!r} is a file the template does not read"
     return None if resolve(x, schema) else f"{x!r} names no node, table, member, field or brief field"
@@ -230,39 +228,106 @@ def line_problems(n: kdl.Node, schema: tb.Schema) -> list[str]:
     return out
 
 
-def problems(t: Template, schema: tb.Schema, steps: set[str]) -> list[str]:
-    heads = [n for n in t.nodes if n.name == "template"]
-    if len(heads) != 1:
-        return [f"its fence holds {len(heads)} template lines - it holds one"]
+def grammar_problems(nodes: list[kdl.Node], top: tuple[str, ...], schema: tb.Schema) -> list[str]:
+    """What is wrong with a fence's nodes against Template_Schema.md, `top` the ones it may open with."""
     out = []
 
     def walk(n: kdl.Node, allowed: tuple[str, ...], within: str):
-        nonlocal out
         if n.name not in allowed:
-            out.append(f"line {n.line}: {within} holds {', '.join(allowed)} lines, not {n.name!r}")
+            out.append(f"line {n.line}: {within} holds {', '.join(allowed) or 'no'} lines, not {n.name!r}")
             return
-        out += line_problems(n, schema)
+        out.extend(line_problems(n, schema))
         for c in n.children:
             walk(c, holds(n.name), n.name)
 
-    for n in t.nodes:
-        walk(n, TOP, "a fence")
-        if n.name == "step" and (sid := str(n.args[0]) if n.args else "") not in steps:
-            out.append(f"line {n.line}: step {sid!r} is no STEPS.md step")
+    for n in nodes:
+        walk(n, top, "a fence")
+    return out
+
+
+def problems(t: Template, schema: tb.Schema) -> list[str]:
+    heads = [n for n in t.nodes if n.name == "template"]
+    if len(heads) != 1:
+        return [f"its fence holds {len(heads)} template lines - it holds one"]
+    out = grammar_problems(t.nodes, TOP, schema)
     for n in t.format:
         for k in ("when", "each"):
             if k in n.props and (p := source_problem(str(n.props[k]), schema, set())):
                 out.append(f"line {n.line}: {n.name} {k}: {p}")
-    own = [n for n in t.nodes if n.name in LINES]
-    groups = [own] + [own + s.children for s in t.nodes if s.name == "step"]
-    seen = set()
-    for group in groups:
-        reads = {str(n.args[0]) for n in group if n.name == "read" and n.args}
-        for n in group:
-            if id(n) in seen:
-                continue
-            seen.add(id(n))
-            out += _line_problems(n, schema, reads)
+    reads = {str(n.args[0]) for n in t.part() if n.name == "read" and n.args}
+    for n in t.part():
+        out += _line_problems(n, schema, reads)
+    return out
+
+
+# -- STEPS.md: the build ------------------------------------------------------------------
+
+@dataclass
+class Step:
+    id: str
+    node: kdl.Node
+    review: bool                   # a judgement check: it reads what it judges
+
+    @property
+    def templates(self) -> list[str]:
+        """The templates it follows, by their paths under templates/."""
+        return names(self.node.props.get("template", ""))
+
+    def writes(self) -> list[str]:
+        """What it writes: its templates' `writes`, or a judgement check's output."""
+        out = []
+        for n in self.templates:
+            if n.startswith("checks/"):
+                out.append(f"setting/checks/{Path(n).name.replace('_', '')}")
+            elif t := load(TEMPLATES / n):
+                out += t.writes()
+        return out
+
+
+def step_nodes() -> list[kdl.Node]:
+    return kdl.fenced(STEPS_MD.read_text()) if STEPS_MD.exists() else []
+
+
+def steps() -> dict[str, Step]:
+    """STEPS.md's steps by id, in the order they stand."""
+    return {(sid := str(n.args[0]) if n.args else ""): Step(sid, n, any(x.startswith("checks/") for x in names(n.props.get("template", ""))))
+            for p in step_nodes() for n in kdl.walk(p.children) if n.name == "step"}
+
+
+def findings(check: str) -> list[str]:
+    """The lines of a judgement check still to be settled: its Open Items, or its Findings where it lists none apart, and what it owes a tool."""
+    part = lambda h: re.findall(r"^- (?!None\b).+", (re.search(rf"^## {h}\n(.*?)(?=^## |\Z)", check, re.S | re.M) or [None, ""])[1], re.M)
+    return (part("Open Items") or part("Findings")) + part("Owed to a tool")
+
+
+def step_problems(schema: tb.Schema) -> list[str]:
+    """What is wrong with STEPS.md: its lines, each template and skill it names, and a file a template reads that only a
+    later step writes, unless the read says once="written"."""
+    top = step_nodes()
+    out, held, built = grammar_problems(top, holds("build"), schema), steps(), set()
+    cited = {n for s in held.values() for n in s.templates}
+    out += [f"no step names {p.relative_to(ROOT)}" for p in sorted(TEMPLATES.glob("*/*.md")) if p.relative_to(TEMPLATES).as_posix() not in cited]
+    told = {i for p in top for n in kdl.walk([p]) for v in [*n.args, *n.props.values()] if n.name != "step"
+            for i in re.findall(r"\b[1-9][a-z]\b", str(v))}
+    out += [f"a line names step {i}, which there is none of" for i in sorted(told - set(held))]
+    ids = [str(n.args[0]) for p in top for n in kdl.walk(p.children) if n.name == "step" and n.args]
+    due = [f"{p}{'abcdefghijklmnopqrstuvwxyz'[i]}" for p, n in enumerate(top, 1)
+           for i, _ in enumerate(s for s in kdl.walk(n.children) if s.name == "step")]
+    out += [f"step {i} stands where step {d} is due - ids run in the order the steps stand" for i, d in zip(ids, due) if i != d]
+    ever = {w for s in held.values() for w in s.writes()}
+    for s in held.values():
+        if not s.templates and not s.node.children:
+            out.append(f"step {s.id} names no template and no command, and says nothing it does")
+        if (skill := s.node.props.get("skill")) and not (ROOT / ".claude" / "skills" / str(skill)).is_dir():
+            out.append(f"step {s.id} names the skill {skill}, which does not exist")
+        built |= set(s.writes())
+        for name in s.templates:
+            if not (TEMPLATES / name).exists():
+                out.append(f"step {s.id} names templates/{name}, which does not exist")
+            elif t := load(TEMPLATES / name):
+                out += [f"step {s.id} reads {r.args[0]}, which a later step writes - templates/{name} says once=\"written\" or the step moves"
+                        for r in t.part() if r.name == "read" and r.args and "once" not in r.props
+                        and str(r.args[0]) in ever - built]
     return out
 
 
@@ -316,10 +381,10 @@ def schemas(t: Template) -> set[str]:
     return out
 
 
-def read_lines(t: Template, schema: tb.Schema, step: str | None = None) -> list[str]:
-    """What a step reads beyond STANDING and its schemas, one line each."""
+def read_lines(t: Template, schema: tb.Schema) -> list[str]:
+    """What a template reads beyond STANDING and its schemas, one line each."""
     out = []
-    for n in t.part(step):
+    for n in t.part():
         arg = str(n.args[0]) if n.args else ""
         if n.name == "read" and "naming" in n.props:
             table = str(n.props["naming"])
@@ -457,7 +522,7 @@ def citations(t: Template, schema: tb.Schema) -> list[str]:
     return out + [f"- {n.props['form']}" + (f" - {n.props['note']}" if "note" in n.props else "") for n in t.cites]
 
 
-def skeleton(t: Template, schema: tb.Schema, step: str | None, code: str | None = None,
+def skeleton(t: Template, schema: tb.Schema, code: str | None = None,
              setting: tb.Setting | None = None) -> str | None:
     """What a step writes, as its schema or its format shapes it; None where neither does."""
     if not t.shapes:
@@ -470,7 +535,7 @@ def skeleton(t: Template, schema: tb.Schema, step: str | None, code: str | None 
         if s == "gazetteer":
             out.append(gazetteer_skeleton(schema))
         elif s in SHAPES:
-            stems = [Path(w).stem for w in t.writes(step)] if s == "tables" else []
+            stems = [Path(w).stem for w in t.writes()] if s == "tables" else []
             files = stems if stems and "[Table]" not in stems else ["*"]
             out.append(region_skeleton(schema, s, files, rating, code, setting))
         else:

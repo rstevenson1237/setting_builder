@@ -245,10 +245,26 @@ def unmet(region, block, file: Path) -> list[str]:
     return missed(brief(region, held(file)["id"], block, maps.sc.parse_regions_gazetteer()[region.code]["name"]), file)
 
 
+def unplaced(sheet: str, file: Path) -> list[str]:
+    """The wild regions of an outdoor sheet whose locations are written and none of them on its finished map yet."""
+    import maps
+    on = {p["code"] for p in held(file)["places"]}
+    return [c for c, r in maps.world_for(tables.SETTING).regions.items()
+            if r.rating.upper() == "WILD" and (home := maps.home_of(c)) and home.name == sheet and r.locations() and not on & set(r.locations())]
+
+
+def unknown(sheet: str) -> list[str]:
+    """The places a sheet's hand-written brief names that no region holds."""
+    import maps
+    own, regions = by_hand(sheet), maps.world_for(tables.SETTING).regions
+    named = {str(n.args[0]) for n in own.children if n.name == "place"} if own else set()
+    return sorted(c for c in named if (r := regions.get(c.split(".")[0])) is None or c not in r.locations())
+
+
 def amiss(sheet: str, file: Path) -> list[str]:
-    """What is wrong with an outdoor sheet's finished map."""
+    """What is wrong with an outdoor sheet's finished map, the regions it has still to place aside."""
     m = held(file)
-    return briefed(file) + fresh(file) if m.get("carried") else missed(country(sheet), file) + unapproved(m)
+    return briefed(file) + fresh(file) if m.get("carried") else missed(country(sheet, later=unplaced(sheet, file)), file) + unapproved(m)
 
 
 def missed(text: str, file: Path) -> list[str]:
@@ -272,7 +288,7 @@ def said(n) -> str:
 
 
 def colours(said: dict) -> dict:
-    """Maps.md's `look dungeon` as a map file's look."""
+    """MAPS.md's `look dungeon` as a map file's look."""
     ink = said.get("ink", "#000000")
     hatch, rock = said.get("hatch", "band"), said.get("rock", "none" if said.get("hatch") == "none" else "hatch")
     out = {"paper": "#ffffff", "rock": said.get("rock-color", "#ffffff") if rock == "solid" else "#ffffff",
@@ -359,8 +375,8 @@ def settlement(region, bid: str, block, name: str, setting: Path = tables.SETTIN
     return "\n".join([*out, *(f"  {said(n)}" for n in lines if n.name in ("must", "wish", "way")), "}"]) + "\n"
 
 
-def country(sheet: str, setting: Path = tables.SETTING) -> str:
-    """What a sheet's map must provide: its regions, how they join, and the places of its wild ones."""
+def country(sheet: str, setting: Path = tables.SETTING, later: list[str] = ()) -> str:
+    """What a sheet's map must provide: its regions, how they join, and the places of its wild ones, less those of the regions placed `later`."""
     import maps
     world, names = maps.world_for(setting), maps.sc.parse_regions_gazetteer()
     page = maps.Sheet(sheet, tables.Brief(tables.Schema()).sheets[sheet])
@@ -380,7 +396,8 @@ def country(sheet: str, setting: Path = tables.SETTING) -> str:
     out += [line("region", c, f"{names[c]['name']}. {names[c]['blurb']}") for c in here]
     joins = {c: str(names[c]["joins"]).replace(",", " ").split() for c in names}
     out += [f"  way {quoted(a)} {quoted(b)} by=open" for a in here for b in joins[a] if b in here and a < b]
-    for c in (c for c in here if world.regions[c].rating.upper() == "WILD"):
+    wild = [c for c in here if world.regions[c].rating.upper() == "WILD" and c not in later]
+    for c in wild:
         dress = {str(n.args[0]): n.props for n in world.regions[c].files.get("Dressing", []) if n.args}
         out += [line("place", code, f"{n.props['name']}. {dress.get(code, {}).get('obvious', '')}", **{"in": c})
                 for code, n in world.regions[c].locations().items()]
@@ -388,10 +405,11 @@ def country(sheet: str, setting: Path = tables.SETTING) -> str:
             to = str(n.props.get("to", "")).split(".")[0]
             if to in names and to not in here:
                 out.append(f"  way {quoted(n.args[0])} out={quoted(to)}")
-    told = {x for c in here if world.regions[c].rating.upper() == "WILD" for x in world.regions[c].locations()}
+    told = {x for c in wild for x in world.regions[c].locations()} | set(unknown(sheet))
     out += [line("place", c, world.regions[c.split(".")[0]].locations()[c].props["name"], **{"in": c.split(".")[0]})     # a place of a settled region that the country turns on
-            for kind, c in more if kind == "place" and c not in told]
-    out += [f"  {said(n)}" for n in own.children if n.name in ("must", "wish", "way")] if own else []
+            for kind, c in more if kind == "place" and c not in told and c.split(".")[0] not in later]
+    waits = re.compile(rf"\b(?:{'|'.join(later)})\.\d") if later else None
+    out += [f"  {said(n)}" for n in own.children if n.name in ("must", "wish", "way") and not (waits and waits.search(said(n)))] if own else []
     return "\n".join([*out, "}"]) + "\n"
 
 

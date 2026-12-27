@@ -16,7 +16,7 @@ Ten readings, printed in one report:
             hazard damage, encounter reactions, reward contents - and its stubs, missing and stale
             write-ups
   BUDGET    framework words against setting words
-  READ SET  words in context per step 4b write-up
+  READ SET  words in context per step 4d write-up
 
 Nothing here judges. A tell is a candidate a reader looks at, the read-set
 figure is an arithmetic sum of what templates/region/Location.md's Context section
@@ -96,7 +96,7 @@ def tree_words(paths) -> tuple[int, int]:
 #    spent qualifying rather than naming.
 RATHER_RE = re.compile(r'\brather than\b', re.I)
 
-# 2. The absence claim. Genre.md: a claim about absence across time or space is
+# 2. The absence claim. A claim about absence across time or space is
 #    one no party can check and no referee can adjudicate. Its shape is a
 #    negative or exclusive quantifier reaching for a scope - "nobody has moved
 #    it in years", "matching nothing else here" - or one of the exclusivity
@@ -110,7 +110,7 @@ ABSENCE_REACH_RE = re.compile(
 ABSENCE_IDIOM_RE = re.compile(
     r'\b(the only|only one|matching nothing|unlike anything)\b', re.I)
 
-# 3. The conclusion tell. Genre.md's third test: state what is true and visible,
+# 3. The conclusion tell. CLAUDE.md's third style test: state what is true and visible,
 #    never what the players will conclude. These are the connectives a written
 #    conclusion arrives on - the room's mechanic read off the page for the
 #    reader after it has already been stated.
@@ -158,7 +158,7 @@ def count_tells(paths: list[Path]) -> list[Tell]:
     """The four tells over any markdown - a location file, an arm's output, a brief."""
     rather = Tell("rather than", "the trailing clause, per PR #41")
     absence = Tell("absence claim", "absence across time or space")
-    conclusion = Tell("conclusion tell", "the players' conclusion written down, per STYLE.md")
+    conclusion = Tell("conclusion tell", "the players' conclusion written down, per CLAUDE.md's style tests")
     gloss = Tell("gloss", "a term carrying its own definition")
 
     for path in paths:
@@ -578,9 +578,9 @@ def report_mix() -> None:
 
 
 def report_targets() -> None:
-    """Each Brief.md target against what each region's tables hold, then each files and
+    """Each BRIEF.md target against what each region's tables hold, then each files and
     setting lever against the setting files. A value outside what it allows is
-    marked; whether that matters is the 5b check's."""
+    marked; whether that matters is the 5a check's."""
     import tables
     setting = load_setting()
     print("TARGETS")
@@ -598,7 +598,7 @@ def report_targets() -> None:
 
 def report_budget() -> None:
     print("BUDGET")
-    authorities = [ROOT / n for n in ("CLAUDE.md", "README.md", "setting/Genre.md", "STEPS.md")]
+    authorities = [ROOT / n for n in ("CLAUDE.md", "README.md", "STEPS.md")]
     layers = [
         ("authorities", [p for p in authorities if p.exists()]),
         ("templates/", sorted((ROOT / "templates").glob("*.md"))
@@ -634,19 +634,19 @@ def report_budget() -> None:
 # ---------------------------------------------------------------------------
 # The read set
 #
-# What one location costs to write up: the fixed context every 4b write-up
+# What one location costs to write up: the fixed context every 4d write-up
 # carries, beside its own entries from --location. The fixed half is
 # templates/region/Location.md's own Context section, which is the authority on what a
 # drafting session opens - README.md is in it because the session hook injects
 # it. The variable half is walked with the graph tools/validate_setting.py
 # --read-set walks, from the same entry points.
 #
-# The region seed and Brief.md's region slice are per-region, so each is
+# The region seed and BRIEF.md's region slice are per-region, so each is
 # reported as its own range rather than folded into one number that would be
 # right for no region.
 # ---------------------------------------------------------------------------
 
-FIXED_CONTEXT = ("CLAUDE.md", "README.md", "setting/Genre.md", "STYLE.md",
+FIXED_CONTEXT = ("CLAUDE.md", "README.md",
                  "templates/region/Location.md",
                  "setting/Truths.md", "setting/Procedures.md", "setting/Language.md")
 
@@ -660,7 +660,7 @@ def report_range(name: str, counts: dict[str, int]) -> int:
     return avg
 
 
-def report_read_set(step: str = "4b") -> None:
+def report_read_set(step: str = "4d") -> None:
     print(f"READ SET (step {step})")
     present = [(n, ROOT / n) for n in FIXED_CONTEXT if (ROOT / n).exists()]
     fixed = sum(file_words(p) for _, p in present)
@@ -668,7 +668,7 @@ def report_read_set(step: str = "4b") -> None:
         print(f"  {n:24s} : {file_words(p):6,}")
     import tables
     codes = [str(n.args[0]) for n in tables.brief_nodes() if n.name == "region" and n.args]
-    avg = report_range("Brief.md region slice", {c: words(tables.brief_slice(c)) for c in codes})
+    avg = report_range("BRIEF.md region slice", {c: words(tables.brief_slice(c)) for c in codes})
     avg += report_range("region seed", {p.parent.name: file_words(p) for p in sorted(REGION.glob("[A-Z]/Seed.md"))}
                         if REGION.exists() else {})
     print(f"  {'fixed context':24s} : {fixed + avg:6,} (with the mean region slice and seed)")

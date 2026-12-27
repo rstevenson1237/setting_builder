@@ -1,6 +1,6 @@
 ---
 name: setting-maps
-description: How this framework gets and shows its maps - the outdoor sheets, the dungeons and the settlements - each designed in OSR VTT from a brief written here, approved by the user and kept as one finished file in setting/maps/. Use when a step asks for a map (3b, 3f, 4a); when a map must change, looks wrong or is reported by the validator; when writing from a map; or when changing tools/maps.py or tools/mapfile.py.
+description: How this framework gets and shows its maps - the outdoor sheets, the dungeons and the settlements - each designed in OSR VTT from a brief written here, approved by the user and kept as one finished file in setting/maps/. Use when a step asks for a map (2i, 2j, 3d, 4c); when a map must change, looks wrong or is reported by the validator; when writing from a map; or when changing tools/maps.py or tools/mapfile.py.
 ---
 
 # Maps
@@ -45,6 +45,6 @@ approvals, stand. `node tools/osr-map.mjs version` names the OSR VTT commit it w
 ## Showing them
 
 `python3 tools/maps.py draw --out DIR` writes the pictures the site and PDF embed: the sheets and each WILD region's stretch
-of its sheet, as `setting/Maps.md`'s `show` line asks, and every block. `tools/tabletop.py` hands each region's maps to OSR
+of its sheet, as `setting/MAPS.md`'s `show` line asks, and every block. `tools/tabletop.py` hands each region's maps to OSR
 VTT. `tools/section.py` draws the setting from the side.
 Compare the pictures before and after a change to any of them, then run the validator and both builders' `--check`.

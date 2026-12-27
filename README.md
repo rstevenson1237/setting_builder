@@ -12,20 +12,17 @@ current by construction, and any summary of them here would not be.
 
 Read these rather than a description of them.
 
-- `setting/Genre.md`, `setting/Brief.md` and `setting/Maps.md` - what this setting is configured by, edited directly by
+- `setting/BRIEF.md` and `setting/MAPS.md` - what this setting is configured by, edited directly by
   the user; a request in the user's own prompt carries the same weight. Each starts as a copy of its template's defaults
   (`python3 tools/templates.py start`), and the template says what every option takes.
-  - `Genre.md` - the thematic spine (era, tone, magic level, structure).
-  - `Brief.md` - one KDL block: every count, mix and rate the build is built to, then the setting's outline and one node
-    per region. Templates and schemas set none of their own. A step reads only its scope's slice; it never overrides a
-    schema's rules or `STYLE.md`.
-  - `Maps.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, and the looks.
-- `STYLE.md` - the tests every line at every level must pass.
-- `STEPS.md` - the authoritative, sequential build log. Every artifact created follows a
-  numbered step here (e.g. `3d`) naming its template. Step ids grow by
-  suffix and are never renumbered without explicit user request - `templates/` cite step
-  ids and `tools/validate_setting.py` resolves those citations against this file (including
-  its compile-list regex), so a renumber means updating both alongside every prose citation.
+  - `BRIEF.md` - one KDL block: every count, mix and rate the build is built to, the genre every step
+    keeps to, then the setting's outline and one node per region. Templates and schemas set none of their own. A step reads only its scope's slice; it never overrides a
+    schema's rules or `CLAUDE.md`'s style tests.
+  - `MAPS.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, and the looks.
+  - `BRIEF.md` and `MAPS.md` are in capitals to mark the low-level levers, built first; everything else is built to them.
+- `STEPS.md` - the build, as one KDL block: its steps in order, each naming the templates it follows. An id
+  gives a step's place, so a step added in the middle renumbers those after it and every citation of them; the validator
+  holds the order, and each citation to a step that exists.
 - `campaign/` - the rules the setting is written against, as their author wrote them: a setting
   file cites a rule there as `(Rule: Name)` rather than restating it, and the validator holds
   each citation to a heading. The repository is its source; a change to it follows the
@@ -36,7 +33,7 @@ Read these rather than a description of them.
   how a file is written.
 - `setting/Procedures.md` - the setting's Campaign Playbook: what the rules in `campaign/` leave to a setting, and its house rules, each citing the rule it fills or adjusts as `(Rule: Name)`. A procedure that belongs to a place is a `setting/LocalProcedures.md` entry, which extends one rule.
 - `CLAUDE.md` - always loaded as system context; the rules needing active re-checking on
-  every request.
+  every request, with the style tests every line at every level must pass.
 
 ## Directories
 
@@ -45,13 +42,13 @@ Read these rather than a description of them.
   checks, whose `## Template` is the checklist each fills; a file the setting is configured by has one too, holding its defaults. A template is cited by its path,
   folder included. A template's Context is a KDL fence naming exactly what it reads, down to
   the members a field reads, and the `format` of a file no schema shapes; don't pull in more
-  than it names. `Template_Schema.md` defines that fence.
+  than it names. `Template_Schema.md` defines that fence, and `STEPS.md`'s.
 - `patterns/` - the KDL schemas, mirroring `setting/`: `Common_Schema.md` (the value
   types every field is written in), `Setting_Schema.md` (every setting file's fields),
   `Region_Schema.md` (each rating's region `seed`, `brief` and `drawn`), and one per rating
   (`Safe_Schema.md`, `Wild_Schema.md`, `Dangerous_Schema.md`) defining its location tables
   and every node they hold, shared with no other rating.
-- `setting/` - the whole of one setting: the three files it is configured by, then what is generated from them, mirroring the template set in the order STEPS.md lays
+- `setting/` - the whole of one setting: the two files it is configured by, then what is generated from them, mirroring the template set in the order STEPS.md lays
   out: setting-level artifacts, Treasure Tables I-V, the two living artifacts
   (`Procedures.md`, `Language.md`), the registries (`Lore.md`, `Keys.md`, `Quests.md`,
   `NamedCreatures.md`, `UniqueTreasures.md`, `LocalProcedures.md`), and `region/`, holding the Regional Gazetteer
@@ -94,7 +91,7 @@ Read these rather than a description of them.
     nothing; the thresholds are the validator's.
   - `mapfile.py` - the finished maps: writes the brief each is designed to, takes an approved one in, and holds it to the tables. `osr-map.mjs`, built by OSR VTT, draws one and reads it in words.
   - `chrome.py` - headless Chrome, for the booklets' PDFs.
-  - `section.py` - the setting from the side, drawn from the finished maps, which the site's home page and the PDF embed where `Maps.md` shows its `elevation`.
+  - `section.py` - the setting from the side, drawn from the finished maps, which the site's home page and the PDF embed where `MAPS.md` shows its `elevation`.
   - `maps.py` - where each place lies on the finished maps and how a way between two runs, and `draw`, the pictures the site and PDF embed.
   - `kdl.py` - the KDL subset the location tables are written in.
   - `tables.py` - reads every region's tables and checks them against its rating's schema.
@@ -104,13 +101,13 @@ Read these rather than a description of them.
 ## Commands
 
 ```sh
-python3 tools/templates.py start            # a new setting: Genre.md, Brief.md and Maps.md from their templates' defaults
+python3 tools/templates.py start            # a new setting: BRIEF.md and MAPS.md from their templates' defaults
 python3 tools/validate_setting.py           # structural lint
 python3 tools/validate_setting.py --pending [REGION]    # what each step still owes
 python3 tools/validate_setting.py --location CODE       # one location's entries, and those naming it
 python3 tools/validate_setting.py --read-set [STEP]     # what a step reads, per its templates' fences
 python3 tools/validate_setting.py --skeleton STEP [REGION]   # the shape of what a step writes
-python3 tools/validate_setting.py --brief setting|REGION # setting/Brief.md as a setting or region step reads it
+python3 tools/validate_setting.py --brief setting|REGION # setting/BRIEF.md as a setting or region step reads it
 python3 tools/section.py --out F.svg        # the setting from the side: every level floor to roof, every way between two
 python3 tools/mapfile.py brief MAP          # what a map must provide, for whoever designs it
 python3 tools/mapfile.py approve FILE       # take in a map the user approved

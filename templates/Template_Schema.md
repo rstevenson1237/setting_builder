@@ -1,19 +1,19 @@
 # Template Schema
 
-Every generation template's Context: one ```kdl fence of the nodes below, under
+Every generation template's Context, and `STEPS.md`: one ```kdl fence each of the nodes below, a template's under
 `## Context`, written in `patterns/Common_Schema.md`'s values and these. A node's `arg=`
 names the member its line opens with; every other member is a property. A review template
 (step 5) reads what it judges, so its Context stays prose.
 
 ```kdl
 // -- Every template reads these, so none lists them.
-enum Standing "setting/Genre.md" "STYLE.md" "setting/Brief.md" "patterns/Common_Schema.md"
+enum Standing "setting/BRIEF.md" "patterns/Common_Schema.md"
 
 value path                  // a repository path; a bracketed name such as [Region Code] stands for each one
-value step                  // a STEPS.md step id, as 4a
+value step                  // a step's id, as 4a: its phase's number, then its letter in the order the steps stand
 value length                // N exactly, N-M, N+ at least, or -M at most
 value source                // a table, node or member (Truths.Truth, Encounter, Dressing.mark); a file
-                            // the template reads; or BRIEF:[name], a setting/Brief.md line by name, then
+                            // the template reads; or BRIEF:[name], a setting/BRIEF.md line by name, then
                             // .[property] for one of its properties
 enum Scope setting "[Region Code]"
 enum Shape gazetteer seed brief tables  // or a Setting_Schema.md table
@@ -21,7 +21,7 @@ enum Run "--location" "--pending" "--brief" "--read-set" "--skeleton"   // tools
 enum Once written                               // read only once it exists
 
 node fence {                // a template's Context
-  one-of template read run field step format cite
+  one-of template read run field format cite
 }
 node template {             // the fence's first line, and its only one
   scope Scope
@@ -44,11 +44,6 @@ node field arg=name {       // one field: what it pulls from and how long it run
   words length opt
   sentences length opt
   items length opt          // a list's `- ` items
-}
-node step arg=id {          // what one step of several adds
-  id step
-  writes path opt           // space-separated, in place of the template line's
-  one-of read run field
 }
 
 // -- A file no schema table shapes, or what a shaped one opens with before its entries, in
@@ -79,6 +74,36 @@ node table {                // a table copied as written
 }
 node row arg=cells {
   cells text                // its cells, one argument each
+}
+
+// -- STEPS.md's fence: the build, its phases and steps in the order they stand.
+enum Approver user
+node build {
+  one-of phase
+}
+node phase arg=title {      // its steps' ids open with its number, counted from 1
+  title text
+  each text opt             // as a step's
+  one-of command loop step
+}
+node loop {                 // its steps, in order, again until this is so
+  until text
+  one-of step
+}
+node step arg=id {
+  id step
+  template path list opt    // under templates/: what the step follows, and by its `writes` what it writes
+  skill string opt          // a skill in .claude/skills/ it follows
+  each text opt             // done once for each of these; with none, as its phase is
+  approve Approver opt      // it waits for their word before the next step
+  one-of does command
+}
+node does arg=text {        // what the step does that its templates do not say
+  text text
+}
+node command arg=line {
+  line string
+  for text opt              // what it is run for
 }
 
 // -- A citation another file's text carries, beyond a Setting_Schema.md table's cite=.

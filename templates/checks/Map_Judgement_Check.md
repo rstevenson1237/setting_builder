@@ -6,7 +6,7 @@ the maps' own `check` cannot see: whether the drawing reads as the place the tab
 Saved as `setting/checks/MapJudgementCheck.md`.
 
 ## Context
-- `setting/Genre.md`, `STYLE.md` and `setting/Brief.md` - each region's outline.
+- `setting/BRIEF.md` - its genre, and each region's outline.
 - each region's seed, `setting/region/[Code]/Seed.md`, its `Dressing.md`,
   `Connections.md` and `Blocks.md`, and its write-ups; each map's `setting/maps/[Map].kdl`.
 - the maps, drawn by one command, `python3 tools/maps.py draw --out _maps --fit 1600x1600px`,
@@ -16,7 +16,7 @@ Saved as `setting/checks/MapJudgementCheck.md`.
 ## Instructions
 Run this once the loop has exited, in a context that drew none of the maps. Read each block's
 map, each WILD region's map and each sheet for the items below. Record findings only, each with a note
-and its likely source: a table line, a line of `setting/Brief.md` or `setting/maps/[Map].kdl`, the map's design, which is
+and its likely source: a table line, a line of `setting/BRIEF.md` or `setting/maps/[Map].kdl`, the map's design, which is
 changed in OSR VTT, or a tool.
 A block with no finding is named in the Confirmed line. A finding a tool could make - a count,
 an overlap, a missing citation - is also listed under Owed to a tool.
@@ -55,7 +55,7 @@ an overlap, a missing citation - is also listed under Owed to a tool.
 - **It shows its regions alone** - each region's name inside its border, and each way into a
   DANGEROUS region marked with that region's code.
 - **Its edges keep the genre** - nothing a sheet draws at a region's edge (a forest, a river,
-  a road) contradicts `setting/Genre.md`.
+  a road) contradicts `setting/BRIEF.md`'s `genre`.
 
 ## Template
 ```

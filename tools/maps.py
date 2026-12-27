@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The setting's maps, each drawn from its finished file (`tools/mapfile.py`) as setting/Maps.md has them shown.
+"""The setting's maps, each drawn from its finished file (`tools/mapfile.py`) as setting/MAPS.md has them shown.
 
   python3 tools/maps.py draw --out DIR [--fit WxH[mm|px]]
 
@@ -33,7 +33,7 @@ def feet(text: str) -> float:
 
 
 class Sheet:
-    """A `sheet` line of Maps.md."""
+    """A `sheet` line of MAPS.md."""
 
     def __init__(self, name: str, node: kdl.Node):
         self.name, self.node = name, node
@@ -204,13 +204,13 @@ def shown(svg: str, name: str, label: str = "") -> str:
 
 
 def look(kind: str) -> dict[str, str]:
-    """What Maps.md's `look` line says of how every map of a kind is drawn - dungeon,
+    """What MAPS.md's `look` line says of how every map of a kind is drawn - dungeon,
     settlement or terrain - and nothing for a key it leaves out."""
     return tables.Maps(tables.maps_file()).looks.get(kind, {})
 
 
 def show(key: str) -> str:
-    """What Maps.md's `show` line says of the maps the site and PDF hold, or its default."""
+    """What MAPS.md's `show` line says of the maps the site and PDF hold, or its default."""
     return tables.Maps(tables.maps_file()).show[key]
 
 
@@ -230,13 +230,13 @@ def shown_wild(region) -> bool:
 
 
 def section_svg(setting: Path = tables.SETTING) -> str | None:
-    """The setting from the side (`tools/section.py`), where Maps.md shows its elevation."""
+    """The setting from the side (`tools/section.py`), where MAPS.md shows its elevation."""
     import section
     return section.drawn(world_for(setting)) if show("elevation") == "yes" else None
 
 
 def sheet_svg(name: str, fit: str = SITE_FIT, setting: Path = tables.SETTING) -> str:
-    """A sheet whole, showing its regions alone or, where Maps.md shows sheets=locations, every place."""
+    """A sheet whole, showing its regions alone or, where MAPS.md shows sheets=locations, every place."""
     return shown(mapfile.draw(mapfile.file_of(name, setting), fit, *([] if show("sheets") == "locations" else ["--regions"])), f"Sheet {name}", f"Sheet {name}")
 
 
@@ -261,13 +261,15 @@ def wrong(world: tables.Setting, brief: tables.Brief) -> list[tuple[str, Path, s
     out = []
     for name in brief.sheets:
         done = mapfile.file_of(name)
+        out += [("error", tables.SETTING / "maps" / f"{name}.kdl", f"names {c}, which no region holds") for c in mapfile.unknown(name)]
+        out += [("warning", done, f"shows none of {c}'s locations yet - owed to step 3d") for c in mapfile.unplaced(name, done)] if done else []
         out += [("error", done, p) for p in mapfile.amiss(name, done)] if done else [
-            ("warning", tables.SETTING / "maps" / f"{name}.json", "missing - not designed yet, owed to step 3f")]
+            ("warning", tables.SETTING / "maps" / f"{name}.json", "missing - not designed yet, owed to step 2j")]
     for region in world.regions.values():
         for bid, block in drawn_blocks(region).items():
             done = mapfile.file_of(bid)
             out += [("error", done, p) for p in mapfile.problems(region, block, done)] if done else [
-                ("warning", region.dir / "Blocks.md", f"{bid} has no finished map - owed to step 4a")]
+                ("warning", region.dir / "Blocks.md", f"{bid} has no finished map - owed to step 4c")]
     return out
 
 

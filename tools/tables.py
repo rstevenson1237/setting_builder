@@ -62,7 +62,7 @@ class Folder:
     counts: dict[str, dict[str, int]] = field(default_factory=dict)   # file -> node -> exactly N entries, else 1+
     brief: list[Member] = field(default_factory=list)   # setting/region/[Code].md's fields
     drawn: list[str] = field(default_factory=list)      # what is drawn from the tables beside it
-    words: dict[str, int] = field(default_factory=dict) # Brief.md's cap on each brief field, or each item
+    words: dict[str, int] = field(default_factory=dict) # BRIEF.md's cap on each brief field, or each item
     region_path: Path | None = None                     # the schema holding seed and brief
     optional: set[str] = field(default_factory=set)     # files a region of this rating may leave out
 
@@ -95,7 +95,7 @@ def bounds(rate) -> tuple[int, int] | None:
 class Schema:
     """patterns/*_Schema.md: the shared Common, Setting and Region schemas, then one per
     rating holding its folder, each a scope over the ones before it. Region_Schema.md
-    gives each folder its seed and brief; Brief.md's node for its rating, its rates."""
+    gives each folder its seed and brief; BRIEF.md's node for its rating, its rates."""
 
     def __init__(self, root: Path = PATTERNS, brief: Path | None = None):
         self.problems: list[tuple[Path, str]] = []
@@ -825,9 +825,9 @@ class Setting:
         return out
 
     def _check_placements(self):
-        """Every place field with a from= against the tables, both ways, each owed to 4a: a
-        location the tables place an entry at, to its field; a location the field names and
-        no entry there holds, to a stub there."""
+        """Every place field with a from= against the tables, both ways: a
+        location the tables place an entry at is owed to its field, at step 4b; a location the field names and
+        no entry there holds, to a stub there, at step 4a."""
         placed = self.placements(opened=True)
         for table, fields in self.schema.fields.items():
             fields = [m for m in fields if "from" in m.props]
@@ -841,7 +841,7 @@ class Setting:
                     held = placed.get((table, title, m.name), set())
                     for c in sorted(held - listed):
                         yield "warning", path, (f"line {line}: {title} {m.name} lacks {c}, where a "
-                                                f"{m.props['from']} names it - owed to step 4a")
+                                                f"{m.props['from']} names it - owed to step 4b")
                     for c in sorted(listed - held):
                         yield "warning", path, (f"line {line}: {title} {m.name} names {c}, where no "
                                                 f"{m.props['from']} names it yet - owed to step 4a")
@@ -996,6 +996,9 @@ class Setting:
         if r.folder is None:
             yield "warning", r.dir, f"{r.rating} has no folder in {self.schema.path.name}"
             return
+        if not r.dir.exists():
+            yield "warning", r.dir, "not laid out yet - owed to step 3a"
+            return
         for path in sorted(r.dir.glob("*.md")):
             if not path.stem.isdigit() and path.stem not in r.folder.files:
                 yield "error", path, (f"is neither a location file nor one of "
@@ -1048,7 +1051,7 @@ class Setting:
         owed = [m for m in missing if isinstance(m, str)]
         yield from (m for m in missing if not isinstance(m, str))
         if owed:
-            step = {"Locations": "3d", "Seed": "3c"}.get(stem, "4a")
+            step = {"Locations": "3b", "Seed": "3a"}.get(stem, "4a")
             yield "warning", f"{n.name} {n.args[0] if n.args else ''} is a stub owed to step {step} - lacks {', '.join(owed)}"
 
     def _check_node(self, r: Region, n: kdl.Node, within: str = ""):
@@ -1119,7 +1122,7 @@ class Setting:
         if have is None:
             yield "warning", f"{title!r} - {file} is not built yet"
         elif title not in have:
-            yield "warning", f"{title!r} is not on {file} yet - owed to step 4a"
+            yield "warning", f"{title!r} is not on {file} yet - owed to step {'4e' if file.endswith('Quests.md') else '4b'}"
 
     def _check_counts(self, r: Region):
         """Each file with counts holds each node its line names: exactly N where it says N,
@@ -1201,10 +1204,10 @@ class Setting:
         return own, named
 
 
-# -- Brief.md ------------------------------------------------------------------
+# -- BRIEF.md ------------------------------------------------------------------
 #
 # One kdl block: `files`, a node per schema folder (its `rate` lines are loaded by Schema),
-# `setting`, and a `region` per region. A folder node's and a region node's targets are
+# `genre`, `setting`, and a `region` per region. A folder node's and a region node's targets are
 # measured against the tables:
 #
 #   target Node.member Value="N%"|N ...  share, or count, of Node entries whose member is
@@ -1218,10 +1221,11 @@ class Setting:
 # and a region's locations=N counts its Location entries. `files` and `setting` are
 # measured against the setting files they govern.
 #
-# Maps.md, beside the brief, holds the `sheet` lines, which Brief.sheet_problems reads. `Maps` reads what else it holds.
+# MAPS.md, beside the brief, holds the `sheet` lines, which Brief.sheet_problems reads. `Maps` reads what else it holds.
 
-BRIEF = SETTING / "Brief.md"
-MAPS = "Maps.md"                 # beside the brief: what the setting's maps are and how they are drawn
+BRIEF = SETTING / "BRIEF.md"
+GENRE = ("reference", "lethality", "magic", "society", "characters", "reward", "naming")   # the lines `genre` holds, one each
+MAPS = "MAPS.md"                 # beside the brief: what the setting's maps are and how they are drawn
 EXTENT_RE = re.compile(r"(\d+(?:\.\d+)?) by (\d+(?:\.\d+)?) (\w+)")
 UNIT_FEET = {"feet": 1, "yards": 3, "miles": 5280}
 PROCEDURES = "Procedures"      # a region's own count, from its `procedure` lines, never a type's rate
@@ -1276,7 +1280,7 @@ def fault(want, v: str) -> str | None:
 
 
 class Maps:
-    """setting/Maps.md: its `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
+    """setting/MAPS.md: its `sheet` lines as nodes, and what its `scale`, `show` and `look` lines
     state over their defaults. A look's key left out is its map's own drawing."""
 
     def __init__(self, path: Path):
@@ -1326,7 +1330,7 @@ class Maps:
                     self.problems.append(f"scale region={self.scale['region']!r} neither divides sheet {c.args[0]}'s square, {square} {of}, nor is a multiple of it")
 
 
-CONFIG = ("Genre.md", "Brief.md", MAPS)     # what a setting is configured by (step 0), each started from its template
+CONFIG = ("BRIEF.md", MAPS)     # what a setting is configured by (step 1), each started from its template
 
 
 def maps_file(brief: Path = BRIEF) -> Path:
@@ -1353,9 +1357,9 @@ def template_part(name: str, heading: str) -> str:
 
 
 def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
-    """Brief.md as one step reads it, None for an unknown scope, under its template's Instructions. "setting":
-    `files`, `setting` and the sheets of Maps.md. A region code: its rating's node, `setting`'s test, outline and pressure, the
-    sheets of Maps.md listing it, and its own node."""
+    """BRIEF.md as one step reads it, None for an unknown scope, under its template's Instructions. "setting":
+    `files`, `genre`, `setting` and the sheets of MAPS.md. A region code: its rating's node, `genre`, `setting`'s test, outline and pressure, the
+    sheets of MAPS.md listing it, and its own node."""
     nodes = brief_nodes(path)
     if not nodes:
         return None
@@ -1377,12 +1381,12 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
               for i, n in enumerate(nodes)}
     whole = lambda name, arg=None: span(nodes, chunks[name, arg], end)
     if scope == "setting":
-        keep = [whole(k) for k in ("files", "setting") if (k, None) in chunks]
+        keep = [whole(k) for k in ("files", "genre", "setting") if (k, None) in chunks]
         if on := [n for n in Maps(maps_file(path)).nodes if n.name == "sheet"]:
             keep.append(["maps {"] + ["  " + kdl.dump(n) for n in on] + ["}"])
     elif ("region", scope) in chunks:
         rating = str(nodes[chunks["region", scope]].props.get("rating", "")).lower()
-        keep = [whole(rating)] if (rating, None) in chunks else []
+        keep = [whole(k) for k in (rating, "genre") if (k, None) in chunks]
         if ("setting", None) in chunks:
             node, own = nodes[chunks["setting", None]], whole("setting")
             close = node.line - 2 + len(own)       # the line of its closing brace
@@ -1394,7 +1398,7 @@ def brief_slice(scope: str, path: Path = BRIEF) -> str | None:
     else:
         return None
     body = "\n\n".join("\n".join(k) for k in keep)
-    return f"# Brief\n\n{template_part('Brief.md', 'Instructions')}\n```kdl\n{body}\n```\n"
+    return f"# Brief\n\n{template_part('BRIEF.md', 'Instructions')}\n```kdl\n{body}\n```\n"
 
 
 @dataclass
@@ -1462,12 +1466,17 @@ class Brief:
                 for c in n.children if n.name == "setting" else ():
                     if c.name == "sheet":
                         self.problems.append((path, f"line {c.line}: a sheet line is {MAPS}'s"))
+            elif n.name == "genre":
+                if [c.name for c in n.children] != list(GENRE) or any(len(c.args) != 1 for c in n.children):
+                    p(f"genre holds one quoted line each of {', '.join(GENRE)}, in that order")
             else:
-                p(f"{n.name!r} is not files, setting, region or {', '.join(folders)}")
+                p(f"{n.name!r} is not files, genre, setting, region or {', '.join(folders)}")
+        if nodes and not any(n.name == "genre" for n in nodes):
+            self.problems.append((path, "holds no genre node, which every step reads"))
         self.problems += self.sheet_problems()
 
     def sheet_problems(self) -> list[tuple[Path, str]]:
-        """What is wrong with the `sheet` lines of Maps.md."""
+        """What is wrong with the `sheet` lines of MAPS.md."""
         out = []
         units = self.schema.setting_enums.get("Distance_Unit", {})
         for n in self.maps.nodes:
@@ -1736,7 +1745,7 @@ class Brief:
         return out
 
     def procedure_problems(self, setting: Setting) -> list[str]:
-        """Each region's Procedure entries against its `procedure` lines in Brief.md."""
+        """Each region's Procedure entries against its `procedure` lines in BRIEF.md."""
         out = []
         for code, n in self.regions.items():
             r = setting.regions.get(code)
@@ -1745,23 +1754,23 @@ class Brief:
             asked = sum(1 for c in n.children if c.name == "procedure")
             held = len(r.files.get(PROCEDURES, []))
             if held != asked:
-                out.append(f"{code} has {held} Procedure entries; Brief.md asks for {asked} procedure lines")
+                out.append(f"{code} has {held} Procedure entries; BRIEF.md asks for {asked} procedure lines")
         return out
 
     def region_problems(self, gaz: dict[str, dict]) -> list[str]:
-        """Each region Brief.md names against setting/region/Regions.md: same codes, in
+        """Each region BRIEF.md names against setting/region/Regions.md: same codes, in
         order, each with the rating and die asked for."""
         if not gaz or not self.regions:
             return []
         out = []
         if list(self.regions) != list(gaz):
-            out.append(f"Brief.md names regions {', '.join(self.regions)}; the gazetteer holds "
+            out.append(f"BRIEF.md names regions {', '.join(self.regions)}; the gazetteer holds "
                        f"{', '.join(gaz)}")
         for code, n in self.regions.items():
             g = gaz.get(code)
             for k in ("rating", "die"):
                 if g and k in n.props and str(n.props[k]).upper() != str(g.get(k, "")).upper():
-                    out.append(f"{code} is {k} {g.get(k)!r}; Brief.md asks for {n.props[k]!r}")
+                    out.append(f"{code} is {k} {g.get(k)!r}; BRIEF.md asks for {n.props[k]!r}")
         return out
 
 

@@ -25,7 +25,7 @@ node Person {               // as SAFE's: one named person a party can deal with
   wants string              // of a stranger, and what it offers for it
   knows string              // what a party can learn from them
   member entry Factions opt // the faction they belong to, where they belong to one
-  quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4d)
+  quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4e)
 }
 
 node Seed {
@@ -43,7 +43,7 @@ node Ruling {               // what this ground changes from setting/Procedures.
 }
 
 node Location {
-  name string               // per setting/Genre.md's Naming, after the rest is decided; named only where
+  name string               // per setting/BRIEF.md's naming, after the rest is decided; named only where
                             // something refers to it again. In whose mouth: border passers,
                             // the departed, or its occupants
   tags tag list n=3
@@ -90,7 +90,7 @@ node Hazard {              // ground or weather: it shows itself before it bites
   type Hazard_Type
   damage Damage_Type
   test Test
-  wound Wound_Type opt     // a Lethal Test of Constitution's: one of setting/Brief.md's Procedures wounds
+  wound Wound_Type opt     // a Lethal Test of Constitution's: one of setting/BRIEF.md's Procedures wounds
   condition gloss opt      // a Nuisance or Damaging Test's: a name in Procedures.md's Conditions
   tests number range="1-3" opt   // a Lethal Test's severity
   sign gloss
