@@ -41,6 +41,3 @@ The answers to the genre questions in `templates/setting/Genre.md`, one per ques
   wreck coast, the hill jungle, the pirates' cove. Coined names, drawn from the tongues seeded
   in `setting/Language.md`, belong to the island's peoples - their villages, chiefs and
   gods - to the snake people's ruins, and to what a creature calls itself.
-
-`STYLE.md` carries the tests every line at every level must pass; it outranks this
-file and every template.

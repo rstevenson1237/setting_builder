@@ -7,7 +7,7 @@ A non-mechanical review pass over the generated `setting/` content - confirming,
 Consult when running this check - deliberately broader than any single generation step, since cross-level coherence is the thing being judged:
 - `setting/Genre.md` - the throughline every level should still be expressing.
 - `setting/BRIEF.md`
-- `STYLE.md` - the tests judged against below.
+- `CLAUDE.md`'s style tests - judged against below.
 - `setting/Setting.md`, `setting/History.md`, `setting/Truths.md` - what every region should be reinforcing.
 - `setting/region/Regions.md` and each region's seed, `setting/region/[Code]/Seed.md`, and brief, `setting/region/[Code].md` - what every location in that region should be reinforcing.
 - each region's `setting/region/[Code]/Locations.md`, its table files and its location files, each write-up with its entries from `python3 tools/validate_setting.py --location [Location Code]`.
@@ -32,7 +32,7 @@ findings are the evidence `templates/checks/Schema_Judgement_Check.md` starts fr
 
 - **The brief was delivered** - take `setting/BRIEF.md` line by line, and record each request the setting does not deliver. A count asked for is counted; a shape asked for (entrances per block, a gap left for the referee, a mix of peoples) is checked against the graph and the rooms, not the brief's claim about them.
 - **Genre held across levels** - take `setting/Genre.md`'s answers one by one and look for each where the setting should deliver it: the Magic level answer in what the Treasure tables actually hold, the Lethality answer in what a hazard or creature can do, the Reward answer in what a party can carry home and sell, the Naming answer in the names on the map. Record any answer given differently at a lower level - a mechanic the reference does not have, a kind of creature it does not lean on, a history deeper than it wants - and any authored plot where a situation should be.
-- **The tests, hardest at the top** - apply `STYLE.md`'s tests, as written there, to every sentence of the setting-level files and each region's seed and brief, line by line. They fail most often above the location level, because a location has to be run at a table and a seed does not.
+- **The tests, hardest at the top** - apply the style tests, as written there, to every sentence of the setting-level files and each region's seed and brief, line by line. They fail most often above the location level, because a location has to be run at a table and a seed does not.
 - **Discrete and discoverable, not vague** - is content built from concrete, specific, discoverable details (a named object, a specific trigger, a specific creature or faction presence) that a player can find and act on, rather than an atmospheric motif repeated without ever cashing out into something discoverable?
 - **Every secret has its answer** - does every secret, mystery and undecided question in the setting-level files, the seeds and briefs, and the registries carry the fact the referee holds as true, or stand in `setting/Truths.md` as a mystery or an open gap held on purpose? A question the players may never answer is fine; one the referee cannot answer, and that nothing marks as deliberate, is a decision handed to whoever improvises first.
 - **Nothing contradicts** - does any fact in one file disagree with another: a place said not to exist beside the location that is it, a building placed in two baileys, a person alive in one region and gone in another?
@@ -41,7 +41,7 @@ findings are the evidence `templates/checks/Schema_Judgement_Check.md` starts fr
 - **Every way between regions can be walked** - each way joining two regions is one a party
   could walk by the section: its climb, its length and what it passes through.
 - **Everything recurs, nothing is orphaned** - is every Bestiary entry, faction, Named Creature, Lore, Key, Unique Treasure and coined name met in at least one location, and do the ones met in several stay consistent and build on each other? Is everything a seed or brief offers (a person, an occupant, a prize) somewhere a party can reach?
-- **Vocabulary is precise, and precise is not decorative** - the one register audit nothing mechanical can perform, since `tools/validate_setting.py` can count a segment but cannot tell a term used correctly from one used approximately. Three failures, in rising order of cost. A **gloss** - a specialist term followed by its own definition, which pays for the same fact twice and is the tell that the writer did not trust the word (*Corbelled Ceiling: the ceiling steps inward in courses rather than arching*). A **decoration** - an archaic or elevated word that names no referent a party could be shown, which is mood wearing a scholar's coat and is already cut by `STYLE.md`'s first test. And the one that matters most, a **misuse** - a term applied to the wrong thing, which is worse than the plain word would have been, because a referee who half-knows it will describe the wrong thing to the players and the error reaches the table.
+- **Vocabulary is precise, and precise is not decorative** - the one register audit nothing mechanical can perform, since `tools/validate_setting.py` can count a segment but cannot tell a term used correctly from one used approximately. Three failures, in rising order of cost. A **gloss** - a specialist term followed by its own definition, which pays for the same fact twice and is the tell that the writer did not trust the word (*Corbelled Ceiling: the ceiling steps inward in courses rather than arching*). A **decoration** - an archaic or elevated word that names no referent a party could be shown, which is mood wearing a scholar's coat and is already cut by the first style test. And the one that matters most, a **misuse** - a term applied to the wrong thing, which is worse than the plain word would have been, because a referee who half-knows it will describe the wrong thing to the players and the error reaches the table.
 
 ### Per region
 
@@ -52,7 +52,7 @@ findings are the evidence `templates/checks/Schema_Judgement_Check.md` starts fr
 - **One room** - does each write-up read as one place, not its entries side by side?
 - **Distinct** - does any write-up share a Feature, shape or sentence frame with its block, or any table's entries a sentence shape, opening word or rotation of the same few glosses?
 - **Said once** - is anything in a write-up restated from the seed, a setting entry or another room?
-- **The tests, at the location** - does each write-up line pass `STYLE.md`, and is each tell `metrics.py --tells` lists read for whether it is the failure the tell names?
+- **The tests, at the location** - does each write-up line pass the style tests, and is each tell `metrics.py --tells` lists read for whether it is the failure the tell names?
 
 ### Room to Grow
 

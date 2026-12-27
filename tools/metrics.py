@@ -158,7 +158,7 @@ def count_tells(paths: list[Path]) -> list[Tell]:
     """The four tells over any markdown - a location file, an arm's output, a brief."""
     rather = Tell("rather than", "the trailing clause, per PR #41")
     absence = Tell("absence claim", "absence across time or space")
-    conclusion = Tell("conclusion tell", "the players' conclusion written down, per STYLE.md")
+    conclusion = Tell("conclusion tell", "the players' conclusion written down, per CLAUDE.md's style tests")
     gloss = Tell("gloss", "a term carrying its own definition")
 
     for path in paths:
@@ -646,7 +646,7 @@ def report_budget() -> None:
 # right for no region.
 # ---------------------------------------------------------------------------
 
-FIXED_CONTEXT = ("CLAUDE.md", "README.md", "setting/Genre.md", "STYLE.md",
+FIXED_CONTEXT = ("CLAUDE.md", "README.md", "setting/Genre.md",
                  "templates/region/Location.md",
                  "setting/Truths.md", "setting/Procedures.md", "setting/Language.md")
 

@@ -122,7 +122,7 @@ def read_set() -> dict[str, tuple[set, set]]:
     return out
 
 
-STANDING_CONTEXT = ("setting/Genre.md", "STYLE.md", "setting/BRIEF.md")   # what a review template's prose Context names
+STANDING_CONTEXT = ("setting/Genre.md", "setting/BRIEF.md")   # what a review template's prose Context names
 
 
 def context_section(text: str) -> str:

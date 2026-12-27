@@ -12,7 +12,7 @@ template scope="setting" writes="setting/BRIEF.md"
 ## Instructions
 Start from the Template: `python3 tools/templates.py start` copies it to `setting/BRIEF.md`. Its levers are the
 framework's defaults; its `setting` and `region` nodes are an example of each line, for the user's own to replace. The brief
-never overrides a schema's rules or `STYLE.md`.
+never overrides a schema's rules or `CLAUDE.md`'s style tests.
 
 - `files`, `safe`, `wild` and `dangerous` hold the framework's levers. Change a value to customise it.
 - `setting` holds this setting's outline and what it asks of the setting files.

@@ -6,7 +6,7 @@ the maps' own `check` cannot see: whether the drawing reads as the place the tab
 Saved as `setting/checks/MapJudgementCheck.md`.
 
 ## Context
-- `setting/Genre.md`, `STYLE.md` and `setting/BRIEF.md` - each region's outline.
+- `setting/Genre.md` and `setting/BRIEF.md` - each region's outline.
 - each region's seed, `setting/region/[Code]/Seed.md`, its `Dressing.md`,
   `Connections.md` and `Blocks.md`, and its write-ups; each map's `setting/maps/[Map].kdl`.
 - the maps, drawn by one command, `python3 tools/maps.py draw --out _maps --fit 1600x1600px`,

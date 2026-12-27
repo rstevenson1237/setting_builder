@@ -5,7 +5,7 @@ The setting walked as a party walks it, for what no reading by file can see: whe
 or a referee must invent to keep it going. Saved as `setting/checks/WalkJudgementCheck.md`.
 
 ## Context
-- `setting/Genre.md`, `STYLE.md` and `setting/BRIEF.md` - its `test` line is the route, and its `walks` the
+- `setting/Genre.md` and `setting/BRIEF.md` - its `test` line is the route, and its `walks` the
   number of times it is walked.
 - at each location reached: its write-up's read-aloud, then each Feature a party would look at,
   then its Exits - nothing a party is not given.

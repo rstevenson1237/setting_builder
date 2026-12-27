@@ -5,7 +5,7 @@ A non-mechanical review pass over `patterns/*_Schema.md` - confirming, by human 
 
 ## Context
 Consult when running this check:
-- `setting/Genre.md` and `STYLE.md` - the standards a pattern's content is measured against; `STYLE.md` outranks every pattern.
+- `setting/Genre.md` and `CLAUDE.md`'s style tests - the standards a pattern's content is measured against; the tests outrank every pattern.
 - every schema in `patterns/`.
 - `templates/region/Location.md` (and any other template that consumes a pattern) - to see how a pattern's output actually lands on the page.
 - where a build exists, the table files of a sample of regions - at least one per rating - to see what the schemas' fields and nodes actually hold.
@@ -20,7 +20,7 @@ enforces every field, enum and range; this check judges what they ask for.
 Across the schemas:
 - **No overlap or contradiction** - do two nodes or fields say the same thing, or conflict?
   Where a rating redefines a shared name, is the difference the rating's own?
-- **Nothing contradicts STYLE.md** - does any comment require what `STYLE.md` forbids?
+- **Nothing contradicts the style tests** - does any comment require what they forbid?
 - **Gaps** - a location type, rating, or a thing a region needs (the ordinary finds
   `setting/Genre.md` names, the space its entrances open onto) that no field or node produces.
 - **Unhoused content** - anything the brief or the user asked for that fits no field.
