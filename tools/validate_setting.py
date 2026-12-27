@@ -961,6 +961,19 @@ def check_goods(diag: Diagnostics, setting, schema, brief):
                 diag.warn(path, f"does not cite (Good: {good}), which its Purchases sell - owed to step 4d")
 
 
+def check_sellers_and_lairs(diag: Diagnostics, setting):
+    """A Purchase's seller is a Person at its location, and a Lair entry sits at a Lair."""
+    for r in setting.regions.values():
+        people = {(n.args[0], n.props.get("name")) for n in r.files.get("People", []) if n.name == "Person" and n.args}
+        for n in r.files.get("Purchases", []):
+            if n.args and (who := n.props.get("seller")) and (n.args[0], who) not in people:
+                diag.error(r.dir / "Purchases.md", f"{n.args[0]} {n.props.get('item')!r}: its seller {who} is no Person there")
+        kinds = {n.args[0]: n.props.get("type") for n in r.files.get("Locations", []) if n.args}
+        for n in r.files.get("Lairs", []):
+            if n.args and kinds.get(n.args[0]) != "Lair":
+                diag.error(r.dir / "Lairs.md", f"{n.args[0]} is no Lair, and only a Lair holds a Lair entry")
+
+
 def check_outdoor_lore(diag: Diagnostics, setting, schema):
     """Lore found at a WILD location is cut, never written: nothing on paper lasts outdoors."""
     wild = {c for r in setting.regions.values() if r.rating.upper() == "WILD" for c in r.locations()}
@@ -1679,6 +1692,7 @@ def main(draft: bool = False) -> int:
     check_hazards(diag, setting, brief)
     check_listed_prices(diag, setting)
     check_goods(diag, setting, schema, brief)
+    check_sellers_and_lairs(diag, setting)
     check_outdoor_lore(diag, setting, schema)
     check_numbers(diag, setting, schema)
     check_member_cites(diag, setting, schema)

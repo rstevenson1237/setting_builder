@@ -17,13 +17,16 @@ enum Mystery_Type "Standing Stone" Cairn Spring Pool "Old Tree" Shrine "Carved R
 enum Contents_Type "Treasure I" "Treasure II" "Treasure III" "Treasure IV" "Treasure V" Magic Hoards Lore Keys "Unique Treasures" "Magical Tomes"
 enum Purchase_Type menu service sale   // food and drink by the portion; a thing done for a party; goods handed over
 
-node Person {               // as SAFE's: one named person a party can deal with
+node Person {               // one met on the way or camped off it: most are strangers here too
   name string
   form Name_Form
   role gloss
   personality gloss
-  wants string              // of a stranger, and what it offers for it
-  knows string              // what a party can learn from them
+  reaction Reaction opt     // to strangers met out here; rolled where left out
+  bound string opt          // where they are going, or what they are out here to find; left out, they live here
+  company gloss opt         // who or what travels with them
+  wants string              // of whoever they meet, and what they offer for it
+  knows string              // what they have seen on their way, or of this ground
   people entry Peoples opt  // where they are from, which their speech, dress and table show; every Person's, where the setting has Peoples
   member entry Factions opt // the faction they belong to, where they belong to one
   quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4e)
@@ -65,9 +68,15 @@ node Block {                // a map of its own: a place's buildings, where its 
   wall gloss opt            // drawn round the locations where stated; its height and what stands on it
   towers gloss opt          // their shape and where they stand
 }
+node Lair {                 // one place, with no rooms behind it; one worked out in rooms is a DANGEROUS region its Way opens on
+  sign string               // what shows of its holder before the lair does, and how far off
+  approach string           // how a party gets close, and what gives it away
+  away string               // when its holder is out, and what is there then
+}
 node Encounter {
   one-of Creature NamedCreature Faction
   doing string
+  bound string opt          // where it is going or what it hunts; left out, it stays by this place
   reaction Reaction
   want string opt
   know string opt
@@ -148,10 +157,11 @@ folder Wild type=Wild_Type {
   Locations Location
   Dressing Dressing
   Challenges Encounter Hazard Mystery
+  Lairs Lair opt                                   // a Lair's only
   Rewards Reward opt
   Purchases Purchase opt
   Procedures Procedure
-  People Person opt                                // one named person a party can deal with, where no faction speaks for them
+  People Person opt                                // where no faction speaks for them
   Blocks Block opt
   Stops Stop                                       // a Route's only
   Connections Way

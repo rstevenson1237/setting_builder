@@ -62,12 +62,13 @@ node Procedure {
 node Purchase {
   type Purchase_Type
   item string
+  seller string opt         // the Person here who sells it, where the location has more than one
   good entry Goods opt      // the good it is
   price price
   per gloss opt             // what one price buys: "a night", "each"
   limit gloss opt           // the stock, hours or terms that cap it
 }
-node Person {
+node Person {               // one who lives or lodges here, found where a party looks for them
   name string
   form Name_Form
   role gloss

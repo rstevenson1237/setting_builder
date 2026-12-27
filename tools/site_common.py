@@ -393,8 +393,10 @@ def _inhabitants(r, setting) -> list[str]:
                 people = f"(People: {p['people']})" if p.get("people") else ""
                 quest = f"gives (Quest: {p['quest']})" if p.get("quest") else ""
                 member = f"(Faction: {p['member']})" if p.get("member") else ""
+                head, rest = _reaction(p.get("reaction")) if p.get("reaction") else ("", "")
                 out.append(f"{at} **{p.get('name')}**, {' '.join(x for x in (str(p.get('role')), people, member) if x)} - "
-                           + _also(f"wants {p.get('wants')}", f"knows {p.get('knows')}", quest))
+                           + _also(head and head.lower(), rest, p.get("bound") and f"bound: {p['bound']}",
+                                   p.get("company") and f"with {p['company']}", f"wants {p.get('wants')}", f"knows {p.get('knows')}", quest))
             elif n.name in ("NamedCreature", "Faction"):
                 out.append(f"{at} {_who(n)}" + (f" - {p['members']}" if p.get("members") else ""))
             elif n.name == "Garrison":
@@ -406,7 +408,7 @@ def _inhabitants(r, setting) -> list[str]:
                     who = f"({head}, {kid.props.get('count')}, Bestiary : {kid.props.get('bestiary')})"
                 else:
                     who = f"{_who(kid) if kid is not None else ''}, {head}"
-                out.append(f"{at} {who} - " + _also(p.get("doing"), rest, p.get("want") and f"wants {p['want']}",
+                out.append(f"{at} {who} - " + _also(p.get("doing"), rest, p.get("bound") and f"bound: {p['bound']}", p.get("want") and f"wants {p['want']}",
                                                      p.get("know") and f"knows {p['know']}"))
     return out
 
@@ -441,7 +443,7 @@ def _services(r) -> list[str]:
                 for c in [c for c in n.children if c.name == "Purchase"] if n.name == "NamedCreature" else \
                          [n] if n is top and n.name == "Purchase" else []:
                     p = c.props
-                    who = f" (Named Creature: {n.props.get('named')}) sells" if c is not n else ""
+                    who = f" (Named Creature: {n.props.get('named')}) sells" if c is not n else f" {p['seller']} sells" if p.get("seller") else ""
                     price = p.get("price")
                     if price == "listed":
                         price = f"{cn} cn" if (cn := tb.charged(schema(), r, p)) else "at the listed price"
@@ -459,7 +461,7 @@ def _goods(r) -> list[str]:
         for title, v in goods:
             brews = v.get("Brews", "").split(" - ")[0].strip()
             out.append(f"(Good: {title}) - " + _also(v.get("Gloss"), f"{kind} forage" if kind != "made" else v.get("Kind", "").split(" - ")[0],
-                                                     v.get("Value"), brews and f"brews a {brews}"))
+                                                     v.get("Value"), brews and f"brews {'an' if brews[0].lower() in 'aeiou' else 'a'} {brews}"))
     return out
 
 
