@@ -16,7 +16,7 @@ Ten readings, printed in one report:
             hazard damage, encounter reactions, reward contents - and its stubs, missing and stale
             write-ups
   BUDGET    framework words against setting words
-  READ SET  words in context per step 4b write-up
+  READ SET  words in context per step 4d write-up
 
 Nothing here judges. A tell is a candidate a reader looks at, the read-set
 figure is an arithmetic sum of what templates/region/Location.md's Context section
@@ -580,7 +580,7 @@ def report_mix() -> None:
 def report_targets() -> None:
     """Each BRIEF.md target against what each region's tables hold, then each files and
     setting lever against the setting files. A value outside what it allows is
-    marked; whether that matters is the 5b check's."""
+    marked; whether that matters is the 5a check's."""
     import tables
     setting = load_setting()
     print("TARGETS")
@@ -634,7 +634,7 @@ def report_budget() -> None:
 # ---------------------------------------------------------------------------
 # The read set
 #
-# What one location costs to write up: the fixed context every 4b write-up
+# What one location costs to write up: the fixed context every 4d write-up
 # carries, beside its own entries from --location. The fixed half is
 # templates/region/Location.md's own Context section, which is the authority on what a
 # drafting session opens - README.md is in it because the session hook injects
@@ -660,7 +660,7 @@ def report_range(name: str, counts: dict[str, int]) -> int:
     return avg
 
 
-def report_read_set(step: str = "4b") -> None:
+def report_read_set(step: str = "4d") -> None:
     print(f"READ SET (step {step})")
     present = [(n, ROOT / n) for n in FIXED_CONTEXT if (ROOT / n).exists()]
     fixed = sum(file_words(p) for _, p in present)

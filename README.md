@@ -20,9 +20,9 @@ Read these rather than a description of them.
     schema's rules or `CLAUDE.md`'s style tests.
   - `MAPS.md` - the map configuration: the sheets, the ground a square covers on each kind of map, which maps the site and PDF show, and the looks.
   - `BRIEF.md` and `MAPS.md` are in capitals to mark the low-level levers, built first; everything else is built to them.
-- `STEPS.md` - the build, as one KDL block: its steps in order, each naming the templates it follows. A new step takes
-  the next free letter of its phase and stands where it is run; no id is renumbered without the user's explicit request,
-  since the templates, schemas and tools cite them. The validator checks each citation.
+- `STEPS.md` - the build, as one KDL block: its steps in order, each naming the templates it follows. An id
+  gives a step's place, so a step added in the middle renumbers those after it and every citation of them; the validator
+  holds the order, and each citation to a step that exists.
 - `campaign/` - the rules the setting is written against, as their author wrote them: a setting
   file cites a rule there as `(Rule: Name)` rather than restating it, and the validator holds
   each citation to a heading. The repository is its source; a change to it follows the

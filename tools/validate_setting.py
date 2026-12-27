@@ -194,7 +194,7 @@ def check_configuration(diag: Diagnostics, schema):
         if f"`{k}`" not in told:
             diag.error(where[tables.BRIEF.name], f"its Instructions do not explain genre's `{k}`")
     for n in (n for n in tables.CONFIG if not is_fresh_start() and not (SETTING / n).exists()):
-        diag.error(SETTING / n, "missing - owed to step 0")
+        diag.error(SETTING / n, "missing - owed to step 1")
 
 
 def walks_asked() -> int | None:
@@ -209,7 +209,7 @@ def check_quest_truths(diag: Diagnostics, schema):
     for title, line, f in tables.setting_entries(schema, "Quests") or []:
         if f.get("Obstacle", "").strip() in ("misdescribed", "misplaced") and not f.get("Truth", "").strip():
             diag.warn(SETTING / "Quests.md", f"line {line}: {title} is {f['Obstacle'].strip()}, and its Truth does not say "
-                                             f"what is so - owed to step 4d")
+                                             f"what is so - owed to step 4e")
 
 
 def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
@@ -465,7 +465,7 @@ def check_directions(diag, path, src: str, lines: list[str]):
             for m in found:
                 if m.start() > words[0].start() and m[0].lower() not in points and (at := maps.way(world, src, m[0])):
                     if abs((angle(word) - angle(at[0]) + 180) % 360 - 180) > 45:
-                        diag.warn(path, f"says {word} toward {m[0]}, but the way there runs {at[0]} - follow the map (step 4b)")
+                        diag.warn(path, f"says {word} toward {m[0]}, but the way there runs {at[0]} - follow the map (step 4d)")
 
 
 def check_exit_directions(diag, path, src: str, body: str):
@@ -480,7 +480,7 @@ def check_exit_directions(diag, path, src: str, body: str):
         drawn = ([at[0]] if at else []) + of(door or "")
         for word in of(approach) if drawn else ():
             if all(abs((points.index(word) - points.index(d) + 8) % 16 - 8) > 2 for d in drawn):
-                diag.warn(path, f"Exits calls the way to {code} {word}, where its map draws it {' and '.join(dict.fromkeys(drawn))} - follow the map (step 4b)")
+                diag.warn(path, f"Exits calls the way to {code} {word}, where its map draws it {' and '.join(dict.fromkeys(drawn))} - follow the map (step 4d)")
 
 
 SIZE_RE = re.compile(r"\b(\d+(?:\.\d+)?)(?: feet)? by (\d+(?:\.\d+)?) feet\b|\b(\d+(?:\.\d+)?) feet across\b")
@@ -495,7 +495,7 @@ def check_size(diag, path, code: str, notes: str):
     said = [float(m[1]), float(m[2])] if m[1] else [float(m[3])] * 2
     near = lambda a, b: abs(a - b) <= max(5, b / 7)
     if not any(near(said[0], a) and near(said[1], b) for a, b in drawn):
-        diag.warn(path, f"is {m[0]} in its Referee Notes, where its map draws it {drawn[0][0]:g} by {drawn[0][1]:g} feet - follow the map (step 4b)")
+        diag.warn(path, f"is {m[0]} in its Referee Notes, where its map draws it {drawn[0][0]:g} by {drawn[0][1]:g} feet - follow the map (step 4d)")
 
 
 FACTION_OCCUPANT_RE = re.compile(r"\((?:Hostile|Wary|Fearful|Neutral|Friendly), [^,()]+, Faction ?: [^)]+\)")
@@ -588,7 +588,7 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
         opening = s.split(":**", 1)[-1].split()[:4]
         if head and len(head) > 2 and any(w.lower().strip(",.;").rstrip("s") == head for w in opening):
             diag.warn(path, f"{fm.group(1)}: opens by repeating its name - a Feature's body says what it is, "
-                            f"never its name again; owed to step 4b")
+                            f"never its name again; owed to step 4d")
     check_directions(diag, path, f"{region_code}.{num}", [summary, notes] + feature_lines)
     check_size(diag, path, f"{region_code}.{num}", notes)
 
@@ -627,7 +627,7 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
                 diag.error(path, f"Exits lists {src} -> {code}, but no Connection entry runs that way")
             if POSITION_RE.search(desc):
                 diag.error(path, f"Exits states where -> {code} runs ({desc!r}): the map holds it and the site "
-                                 "and PDF add it - drop it (step 4b)")
+                                 "and PDF add it - drop it (step 4d)")
             key = sc.exit_text(src, desc, code).lower()
             if desc:
                 if key in seen_desc and seen_desc[key] != code:
@@ -643,7 +643,7 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
 
 
 def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edges: list, all_locations: dict):
-    """Both directions of the claim Regions.md's Joins column makes at 3a."""
+    """Both directions of the claim Regions.md's Joins column makes at 2h, between regions that have their ways."""
     path = SETTING / "region" / "Regions.md"
     crossings = set()
     for a, _typ, _l, b in all_loc_edges:
@@ -651,7 +651,8 @@ def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edge
         rb = all_locations.get(b, {}).get("region")
         if ra and rb and ra != rb:
             crossings.add(frozenset((ra, rb)))
-    licensed = {frozenset((a, b)) for a, r in regions.items() for b in r["joins"] if a != b}
+    licensed = {frozenset((a, b)) for a, r in regions.items() for b in r["joins"] if a != b
+                and all((SETTING / "region" / c / "Connections.md").exists() for c in (a, b))}
     for pair in sorted(crossings - licensed, key=sorted):
         x, y = sorted(pair)
         diag.error(path, f"locations connect {x} to {y}, but neither region Joins the other")
@@ -666,7 +667,7 @@ def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edge
 # Whether an entry is placed is the tables' to say, checked against the setting files
 # by tables.Setting. A write-up only follows: once fresh, it cites exactly the entries
 # placed at its location, so one left out or one the tables do not hold is an error. A
-# stale write-up is owed to 4b and reported by --pending instead.
+# stale write-up is owed to 4d and reported by --pending instead.
 # ---------------------------------------------------------------------------
 
 def check_writeup_citations(diag: Diagnostics, setting, history, schema):
@@ -821,7 +822,7 @@ ITEM_CODES_RE = re.compile(r'^- ((?:[A-Z]+\.\d+)(?:(?:, | and )[A-Z]+\.\d+)*)\b'
 def check_region_overview(diag: Diagnostics, setting, code: str):
     """A region's seed names no location; its brief holds its rating's fields."""
     r = setting.regions[code]
-    if r.folder is None or r.folder.region_path is None:
+    if r.folder is None or r.folder.region_path is None or not r.dir.exists():
         return
     seed = r.dir / "Seed.md"
     if seed.exists():
@@ -980,7 +981,7 @@ def check_member_cites(diag: Diagnostics, setting, schema):
             for m in sc.BESTIARY_CITE_RE.finditer(path.read_text()):
                 if (entry := m.group(2).strip()) not in names:
                     diag.warn(path, f"cites Bestiary : {entry}, which no entry of {loc} places there - "
-                                    f"a faction's members cite each kind among them by its own Field; owed to step 4b")
+                                    f"a faction's members cite each kind among them by its own Field; owed to step 4d")
 
 
 def check_lengths(diag: Diagnostics, schema):
@@ -1089,7 +1090,7 @@ def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[
     each list field's items opening with exactly the locations its holds= gives it."""
     folder, fields = r.folder, r.folder.brief
     if not path.exists():
-        diag.warn(path, "missing - not built yet, owed to step 4e")
+        diag.warn(path, "missing - not built yet, owed to step 4g")
         return
     lines = path.read_text().splitlines()[1:]
     expected = [m.name for m in fields]
@@ -1159,7 +1160,7 @@ def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[
                 diag.error(path, f"the table has {n} rows - a d6 table has six")
         for die in re.findall(r"^\s*d(\d+)\s", "\n".join(lines[start + 1:]), re.M):
             if die != "6":
-                diag.error(path, f"the table is headed d{die} - a brief's table is a d6 - step 4e")
+                diag.error(path, f"the table is headed d{die} - a brief's table is a d6 - step 4g")
         cap = folder.words.get("Tables")
         for raw in lines[start + 1:] if cap else ():
             if re.match(r'^\d+[.)]\s', raw.strip()) and len(raw.split()) > cap + 1:
@@ -1174,7 +1175,7 @@ def check_repeated_features(diag: Diagnostics, region_code: str):
     """The same Feature sentence in two rooms of one region.
 
     A room written with its siblings in view converges on them, and the first
-    sign is a sentence copied whole. Judged at STEPS.md step 5b, which also
+    sign is a sentence copied whole. Judged at STEPS.md step 5a, which also
     reads for the near-repeats a string match cannot see.
     """
     rdir = SETTING / "region" / region_code
@@ -1191,7 +1192,7 @@ def check_repeated_features(diag: Diagnostics, region_code: str):
         if len(codes) > 1:
             diag.warn(rdir, f"the same Feature sentence in {len(codes)} rooms "
                             f"({', '.join(codes)}): {body[:70]!r}... - a room written "
-                            f"from its siblings; judged at STEPS.md step 5b")
+                            f"from its siblings; judged at STEPS.md step 5a")
 
 
 # A Feature citing a treasure table must not also say what comes up on it.
@@ -1223,7 +1224,7 @@ TREASURE_TELL_RE = re.compile(
 # exits all carry the same trigger arrow - so the only available test would
 # guess from the prose, and a warning that fires on every legitimate secret is
 # a warning nobody reads. A hazard written with no stated cost is caught at
-# STEPS.md step 5b, per templates/checks/Setting_Judgement_Check.md.
+# STEPS.md step 5a, per templates/checks/Setting_Judgement_Check.md.
 DAMAGE_TYPES = tuple(tables.Schema().setting_enums.get("Wound_Type", {}))
 ANY_TEST_CITE_RE = re.compile(r'\(Test of [^)]*\)?')
 TEST_CITE_RE = re.compile(r'\(Test of (Constitution|Sanity|Fate),\s*([^()]+)\)')
@@ -1362,7 +1363,7 @@ def check_treasure_citation_prose(diag: Diagnostics, path: Path, text: str):
 
 def check_rumour_settling(diag: Diagnostics):
     """templates/setting/Rumours.md's Settled at column, filled as each rumour is
-    written at 4d."""
+    written at 4e."""
     path = SETTING / "Rumours.md"
     if not path.exists():
         return
@@ -1379,14 +1380,14 @@ def check_rumour_settling(diag: Diagnostics):
                  or l.rstrip().endswith("||") or re.search(r"\|\s*\|\s*$", l)]
     if unsettled:
         diag.warn(path, f"{len(unsettled)}/{len(rows)} rumours are unsettled - each is written "
-                        f"at 4d from the location settling it, and a rumour pointing off "
+                        f"at 4e from the location settling it, and a rumour pointing off "
                         f"the map says none rather than being left blank")
 
 
 def check_top_level_files(diag: Diagnostics):
     """Every file the setting's first steps write: what they cite templates for."""
-    built = {w for sid, (names, _) in read_set().items() if sid[0] in "012"
-             for n in names if (t := tp.load(TEMPLATES / n)) for w in t.writes()}
+    built = {w for sid, (names, _) in read_set().items() if sid[0] in "12"
+             for n in names if (t := tp.load(TEMPLATES / n)) for w in t.writes() if "[" not in w}
     for path in sorted(SETTING.parent / w for w in built):
         if not path.exists():
             diag.warn(path, "missing - not built yet")
@@ -1454,7 +1455,7 @@ def report_topology(regions: dict, region_locs: dict, region_edges: dict, top: s
 # Main
 # ---------------------------------------------------------------------------
 
-# Written at STEPS.md steps 0 and 1, before any setting content exists. Their presence does
+# Written at STEPS.md step 1, before any setting content exists. Their presence does
 # not mean a setting has been generated.
 SEED_FILES = {"Procedures.md", "Language.md", *tables.CONFIG}
 
@@ -1488,16 +1489,19 @@ def report_pending(region_filter: str | None) -> int:
                 owed.setdefault(rel(r.dir), []).append(f"{code} has no write-up yet")
             elif changed := tables.stale(setting, code, history):
                 owed.setdefault(rel(r.dir), []).append(
-                    f"{code}'s write-up is stale, owed to step 4b - changed since: {'; '.join(changed)}")
+                    f"{code}'s write-up is stale, owed to step 4d - changed since: {'; '.join(changed)}")
         brief = SETTING / "region" / f"{r.code}.md"
         if Path(brief) == scope or scope in Path(brief).parents or scope in Path(r.dir).parents:
             if changed := tables.stale_brief(r, history):
                 owed.setdefault(rel(brief), []).append(
-                    f"the brief is stale, owed to step 4e - changed since: {'; '.join(changed)}")
+                    f"the brief is stale, owed to step 4g - changed since: {'; '.join(changed)}")
     stubs = [] if region_filter else tables.check_setting_files(setting.schema, setting.codes)
     for sev, path, line, msg in stubs:
         if sev == "stub":
             owed.setdefault(rel(path), []).append(f"line {line}: {msg}")
+    for path in [] if region_filter else sorted(CHECKS.glob("*.md")):
+        if n := len(tp.findings(path.read_text())):
+            owed.setdefault(rel(path), []).append(f"{n} finding(s) to settle, owed to step 5f")
     for path in sorted(owed):
         print(path)
         for msg in owed[path]:
@@ -1549,7 +1553,7 @@ def main() -> int:
                   f"Ready for the next step of STEPS.md.")
         else:
             print("setting/ has no generated content yet - nothing to validate yet. "
-                  "Ready for STEPS.md step 0.")
+                  "Ready for STEPS.md step 1.")
         for w in diag.warnings:
             print(f"WARNING: {w}")
         for e in diag.errors:

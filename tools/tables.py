@@ -826,7 +826,7 @@ class Setting:
 
     def _check_placements(self):
         """Every place field with a from= against the tables, both ways: a
-        location the tables place an entry at is owed to its field, at step 4f; a location the field names and
+        location the tables place an entry at is owed to its field, at step 4b; a location the field names and
         no entry there holds, to a stub there, at step 4a."""
         placed = self.placements(opened=True)
         for table, fields in self.schema.fields.items():
@@ -841,7 +841,7 @@ class Setting:
                     held = placed.get((table, title, m.name), set())
                     for c in sorted(held - listed):
                         yield "warning", path, (f"line {line}: {title} {m.name} lacks {c}, where a "
-                                                f"{m.props['from']} names it - owed to step 4f")
+                                                f"{m.props['from']} names it - owed to step 4b")
                     for c in sorted(listed - held):
                         yield "warning", path, (f"line {line}: {title} {m.name} names {c}, where no "
                                                 f"{m.props['from']} names it yet - owed to step 4a")
@@ -996,6 +996,9 @@ class Setting:
         if r.folder is None:
             yield "warning", r.dir, f"{r.rating} has no folder in {self.schema.path.name}"
             return
+        if not r.dir.exists():
+            yield "warning", r.dir, "not laid out yet - owed to step 3a"
+            return
         for path in sorted(r.dir.glob("*.md")):
             if not path.stem.isdigit() and path.stem not in r.folder.files:
                 yield "error", path, (f"is neither a location file nor one of "
@@ -1048,7 +1051,7 @@ class Setting:
         owed = [m for m in missing if isinstance(m, str)]
         yield from (m for m in missing if not isinstance(m, str))
         if owed:
-            step = {"Locations": "3d", "Seed": "3c"}.get(stem, "4a")
+            step = {"Locations": "3b", "Seed": "3a"}.get(stem, "4a")
             yield "warning", f"{n.name} {n.args[0] if n.args else ''} is a stub owed to step {step} - lacks {', '.join(owed)}"
 
     def _check_node(self, r: Region, n: kdl.Node, within: str = ""):
@@ -1119,7 +1122,7 @@ class Setting:
         if have is None:
             yield "warning", f"{title!r} - {file} is not built yet"
         elif title not in have:
-            yield "warning", f"{title!r} is not on {file} yet - owed to step 4f"
+            yield "warning", f"{title!r} is not on {file} yet - owed to step {'4e' if file.endswith('Quests.md') else '4b'}"
 
     def _check_counts(self, r: Region):
         """Each file with counts holds each node its line names: exactly N where it says N,
@@ -1327,7 +1330,7 @@ class Maps:
                     self.problems.append(f"scale region={self.scale['region']!r} neither divides sheet {c.args[0]}'s square, {square} {of}, nor is a multiple of it")
 
 
-CONFIG = ("BRIEF.md", MAPS)     # what a setting is configured by (step 0), each started from its template
+CONFIG = ("BRIEF.md", MAPS)     # what a setting is configured by (step 1), each started from its template
 
 
 def maps_file(brief: Path = BRIEF) -> Path:

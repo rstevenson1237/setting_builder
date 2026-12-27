@@ -294,6 +294,12 @@ def steps() -> dict[str, Step]:
             for p in step_nodes() for n in kdl.walk(p.children) if n.name == "step"}
 
 
+def findings(check: str) -> list[str]:
+    """The lines of a judgement check still to be settled: its Open Items, or its Findings where it lists none apart, and what it owes a tool."""
+    part = lambda h: re.findall(r"^- (?!None\b).+", (re.search(rf"^## {h}\n(.*?)(?=^## |\Z)", check, re.S | re.M) or [None, ""])[1], re.M)
+    return (part("Open Items") or part("Findings")) + part("Owed to a tool")
+
+
 def step_problems(schema: tb.Schema) -> list[str]:
     """What is wrong with STEPS.md: its lines, each template and skill it names, and a file a template reads that only a
     later step writes, unless the read says once="written"."""
@@ -301,12 +307,17 @@ def step_problems(schema: tb.Schema) -> list[str]:
     out, held, built = grammar_problems(top, holds("build"), schema), steps(), set()
     cited = {n for s in held.values() for n in s.templates}
     out += [f"no step names {p.relative_to(ROOT)}" for p in sorted(TEMPLATES.glob("*/*.md")) if p.relative_to(TEMPLATES).as_posix() not in cited]
+    told = {i for p in top for n in kdl.walk([p]) for v in [*n.args, *n.props.values()] if n.name != "step"
+            for i in re.findall(r"\b[1-9][a-z]\b", str(v))}
+    out += [f"a line names step {i}, which there is none of" for i in sorted(told - set(held))]
     ids = [str(n.args[0]) for p in top for n in kdl.walk(p.children) if n.name == "step" and n.args]
-    out += [f"step {i} is defined twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    due = [f"{p}{'abcdefghijklmnopqrstuvwxyz'[i]}" for p, n in enumerate(top, 1)
+           for i, _ in enumerate(s for s in kdl.walk(n.children) if s.name == "step")]
+    out += [f"step {i} stands where step {d} is due - ids run in the order the steps stand" for i, d in zip(ids, due) if i != d]
     ever = {w for s in held.values() for w in s.writes()}
     for s in held.values():
-        if not s.templates and not any(c.name == "command" for c in s.node.children):
-            out.append(f"step {s.id} names no template and no command")
+        if not s.templates and not s.node.children:
+            out.append(f"step {s.id} names no template and no command, and says nothing it does")
         if (skill := s.node.props.get("skill")) and not (ROOT / ".claude" / "skills" / str(skill)).is_dir():
             out.append(f"step {s.id} names the skill {skill}, which does not exist")
         built |= set(s.writes())

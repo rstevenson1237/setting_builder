@@ -10,7 +10,7 @@ names the member its line opens with; every other member is a property. A review
 enum Standing "setting/BRIEF.md" "patterns/Common_Schema.md"
 
 value path                  // a repository path; a bracketed name such as [Region Code] stands for each one
-value step                  // a step's id, as 4a: it names the step, not its place, and is never given to another
+value step                  // a step's id, as 4a: its phase's number, then its letter in the order the steps stand
 value length                // N exactly, N-M, N+ at least, or -M at most
 value source                // a table, node or member (Truths.Truth, Encounter, Dressing.mark); a file
                             // the template reads; or BRIEF:[name], a setting/BRIEF.md line by name, then
@@ -81,8 +81,9 @@ enum Approver user
 node build {
   one-of phase
 }
-node phase arg=title {
+node phase arg=title {      // its steps' ids open with its number, counted from 1
   title text
+  each text opt             // as a step's
   one-of command loop step
 }
 node loop {                 // its steps, in order, again until this is so
@@ -93,7 +94,7 @@ node step arg=id {
   id step
   template path list opt    // under templates/: what the step follows, and by its `writes` what it writes
   skill string opt          // a skill in .claude/skills/ it follows
-  each text opt             // done once for each of these; with none, once
+  each text opt             // done once for each of these; with none, as its phase is
   approve Approver opt      // it waits for their word before the next step
   one-of does command
 }
