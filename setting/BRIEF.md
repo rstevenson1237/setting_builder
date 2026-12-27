@@ -98,7 +98,7 @@ setting {
   people "the High Hunters: cave people of the hills and the high ranges, few, strong and careful; known for mammoth hide, amber and flint"
   people "the Tent People: horse nomads of the two deserts, who follow the wells; known for salt, carpets and a bitter black drink"
   people "the Halflings: small farmers of the East Valley and the southern grass, who live in banks and keep open tables; known for pipeweed, cider and boots"
-  play A AA                                          // the regions being built; the rest owe nothing yet
+  play A AA B                                        // the regions being built; the rest owe nothing yet
   bestiary Bandit Goblin Orc Skeleton Ghoul Werewolf Wolf Caveman Griffon Dragon "Giant Spider"   // up front; the rest added as a location needs them
   bestiary-note "The classic monsters under their classic names, each made this country's own by where it is met and what it wants. Names that belong to a novel are replaced with the common ones: treant, halfling, and new ones for the desert gate's beasts."
   faction "the Five Towns: the wardens of the middle towns, two in the Forkland, two on the West Bank and one on the Middle Plain, who want the road safe and cannot agree on a king"
@@ -134,6 +134,8 @@ region AB rating=SAFE die=d6 locations=8 {
 
 region B rating=WILD die=d8 locations=8 {
   outline "The Wishbone Hills: three arms of steep hill meeting in one knot, the wall between the Forkland, the Middle Plain and the desert. A pass crosses the east arm from AA to the desert's edge, under the Broken Castle; a second castle, held, stands at the south arm's tip. Cave men hunt the tops and flying beasts nest there. The way into BA is here. Its ground: ridges, one pass, caves."
+  procedure "Getting through a cleft where any noise brings the rock down."
+  procedure "Bargaining with a wizard who would rather lay a geas."
 }
 
 region BA rating=DANGEROUS die=d8 locations=14 {

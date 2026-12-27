@@ -23,3 +23,27 @@ Results:
 - COMPLICATION: the climber comes up with what they went for, and the chicks' screaming brings one griffon as they reach the lip.
 - SUCCESS: down, up and into the trees below the crag before either griffon turns for home.
 Tell: The only fir on the crag's top has a groove worn round its trunk by a rope, and chicks can be heard under the edge.
+
+### Quiet Through the Thunder
+Kind: contest
+Extends: Move Silently
+Found at: B.7
+Roll: Skill - whoever leads, once for the whole party, against slabs that answer any noise
+Stakes: The cleft saves a day between the pass and the Middle Plain. Mules with muffled feet and packs tied down give Advantage; mail, or a wounded member who cannot keep silent, gives Disadvantage.
+Results:
+- FAILURE: a slab comes down on the middle of the line: everyone there takes the hill's Test, and the path behind is shut until spring.
+- COMPLICATION: the muttering rises and stones run. The party leaves one pack or one animal where it stands, or takes the Test.
+- SUCCESS: through in an hour, with dust on every shoulder.
+Tell: A rag and a loop of cord hang on a stake at each end of the cleft, and red hands are painted on the rock with one finger across the lips.
+
+### Guest of the Tip
+Kind: contest
+Extends: Interaction
+Found at: B.8
+Roll: Skill - whoever speaks for the party at Idris's table, against a host who has drafted many geases and is proud of none
+Stakes: One way into the Broken Castle, truly told, against a geas to bring back one book from under it. A party may name its own terms first, which gives Advantage; one that took anything from the court has Disadvantage.
+Results:
+- FAILURE: the geas is laid on the speaker as Idris words it: "Bring me the king's book." It does not say which.
+- COMPLICATION: the geas is laid with one term the speaker chooses, and the way in is told after.
+- SUCCESS: the way in is told for a promise and no geas. Idris writes the promise down.
+Tell: The table is always laid for one more than is sitting at it, and a pen lies by the empty place.

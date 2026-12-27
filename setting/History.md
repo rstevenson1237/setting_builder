@@ -4,7 +4,7 @@ History of The Outland
 When: ancient - before any count of years
 Event: A people who were not men held the hills, cut halls under the pass and the ranges, and went out of them. Nobody agrees where.
 Left: Halls under the hills with doors a hand too low for a man, and heavy square coins with a hole through them.
-Codes: AA.5
+Codes: AA.5, B.3
 
 ### The Desert Gate Is Opened
 When: old - some four centuries ago
@@ -22,4 +22,4 @@ Codes: A.1, AA.1
 When: recent - one year ago
 Event: The lord of the pass, thirty years crowned king by the five middle towns, was in his castle the night it was thrown down from the air. No body was carried out, and no king has been named since.
 Left: A broken castle over the pass with one tower standing, and his likeness on the gold crown piece.
-Codes: A.7, AA.2, AA.4
+Codes: A.7, AA.2, AA.4, B.1, B.2, B.6

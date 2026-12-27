@@ -204,3 +204,34 @@ Description: A white bell on a black stem that comes up on a grave no words were
 Brews: incense - for an hour the walking dead do not cross its smoke, from either side.
 Value: 100 cn
 Wt: 0
+
+### Hrunnuth
+Form: tongue
+Gloss: ice moss
+Kind: forage
+From: B
+Rarity: common
+Description: A blue-grey cushion on the north side of any boulder in the Wishbone Hills, cold in the hand at noon. The hill families sleep with it on a bruise.
+Brews: salve - ends Burning at once on whoever it is thrown over, and the next Test against fire within the hour has Advantage.
+Value: 20 cn
+Wt: 0
+
+### Scree Onion
+Form: common
+Kind: forage
+From: B
+Rarity: common
+Description: A small purple bulb between loose stones, strong enough to smell from the road. Goblins take it at the weight of silver and get drunk on it.
+Value: 8 cn
+Wt: 0
+
+### Sithnuth
+Form: tongue
+Gloss: sun moss
+Kind: forage
+From: B
+Rarity: rare
+Description: Gold moss on the highest south-facing rock, warm to the touch until midnight. It grows where flying things perch.
+Brews: potion - for a day and a night the drinker is not Exposed by cold and needs no fire on the snow.
+Value: 120 cn
+Wt: 0
