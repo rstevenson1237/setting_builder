@@ -1,0 +1,32 @@
+// What the country's ground must do that no table says. `python3 tools/mapfile.py brief Country` adds the rest.
+map "Country" {
+  why "A party walks out of Passfoot with a hex map it has half seen, and picks an edge. The near ways are a wood either side, the pass and the river; each leads past someone's castle or through ground that hides what lives in it."
+  region "A" { ground "plains, forest" least=75 }
+  region "AB" { ground "forest" least=80 }
+  region "B" { ground "mountains" least=85 }
+  region "C" { ground "desert" least=85 }
+  region "D" { ground "plains" least=75 }
+  region "E" { ground "swamp" least=85 }
+  region "F" { ground "forest" least=85 }
+  region "G" { ground "plains" least=85 }
+  region "H" { ground "mountains, mountains-snow" least=85 }
+  region "I" { ground "plains" least=60 }
+  region "J" { ground "mountains, mountains-snow" least=85 }
+  region "K" { ground "forest" least=85 }
+  region "L" { ground "forest" least=85 }
+  region "M" { ground "forest" least=85 }
+  region "N" { ground "forest" least=80 }
+  region "O" { ground "swamp" least=50 }
+  region "P" { ground "forest" least=85 }
+  region "Q" { ground "forest" least=85 }
+  region "S" { ground "plains" least=75 }
+  region "T" { ground "plains" least=60 }
+  region "V" { ground "desert, mountains" least=75 }
+  region "W" { ground "mountains, mountains-snow" least=85 }
+  region "X" { ground "plains" least=85 }
+  must "it is the Outdoor Survival board hex for hex: its 43 columns and 34 rows, its ground, its rivers and its fords"
+  must "the board's nine towns and twenty-six castles stand on their own hexes, the one over Passfoot's pass broken"
+  must "every trail the board draws is cut through the same woods, hills and swamp, and no road runs on over the open grass"
+  must "Passfoot sees the Broken Castle, and the pass runs from the one under the other to the desert"
+  wish "each region is told from its neighbours by its ground before its letter is read"
+}
