@@ -1,0 +1,10 @@
+// What the map of the Goblins' Cellars must do that no table says. `python3 tools/mapfile.py brief BA.b` adds the rest.
+map "BA.b" {
+  why "Whoever comes down the goblins' steps is on Auntie's stair with every way further down behind her. The kitchen is the short way to the squire and the loud one; the well is the way nobody counts."
+  place "BA.5" size="large"
+  must loops=1
+  must apart="BA.4,BA.6" least=100
+  must unseen="BA.4,BA.6"
+  must "the squire's cage is reached only through the kitchen, or from below"
+  must "a party can come from the toll stair to the well without passing the kitchen"
+}

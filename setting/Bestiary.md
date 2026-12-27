@@ -169,3 +169,25 @@ Numbers: 4
 Sign: a mark
 Disposition: Watches without moving until something flies over the wall or climbs it, then drops.
 Description: Scores in stone, in fours, reach a party first. A horned, winged beast of grey stone, its claws worn smooth and its eyes a shade too deep, it sits on the walls of old castles and eats nothing. It watches without moving until something flies over the wall or climbs it, then drops.
+
+### Wight
+Type: Undead
+AD: 3d6
+Special: Harmed only by silver or magic. Its bare hand is Lethal (Test of Constitution, 1d, Frost).
+Sight: A dead servant in good livery, grey-faced and upright, with white gloves on and its eyes lit very faintly.
+Range: The tombs and houses of those it served, where it keeps to its post. It eats nothing and goes on serving food.
+Numbers: 6
+Sign: a sound
+Disposition: Asks a stranger's name and errand, treats whoever answers as a guest, and takes its gloves off to one who steals or strikes.
+Description: A chair drawn back, or a door opened for somebody, reaches a party first. A dead servant in good livery, grey-faced and upright, with white gloves and faintly lit eyes, it keeps its post in the tomb or house of those it served and goes on serving food it does not eat. It asks a stranger's name and errand, treats whoever answers as a guest, and takes its gloves off to one who steals or strikes.
+
+### Grey Ooze
+Type: Horror
+AD: 3d6+2
+Special: Fire and cold do nothing to it. Metal that touches it is eaten: a weapon that hits it, or armour it strikes, is ruined after that Round unless magic; gold it leaves.
+Sight: Wet stone, as wide as a cart, until some of it lifts.
+Range: Damp halls and caves under the ground, eating iron, bronze and whatever is wearing them.
+Numbers: 1
+Sign: a mark
+Disposition: Lies still until metal is within reach, then follows it at a slow walk and does not tire.
+Description: A stretch of floor licked smooth as glass, with gold coins left on it, reaches a party first. It is wet stone as wide as a cart until some of it lifts, and it lives in damp halls and caves on iron, bronze and whatever is wearing them. It lies still until metal is within reach, then follows it at a slow walk and does not tire.

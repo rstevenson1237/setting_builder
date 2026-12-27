@@ -1,0 +1,11 @@
+// What the map of the Low Halls must do that no table says. `python3 tools/mapfile.py brief BA.d` adds the rest.
+map "BA.d" {
+  why "Three ropes and a hole come down to one black landing, and beyond it everything is square, low and made for somebody else. The gold sits in plain sight in open hands."
+  place "BA.12" size="large" water=yes
+  place "BA.13" size="huge"
+  must loops=1
+  must apart="BA.12,BA.13" least=30
+  must unseen="BA.12,BA.13"
+  must "the landing is rough cave and the halls beyond it are cut square"
+  must "a party can come from the landing to the lift without entering the hall of figures"
+}

@@ -15,7 +15,7 @@ hex c,r has its middle at x = (c + 1) * 0.866, y = r + 0.5, and an odd column's 
     region A "The Forkland" at="23,14"       its name, and the hex it is written on where its middle will not do
     inset AA "Passfoot" "26,16"              a region of its own hexes inside another
     put castle "13,3 14,7" size=".7"         a mark on each hex
-    place A.1 "The West Ford" "20.9,14.3" mark="ford"   a WILD region's location, at `x,y`, and its drawing
+    place A.1 "The West Ford" "20.9,14.3" mark="ford"   a WILD region's location, at `x,y`, and its drawing; `to="BA"` where it leads off the sheet
     river "26.7,0 26.9,1 ..."                a course; so is a road
     answer "a must of the brief" "how the sheet meets it"
 """
@@ -127,7 +127,7 @@ class Board:
             out.append(f'region {n.args[0]} "{n.args[1]}" points="{self.points(max(outline(set(hexes(str(n.args[2])))), key=turn))}" rough=0 sharp="yes"')
         for n in self.of("put"):
             out += [f'put {n.args[0]} at="{x:.2f},{y:.2f}" size={n.props["size"]}' for x, y in map(middle, hexes(str(n.args[1])))]
-        out += [f'place {n.args[0]} "{n.args[1]}" at="{n.args[2]}" mark="{n.props["mark"]}"' for n in self.of("place")]
+        out += [f'place {n.args[0]} "{n.args[1]}" at="{n.args[2]}" mark="{n.props["mark"]}"' + (f' to="{n.props["to"]}"' if "to" in n.props else "") for n in self.of("place")]
         out += [f'answer "{n.args[0]}" "{n.args[1]}"' for n in self.of("answer")]
         return "\n".join(out) + "\n"
 

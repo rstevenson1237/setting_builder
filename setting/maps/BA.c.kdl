@@ -1,0 +1,12 @@
+// What the map of the King's Crypts must do that no table says. `python3 tools/mapfile.py brief BA.c` adds the rest.
+map "BA.c" {
+  why "The household's table stands between the stair and the bronze door. The digging goes round it on one side and the servants' panel on the other, and all three come to the king's tomb."
+  place "BA.8" size="large"
+  place "BA.9" size="large"
+  must loops=1
+  must apart="BA.9,BA.10" least=100
+  must unseen="BA.9,BA.10"
+  must unseen="BA.8,BA.11"
+  must "the diggers' tunnel runs from the lords' walk toward the king's tomb and stops short of it"
+  must "the way down from the diggers' hole, the well's window and the chapel's split floor all open on the lords' walk, clear of the household"
+}
