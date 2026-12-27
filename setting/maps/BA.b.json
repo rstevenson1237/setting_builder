@@ -3,6 +3,7 @@
  "version": 1,
  "id": "BA.b",
  "kind": "dungeon",
+ "approved": "2026-12-27 c96fca7b88fb",
  "name": "The Goblins' Cellars",
  "scale": {"per":10,"unit":"feet"},
  "look": {"paper":"#ffffff","rock":"#ffffff","floor":"#ffffff","wall":"#000000","grid":"#a9b8c4","ink":"#000000","hatch":"#000000","fine":true,"squares":true,"thick":1.4},

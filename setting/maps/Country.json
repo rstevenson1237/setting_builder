@@ -3,6 +3,7 @@
  "version": 1,
  "id": "Country",
  "kind": "terrain",
+ "approved": "2026-12-27 15ffb5ed3155",
  "name": "The Outland",
  "scale": {"per":5,"unit":"miles"},
  "look": {"hexes":true},
