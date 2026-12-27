@@ -1,0 +1,12 @@
+// What the map of the Broken Keep must do that no table says. `python3 tools/mapfile.py brief BA.a` adds the rest.
+map "BA.a" {
+  why "A party climbs into the open under a sleeping dragon. The way down, the chapel and the gold are each across bare ground from the wall they came over, and each is a different distance from her door."
+  place "BA.1" size="huge" sky=yes
+  place "BA.2" size="large" sky=yes
+  place "BA.3" size="large" sky=yes
+  must seen="BA.1,BA.3"
+  must unseen="BA.2,BA.3"
+  must "whoever climbs the broken wall crosses the court in view of the tower's breach to reach the flue or the chapel"
+  must "the chapel's lectern stands on the far side of the split floor from its arch"
+  wish "the court reads as what is left of a square castle"
+}

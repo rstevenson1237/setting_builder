@@ -3,7 +3,7 @@
  "version": 1,
  "id": "Country",
  "kind": "terrain",
- "approved": "2026-12-27 09a6388f5ab1",
+ "approved": "2026-12-27 15ffb5ed3155",
  "name": "The Outland",
  "scale": {"per":5,"unit":"miles"},
  "look": {"hexes":true},
@@ -209,11 +209,11 @@
   {"id":"i197","t":"key","n":"A.10","name":"The Knife Oak","x":21.3,"y":16},
   {"id":"i198","t":"symbol","kind":"landmark","x":21.3,"y":16,"a":0,"s":0.6,"of":"A.10"},
   {"id":"i199","t":"key","n":"B.1","name":"The Pass Road","x":23.35,"y":17.3},
-  {"id":"i200","t":"symbol","kind":"landmark","x":23.35,"y":17.3,"a":0,"s":0.6,"of":"B.1"},
+  {"id":"i200","t":"symbol","kind":"landmark","x":23.35,"y":17.3,"a":0,"s":0.6,"of":"B.1","to":"BA"},
   {"id":"i201","t":"key","n":"B.2","name":"The Price Hole","x":23,"y":18.3},
-  {"id":"i202","t":"symbol","kind":"lair","x":23,"y":18.3,"a":0,"s":0.6,"of":"B.2"},
+  {"id":"i202","t":"symbol","kind":"lair","x":23,"y":18.3,"a":0,"s":0.6,"of":"B.2","to":"BA"},
   {"id":"i203","t":"key","n":"B.3","name":"The Low Door","x":23.95,"y":18.05},
-  {"id":"i204","t":"symbol","kind":"cave-mouth","x":23.95,"y":18.05,"a":0,"s":0.6,"of":"B.3"},
+  {"id":"i204","t":"symbol","kind":"cave-mouth","x":23.95,"y":18.05,"a":0,"s":0.6,"of":"B.3","to":"BA"},
   {"id":"i205","t":"key","n":"B.4","name":"The Handprint Caves","x":24.75,"y":17.05},
   {"id":"i206","t":"symbol","kind":"cave-mouth","x":24.75,"y":17.05,"a":0,"s":0.6,"of":"B.4"},
   {"id":"i207","t":"key","n":"B.5","name":"The Spine Roost","x":19.05,"y":17.95},
@@ -276,7 +276,11 @@
  "ways": [
   {"a":"B.1","b":"B.2","doors":[null,null],"between":[],"long":5.38,"wide":0,"line":[[23.246,17.521],[23.226,17.652],[23.178,17.814],[23.155,17.947],[23.149,18.055]],"says":"Road, 5.5 miles long, where a straight line is 5.5 miles. Over mountains."}
  ],
- "exits": [],
+ "exits": [
+  {"from":"B.1","kind":"landmark","to":"BA","at":[23.35,17.3]},
+  {"from":"B.2","kind":"lair","to":"BA","at":[23,18.3]},
+  {"from":"B.3","kind":"cave-mouth","to":"BA","at":[23.95,18.05]}
+ ],
  "loops": 0,
  "faults": [],
  "answers": [
