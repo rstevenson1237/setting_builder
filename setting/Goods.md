@@ -235,3 +235,34 @@ Description: Gold moss on the highest south-facing rock, warm to the touch until
 Brews: potion - for a day and a night the drinker is not Exposed by cold and needs no fire on the snow.
 Value: 120 cn
 Wt: 0
+
+### Saltfinger
+Form: common
+Kind: forage
+From: C
+Rarity: common
+Description: A fat grey stem no longer than a hand, in clumps where the lake's shore was. Chewed, a dozen are a day's water for one, and taste of tears.
+Value: 10 cn
+Wt: 1
+
+### Zodjop
+Form: tongue
+Gloss: sand tooth
+Kind: forage
+From: C
+Rarity: common
+Description: A curved white thorn that works its way up out of the sand after wind, off a bush nobody has dug to the bottom of. Horses will not step over one.
+Brews: oil - on a blade or an arrow, the next hit leaves whoever it wounds Held.
+Value: 25 cn
+Wt: 0
+
+### Xurzuur
+Form: tongue
+Gloss: storm glass
+Kind: forage
+From: C
+Rarity: rare
+Description: A hollow glass root as long as an arm, dug from sand where lightning or a blue dragon has struck. It hums before thunder.
+Brews: powder - thrown down, it leaves everyone within 30 feet who is looking Blinded for a Turn.
+Value: 130 cn
+Wt: 1

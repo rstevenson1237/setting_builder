@@ -93,6 +93,8 @@ Coined here:
 - Zodkorut = zod + kor + -ut - those of the sand's waters
 - Korzod = kor + zod - water's sand, salt
 - Puurtuuz = puur + tuuz - red making, a carpet
+- Zodjop = zod + jop - sand tooth, a thorn
+- Xurzuur = xur + zuur - weather's light, storm glass
 - Jazuur = ja- + zuur - no light, a black drink
 
 ## The Reed Talk

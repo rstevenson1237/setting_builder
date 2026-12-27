@@ -13,3 +13,10 @@ Found at: BA.11
 Voice: The king's mason, who did as he was told and was not told why.
 Does: hook, dating
 Text: Scratched with a trowel's point in the mortar, while it was wet: "Closed this on the king's word the night of the fire, he being on the other side with the lamp. He said he would knock. Three days I have sat here. Wm. Tull, mason."
+
+### The Mason's First Course
+Form: cut
+Found at: C.8
+Voice: The king's mason, thirty years younger, who thought that it was for a season.
+Does: dating, connection
+Text: Scratched in the mortar round the gate: "Let down on the king's word with nine of the square coins, in the spring of his first year, so that no lord shall cross. He has the ninth. The boats were on the mud by harvest. Nobody has asked the boat people. Wm. Tull, mason."

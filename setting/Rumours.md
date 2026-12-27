@@ -10,7 +10,7 @@ Rumours of The Outland
 | 6 | The sexton of Passfoot has been selling the dead. The seller is false: it is the chandler. | P | AA.9, AA.10 |
 | 7 | The river pirates paint their oars red so that the blood will not show, and they leave no crew alive. | F | E |
 | 8 | A family in the east wood gives travellers supper, and wolves come round the house the same night. | T | A.3 |
-| 9 | The dervishes of the desert past the pass will share a well with anyone who asks politely. | F | C |
+| 9 | The dervishes of the desert past the pass will share a well with anyone who asks politely. | F | C.2 |
 | 10 | The gate the wizards opened in the western desert is still open. | U | none, the far end of the Combed Desert |
 | 11 | The black castle pays the price of a horse for a lord's body, and sends a woman in a veil to fetch it. The price is false: she pays in answers. | P | AA.10 |
 | 12 | The lords' riders will leave Passfoot alone if a green flag is flown over the hill gate. | F | AA.6 |
