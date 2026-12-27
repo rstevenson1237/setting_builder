@@ -55,6 +55,7 @@ Roots:
 - rel - a gift, exchange
 - ran - a direction, west
 Coined here:
+- Halrin = hal + rin - tree by the stream, a name
 
 ## The Riders' Tongue
 Spoken by: arrived - the green riders of the Combed Desert, who speak it aloud only to strangers and to beasts, and the nomads who trade with them, badly.

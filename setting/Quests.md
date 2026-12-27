@@ -1,0 +1,9 @@
+Quests of The Outland
+
+| Name | Ask | Giver | Reluctance | Object | Obstacle | Truth | Terms | Points to |
+|---|---|---|---|---|---|---|---|---|
+| The King's Crown | retrieve | Joan Merrit, warden of Passfoot, at AA.6, who asks any party that has been up to the castle and come back. | needed | The dead king's crown, or proof that he is dead, from under the Broken Castle. | guarded |  | fee - "Five thousand between the five towns, for either one. I have it in writing from four of them." |  |
+| The Book of Burial Words | retrieve | Edda of the Order, at AA.7, who asks at the end of every evening's prayers. | unable | The king's chapel book, whose one reading lays a whole field of graves, from the castle chapel. She wants it before the new moon. | guarded |  | favour - "The Order will raise one of yours, once. I will write the letter myself." |  |
+| The Squire at the Pass | recover | Perrin of the Stables, a lord's groom with the badge cut off his coat, at AA.3, who tries to hire a party without saying for whom. | shamed | A free lord's squire, taken at the pass and held for ransom by the goblins under the castle. | living |  | bait - "Six hundred, and a war horse. Whose horse? A horse." |  |
+| The Man by Day | take | Halrin, a bowyer from Underwood, at AA.5, who asks only those who have cut no live wood. | needed | Whoever in the Forkland's woods is a man by day and a wolf by night, wanted in Underwood alive. | misdescribed | Not one man but a family of four, who take in travellers. | fee - "Two silvered blades now, and the price of six when he walks in on his own feet." |  |
+| The Iron Barge | find | Dunstan Weir, factor for the river town's smiths, at AA.3, who buys the first round. | turned back | A barge of bar iron sunk by pirates in the Fork Swamp. | contested |  | share - "A quarter of the iron, or 1000 if you only mark me the place." |  |

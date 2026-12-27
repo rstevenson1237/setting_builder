@@ -1,0 +1,28 @@
+// What Passfoot's map must do that no table says. `python3 tools/mapfile.py brief AA.a` adds the rest.
+map "AA.a" {
+  why "The party sleeps, buys and sells here between trips to the hills. One street carries it from the road's gate to the hills' gate past every errand. The dead lie outside the wall where the watch can hear them, and what is done with them is done under a shop everybody uses."
+  place "AA.1" size="30x15" side="inside"
+  place "AA.2" size="15x10" side="inside"
+  place "AA.3" size="50x30" kind="inn" side="inside"
+  place "AA.4" size="30x20" kind="forge" side="inside"
+  place "AA.5" size="80x70" side="inside"
+  place "AA.6" size="35x25" kind="hall" side="inside"
+  place "AA.7" size="40x20" kind="temple" side="inside"
+  place "AA.8" size="100x80" on="graves" side="outside"
+  place "AA.9" size="40x20" kind="shop" side="inside"
+  place "AA.10" size="20x15" side="below"
+  way "AA.1" "AA.3" by=street most=200
+  way "AA.3" "AA.5" by=street
+  way "AA.5" "AA.2" by=street
+  way "AA.5" "AA.7" by=street
+  must gates=2
+  must homes=45
+  must water="west"
+  must first="AA.3" from="AA.1"
+  must seen="AA.6,AA.5"
+  must unseen="AA.5,AA.8"
+  must "whoever is shut out at dusk has the graveyard on one side and the stream on the other"
+  must "the graveyard is reached only by going out of the north gate and round the wall"
+  must "a bell on the warden's porch is heard at both gates, and the watch has a straight run to each"
+  wish "the smith stands by the hill gate, where castle iron comes in first"
+}
