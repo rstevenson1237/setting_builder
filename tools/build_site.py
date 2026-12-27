@@ -772,7 +772,9 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
     if done and done == setting.region_order:
         problems += [f"hirelings.html: no {k} to hire with" for k, held in hire_data(setting).items() if not held]
     passing = json.loads((out_dir / "time.json").read_text(encoding="utf-8"))
-    rolled = {code: r["rows"] for code, r in passing["regions"].items() if code in done} | {k: passing[k] for k in ("weather", "distance")}
+    rolled = {code: r["rows"] for code, r in passing["regions"].items() if code in done}
+    if (ROOT / "setting" / "Procedures.md").exists():       # the two the Playbook holds
+        rolled |= {k: passing[k] for k in ("weather", "distance")}
     problems += [f"time.json: {k}'s table does not run 1 to 6" for k, rows in rolled.items() if sorted(rows) != list("123456")]
     for code in done:
         table = out_dir / table_file(code)

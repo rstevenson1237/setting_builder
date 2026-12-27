@@ -5,9 +5,10 @@ This setting's maps: the sheets, what the site and PDF show, and how they are dr
 
 ```kdl
 maps {
-  sheet Island square="1 miles" extent="24 by 54 miles" regions="A B C D E F G"
-  scale dungeon="10 feet" settlement="10 feet" region="0.5 miles"
+  sheet Country square="1 miles" extent="24 by 24 miles" regions="A B"
+  scale dungeon="10 feet" settlement="10 feet" region=sheet
   show sheets=regions wild=yes elevation=no
-  look dungeon hatch=band rock=hatch squares=sheet wall=2 floor="#ffffff" ink="#000000" grid="#a9b8c4"
+  look dungeon hatch=band rock=hatch squares=sheet wall=2 floor="#ffffff" ink="#000000" grid="#a9b8c4"   // black and white on graph paper
+  look terrain hexes=no
 }
 ```
