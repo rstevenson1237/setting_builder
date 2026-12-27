@@ -1,0 +1,12 @@
+# People of A The Forkland
+
+```kdl
+Person A.1 name="Milo Crumb" form="common" role="pedlar" personality="chatty, footsore, easily alarmed" reaction="Friendly" bound="Passfoot, before the gate is barred" company="a mule named Duchess" wants="Company on the road; pays in pipeweed" knows="Two carters turned off at stone thirty-six" people="The Halflings"
+Person A.2 name="Corin Vale" form="common" role="the Boar's champion" personality="courteous, bored, skilled" reaction="Neutral - to arms, never to a purse" bound="His lord's castle, at the month's end" company="two squires, four horses" wants="His own lance back from Passfoot's inn" knows="Which lords want Passfoot, and in what order" people="The Ford Folk" member="The Free Lords"
+Person A.3 name="Marget Stile" form="common" role="mother of the house" personality="warm, tired, noticing" reaction="Friendly" wants="A high cleric who will not tell Underwood" knows="Who has left the road since midsummer" people="The Ford Folk"
+Person A.4 name="Wat Halter" form="common" role="the deserters' captain" personality="dry, careful, ashamed" reaction="Wary - counts the party's bows first" wants="A pardon in writing, from any lord" knows="What night the Boar's thirty will cross" people="The Ford Folk"
+Person A.5 name="Bru Rosghan" form="family" role="nest-taker" personality="patient, silent, sunburned" reaction="Neutral" bound="The nest, while both birds are out" wants="Somebody strong to hold the rope" knows="When the griffons leave, and how long" people="The Ghanhonith"
+Person A.7 name="Agnes Furrow" form="common" role="templar of the Order" personality="stern, sleepless, born here" reaction="Friendly - to anyone with a spade" bound="Passfoot, when every grave has a ring" company="a handcart of rings" wants="The burial words, or help until dawn" knows="Whose riders burned the barns, and why" people="The Ford Folk" member="The Order"
+Person A.9 name="Wolepua" form="tongue" role="boatwoman" personality="brisk, amused, always wet" reaction="Neutral" bound="The Fork Swamp, on the next still morning" company="nine kin, six boats" wants="Word of a sister, called the Widow Ash" knows="Which reeds hid a red oar today" people="The Boamelo"
+Person A.10 name="Soreldail" form="tongue" role="warden of the path" personality="grave, exact, curious" reaction="Wary" company="five hidden bows" wants="To hear who was cut, and why" knows="Which way the wolves come home" people="The Lomarash"
+```

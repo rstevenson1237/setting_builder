@@ -134,3 +134,14 @@ Numbers: 6
 Sign: a sound
 Disposition: Calls for a name from the top of the wall, and rings a bell before it opens anything.
 Description: A voice asking for a name, from the top of a wall, reaches a party first. Farmers and carters in padded coats and iron caps, a green band on the sleeve, with spears and a crossbow between two, they stand the walls and gates of the five middle towns a week in every four. They ring a bell before they open anything.
+
+### Knight
+Type: Men
+AD: 3d6
+Special: Mounted, its first strike of a fight is with the lance and has Advantage.
+Sight: A rider in mail on a horse in cloth to the hocks, one beast painted on the shield and stitched on the horse, and a lance carried upright.
+Range: The roads, fords and open grass within a day's ride of the castle that feeds it.
+Numbers: 4
+Sign: a sound
+Disposition: Levels its lance at a stranger, calls for a name and a badge, and offers a challenge to anyone mounted or a toll to anyone not.
+Description: Harness and a horn reach a party first. A rider in mail on a horse in cloth to the hocks, one beast on shield and horse alike, it keeps the roads, fords and grass within a day's ride of the castle that feeds it. It levels its lance at a stranger, calls for a name and a badge, and offers the mounted a challenge and everyone else a toll.

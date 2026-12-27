@@ -43,8 +43,8 @@ safe {
 
 wild {
   rate Lair Dressing=1 Challenges=1 Lairs=1 Rewards="0-1" Purchases=0 People="0-1"
-  rate Ruin Natural Hidden Secret Dressing=1 Challenges="0-1" Rewards=0 Purchases=0
-  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases="0-1" People="0-2"
+  rate Ruin Natural Hidden Secret Dressing=1 Challenges="0-1" Rewards="0-1" Purchases=0 People="0-1"
+  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases="0-2" People="0-2"
   goods common="2-4" rare="1-2"                      // the forage each region holds
   words Overview=120 Approach=80 Terrain=110 Ways=120 Landmarks=40 Places=40 Tables=25
 }
@@ -98,7 +98,7 @@ setting {
   people "the High Hunters: cave people of the hills and the high ranges, few, strong and careful; known for mammoth hide, amber and flint"
   people "the Tent People: horse nomads of the two deserts, who follow the wells; known for salt, carpets and a bitter black drink"
   people "the Halflings: small farmers of the East Valley and the southern grass, who live in banks and keep open tables; known for pipeweed, cider and boots"
-  play AA                                            // the regions being built; the rest owe nothing yet
+  play A AA                                          // the regions being built; the rest owe nothing yet
   bestiary Bandit Goblin Orc Skeleton Ghoul Werewolf Wolf Caveman Griffon Dragon "Giant Spider"   // up front; the rest added as a location needs them
   bestiary-note "The classic monsters under their classic names, each made this country's own by where it is met and what it wants. Names that belong to a novel are replaced with the common ones: treant, halfling, and new ones for the desert gate's beasts."
   faction "the Five Towns: the wardens of the middle towns, two in the Forkland, two on the West Bank and one on the Middle Plain, who want the road safe and cannot agree on a king"
@@ -118,6 +118,7 @@ setting {
 
 region A rating=WILD die=d8 locations=10 {
   outline "The Forkland: the wedge of country between the west river and the east river, with the Fork Swamp at its point and the Wishbone Hills closing its base. Two woods, a short ridge between them, and open grass down to both banks. It holds two towns, AA at the hills' foot and AB inside the western wood, and no castle, so each lord round it claims it and none keeps it. Its ground: grass, two woods, a ridge, a river on two sides."
+  procedure "Taking a chick or a hoard out of a griffons' nest."
 }
 
 region AA rating=SAFE die=d6 locations=10 {

@@ -643,8 +643,9 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
 
 
 
-def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edges: list, all_locations: dict):
-    """Both directions of the claim Regions.md's Joins column makes at 2h, between regions that have their ways."""
+def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edges: list, all_locations: dict, setting):
+    """Both directions of the claim Regions.md's Joins column makes at 2h, between regions that have their ways: a join is
+    a way between two locations, or an Entry of either seed that opens from the other region by name."""
     path = SETTING / "region" / "Regions.md"
     crossings = set()
     for a, _typ, _l, b in all_loc_edges:
@@ -657,9 +658,12 @@ def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edge
     for pair in sorted(crossings - licensed, key=sorted):
         x, y = sorted(pair)
         diag.error(path, f"locations connect {x} to {y}, but neither region Joins the other")
+    opens = lambda a, b: any(n.name == "Entry" and regions[b]["name"].lower() in str(n.props.get("from", "")).lower()
+                             for n in setting.regions[a].files.get("Seed", [])) if a in setting.regions else False
     for pair in sorted(licensed - crossings, key=sorted):
         x, y = sorted(pair)
-        diag.warn(path, f"{x} Joins {y}, but no location-to-location connection realizes it")
+        if not (opens(x, y) or opens(y, x)):
+            diag.warn(path, f"{x} Joins {y}, but no location's way and no Entry realizes it")
 
 
 # ---------------------------------------------------------------------------
@@ -1649,7 +1653,7 @@ def main(draft: bool = False) -> int:
     mundane_edges = {(n.args[0], n.props["to"]) for n in sides} - hidden_edges.keys()
     stated = {n.args[0] for n in sides}
 
-    check_region_edge_realization(diag, regions, all_loc_edges, all_locations)
+    check_region_edge_realization(diag, regions, all_loc_edges, all_locations, setting)
 
     conditions = procedures_conditions()
     for region_code, locs in region_locs.items():

@@ -57,7 +57,7 @@ Relations:
 - The Order - Neutral
 - The Black Castle - Neutral
 - The River Pirates - Neutral
-Fields: Bandit, Griffon, Orc
+Fields: Bandit, Griffon, Knight, Orc
 
 ### The Black Castle
 Form: common

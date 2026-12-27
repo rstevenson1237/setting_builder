@@ -84,8 +84,8 @@ safe {
 
 wild {
   rate Lair Dressing=1 Challenges=1 Lairs=1 Rewards="0-1" Purchases=0 People="0-1"
-  rate Ruin Natural Hidden Secret Dressing=1 Challenges="0-1" Rewards=0 Purchases=0
-  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases="0-1" People="0-2"
+  rate Ruin Natural Hidden Secret Dressing=1 Challenges="0-1" Rewards="0-1" Purchases=0 People="0-1"
+  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases="0-2" People="0-2"
   goods common="2-4" rare="1-2"                      // the forage each region holds
   words Overview=120 Approach=80 Terrain=110 Ways=120 Landmarks=40 Places=40 Tables=25
 }
