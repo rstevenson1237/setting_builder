@@ -24,12 +24,14 @@ value feet                    // a whole number of feet, negative where a climb 
 value distance                // a number then a Distance_Unit: 40 feet, 1.5 miles
 value finds                   // finds split by "; ", each prose then "(N cn, N wt)"
 value coin                    // N cn or N-M cn, low to high; or pennies
-value price                   // a coin; N% of the sum; or listed, at Procedures.md's prices
+value price                   // a coin; N% of the sum; or listed: a good's Value, else Procedures.md's price, by the region's `prices`
+value multiple                // xN or xN.N, against a listed price
 value rule                    // a heading of the rules in campaign/, named as (Rule: Name) cites it
 value time                    // N or N-M, then a Time_Unit: 2 turns, 1 watch
 value location                // a location code
 value region                  // a region code
-value place                   // location codes first, each one that exists, then any prose after ` - `;
+value place                   // location codes first, each one that exists, then any prose after ` - `; a region's own code
+                              // stands for a location in it until the region has any, where no from= is given;
                               // from= names the table node placing the entry, and the codes
                               // are exactly the locations whose entries hold one naming it
 value kind                    // an item of the folder's type enum

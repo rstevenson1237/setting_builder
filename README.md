@@ -50,13 +50,13 @@ Read these rather than a description of them.
   and every node they hold, shared with no other rating.
 - `setting/` - the whole of one setting: the two files it is configured by, then what is generated from them, mirroring the template set in the order STEPS.md lays
   out: setting-level artifacts, Treasure Tables I-V, the two living artifacts
-  (`Procedures.md`, `Language.md`), the registries (`Lore.md`, `Keys.md`, `Quests.md`,
+  (`Procedures.md`, `Language.md`), the registries (`Peoples.md`, `Goods.md`, `Lore.md`, `Keys.md`, `Quests.md`,
   `NamedCreatures.md`, `UniqueTreasures.md`, `LocalProcedures.md`), and `region/`, holding the Regional Gazetteer
   and one folder per region.
 - `setting/region/[Code]/` - one region: its seed, `Seed.md`, the table files its rating's
   schema names, and one `[LocationCode].md` per location, written from the tables. Its
   brief sits beside it at `setting/region/[Code].md`, written last.
-- `setting/maps/` - each finished map, designed in OSR VTT and approved, beside the `.kdl` saying what it had to provide.
+- `setting/maps/` - each finished map, designed in OSR VTT and approved, beside the `.kdl` saying what it had to provide, and the `.board` a sheet was copied from.
 - `setting/ideas/` - what the setting may draw on and has not used yet. A step takes from it by hand; the site and PDF never show it.
 - `setting/checks/` - output of the judgement checks (STEPS.md step 5): non-mechanical
   review passes `tools/validate_setting.py` can't do, following the checklist format in
@@ -91,6 +91,7 @@ Read these rather than a description of them.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
   - `mapfile.py` - the finished maps: writes the brief each is designed to, takes an approved one in, and holds it to the tables. `osr-map.mjs`, built by OSR VTT, draws one and reads it in words.
+  - `hexboard.py` - copies a printed hex board as a sheet, from a reading of it hex by hex (`setting/maps/[Sheet].board`), for a setting on an existing map. No step runs it.
   - `chrome.py` - headless Chrome, for the booklets' PDFs.
   - `section.py` - the setting from the side, drawn from the finished maps, which the site's home page and the PDF embed where `MAPS.md` shows its `elevation`.
   - `maps.py` - where each place lies on the finished maps and how a way between two runs, and `draw`, the pictures the site and PDF embed.

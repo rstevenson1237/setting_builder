@@ -12,6 +12,8 @@ Campaign Playbook of The Outland
 - **The toll** - a castle's people met on its own country ask a tenth of the coin a party carries, or one magic item; a high cleric's ask it as a tithe. Refusal drops the castle's relation to the party one level (Rule: Interaction).
 - **The geas** - a wizard's geas is a Test of Sanity of severity 2 for Geased. Its terms are spoken aloud, and it ends when they are met to the letter (Rule: Conditions).
 - **Raising the dead** - a high cleric can raise a body brought within four days of death, once for each person, for 5000 cn or a quest of the cleric's naming. The one raised comes back with one more Madness on the count, and dies for good if that passes their Maximum (Rule: Wounds).
+- **Foraging** - a SUCCESS finds one of the region's rare forage or three of its common, by the party's choice, and a COMPLICATION one of its common; each keeps a week once picked, unless its entry says less (Rule: Forage or Hunt).
+- **Brewing** - any caster who has a fire and an hour can make a forage into the one brew its entry gives, of one use: a Preparation roll, then an Incantation, each with a Magic die. A FAILURE at either ruins the forage, and a COMPLICATION at either makes a brew that is spent by the next dawn; otherwise it keeps a month (Rule: Ritual Casting).
 - **Numbers appearing** - set for a party of five first-level characters; for each character more or fewer, add or take away one creature per AD of 1 (Rule: Creatures and Non-Player Characters).
 
 ## Wounds

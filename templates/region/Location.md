@@ -10,6 +10,8 @@ read "setting/Truths.md"
 read "setting/Procedures.md" part="House Rules, Conditions, Time and Distance"
 read "setting/Language.md" part="roots for a coined name, and the coinages recorded"
 read "setting/region/[Region Code]/Seed.md"
+read "setting/Peoples.md" part="each its People name" once="written"
+read "setting/Goods.md" part="each its Purchases name" once="written"
 run "--location [Location Code]"
 format {
   line header pattern="[Location Code] **[Location Name]** ([type]) - *[tags]*" hint="its three tags"
@@ -34,13 +36,17 @@ cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, E
 - A Dressing's `mark` is the faction's Identity, shown on something in the room.
 - A Person is a Feature named for them: what they want and know come out in what they say
   and do, never as a list, and a `quest` they hold is cited there; a Named Creature met by name is written
-  the same way, from its entry's Asks, Knows and Quest. A `member` is the
+  the same way, from its entry's Asks, Knows and Quest. Their `people` shows once, in how they speak,
+  dress or eat, and is not named unless they would name it. A WILD
+  region's Person shows how they take strangers and where they are `bound` before they say a word: in their pace, load and `company`. A `member` is the
   referee's: the Feature shows one of the faction's Identity marks as a party could catch it - seen,
   overheard, given away - and nothing else of the faction. A
   Garrison or a Faction's members are one Feature for each kind among them, citing that kind's
   Bestiary entry among the faction's Fields - never the faction; the faction shows in its Identity. A Purchase is written
-  with its `price` and `per` in the Feature that sells it, a menu or sale as the goods, a service as
-  the act.
+  with its `price` - a listed one worked out by the seed's `prices` - and `per` in the Feature that sells it, its `seller`'s where it has one, a menu or sale as the goods, a service as
+  the act. One with a `good` cites it, `(Good: Name)`.
+- A Lair is its Features: its `sign` as what a party meets on the way in, its `approach` where the ground gives cover or gives
+  them away, and its `away` as what is there with the holder gone.
 - A Stop is a Feature named for its `feature`, in the route's order, saying how far along the
   route it lies, as the map has it or, where it shows none, its `at`; one with a `to` says where its path leads, by that
   location's code.

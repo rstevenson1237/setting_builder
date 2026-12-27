@@ -23,7 +23,7 @@ Relations:
 - The Free Lords - Antipathy
 - The Black Castle - Neutral
 - The River Pirates - Hatred
-Fields: none
+Fields: Watchman
 
 ### The Order
 Form: common

@@ -31,8 +31,9 @@ overrides a schema's rules or `CLAUDE.md`'s style tests.
 A share is `"N%"`, at least that share of entries rounded down to whole entries, or `"<=N%"`,
 at most; a count is `N`, a range `"N-M"`, or `"N+"`, at least. A region's target replaces the
 rating's only for the values it names, and a rating's share is measured across all its regions together. A quoted line is prose, read by the
-step that writes what it names. The `test` line's `walks` is how many times step 5e walks it. A `target` is measured by `tools/metrics.py`; a `rate` is
-how many entries each location of a type holds in a table file; `words` is how long each
+step that writes what it names. The `play` line names the regions being built now:
+the validator and metrics ask nothing of the others, and with no such line every region is in play. The `test` line's `walks` is how many times step 5e walks it. A `target` is measured by `tools/metrics.py`; a `rate` is
+how many entries each location of a type holds in a table file; `goods` is how many of `setting/Goods.md` each region is the home of; `words` is how long each
 field of a region's brief runs, or each item of a list field and each row of a table.
 An `architecture` or `construction` line in `setting` is how its SAFE or DANGEROUS regions are
 built, so a region states only where it differs.
@@ -49,7 +50,7 @@ files {
   Treasure rolls=20 provenance="20%" ceiling=100 {   // ceiling: no result above 100x its table's mean
     average I="0-500"                                // a table's mean, in the standard coin
     quality table=II poor="10%" normal="50%" fine="30%" masterwork="5%" cursed="5%"
-    price normal=100 fine="3-10x" masterwork="10-100x"   // Table II, against a normal item
+    price fine="3-10x" masterwork="10-100x"          // Table II, against the same thing's listed price
     effect fine="33%"                                // share of each quality carrying an effect
     spread "Result 1 sits well below the table's average; results 2 and 3 are each slightly below it, or about double the average weight for their value."
   }
@@ -60,6 +61,8 @@ files {
   Quests count=5
   History events=4
   Truths count=5
+  Peoples goods="2-4"                               // each people's
+  Goods forage="5-150"                               // a forage's Value, in cn
   Language affixes="3-5" roots="15-20"               // per tongue
   Procedures wounds="Piercing Crushing Poison Fire Frost Blast Exposure Suffocation" madness=6 exchange="3%" resale="20%" {   // a Wound table per Wound_Type listed; madness: 6 for a d6 Madness table, 0 for none
     weather "1 severe, travel impossible; 2 and 3 poor; 4 to 6 calm"
@@ -70,18 +73,20 @@ files {
 safe {
   rate Inn Dressing=1 Purchases="2-4" People="2-3" Rewards=0
   rate Merchant Dressing=1 Purchases="2-4" People="1-2" Rewards=0
-  rate Bank Market Dressing=1 Purchases="1-3" People="1-2" Rewards=0
+  rate Bank Market Dressing=1 Purchases="1-6" People="1-2" Rewards=0
   rate Authority Dressing=1 Purchases="0-2" People="1-3" Garrison="0-1" Rewards=0
   rate Temple Dressing=1 Purchases="0-1" People="1-2" Rewards=0
   rate Gate Dressing=1 Purchases="0-1" People="1-2" Rewards=0
   rate Secret Dressing=1 Purchases="0-1" People="0-1" Rewards=0 Challenges=0
+  goods made="1-3"                                   // what each region makes
   words Overview=120 View=90 Approach=90 Law=70 Arrival=50 Plan=90 Places=35 Tables=25
 }
 
 wild {
-  rate Lair Dressing=1 Challenges=1 Rewards=0 Purchases=0
+  rate Lair Dressing=1 Challenges=1 Lairs=1 Rewards="0-1" Purchases=0 People="0-1"
   rate Ruin Natural Hidden Secret Dressing=1 Challenges="0-1" Rewards=0 Purchases=0
-  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases=0
+  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases="0-1" People="0-2"
+  goods common="2-4" rare="1-2"                      // the forage each region holds
   words Overview=120 Approach=80 Terrain=110 Ways=120 Landmarks=40 Places=40 Tables=25
 }
 
@@ -118,6 +123,8 @@ setting {
   procedures "What this setting asks of its hazards, travel and Tests."
   tongue "the common tongue, and who speaks it"
   tongue "a second tongue, and who speaks it"
+  people "a people: where they are at home, how they live, and what they are known for"
+  play A B C                                         // the regions being built; the rest owe nothing yet
   bestiary Bandit Wolf Skeleton                      // up front; the rest added as a location needs them
   bestiary-note "What sets this setting's creatures apart."
   faction "the first faction: who they are, what they hold and what they want"

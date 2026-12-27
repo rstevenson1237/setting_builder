@@ -9,7 +9,7 @@ files {
   Treasure rolls=20 provenance="20%" ceiling=100 {   // ceiling: no result above 100x its table's mean
     average I="0-500"                                // a table's mean, in the standard coin
     quality table=II poor="10%" normal="50%" fine="30%" masterwork="5%" cursed="5%"
-    price normal=100 fine="3-10x" masterwork="10-100x"   // Table II, against a normal item
+    price fine="3-10x" masterwork="10-100x"          // Table II, against the same thing's listed price
     effect fine="33%"                                // share of each quality carrying an effect
     spread "Result 1 sits well below the table's average; results 2 and 3 are each slightly below it, or about double the average weight for their value."
   }
@@ -20,6 +20,8 @@ files {
   Quests count=5
   History events=4
   Truths count=5
+  Peoples goods="2-4"                               // each people's
+  Goods forage="5-150"                               // a forage's Value, in cn
   Language affixes="3-5" roots="15-20"               // per tongue
   Procedures wounds="Piercing Crushing Poison Fire Frost Blast Exposure Suffocation" madness=6 exchange="3%" resale="20%" {   // a Wound table per Wound_Type listed; madness: 6 for a d6 Madness table, 0 for none
     weather "1 severe, travel impossible; 2 and 3 poor; 4 to 6 calm"
@@ -30,18 +32,20 @@ files {
 safe {
   rate Inn Dressing=1 Purchases="2-4" People="2-3" Rewards=0
   rate Merchant Dressing=1 Purchases="2-4" People="1-2" Rewards=0
-  rate Bank Market Dressing=1 Purchases="1-3" People="1-2" Rewards=0
+  rate Bank Market Dressing=1 Purchases="1-6" People="1-2" Rewards=0
   rate Authority Dressing=1 Purchases="0-2" People="1-3" Garrison="0-1" Rewards=0
   rate Temple Dressing=1 Purchases="0-1" People="1-2" Rewards=0
   rate Gate Dressing=1 Purchases="0-1" People="1-2" Rewards=0
   rate Secret Dressing=1 Purchases="0-1" People="0-1" Rewards=0 Challenges=0
+  goods made="1-3"                                   // what each region makes
   words Overview=120 View=90 Approach=90 Law=70 Arrival=50 Plan=90 Places=35 Tables=25
 }
 
 wild {
-  rate Lair Dressing=1 Challenges=1 Rewards=0 Purchases=0
+  rate Lair Dressing=1 Challenges=1 Lairs=1 Rewards="0-1" Purchases=0 People="0-1"
   rate Ruin Natural Hidden Secret Dressing=1 Challenges="0-1" Rewards=0 Purchases=0
-  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases=0
+  rate Route Dressing=1 Challenges="0-1" Stops="3-6" Rewards=0 Purchases="0-1" People="0-2"
+  goods common="2-4" rare="1-2"                      // the forage each region holds
   words Overview=120 Approach=80 Terrain=110 Ways=120 Landmarks=40 Places=40 Tables=25
 }
 
@@ -64,7 +68,7 @@ genre {
   society "Civilisation by a thread: nine towns of a few hundred to a few thousand, walled, days apart, with the castles between them. Each castle rules what can be ridden in a day and answers to nobody. There was one king, of the five middle towns, and there is none now. No law reaches past sight of a wall. Law and Chaos are sides people declare and fight for; neither says whether a person keeps their word."
   characters "Adventurers of the classes in class/, new to Passfoot, with what they carry, no lord and nobody coming for them."
   reward "Treasure carried back over the pass: it buys gear, hirelings and standing, and in time a castle of one's own, whose holder must keep the country a day's ride round it clear. What is known of a lord, a road or a lair is worth coin to the next lord along."
-  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Shut Desert. Coined names, from the tongues in setting/Language.md, belong to the elves of the woods and to the riders of the Combed Desert."
+  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Shut Desert. Coined names, from the tongues in setting/Language.md, belong to the peoples who speak them: about half of the peoples and goods are titled so, each with a plain word beside it, and anyone from such a people may carry one."
 }
 
 setting {
@@ -85,7 +89,16 @@ setting {
   procedures "Travel is by the hex, 5 miles across: two a watch at the rules' pace on any ground, with rough ground told by a lower Difficulty die, and more by boat. A party can lose its way, most often in swamp and desert, seldom on a river. Meeting a castle's people on the road is its own procedure: the challenge, the toll, the geas. Disease in the swamps, thirst in the deserts, cold on the snow. Dragons and riders on flying beasts are seen from far off over open ground."
   tongue "the common tongue, spoken in every town and castle"
   tongue "the elves' tongue, spoken in the woods and in Underwood, and by centaurs and the things of the forest"
-  tongue "the riders' tongue, from the other side of the desert gate, spoken in the Combed Desert"
+  tongue "the riders' tongue, from the other side of the desert gate, spoken in the Combed Desert, and badly by the desert nomads"
+  tongue "the Reed Talk, spoken by the boat people of the two swamps: soft, open and even"
+  tongue "the High Speech, spoken by the cave people of the hills and mountains: short, shut words"
+  people "the Ford Folk: the settlers' children, farmers and carters of the middle towns, who came down the river; known for barley, blue cloth and hard cheese"
+  people "the Wood Elves: at home in Underwood and the woods west of the river, older than the towns; known for bows, silver and a leaf wine"
+  people "the Reed People: boat people of the two swamps and the river between, born on the water; known for smoked eel, black sailcloth and crab"
+  people "the High Hunters: cave people of the hills and the high ranges, few, strong and careful; known for mammoth hide, amber and flint"
+  people "the Tent People: horse nomads of the two deserts, who follow the wells; known for salt, carpets and a bitter black drink"
+  people "the Halflings: small farmers of the East Valley and the southern grass, who live in banks and keep open tables; known for pipeweed, cider and boots"
+  play AA                                            // the regions being built; the rest owe nothing yet
   bestiary Bandit Goblin Orc Skeleton Ghoul Werewolf Wolf Caveman Griffon Dragon "Giant Spider"   // up front; the rest added as a location needs them
   bestiary-note "The classic monsters under their classic names, each made this country's own by where it is met and what it wants. Names that belong to a novel are replaced with the common ones: treant, halfling, and new ones for the desert gate's beasts."
   faction "the Five Towns: the wardens of the middle towns, two in the Forkland, two on the West Bank and one on the Middle Plain, who want the road safe and cannot agree on a king"

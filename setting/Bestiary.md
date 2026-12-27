@@ -123,3 +123,14 @@ Numbers: 1
 Sign: a mark
 Disposition: Circles once to count a party, and lands to talk with anyone who flatters it or offers more than they are worth eaten.
 Description: Burned, frozen or blackened ground and no birds reach a party first. A winged reptile sixty feet from nose to tail, red in the mountains, white on the snow, blue in the deserts and black in the swamps, it sleeps on coin in a cave with a drop before it and ranges sixty miles for cattle. It circles once to count a party, and lands to talk with anyone who flatters it or offers more than they are worth eaten.
+
+### Watchman
+Type: Men
+AD: 1d6
+Special: none
+Sight: Farmers and carters in padded coats and iron caps, a green band on the sleeve, with spears and a crossbow between two.
+Range: The walls and gates of the five middle towns, by turns, a week in every four.
+Numbers: 6
+Sign: a sound
+Disposition: Calls for a name from the top of the wall, and rings a bell before it opens anything.
+Description: A voice asking for a name, from the top of a wall, reaches a party first. Farmers and carters in padded coats and iron caps, a green band on the sleeve, with spears and a crossbow between two, they stand the walls and gates of the five middle towns a week in every four. They ring a bell before they open anything.

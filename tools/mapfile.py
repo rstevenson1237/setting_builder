@@ -6,6 +6,7 @@ Every map the site, the PDF and the table show is one of them.
     python3 tools/mapfile.py brief HB                          what a map must provide, for whoever designs it
     python3 tools/mapfile.py brief A.a                         the same for a village, a castle or a quarter: a SAFE or WILD block
     python3 tools/mapfile.py brief Island                      the same for an outdoor sheet
+    python3 tools/mapfile.py check HB.json                     where a map misses that brief; it writes nothing
     python3 tools/mapfile.py approve HB.json                   takes a map the user approved into setting/maps, once it meets its brief
     python3 tools/mapfile.py refresh                           makes every map's words anew after a new osr-map.mjs; what is drawn, and its approval, stand
     node tools/osr-map.mjs read setting/maps/HB.json HB.4      what a visitor finds at a place, for whoever writes it
@@ -34,6 +35,9 @@ DISPLAY = Path(__file__).resolve().parent / "osr-map.mjs"
 CACHE = DISPLAY.parent.parent / ".maps-cache"
 OPENING = {"Open", "Archway", "Broken", "Crude", "Ladder", "Rope", "Chute", "Lift"}     # a way of these has no door to shut
 SHUT = {"door", "double", "locked", "barred", "portcullis"}
+
+
+UNSEEN = "nobody has approved it"     # what a map shown to the user still lacks
 
 
 class Unanswered(Exception):
@@ -149,7 +153,7 @@ def seal(m: dict) -> str:
 def unapproved(m: dict) -> list[str]:
     """What a designed map's approval lacks."""
     said = str(m.get("approved", ""))
-    return ["nobody has approved it"] if not said else [] if said.split()[-1] == seal(m) else ["it was changed after it was approved: ask the user again"]
+    return [UNSEEN] if not said else [] if said.split()[-1] == seal(m) else ["it was changed after it was approved: ask the user again"]
 
 
 def briefed(file: Path) -> list[str]:
@@ -444,12 +448,19 @@ def refresh() -> None:
             print(file.name)
 
 
+def check(file: Path) -> int:
+    """Prints where a map misses its brief."""
+    m = held(file)
+    wrong = missed(country(m["id"]), file) if m["kind"] == "terrain" else unmet(*block_of(m["id"]), file)
+    print("\n".join(wrong), end="\n" if wrong else "", file=sys.stderr)
+    return 1 if wrong else 0
+
+
 def approve(file: Path) -> int:
     """Takes a map into setting/maps with its approval, once it meets its brief."""
-    m = held(file)
-    if wrong := missed(country(m["id"]), file) if m["kind"] == "terrain" else unmet(*block_of(m["id"]), file):
-        print("\n".join(wrong), file=sys.stderr)
+    if check(file):
         return 1
+    m = held(file)
     kind = f'"kind": "{m["kind"]}",'
     text = re.sub(r'^ "approved": .*\n', "", file.read_text(encoding="utf-8"), flags=re.M)
     text = text.replace(kind, f'{kind}\n "approved": "{datetime.date.today().isoformat()} {seal(m)}",', 1)
@@ -461,11 +472,11 @@ def main() -> int:
     if sys.argv[1:] == ["refresh"]:
         refresh()
         return 0
-    if len(sys.argv) != 3 or sys.argv[1] not in ("brief", "approve"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("brief", "check", "approve"):
         print(__doc__, file=sys.stderr)
         return 2
-    if sys.argv[1] == "approve":
-        return approve(Path(sys.argv[2]))
+    if sys.argv[1] != "brief":
+        return {"check": check, "approve": approve}[sys.argv[1]](Path(sys.argv[2]))
     import maps
     if sys.argv[2] in tables.Brief(tables.Schema()).sheets:
         print(country(sys.argv[2]), end="")

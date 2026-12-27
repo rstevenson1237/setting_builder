@@ -264,7 +264,7 @@ def wrong(world: tables.Setting, brief: tables.Brief) -> list[tuple[str, Path, s
         out += [("error", tables.SETTING / "maps" / f"{name}.kdl", f"names {c}, which no region holds") for c in mapfile.unknown(name)]
         out += [("warning", done, f"shows none of {c}'s locations yet - owed to step 3d") for c in mapfile.unplaced(name, done)] if done else []
         out += [("error", done, p) for p in mapfile.amiss(name, done)] if done else [
-            ("warning", tables.SETTING / "maps" / f"{name}.json", "missing - not designed yet, owed to step 2j")]
+            ("warning", tables.SETTING / "maps" / f"{name}.json", "missing - not designed yet, owed to step 2k")]
     for region in world.regions.values():
         for bid, block in drawn_blocks(region).items():
             done = mapfile.file_of(bid)

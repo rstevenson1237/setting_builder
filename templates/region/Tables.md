@@ -14,6 +14,8 @@ read "setting/region/[Region Code]/Connections.md"
 read "setting/region/[Region Code]/[Table].md"
 read "setting/Bestiary.md" part="titles, Numbers and Disposition"
 read "setting/Factions.md" part="titles, Identity and Fields"
+read "setting/Peoples.md" part="titles, Tongue and Names" once="written"
+read "setting/Goods.md" part="titles, From and Value" once="written"
 read "setting/History.md" part="titles and Left"
 read "setting/Language.md" part="roots and Coined here"
 read "setting/Procedures.md" part="House Rules, Conditions, Wounds"
@@ -24,6 +26,11 @@ field "Dressing.mark" from="Seed.who, Factions.Identity"
 field "Dressing.left" from="History.Left"
 field "Person.form" from="Language.Coined here"
 field "Person.quest" from="Quests.Name"
+field "Person.bound" from="Location.name, Region.name, Quests.Name"
+field "Purchase.seller" from="Person.name"
+field "Lair" from="Encounter, Bestiary"
+field "Person.people" from="Seed.who, Peoples.Home"
+field "Purchase.good" from="Goods.From"
 field "Purpose.signs" from="Location.tags"
 field "Hazard.wound" from="Hazard.damage"
 field "Encounter.answers" from="Connection.to"
@@ -41,14 +48,19 @@ one that matters at the table. A Dressing states a `height` only where it is not
 Each room gets the entries its type's `rate` line in `setting/BRIEF.md` gives, choosing within a range
 for a reason its tags give, and toward `setting/BRIEF.md`'s targets. The occupants the seed's `who`
 names are placed as Encounters - in a SAFE region as People, Named Creatures and Faction members, and a
-Garrison at an Authority; in a WILD region one person a party deals with by name, as a quest's
-giver, is a Person; in a DANGEROUS region that one is a Named Creature, its entry's Asks what it
+Garrison at an Authority; in a WILD region one person met by name, on the road or
+at a camp, is a Person; in a DANGEROUS region that one is a Named Creature, its entry's Asks what it
 bargains for and a Purchase under it what it sells - and a `procedure` line in the region's node of `setting/BRIEF.md` as a
 Procedure entry at the location it fits, any type and at most one a location. A room a
-Purpose's `signs` names carries a sign of it. An entry that will not fit its room is a finding
+Purpose's `signs` names carries a sign of it. A Lair location holds its holder as an Encounter and how it is
+found, neared and left empty as a Lair. An entry that will not fit its room is a finding
 for the Setting Judgement Check, never moved or dropped here.
 
-A Person's name is written with its `form` per `patterns/Common_Schema.md`; a tongue or family
+Most of a SAFE region's People are of the peoples the seed's `who` names, and one or two are far from home. What a SAFE region makes is
+sold in it, beside what its neighbours do. A WILD region's Person is most often `bound` somewhere: to a place on the map, or after
+a thing or person an entry holds.
+
+A Person's name is made as their people's `Names` says, and written with its `form` per `patterns/Common_Schema.md`; a tongue or family
 name is recorded in `setting/Language.md` first. A Dressing's `mark` is the Identity of a
 faction that holds, passes through or contests the room; every faction a region's seed names in
 `who` is marked somewhere in it. A Dressing's `left` is each History event whose Left mark the

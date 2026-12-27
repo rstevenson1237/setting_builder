@@ -22,8 +22,9 @@ enum Mystery_Type Altar Statue Fountain Fresco Tapestry Throne "Button/Lever/Swi
 node Seed {
   kind Safe_Kind
   comes text                // what a party comes to do
-  who entry Bestiary Factions "Named Creatures" list   // who lives here; the tables place them
+  who entry Bestiary Factions "Named Creatures" Peoples list   // who lives here; the tables place them
   changing text             // what is changing, and who is behind it and who is hurt
+  prices multiple opt       // what a listed price is multiplied by here; x1 where left out
 }
 node View {                 // where it is first seen from
   from string
@@ -61,17 +62,20 @@ node Procedure {
 node Purchase {
   type Purchase_Type
   item string
+  seller string opt         // the Person here who sells it, where the location has more than one
+  good entry Goods opt      // the good it is
   price price
   per gloss opt             // what one price buys: "a night", "each"
   limit gloss opt           // the stock, hours or terms that cap it
 }
-node Person {
+node Person {               // one who lives or lodges here, found where a party looks for them
   name string
   form Name_Form
   role gloss
   personality gloss
   wants string              // of a stranger, and what it offers for it
   knows string              // what a party can learn from them
+  people entry Peoples opt  // where they are from, which their speech, dress and table show; every Person's, where the setting has Peoples
   member entry Factions opt // the faction they belong to, where they belong to one
   quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4e)
 }

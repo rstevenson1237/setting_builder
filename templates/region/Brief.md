@@ -22,8 +22,8 @@ field "Ways" from="Stop.feature, Stop.at, Stop.to, Dressing.obvious"
 field "Landmarks" from="Dressing.obvious, Dressing.ambiance, Stop.sight"
 field "Entrances" from="Dressing.obvious, Dressing.layout, Connection.to"
 field "Prizes" from="Dressing.obvious, Dressing.layout, Connection.type"
-field "Places" from="Dressing.obvious, Dressing.ambiance, Dressing.condition, Secret.tell"
-field "Tables" from="Encounter.doing, Encounter.reaction, Hazard, Rung"
+field "Places" from="Lair.sign, Dressing.obvious, Dressing.ambiance, Dressing.condition, Secret.tell"
+field "Tables" from="Encounter.doing, Encounter.bound, Person.bound, Encounter.reaction, Hazard, Rung"
 ```
 
 ## Instructions
