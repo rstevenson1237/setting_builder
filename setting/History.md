@@ -10,16 +10,16 @@ Codes: AA.5
 When: old - some four centuries ago
 Event: Wizards opened a gate in the western desert to a world with two moons. What walked through it stayed.
 Left: Tracks of beasts with six and eight legs in the Combed Desert, and two moons cut over the doors of the oldest towers.
-Codes: none
+Codes: A.6
 
 ### The Settlers Come Down the River
 When: old - some two centuries ago
 Event: Settlers came down the river from the north and built nine towns. They raised castles to guard the country between, and lost that country to the castles.
 Left: Milestones between the towns, numbered from the river, with the newest castles' tolls cut over the numbers.
-Codes: AA.1
+Codes: A.1, AA.1
 
 ### The King's Castle Is Broken
 When: recent - one year ago
 Event: The lord of the pass, thirty years crowned king by the five middle towns, was in his castle the night it was thrown down from the air. No body was carried out, and no king has been named since.
 Left: A broken castle over the pass with one tower standing, and his likeness on the gold crown piece.
-Codes: AA.2, AA.4
+Codes: A.7, AA.2, AA.4

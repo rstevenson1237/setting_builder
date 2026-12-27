@@ -61,6 +61,7 @@ Coined here:
 - Sheilorin = shei + lorin - woven silver, a thread
 - Nolanhal = nolan + hal - bow tree, the stave yew
 - Vailil = vail + -il - little light, a mushroom
+- Soreldail = sorel + dail - rain of leaves, a name
 
 ## The Riders' Tongue
 Spoken by: arrived - the green riders of the Combed Desert, who speak it aloud only to strangers and to beasts, and the nomads who trade with them, badly.
@@ -123,6 +124,7 @@ Coined here:
 - Boamelo = boa + melo - boat-born
 - Wenayoo = wena + yoo - eel in smoke
 - Noowalua = noowa + lua - black cloth
+- Wolepua = wole + pua - heron going upstream, a name
 - Gomagela = goma + gela - red claw, a crab
 
 ## The High Speech
@@ -155,4 +157,5 @@ Coined here:
 - Thurroth = thur + roth - mammoth hide
 - Mirsith = mir + sith - sun in sap, amber
 - Banon = ban + -on - great flint, a knife
+- Rosghan = ros + ghan - red hill, a family's name
 - Thunghan = thun + ghan - thunder hill, a family's name
