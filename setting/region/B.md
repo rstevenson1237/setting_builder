@@ -9,6 +9,9 @@ Terrain: Mountains. A party on the pass road is never Lost, but can be seen from
 Ways:
 - B.1 - The pass road, 12 miles from Passfoot to the desert. It passes hunters trading at a flat stone, a cart melted by dragon fire, a landslide with a path to the Low Door B.3, and the goblins' gatehouse B.2, and ends at two posts by the sand. Ten orcs are marching along it behind a drum.
 
+Regions:
+- BA - The Broken Castle, a ruin with one tower standing, seen from the whole pass road. A dragon lives in the tower. Ways in: the fallen wall from B.1, the goblins' steps at B.2, and a cleft behind B.3.
+
 Landmarks:
 - B.2 - Smoke from a hill of rubble across the road, and a price board. Ten goblins charge for the way through, and keep to an agreed price.
 - B.4 - Three caves ringed with red handprints, in sight of the road. The hunters lower their spears for anyone who shares meat.

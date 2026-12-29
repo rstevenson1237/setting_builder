@@ -831,7 +831,7 @@ def check_statblocks(diag: Diagnostics, path: Path, label: str, expect_special: 
 # ---------------------------------------------------------------------------
 
 REGION_LABEL_RE = re.compile(r'^([A-Z][a-z]+):(?:\s|$)')
-ITEM_CODES_RE = re.compile(r'^- ((?:[A-Z]+\.\d+)(?:(?:, | and )[A-Z]+\.\d+)*)\b')
+ITEM_CODES_RE = re.compile(r'^- ([A-Z]+(?:\.\d+)?(?:(?:, | and )[A-Z]+(?:\.\d+)?)*) - ')
 
 
 def check_region_overview(diag: Diagnostics, setting, code: str):
@@ -1178,7 +1178,7 @@ def check_marks(diag: Diagnostics, setting):
 
 def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[str]]):
     """The brief's fields against its rating's: each present, in order and within its words;
-    each list field's items opening with exactly the locations its holds= gives it."""
+    each list field's items opening with exactly the locations or regions its holds= gives it."""
     folder, fields = r.folder, r.folder.brief
     if not path.exists():
         diag.warn(path, "missing - not built yet, owed to step 4g")
@@ -1213,7 +1213,7 @@ def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[
             for item in items:
                 got = ITEM_CODES_RE.match(item)
                 if not got:
-                    diag.error(path, f"{m.name}: {item[:40]!r} opens with no location code")
+                    diag.error(path, f"{m.name}: {item[:40]!r} opens with no code")
                     continue
                 named += re.split(r", | and ", got.group(1))
             for c in sorted(set(named) - set(holds[m.name]), key=named.index):
@@ -1259,7 +1259,7 @@ def check_region_fields(diag: Diagnostics, path: Path, r, holds: dict[str, list[
 
 
 def _holder(holds: dict[str, list[str]], code: str) -> str:
-    return next((f"{f} holds" for f, cs in holds.items() if code in cs), "is no location of this region")
+    return next((f"{f} holds" for f, cs in holds.items() if code in cs), "is no location of this region, and no region inside it")
 
 
 def check_repeated_features(diag: Diagnostics, region_code: str):

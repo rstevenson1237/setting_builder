@@ -995,6 +995,7 @@ def load_setting() -> Setting:
 ROLL_CITE_RE = re.compile(r'\(([^(),]+),\s*(d\d+)\)')
 LOC_CODE_RE = re.compile(r'\b([A-Z]{1,2})\.(\d+)\b')
 REGION_PAREN_RE = re.compile(r'(?<![\w)])\(([A-Z]{1,2})\)(?![\w(])')   # a region code standing alone, not a pattern like (C)(C)V(C)
+REGION_ITEM_RE = re.compile(r'^([A-Z]{2})(?= - )')                      # the region a brief's item is about
 BESTIARY_CITE_RE = re.compile(r'\(([^()]*?),\s*Bestiary\s*:\s*([^()]+)\)')
 CODE_SPAN_RE = re.compile(r'`([^`]+)`')
 
@@ -1093,13 +1094,13 @@ def render_inline(text: str, setting: Setting, resolver: LinkResolver, current_p
             return protect(f"<a href=\"{href}\">{code}</a>")
         s = LOC_CODE_RE.sub(loc_sub, s)
 
-        def region_paren_sub(m):
+        def region_sub(m):
             code = m.group(1)
             if code not in setting.regions:
                 return m.group(0)
             href = resolver.href("region", code, current_page)
-            return protect(f"(<a href=\"{href}\">{code}</a>)")
-        s = REGION_PAREN_RE.sub(region_paren_sub, s)
+            return protect(m.group(0).replace(code, f"<a href=\"{href}\">{code}</a>"))
+        s = REGION_ITEM_RE.sub(region_sub, REGION_PAREN_RE.sub(region_sub, s))
 
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'\*(.+?)\*', r'<em>\1</em>', s)

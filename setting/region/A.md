@@ -10,6 +10,10 @@ Ways:
 - A.1 - The king's road, 18 miles from Passfoot to the west ford. It passes the ruts to the supper house A.3, a tree of lords' notices, leaf marks to the Knife Oak A.10, a robbed wagon near the deserters A.4, and ends at the ford A.2. A pedlar is hurrying to Passfoot.
 - A.9 - The river path, 26 miles from the west ford A.2 to a boat landing. It passes mud pools, the pirates' red mooring post and a paved track to the tower A.6. At the landing, Reed People sell smoked eel and passage to the river town.
 
+Regions:
+- AA - Passfoot, a walled village where the king's road A.1 starts, at the foot of the hills. Smoke and a lamp show from 2 miles away. Beds, equipment and a buyer for treasure. The gates are barred at dusk.
+- AB - Underwood, an elf town among living trees in the west wood, 7 miles west of the Knife Oak A.10. Strangers need an elf from the oak as a guide. Sells silver and bows.
+
 Landmarks:
 - A.2 - A striped tent and a knight in midstream, seen from the last stone. The champion holds the ford, and wants his lance back from Passfoot's inn.
 - A.3 - A lit farmhouse at the end of the cart ruts, home of four werewolves. Wolf prints in the yard turn into bare footprints.

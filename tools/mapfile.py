@@ -409,7 +409,9 @@ def country(sheet: str, setting: Path = tables.SETTING, later: list[str] = ()) -
             to = str(n.props.get("to", "")).split(".")[0]
             if to in names and to not in here:
                 out.append(f"  way {quoted(n.args[0])} out={quoted(to)}")
-    told = {x for c in wild for x in world.regions[c].locations()} | set(unknown(sheet))
+    deep = {d: c for c in wild for d in tables.inside(world, c) if world.regions[d].rating.upper() == "DANGEROUS" and d not in here}
+    out += [line("place", d, f"{names[d]['name']}. {names[d]['blurb']}", **{"in": c}) for d, c in deep.items()]     # a dungeon is marked on the region it lies in
+    told = {x for c in wild for x in world.regions[c].locations()} | set(unknown(sheet)) | set(deep)
     out += [line("place", c, world.regions[c.split(".")[0]].locations()[c].props["name"], **{"in": c.split(".")[0]})     # a place of a settled region that the country turns on
             for kind, c in more if kind == "place" and c not in told and c.split(".")[0] not in later]
     waits = re.compile(rf"\b(?:{'|'.join(later)})\.\d") if later else None
