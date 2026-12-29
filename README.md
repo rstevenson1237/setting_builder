@@ -82,8 +82,10 @@ Read these rather than a description of them.
     and turns by the party's region, and the Difficulty, Danger, Encounter, Events and Weather rolls. The Referee pages - the Campaign Log, the Party's character sheets, the screen that creates each character from its
     class playbook, the Treasure page, where treasure and keys taken from a citation on any page is
     shared out onto those sheets, the Hirelings page, where recruits and hirelings are sought, hired and paid, the marks that strike through
-    lore found and creatures vanquished, and the notes at the foot of each location - are drawn by `site_assets/referee.js` and kept only in the browser's
-    localStorage, moved between browsers as an exported file. `build_pdf.py` also prints each class's
+    lore found and creatures vanquished, and the notes at the foot of each location - are drawn by `site_assets/referee.js` and kept in the browser's
+    localStorage, moved between browsers as an exported file. The Party page can keep the characters in the cloud instead: a room of OSR VTT's,
+    where each player opens their own sheet (`player.html`) and the table shows the same characters.
+    `site_assets/osr-cloud.mjs`, built by OSR VTT (`npm run build:cloud` there) and never edited here, does the talking. `build_pdf.py` also prints each class's
     whole playbook, `class/<class>.pdf`, with headless Chrome.
   - `tabletop.py` - each region's maps, with its locations keyed, as the file [osr-vtt](https://github.com/rstevenson1237/osr-vtt)
     opens from the region's page: `tabletop/[Code].json` on the site.
