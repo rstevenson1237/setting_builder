@@ -1153,6 +1153,11 @@ def statline(table: str) -> list[str]:
 NAMING = {"Name_Form"}
 
 
+def unshown(t: SettingTable) -> set[str]:
+    """The fields an entry's card leaves out."""
+    return folded(t.name) | {m.name for m in t.members if m.type in NAMING}
+
+
 def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) -> tuple[str, str]:
     """An entry's title line and its field rows, its statline first: what a card and a
     citation's box both show. `omit` names fields the caller sets elsewhere."""
@@ -1160,7 +1165,7 @@ def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) ->
     dice = next((m.name for m in t.members if m.type == "dice"), None)
     tag = next((m.name for m in t.members if m.type in enums and not m.is_list and m.type not in NAMING), None)
     f = dict(e.fields)
-    shown = set(omit) | folded(t.name) | {m.name for m in t.members if m.type in NAMING}
+    shown = set(omit) | unshown(t)
     title = html.escape(e.title)
     if tag and len(f.get(tag, "").split()) <= 3 and tag in f:
         title += f' <span class="typetag">({html.escape(f[tag])})</span>'
@@ -1381,9 +1386,10 @@ def coverage(setting: Setting, text: str, has_page) -> list[str]:
     for t in setting.tables:
         if not has_page(t.page):
             problems.append(f"{t.name}: its file has no page")
+        hidden = unshown(t)
         for e in t.entries:
             for label, value in e.fields:
-                if label in folded(t.name):
+                if label in hidden:
                     continue
                 v = _plain(value.replace("\n- ", " ").removeprefix("- "))
                 if v not in shown:
