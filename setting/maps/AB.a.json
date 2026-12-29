@@ -3,6 +3,7 @@
  "version": 1,
  "id": "AB.a",
  "kind": "town",
+ "approved": "2026-12-29 4c9ea85431f7",
  "name": "Lomarei",
  "scale": {"per":10,"unit":"feet"},
  "land": {"base":"forest-heavy","size":[84,66],"town":true},
