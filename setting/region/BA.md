@@ -2,7 +2,7 @@ BA The Broken Castle
 
 Overview: A dragon destroyed this castle, and one tower is still whole. Below are goblins' cellars, the crypts of the king's dead household, and older low halls. Parties come for the crown, the king's books or the captive squire. The dragon waits for the king's last payment. If the chaplain's book is taken from the chapel, the household comes up each dusk as far as the pass road and takes everyone it meets to its table. If nobody stops the Black Castle's undead within nine nights, they dig into the king's tomb, find it empty, and take control of the household.
 
-Approach: The goblins' steps, from the Price Hole, cost the goblins' price for each person, one way. The broken wall, from the pass road, is a bare slope in full view of the dragon by day, but she is away at night. The cleft, from the Low Door, is unguarded. It needs sixty feet of rope, and is too narrow for anyone wearing a pack.
+Approach: The goblins' steps, from the Price Hole: the goblins' price for each person, one way. The broken wall, from the pass road: a bare slope in full view of the dragon by day, but she is away at night. The cleft, from the Low Door: unguarded, but needs sixty feet of rope, and too narrow for anyone wearing a pack.
 
 Entrances:
 - BA.1 - A slope of fallen wall up to a burnt courtyard. Onion smoke rises from a chimney stump that drops to the goblins' kitchen. The dragon's tower is on the far side.
@@ -26,9 +26,9 @@ Places:
 
 Tables:
 d6 Danger
-6. The sound of steady digging nearby; or a pot rings and a goblin shouts a number.
-5. The chaplain stops reading. All the undead stand still for three breaths, until he starts again.
-4. The dragon turns over. Small stones and mortar fall on everyone who is not against a wall.
-3. The grey ooze lies across the way the party came, looking like wet stone.
-2. A dead servant with a candle and white gloves is looking for guests who have left the table.
-1. At dusk or dawn, Evening is awake at the tower's breach. At other times, two ghouls with a sack attack the last person in line.
+6. Sounds - Steady digging nearby; or a pot rings and a goblin shouts a number.
+5. Silence - The chaplain stops reading. All the undead stand still for three breaths, until he starts again.
+4. Falling Stone - The dragon turns over. Small stones and mortar fall on everyone who is not against a wall.
+3. Grey Ooze - Lies across the way the party came, looking like wet stone.
+2. Dead Servant - In white gloves, with a candle, looking for guests who have left the table.
+1. Attack - At dusk or dawn, Evening, awake at the tower's breach. Otherwise, two ghouls with a sack attack the last person in line.

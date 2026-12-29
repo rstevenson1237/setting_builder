@@ -2,7 +2,7 @@ C The Shut Desert
 
 Overview: This desert is the short way south for anyone with enough water. The king told the dervishes to guard its wells so that no army could cross, and they still refuse everyone. The Tent People lost their permission to drink when the king was lost. The lord of the Black Wheel, to the south, is burying jars of water for his army. If a month passes and nobody finds or destroys the jars, two hundred riders cross in three nights and reach the Forkland. If blood is shed at a well, the dervishes there fill it in, and the Tent People chase whoever they blame.
 
-Approach: Two posts and a rope mark the way from the Wishbone Hills, and a wall of upturned cups the way from the Forkland. A dry trough and a white stake stand at the edge of the Middle Plain. At the pass from the White Wall, riders of the Black Wheel inspect every waterskin and demand an oath of silence. Crossing takes 3 to 5 watches by the stakes, or 5 to 9 off them.
+Approach: Wishbone Hills: two posts and a rope. Forkland: a wall of upturned cups. Middle Plain: a dry trough and a white stake. White Wall: at the pass, riders of the Black Wheel inspect every waterskin and demand an oath of silence. Crossing takes 3 to 5 watches by the stakes, or 5 to 9 off them.
 
 Terrain: Desert. The road's white stakes can each be seen from the next by day, and a party that follows them is never Lost. After a dust storm one in three is down. On open sand, a FAILURE to Navigate also costs each person a day's water. The lake bed is flat and white: anything on it can be seen from two hexes, and its crust breaks under a galloping horse. Travelling from dusk to dawn makes one day's water last two, but scorpions hunt then.
 
@@ -22,9 +22,9 @@ Places:
 
 Tables:
 d6 Encounter
-1. Before a storm, the blue dragon flies low over the party, then comes back for the horses.
-2. After dark, a giant scorpion attacks from the nearest cover. By day, the party finds a horse it has killed.
-3. Four dervishes filling in a dug water hole. They lift each waterskin to feel how full it is.
-4. Twelve riders of the Tent People circle once at bowshot, then one comes to ask after everyone's health.
-5. Two of the Black Wheel's soldiers in plain coats, with brooms and a water cart, who claim to be potters.
-6. Tamar the Loud, heard long before being seen; or Nell Barrow and her ox, asking the way to the grass.
+1. Blue Dragon - Before a storm, it flies low over the party, then comes back for the horses.
+2. Giant Scorpion - After dark, attacks from the nearest cover. By day, the party finds a horse it has killed.
+3. Dervishes - Four, filling in a dug water hole. Lift each waterskin to feel how full it is.
+4. Tent People - Twelve riders circle once at bowshot, then one comes to ask after everyone's health.
+5. False Potters - Two of the Black Wheel's soldiers in plain coats, with brooms and a water cart, who claim to be potters.
+6. Travellers - Tamar the Loud, heard long before being seen; or Nell Barrow and her ox, asking the way to the grass.

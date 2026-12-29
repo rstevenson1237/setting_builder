@@ -19,6 +19,9 @@ Every line of setting content passes these tests; they outrank every template an
 - **It reads like a rule book, not a novel.** Short sentences, common words, the present tense. A referee who has read
   nothing else understands it at first reading: it says who does what, and says outright what a detail means. No hints,
   riddles or figures of speech.
+- **Facts are short phrases.** The thing first, then what it does, with no opening "It is" or "He has": "Lairs on hilltops
+  and crags, hunting people for food." A table row is `Name - one line`. "May" leaves the referee room for a ruling.
+  Read-aloud text, secrets and what they mean stay in full sentences.
 - **It reaches the players.** A setting fact becomes something players can see, hear, be told, pick up or decide about; a
   referee instruction changes how something is run. Anything else is cut.
 - **It can be acted on.** A fact names what a party can do about it, and where.

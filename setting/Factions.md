@@ -15,8 +15,8 @@ Want: legitimacy - a king that all five towns accept, before a castle captures o
 Identity: A white tower on a green field over every gate, and wardens who wear the gate key on a green cord.
 Resources: Five walled towns, 300 militia in total, the river town's market, and the parts of the king's road in sight of their walls.
 Knowledge: The toll each lord charges, which roads are open this month, and where the king's household came from. They do not know what happened to the king.
-Tactics: Shuts the gates and sends to the other four towns for help. It hires strangers so that it does not have to risk its own people.
-Reactions: Noticed: a warden asks the party its business, and for news of the road. Crossed: the party is banned from that town's gate and market, and from the other four within a week. Injured: all five towns post a reward for the party.
+Tactics: Shut the gates and send to the other four towns for help. Hire strangers, so as not to risk their own people.
+Reactions: Noticed: a warden asks the party its business, and for news of the road. Crossed: banned from that town's gate and market, and from the other four within a week. Injured: all five towns post a reward for the party.
 Goals: Find the king's crown, or proof that he is dead. Keep the Forkland from the lords until there is a new king.
 Relations:
 - The Order - Friendly
@@ -31,9 +31,9 @@ AD: 4d6
 Want: person - one of its own templars, crowned king by the Five Towns.
 Identity: A black cross on undyed wool, and iron rings worn over the glove, one for each graveyard laid to rest.
 Resources: A chapel in most towns, a few castles, 80 templars, a tithe from every burial, and the only clerics who know all of the burial words.
-Knowledge: The burial words, what each kind of undead fears, and which high clerics can raise the dead. It shares this only with those who pay the tithe.
-Tactics: Recalls its cleric from the town, so that the dead walk that night with nobody to stop them. The next day it repeats its demand.
-Reactions: Noticed: a cleric asks who the party has lost, and where they are buried. Crossed: its clerics refuse the party healing and burial until it completes a quest for them. Injured: templars hunt the party openly, by day and in force.
+Knowledge: The burial words, what each kind of undead fears, and which high clerics can raise the dead. Shared only with those who pay the tithe.
+Tactics: Recall the cleric from the town, so that the dead walk that night with nobody to stop them. Repeat the demand the next day.
+Reactions: Noticed: a cleric asks who the party has lost, and where they are buried. Crossed: no healing or burial from any cleric until the party completes a quest for the Order. Injured: templars hunt the party openly, by day and in force.
 Goals: Lay the dead to rest in all five middle towns. Recover the king's chapel book from the Broken Castle.
 Relations:
 - The Five Towns - Tolerated
@@ -46,11 +46,11 @@ Fields: none
 Form: common
 AD: 5d6
 Want: resource - the Forkland, with its two towns and good grazing for their horses.
-Identity: Each lord has a different beast on shield and banner. Their riders carry their lances upright, and lower them when they meet a stranger.
+Identity: A different beast on shield and banner for each lord. Riders carry their lances upright, and lower them when they meet a stranger.
 Resources: More than a dozen castles, each with 30 to 100 men, war horses, a few griffons, and a toll on every road in sight.
-Knowledge: How strong each lord is, who is quarrelling with whom, and who paid whom before the king's castle fell. A lord will share this to harm a rival.
-Tactics: Sends one champion to settle the matter by single combat in front of witnesses. An army follows only if the champion loses badly.
-Reactions: Noticed: a rider comes to challenge the party or demand a toll. Crossed: the party pays double tolls in sight of that lord's castle. Injured: the lord comes to fight in person, and the neighbouring lords come to watch.
+Knowledge: How strong each lord is, who is quarrelling with whom, and who paid whom before the king's castle fell. May be shared to harm a rival.
+Tactics: Send one champion to settle the matter by single combat in front of witnesses. An army follows only if the champion loses badly.
+Reactions: Noticed: a rider comes to challenge the party or demand a toll. Crossed: double tolls in sight of that lord's castle. Injured: the lord comes to fight in person, and the neighbouring lords come to watch.
 Goals: Ride through the Forkland each month to show their claim to it. Stop any one lord from taking it alone.
 Relations:
 - The Five Towns - Antipathy
@@ -65,8 +65,8 @@ AD: 4d6
 Want: knowing - how the king kept his dead in their graves, so that it can undo this everywhere.
 Identity: Black sailcloth over the face, and a silver coin sewn over each eye of the undead who serve.
 Resources: A castle on a lake in the Sunken Country, the drowned dead of the swamp, barges that need no crew, and agents dressed as mourners.
-Knowledge: Who is buried in the crypts under the pass, and how to speak with the dead. It answers questions in exchange for bodies.
-Tactics: Sends its undead to attack first, then a polite letter with its demands.
+Knowledge: Who is buried in the crypts under the pass, and how to speak with the dead. Answers given in exchange for bodies.
+Tactics: Undead attack first. A polite letter follows with the demands.
 Reactions: Noticed: an agent dressed as a mourner joins the party on the road and asks who it has lost. Crossed: anyone the party buries rises again as undead. Injured: each night, one of the dead the party has buried comes to where it sleeps.
 Goals: Reach the king's tomb under the Broken Castle before the Order does. Buy the bodies of lords.
 Relations:
@@ -83,8 +83,8 @@ Want: route - control of both rivers from the Fork Swamp to the river town, with
 Identity: Red-painted oar blades, and a heron's whistle given twice as a signal.
 Resources: 30 shallow boats, 200 crew, hidden landings in the Fork Swamp, and stolen cargo.
 Knowledge: The safe channels through the Fork Swamp, what has sunk there and where, and what lives in the deep water.
-Tactics: Steals the cargo but leaves the boat and its crew, then hides in the reeds before help can arrive.
-Reactions: Noticed: the party hears a whistle, and a boat follows it out of bowshot. Crossed: the pirates take the party's slowest boat and hold it for ransom. Injured: they burn landings by night.
+Tactics: Quick raids for cargo, leaving boat and crew unharmed. Hide in the reeds before help can arrive.
+Reactions: Noticed: a heron's whistle, and a boat that follows the party out of bowshot. Crossed: the party's slowest boat is taken and held for ransom. Injured: landings are burned by night.
 Goals: Capture the next barge of iron before the river town can guard it. Stop the towns from choosing a king.
 Relations:
 - The Five Towns - Hatred

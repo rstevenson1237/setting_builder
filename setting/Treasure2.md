@@ -18,7 +18,7 @@ Every value is in cn, per `setting/Procedures.md`.
 | 12 | War hammer, square-headed | normal | - | 50 | 1 |
 | 13 | Tournament helm crested with a boar | fine | - | 350 | 1 |
 | 14 | Lantern with a shutter | normal | - | 50 | 1 |
-| 15 | Elven sword, leaf-bladed, no maker's mark | masterwork | Advantage on Strike Blows, and wins ties. It glows blue when orcs or goblins are within a bowshot | 4500 | 1 |
+| 15 | Elven sword, leaf-bladed, no maker's mark | masterwork | Advantage on Strike Blows, and wins ties. Glows blue when orcs or goblins are within a bowshot | 4500 | 1 |
 | 16 | Grapnel and 50 feet of silk line | fine | - | 400 | 1 |
 | 17 | Two-handed sword, plain and heavy | normal | - | 75 | 2 |
 | 18 | Saddle and bridle chased in silver, a lord's | fine | - | 600 | 3 |
