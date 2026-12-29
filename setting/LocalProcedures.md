@@ -7,8 +7,8 @@ Found at: AA.1
 Roll: Skill - whoever speaks for the party at the hatch. The watch is suspicious, because the dead have come to this gate at night and asked for people by name
 Stakes: The party sleeps inside the wall, or spends the night outside beside the graveyard. A gate token from the Warden's House, or a cleric of the Order in the party, gives Advantage. Carrying a body gives Disadvantage.
 Results:
-- FAILURE: the hatch shuts, and nobody opens it again before dawn.
-- COMPLICATION: the watch lowers a basket for the party's weapons and 20 cn. The party goes in unarmed, one at a time, and gets its weapons back in the morning.
+- FAILURE: the hatch shuts until dawn.
+- COMPLICATION: entry is granted for 20 cn and only unarmed. Weapons go up in the basket and are returned in the morning.
 - SUCCESS: the gate opens as far as its chain. Each person puts a bare hand on the iron ring and says their own name, to prove they are alive, and goes in.
 Tell: A basket hangs on a rope beside the hatch, and an iron ring at hand height on the gate is rubbed bright.
 

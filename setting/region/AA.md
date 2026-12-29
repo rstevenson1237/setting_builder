@@ -4,9 +4,9 @@ Overview: Passfoot is a walled village run by a warden for the Five Towns. Three
 
 View: From the last rise on the north road, 2 miles away, a party sees about seventy thatched roofs inside a ring of upright logs on a stone base. The village stands on open grass where the hills begin, with a stream on the west side and a hedged graveyard outside the wall on the east. A white tower on green is painted over each gate, and a lamp burns day and night in the inn's gable. On the ridge behind is a broken castle with one tower standing.
 
-Approach: The north road from the Forkland leads to a double gate, where the keeper writes down each visitor's name, trade and last night's lodging. Anyone refused must be out of bowshot by dusk. The hill track from the Wishbone Hills leads to a narrow gate, where the watcher checks each person's face and shadow in daylight to be sure they are alive. Anyone refused there is sent round to the north gate.
+Approach: The north road from the Forkland leads to a double gate, where the keeper writes down each visitor's name, trade and last night's lodging. Anyone refused: out of bowshot by dusk. The hill track from the Wishbone Hills leads to a narrow gate, where the watcher checks each person's face and shadow in daylight to be sure they are alive. Anyone refused: sent round to the north gate.
 
-Law: Opening a gate between dusk and dawn costs 200 cn, or a night outside the wall. Burying anyone without the cleric costs 100 cn, and the grave is dug up. Anyone who draws a weapon in the market loses it to the warden's house until they leave. The watch enforces the first and third laws, and the warden the second.
+Law: Opening a gate between dusk and dawn: 200 cn, or a night outside the wall. Drawing a weapon in the market: the weapon is kept at the warden's house until its owner leaves. Burying anyone without the cleric: 100 cn, and the grave is dug up. The warden enforces the last, and the watch the others.
 
 Arrival:
 - AA.1 - Hob Latch writes down each visitor's name and asks for news. After dusk a party must talk its way in at the hatch (Local Procedure: Let In After Dusk).
@@ -26,9 +26,9 @@ Places:
 
 Tables:
 d6 Events
-1. After dusk, one of the unblessed dead walks to the north gate and asks by name to be let into its old house.
-2. A lord's rider brings a written demand to the north gate, and wants an answer before the dusk bell.
-3. Someone dies in Stream Lane. The chandler arrives to measure the body before the cleric has been told.
-4. At dusk the dragon flies over the market, heading north. The watcher rings the alarm, and the mules break loose.
-5. Villagers who have lost someone throw stones at the sexton in the market.
-6. Another party returns from the hills with a sack of treasure and one member missing, and buys everyone at the inn a drink.
+1. Dead Neighbour - After dusk, one of the unblessed dead comes to the north gate and asks by name to be let in.
+2. Lord's Demand - A rider brings a written demand to the north gate, and wants an answer before the dusk bell.
+3. Death in Stream Lane - The chandler arrives to measure the body before the cleric has been told.
+4. Dragon Overhead - At dusk the dragon flies over the market, heading north. The watcher rings the alarm, and the mules break loose.
+5. Stones for the Sexton - Villagers who have lost someone attack Old Simm in the market.
+6. A Party Returns - Adventurers come back from the hills with a sack of treasure and one member missing, and buy the inn a drink.

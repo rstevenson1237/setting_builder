@@ -9,8 +9,8 @@ enum opens with; its `glossary=`, a field whose `- ` items, each a term then ` =
 the site and PDF gather from every entry into one list, each term with the names using it; its
 `part=`, a field and the heading the site and PDF set above it and the fields after it.
 
-A table of more than about 12 entries shows a Description, one to three sentences combining its
-other fields; a shorter one shows each field, a plain sentence or more for each.
+A table of more than about 12 entries shows a Description, a few short phrases or sentences combining
+its other fields; a shorter one shows each field, a plain sentence or more for each.
 
 ```kdl
 // -- setting/BRIEF.md's genre governs every file here, and nothing here answers one of its lines differently.
@@ -70,7 +70,7 @@ table Bestiary entry file="setting/Bestiary.md" stat="AD MA Numbers Special" {
   Tactics text opt                     // how does it fight, if it does more than attack the nearest enemy?
   Defeat text opt                      // does it flee, surrender or fight to the death?
   Bargain text opt                     // what will it accept to leave the party alone?
-  Description text                     // the answers above, combined into plain prose
+  Description text                     // the answers above, combined into short phrases
 }
 
 table "Named Creatures" entry file="setting/NamedCreatures.md" cite="Named Creature" stat="AD MA Special" {   // as an Encounter meets it

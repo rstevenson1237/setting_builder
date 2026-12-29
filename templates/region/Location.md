@@ -37,8 +37,8 @@ cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, E
 - The read-aloud summary says what a party sees, hears and smells, in plain words. Everything else is
   for the referee: say what a thing is, what it does and what it means, secrets included.
 - A Person is a Feature named for them: who they are, how they look and act, and what they do on meeting
-  a party, in one to three sentences. Then a line for each of these the referee needs, a plain sentence
-  or two: `- Wants:` the goal, and what they give for it; `- Knows:` the fact itself, not that they know
+  a party, in short phrases. Then a line for each of these the referee needs, a phrase or a plain
+  sentence: `- Wants:` the goal, and what they give for it; `- Knows:` the fact itself, not that they know
   one; `- Sells:` goods and services, with prices; `- Secret:` what they hide, and what gives it away;
   `- Quest:` the quest they hold, cited. A Named Creature met by name is
   a short Feature citing its entry, with only what is particular to this room. A Person's `people` shows once, in how they speak,
