@@ -1,4 +1,4 @@
-# Lairs of B The Wishbone Hills
+# Lairs of B Molghan
 
 ```kdl
 Lair B.2 sign="A price board on a post, twice crossed" approach="One crawl-hole in front, one tunnel behind" away="Never empty; by day most are asleep"

@@ -12,7 +12,7 @@ Ways:
 
 Regions:
 - AA - Passfoot, a walled village where the king's road A.1 starts, at the foot of the hills. Smoke and a lamp show from 2 miles away. Beds, equipment and a buyer for treasure. The gates are barred at dusk.
-- AB - Underwood, an elf town among living trees in the west wood, 7 miles west of the Knife Oak A.10. Strangers need an elf from the oak as a guide. Sells silver and bows.
+- AB - Lomarei, called Underwood in common, an elf town among living trees in the west wood, 7 miles west of the Knife Oak A.10. Strangers need an elf from the oak as a guide. Sells silver and bows.
 
 Landmarks:
 - A.2 - A striped tent and a knight in midstream, seen from the last stone. The champion holds the ford, and wants his lance back from Passfoot's inn.

@@ -397,7 +397,7 @@ def country(sheet: str, setting: Path = tables.SETTING, later: list[str] = ()) -
     out = [f"map {quoted(sheet)} kind=terrain name={quoted(title)} square={quoted(page.node.props['square'])} land={quoted(f'{page.cols}x{page.rows}')} {{"]
     out += [f"  {said(n)}" for n in own.children if n.name == "why"] if own else []
     out += ["  look hexes=#true"] if maps.look("terrain").get("hexes") == "yes" else []
-    out += [line("region", c, f"{names[c]['name']}. {names[c]['blurb']}") for c in here]
+    out += [line("region", c, f"{maps.sc.region_title(names[c])}. {names[c]['blurb']}") for c in here]
     joins = {c: str(names[c]["joins"]).replace(",", " ").split() for c in names}
     out += [f"  way {quoted(a)} {quoted(b)} by=open" for a in here for b in joins[a] if b in here and a < b]
     wild = [c for c in here if world.regions[c].rating.upper() == "WILD" and c not in later]

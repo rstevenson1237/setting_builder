@@ -335,7 +335,7 @@ def parse_regions(diag: Diagnostics):
     for line, msg in tables.gazetteer_problems(tables.Schema(), nodes):
         diag.error(path, f"line {line}: {msg}")
     return {str(n.args[0]): {"name": str(n.props.get("name", "")), "rating": str(n.props.get("rating", "")),
-                             "die": str(n.props.get("die", "")),
+                             "gloss": str(n.props.get("gloss", "")), "die": str(n.props.get("die", "")),
                              "joins": [j.strip() for j in str(n.props.get("joins", "")).split(",") if j.strip()]}
             for n in nodes if len(n.args) == 1}
 
@@ -664,7 +664,8 @@ def check_region_edge_realization(diag: Diagnostics, regions: dict, all_loc_edge
     for pair in sorted(crossings - licensed, key=sorted):
         x, y = sorted(pair)
         diag.error(path, f"locations connect {x} to {y}, but neither region Joins the other")
-    opens = lambda a, b: any(n.name == "Entry" and regions[b]["name"].lower() in str(n.props.get("from", "")).lower()
+    called = lambda c: regions[c]["name" if regions[c]["gloss"] in ("", "none") else "gloss"].lower()
+    opens = lambda a, b: any(n.name == "Entry" and called(b) in str(n.props.get("from", "")).lower()
                              for n in setting.regions[a].files.get("Seed", [])) if a in setting.regions else False
     for pair in sorted(licensed - crossings, key=sorted):
         x, y = sorted(pair)
@@ -765,8 +766,11 @@ def check_rumours(diag: Diagnostics):
 
 
 def check_glosses(diag: Diagnostics, schema):
-    """An entry whose title is coined carries a Gloss, what the common tongue calls it, in each table with that field; a
-    plain title carries none."""
+    """An entry whose title is coined, and a region whose name is, carries a gloss, what the common tongue calls it; a plain
+    one carries none."""
+    for n in tables.gazetteer():
+        if (n.props.get("form") == "tongue") == (n.props.get("gloss", "none") in ("", "none")):
+            diag.error(SETTING / "region" / "Regions.md", f"line {n.line}: a tongue name has a gloss, and a common one has gloss=none")
     for table in (t for t, fields in schema.fields.items() if any(m.name == "Gloss" for m in fields)):
         path = ROOT / schema.tables[table][1]
         for title, _line, v in tables.setting_entries(schema, table) or []:

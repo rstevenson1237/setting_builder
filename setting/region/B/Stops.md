@@ -1,4 +1,4 @@
-# Stops of B The Wishbone Hills
+# Stops of B Molghan
 
 ```kdl
 Stop B.1 feature="the flat stone" at="3 miles from Passfoot" sight="Hunters trading beside a joint of meat"

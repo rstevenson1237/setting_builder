@@ -1,4 +1,4 @@
-# Challenges of C The Shut Desert
+# Challenges of C Jadurzod
 
 ```kdl
 Encounter C.1 doing="filling in a seep somebody has dug" bound="the King's Well, before dark" reaction="Wary - of anyone with a full skin" want="to know who told of the seep" know="how many crossed this week, and which way" left="a raked square" { Creature bestiary="Dervish" count=4 }

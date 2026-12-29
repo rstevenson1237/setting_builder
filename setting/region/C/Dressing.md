@@ -1,4 +1,4 @@
-# Dressing of C The Shut Desert
+# Dressing of C Jadurzod
 
 ```kdl
 Dressing C.1 obvious="White stakes running straight over grey sand" condition="wind-scoured" ambiance="wind, a rope tapping" layout="stakes, posts, hoof-prints, cart ruts, dry trough" mark="The Five Towns"

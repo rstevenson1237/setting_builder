@@ -1,4 +1,4 @@
-C The Shut Desert
+C Jadurzod
 
 Overview: This desert is the short way south for anyone with enough water. The king told the dervishes to guard its wells so that no army could cross, and they still refuse everyone. The Tent People lost their permission to drink when the king was lost. The lord of the Black Wheel, to the south, is burying jars of water for his army. If a month passes and nobody finds or destroys the jars, two hundred riders cross in three nights and reach the Forkland. If blood is shed at a well, the dervishes there fill it in, and the Tent People chase whoever they blame.
 

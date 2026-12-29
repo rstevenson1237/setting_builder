@@ -1,4 +1,4 @@
-# Seed of C The Shut Desert
+# Seed of C Jadurzod
 
 ```kdl
 Seed C terrain="desert" comes="Flat grey sand and stone, with hills on every side and a dry white lake bed in the middle. It is the short way south for anyone who can carry enough water, or persuade the dervishes to give it." who="Dervish, Nomad, Dragon, Giant Scorpion, Bandit, The Free Lords, The Five Towns, The Zodkorut" changing="The king told the dervishes to guard the wells, so that no army could cross to the five towns. They still refuse everyone. The Tent People had his permission to drink, but it ended when he was lost, and they have only one bitter well left. The lord of the Black Wheel, to the south, is secretly burying jars of water so that his army can cross." crossing="3-5 watches" off="5-9 watches"

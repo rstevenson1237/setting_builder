@@ -1,4 +1,4 @@
-# Challenges of B The Wishbone Hills
+# Challenges of B Molghan
 
 ```kdl
 Encounter B.1 doing="marching in step behind a drum" bound="the gatehouse, to take it" reaction="Hostile - to anyone who has paid the goblins" want="a guide to the goblins' back tunnel" know="the lord of the Black Ram hired them" far="a drum, keeping time" { Creature bestiary="Orc" count=10 }

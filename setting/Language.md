@@ -59,6 +59,7 @@ Roots:
 - lorin - making, a weaving
 - rel - a gift, exchange
 - ran - a direction, west
+- feir - a direction, north
 Coined here:
 - Halrin = hal + rin - tree by the stream, a name
 - Lomarash = lomar + -ash - those under the trees
@@ -67,6 +68,10 @@ Coined here:
 - Nolanhal = nolan + hal - bow tree, the stave yew
 - Vailil = vail + -il - little light, a mushroom
 - Soreldail = sorel + dail - rain of leaves, a name
+- Lomarei = lomar + -ei - place under the trees, a town
+- Rinlomar = rin + lomar - wood by the river
+- Feirlomar = feir + lomar - north wood
+- Ranhalash = ran + hal + -ash - the western trees
 
 ## The Riders' Tongue
 Speakers: The green riders of the Combed Desert. The Tent People know enough of it to trade.
@@ -104,6 +109,9 @@ Coined here:
 - Zodjop = zod + jop - sand tooth, a thorn
 - Xurzuur = xur + zuur - weather's light, storm glass
 - Jazuur = ja- + zuur - no light, a black drink
+- Jadurzod = ja- + dur + zod - sand with no gate, a desert
+- Kaajzod = kaaj + zod - ridged sand, a desert
+- Togdur = tog + dur - west gate
 
 ## The Reed Talk
 Speakers: The Reed People of the two swamps.
@@ -139,6 +147,8 @@ Coined here:
 - Noowalua = noowa + lua - black cloth
 - Wolepua = wole + pua - heron going upstream, a name
 - Gomagela = goma + gela - red claw, a crab
+- Lomoa = lo + moa - two waters, a swamp
+- Moange = moa + nge - ground under water
 
 ## The High Speech
 Speakers: The High Hunters, and the other cave people of the hills and mountains.
@@ -168,6 +178,9 @@ Roots:
 - ghor - a cave
 - hon - a hunter
 - lus - a wolf
+- mol - a bone
+- lon - a gap between hills
+- sil - a number, one
 Coined here:
 - Ghanhonith = ghan + hon + -ith - hunters of the hills
 - Thurroth = thur + roth - mammoth hide
@@ -179,3 +192,7 @@ Coined here:
 - Hrunnuth = hrun + nuth - ice moss
 - Rosghan = ros + ghan - red hill, a family's name
 - Thunghan = thun + ghan - thunder hill, a family's name
+- Molghan = mol + ghan - bone hill
+- Hrunban = hrun + ban - edge of ice, a mountain wall
+- Ghanlon = ghan + lon - gap in the hills, a pass
+- Silghan = sil + ghan - one hill alone

@@ -68,7 +68,7 @@ genre {
   society "Civilisation by a thread: nine towns of a few hundred to a few thousand, walled, days apart, with the castles between them. Each castle rules what can be ridden in a day and answers to nobody. There was one king, of the five middle towns, and there is none now. No law reaches past sight of a wall. Law and Chaos are sides people declare and fight for; neither says whether a person keeps their word."
   characters "Adventurers of the classes in class/, new to Passfoot, with what they carry, no lord and nobody coming for them."
   reward "Treasure carried back over the pass: it buys gear, hirelings and standing, and in time a castle of one's own, whose holder must keep the country a day's ride round it clear. What is known of a lord, a road or a lair is worth coin to the next lord along."
-  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Shut Desert. Coined names, from the tongues in setting/Language.md, belong to the peoples who speak them: about half of the peoples and goods are titled so, each with a plain word beside it, and anyone from such a people may carry one."
+  naming "Plain and descriptive, in the common tongue: Passfoot, the Broken Castle, the Forkland. A region held mostly by a people whose first tongue is not common is named in that tongue, with the common name as its gloss. Coined names, from the tongues in setting/Language.md, belong to the peoples who speak them: about half of the peoples and goods are titled so, each with a plain word beside it, and anyone from such a people may carry one."
 }
 
 setting {

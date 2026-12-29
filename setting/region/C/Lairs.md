@@ -1,4 +1,4 @@
-# Lairs of C The Shut Desert
+# Lairs of C Jadurzod
 
 ```kdl
 Lair C.2 sign="A drum, a mile off, by the stakes" approach="Open sand, and a watcher in the tower" away="Never empty; at noon only two are awake"

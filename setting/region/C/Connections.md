@@ -1,4 +1,4 @@
-# Connections of C The Shut Desert
+# Connections of C Jadurzod
 
 ```kdl
 Way C.1 to="C.7" orientation="along swept cart ruts, south"

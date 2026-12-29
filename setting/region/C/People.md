@@ -1,4 +1,4 @@
-# People of C The Shut Desert
+# People of C Jadurzod
 
 ```kdl
 Person C.1 name="Tamar the Loud" form="epithet" role="well-singer" personality="booming, kind, impatient" reaction="Friendly" bound="The pass, to look for Sefa" company="one horse, two dogs" wants="News of Sefa, a salt carrier who is late." knows="The way to the bitter well, C.3." people="The Zodkorut"

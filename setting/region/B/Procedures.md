@@ -1,4 +1,4 @@
-# Procedures of B The Wishbone Hills
+# Procedures of B Molghan
 
 ```kdl
 Procedure B.7 procedure="Quiet Through the Thunder"

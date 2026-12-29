@@ -1,4 +1,4 @@
-# Locations of C The Shut Desert
+# Locations of C Jadurzod
 
 ```kdl
 Location C.1 name="The Staked Road" tags="white, straight, thirsty" type="Route"
