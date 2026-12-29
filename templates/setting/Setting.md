@@ -11,7 +11,7 @@ format {
   line name pattern="[Setting Name]"
   line form pattern="Form: [Place_Form]"
   line tagline pattern="[Tag line]" hint="one phrase, the setting one step past its name"
-  line outline pattern="*[Setting Outline]*" hint="two or three sentences outlining the setting for the referee"
+  line outline pattern="*[Setting Outline]*" hint="three to five short sentences: where a party starts, what is wrong, and what it can meet"
 }
 ```
 

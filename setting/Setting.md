@@ -1,5 +1,5 @@
 The Outland
 Form: common
-Nine towns, twenty-six castles, and a king's road that belongs to whoever is standing on it
+Nine towns, twenty-six castles, and a king's road with no king to keep it safe
 
-*A party sets out from Passfoot, a walled village under a pass, into 190 miles of woods, swamps, deserts and mountains, hex by hex, and goes down under the castle where the last king was broken in a night. He kept the lords of twenty-six castles off each other and the dead of five towns in the ground; a year on, both are abroad, and the riders who come each month to claim Passfoot's country find nobody sent to answer them. Knights who joust for toll, elves who sell silver, cave men, dinosaurs and the beasts of a two-mooned world all live within a week's walk, and nobody there finds that strange.*
+*A party starts in Passfoot, a walled village below a mountain pass, and explores 190 miles of woods, swamps, deserts and mountains, hex by hex. Above the village is the castle of the last king, which a dragon destroyed in one night a year ago. The king had kept the lords of twenty-six castles from fighting over the five towns, and kept the towns' dead in their graves. Now the lords' riders come to Passfoot every month to claim it, and the dead walk at night. Knights who joust for tolls, elves who sell silver, cave dwellers, dinosaurs and beasts from a world with two moons all live within a week's walk.*

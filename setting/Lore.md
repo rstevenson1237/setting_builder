@@ -3,20 +3,20 @@ Lore of The Outland
 ### The King's Account
 Form: written
 Found at: BA.10
-Voice: The king, in his own hand, who writes as if to an auditor and never puts down what he is buying.
+Voice: The king, in his own handwriting. He writes like a bookkeeper, and never says openly that Evening is a dragon.
 Does: purpose, contradiction
-Text: "To Evening, for the quiet of five towns, their weight of gold, and every lord kept behind his own wall. Paid." So for twenty-nine years, a line to each. On the first leaf she has signed for it with a claw. The thirtieth line reads: "To Evening, the same, in lead, gilded. The harvest failed and she cannot weigh. God forgive me, I think she can."
+Text: "To Evening, for keeping the five towns in peace, and every lord behind his own wall: their weight in gold. Paid." There is one line like this for each of twenty-nine years. On the first page Evening has signed with the mark of a claw. The thirtieth line reads: "To Evening, the same, in lead, gilded. The harvest failed, and I hope that she cannot tell the weight. God forgive me, I think she can."
 
 ### The Mason's Last Course
 Form: cut
 Found at: BA.11
 Voice: The king's mason, who did as he was told and was not told why.
 Does: hook, dating
-Text: Scratched with a trowel's point in the mortar, while it was wet: "Closed this on the king's word the night of the fire, he being on the other side with the lamp. He said he would knock. Three days I have sat here. Wm. Tull, mason."
+Text: Scratched in the mortar while it was wet: "I closed this wall on the king's order, the night of the fire. He is on the other side with the lamp. He said he would knock when he wanted to come out. I have sat here three days, and he has not knocked. Wm. Tull, mason."
 
 ### The Mason's First Course
 Form: cut
 Found at: C.8
-Voice: The king's mason, thirty years younger, who thought that it was for a season.
+Voice: The king's mason, thirty years younger, who thought that the gate would be shut for only one season.
 Does: dating, connection
-Text: Scratched in the mortar round the gate: "Let down on the king's word with nine of the square coins, in the spring of his first year, so that no lord shall cross. He has the ninth. The boats were on the mud by harvest. Nobody has asked the boat people. Wm. Tull, mason."
+Text: Scratched in the mortar round the gate: "Shut on the king's order in the spring of his first year, so that no lord can cross the desert. It works with nine of the square coins, and he has kept the ninth. By harvest the lake was dry and the boats were on the mud. Nobody asked the boat people. Wm. Tull, mason."
