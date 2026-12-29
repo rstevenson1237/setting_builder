@@ -59,3 +59,15 @@ Results:
 - COMPLICATION: one cup each, in return for a day's work: hauling water, raking sand or carrying a message to the next well.
 - SUCCESS: every waterskin filled and every animal watered. The party is also given a knotted cord, good for water once at the next well.
 Tell: A dry bucket stands on the wall with a cup beside it, and marks for everyone who was ever given water are scratched round the inside of the wall.
+
+### Speaking for the Accused
+Kind: contest
+Extends: Interaction
+Found at: AB.6
+Roll: Skill - whoever speaks for the accused before the speaker and the town. The elves are angry, and want the killing settled
+Stakes: The life of the accused, whether a werewolf brought in by the party or a member of the party. Advantage for showing that no thread in the hedge has turned black. Disadvantage if the one who speaks has ever cut a living tree. Showing the green glass bead (AB.7) succeeds without a roll.
+Results:
+- FAILURE: found guilty, and shot with silver arrows at dusk.
+- COMPLICATION: kept tied under the oak until the full moon, while the party looks for proof.
+- SUCCESS: walked to the edge of the wood and set free. The captain, Doulrin, begins a search of every house in the town.
+Tell: A ring of worn stones stands under the oak, with one stone in the middle for the accused.

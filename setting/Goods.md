@@ -60,6 +60,14 @@ Description: Reel of fifty feet of silver thread, finer than hair. Stretched acr
 Value: 120 cn
 Wt: 0
 
+### Leaf Shoes
+Form: common
+Kind: craft
+From: AB
+Description: Soft grey shoes of deerskin, sewn with no nails or buckles. Leave no print on dry ground, and wear through after a month of walking.
+Value: 60 cn
+Wt: 0
+
 ### Nolanhal
 Form: tongue
 Gloss: stave yew

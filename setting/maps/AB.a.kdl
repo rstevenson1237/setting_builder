@@ -1,0 +1,27 @@
+// What Lomarei's map must do that no table says. `python3 tools/mapfile.py brief AB.a` adds the rest.
+map "AB.a" {
+  why "The party comes for silver and bows, and is asked for a werewolf. The killer is already inside the hedge, under the shop that everybody visits. What proves it is spread round the town: at the gate, in the market and among the dead."
+  place "AB.1" size="20x10" side="inside"
+  place "AB.2" size="45x45" kind="inn" side="inside"
+  place "AB.3" size="30x20" kind="workshop" side="inside"
+  place "AB.4" size="40x20" kind="workshop" side="inside"
+  place "AB.5" size="90x70" side="inside"
+  place "AB.6" size="45x30" kind="hall" side="inside"
+  place "AB.7" size="80x60" side="inside"
+  place "AB.8" size="15x15" side="below"
+  way "AB.1" "AB.2" by=street most=200
+  way "AB.2" "AB.5" by=street
+  way "AB.5" "AB.3" by=street most=200
+  way "AB.5" "AB.4" by=street most=200
+  way "AB.5" "AB.6" by=street
+  way "AB.6" "AB.7" by=street
+  must homes=38
+  must first="AB.2" from="AB.1"
+  must "trees hide the silver house from the gate"
+  must seen="AB.5,AB.6"
+  must walk="AB.6,AB.3" least=150
+  must "the hedge goes all the way round, with one gap in it"
+  must "no tree stands close enough to the hedge to climb over from"
+  must "somebody can carry food from the speaker's oak to the silver house without crossing the market"
+  wish "the town looks grown among the trees, with no straight street in it"
+}

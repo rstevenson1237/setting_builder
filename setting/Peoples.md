@@ -22,7 +22,7 @@ Tongue: The Wood Speech
 Speech: Exact and unhurried. "Who" for a tree and "which" for a person. Often answer an earlier question instead of the last one.
 Names: Two roots of the Wood Speech joined together: hal, beshan, sorel or doul, then rin, vail, dail or shei. Halrin, Soreldail.
 Fare: Chestnut cakes, raw honey and trout cooked in leaves, eaten standing up. A guest is handed the first piece, and must swallow it before anyone else eats.
-Goods: Sorelrin, Sheilorin, Nolanhal
+Goods: Sorelrin, Sheilorin, Nolanhal, Leaf Shoes
 Custom: Before a bargain, they lay their knife on the ground, point to themselves and wait. A stranger who does the same is dealt with fairly. One who steps over the knife is never dealt with again.
 
 ### The Boamelo
