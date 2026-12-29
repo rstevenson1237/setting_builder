@@ -10,7 +10,7 @@ the site and PDF gather from every entry into one list, each term with the names
 `part=`, a field and the heading the site and PDF set above it and the fields after it.
 
 A table of more than about 12 entries shows a Description, a few short phrases or sentences combining
-its other fields; a shorter one shows each field, a plain sentence or more for each.
+its other fields; a shorter one shows each field, in short phrases or plain sentences.
 
 ```kdl
 // -- setting/BRIEF.md's genre governs every file here, and nothing here answers one of its lines differently.
@@ -80,7 +80,7 @@ table "Named Creatures" entry file="setting/NamedCreatures.md" cite="Named Creat
   Special text                // what its dice do not say, or `none`
   MA number range="2-6" opt
   "Appears at" place from=NamedCreature
-  // Each a plain sentence or more, in the referee's words.
+  // Each in short phrases or plain sentences.
   Who text                    // who are they, and why do they matter to a party?
   "Playing them" text         // how do they look, speak and act? One mannerism is enough
   "On meeting" text           // what do they do first, and what changes it?

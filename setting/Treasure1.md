@@ -14,7 +14,7 @@ Every value is in cn, per `setting/Procedures.md`.
 | 8 | Lord's badge in silver, picked off a coat | 60 | 0 |
 | 9 | Week's iron rations, sealed in lard | 75 | 1 |
 | 10 | Wolfskin, well cured | 45 | 1 |
-| 11 | Heavy square gold coin with a hole through it, very dirty. It works the old doors under the hills | 220 | 0 |
+| 11 | Heavy square gold coin with a hole through it, very dirty. Works the old doors under the hills | 220 | 0 |
 | 12 | Bundle of twelve crossbow bolts | 20 | 1 |
 | 13 | Pilgrim's staff with a hollow head, and a gold crown piece hidden in it | 9 | 1 |
 | 14 | Bag of salt | 50 | 1 |

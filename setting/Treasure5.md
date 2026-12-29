@@ -8,7 +8,7 @@ Every value is in cn, per `setting/Procedures.md`.
 | 2 | Two sacks of silver coin, a tax that was never delivered | 3000 | 30 |
 | 3 | Silver dinner service for eight, from a castle | 3400 | 28 |
 | 4 | Coffer of six hundred gold crowns with the dead king's face on them | 3000 | 6 |
-| 5 | String of old square gold coins with holes through them. They work the old doors under the hills | 1500 | 5 |
+| 5 | String of old square gold coins with holes through them. Work the old doors under the hills | 1500 | 5 |
 | 6 | Chest of silver, a mercenary company's pay | 5000 | 50 |
 | 7 | Gold case for a saint's relic, empty | 2400 | 3 |
 | 8 | Nine saddles worked in silver, stacked under sailcloth | 2700 | 18 |

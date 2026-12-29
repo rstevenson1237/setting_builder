@@ -2,7 +2,7 @@ History of The Outland
 
 ### Another People Hold the Hills
 When: ancient - before any count of years
-Event: A people shorter than humans lived in the hills, and cut halls under the pass and the mountains. They left long ago, and nobody knows where they went.
+Event: A people shorter than humans lived in the hills, and cut halls under the pass and the mountains. Gone long ago, and nobody knows where.
 Left: Low stone halls under the hills, with doors that a human must stoop through, and heavy square coins with a hole in them that work those doors.
 Codes: AA.5, B.3, BA.12, BA.13, BA.14, C.8
 

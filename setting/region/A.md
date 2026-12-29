@@ -2,9 +2,9 @@ A The Forkland
 
 Overview: The Forkland is open grass between two rivers, with two dark woods and the king's road between them. Every route out of Passfoot crosses it. Fewer carts arrive each week, because lords' riders hold both fords and turn back anyone who will not joust or pay. Carters who leave the road to avoid them pass the home of a werewolf family, who feed them and then hunt them. At the full moon the werewolves hunt as far as the road for three nights. If nobody beats the champion at the west ford by the end of the month, thirty riders of the Red Boar cross and demand 500 cn from Passfoot, and the Boar keeps the ford.
 
-Approach: From Passfoot, follow the numbered stones. At the west ford, a champion demands a joust or a tenth of a party's coin. At the east ford, four knights demand a tenth or a magic item. Boats from the Fork Swamp land with weapons covered. On the leaf path from Underwood, elves inspect every axe. A wall of upturned cups marks the Shut Desert. Crossing takes 4 to 8 watches by road and grass, or 6 to 12 through the woods.
+Approach: From Passfoot, follow the numbered stones. West ford: a champion demands a joust or a tenth of a party's coin. East ford: four knights demand a tenth or a magic item. Fork Swamp: boats land with weapons covered. Underwood: elves on the leaf path inspect every axe. Shut Desert: marked by a wall of upturned cups. Crossing takes 4 to 8 watches by road and grass, or 6 to 12 through the woods.
 
-Terrain: Plains and forest. The road's stones are a mile apart, and a party that follows them by day is never Lost. In fog or at night they do not help. In the woods a party sees only its own hex, a fire cannot be seen from the grass, and a cart needs a track. On the grass, smoke, a rider or a party can be seen a hex away by day. The rivers can be crossed only by boat, at a ford or by swimming, and following a bank upstream leads to the Fork Swamp.
+Terrain: Plains and forest. The road's stones are a mile apart, and a party that follows them by day is never Lost. No help in fog or at night. In the woods, sight is limited to the party's own hex, a fire cannot be seen from the grass, and a cart needs a track. On the grass, smoke, a rider or a party can be seen a hex away by day. The rivers can be crossed only by boat, at a ford or by swimming. Following a bank upstream leads to the Fork Swamp.
 
 Ways:
 - A.1 - The king's road, 18 miles from Passfoot to the west ford. It passes the ruts to the supper house A.3, a tree of lords' notices, leaf marks to the Knife Oak A.10, a robbed wagon near the deserters A.4, and ends at the ford A.2. A pedlar is hurrying to Passfoot.
@@ -24,9 +24,9 @@ Places:
 
 Tables:
 d6 Encounter
-1. After dark, three werewolves in wolf form attack. By day, one of them, as a woodcutter, asks what metal the party carries.
-2. By day, eight wolves follow out of bowshot. By night on the eastern grass, skeletons from Cold Furrow walk toward the party's fire.
-3. A griffon dives on the party's horses and mules, and ignores the riders.
-4. Six deserters block the way and ask for a share, with six more in the trees; or two hungry ones ask to buy bread.
-5. Four riders of the Ram or the Boar ask the party's names and whom they serve, then demand a joust or a toll.
-6. Milo Crumb and his mule, or a carter with a broken axle who asks the way to the lit farmhouse.
+1. Werewolves - After dark, three attack in wolf form. By day, one of them, as a woodcutter, asks what metal the party carries.
+2. Followers - By day, eight wolves, out of bowshot. By night on the eastern grass, skeletons from Cold Furrow, walking toward the party's fire.
+3. Griffon - Dives on the party's horses and mules, and ignores the riders.
+4. Deserters - Six block the way and ask for a share, with six more in the trees; or two hungry ones ask to buy bread.
+5. Lord's Riders - Four riders of the Ram or the Boar ask names and whom the party serves, then demand a joust or a toll.
+6. Travellers - Milo Crumb and his mule, or a carter with a broken axle who asks the way to the lit farmhouse.

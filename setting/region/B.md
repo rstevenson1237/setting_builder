@@ -2,7 +2,7 @@ B The Wishbone Hills
 
 Overview: Three arms of steep, bare hill meet under a broken castle, which stands over the only road. Goblins under the castle charge everyone who crosses the pass, and have just doubled the price. The lord of the Black Ram has hired orcs to take the pass from them before the first snow. The hill families, who spend the winter below it, cannot get through. If a week passes and nobody pays the goblins for the squire they hold, they sell him to the Widow Ash of Passfoot (AA.10). If the orcs reach the gatehouse, they beat the goblins in three nights, and their toll is meat or a head.
 
-Approach: From Passfoot, a watcher at the hill gate counts each party. A sheep path from the Forkland passes a red-handed cairn. Two posts and a rope mark the Shut Desert. From the West Bank, a bare ridge has a manticore's spines in it. From the Middle Plain, a paved road leads to a wizard's castle. From the Broken Castle, goblins guard the hole. It takes 3 to 6 watches by road and ridge, or 6 to 12 otherwise.
+Approach: Passfoot: a watcher at the hill gate counts each party. Forkland: a sheep path passes a red-handed cairn. Shut Desert: two posts and a rope. West Bank: a bare ridge with a manticore's spines in it. Middle Plain: a paved road to a wizard's castle. Broken Castle: goblins guard the hole. Crossing takes 3 to 6 watches by road and ridge, or 6 to 12 otherwise.
 
 Terrain: Mountains. A party on the pass road is never Lost, but can be seen from the castle's tower and the caves the whole way. On the open hill, a FAILURE to Navigate also brings the party to a cliff, where it must climb or go back to the last hex. By day, a party on a ridge can see two hexes and be seen from two. Above the road, a night without a fire or thick hides counts as a night on the snow.
 
@@ -22,9 +22,9 @@ Places:
 
 Tables:
 d6 Encounter
-1. At dusk or before dawn, the dragon flies over the road and does not stop. Every animal hides for an hour.
-2. Ten orcs march in step behind a drum on the road, or two of their scouts are asleep by a cold fire.
-3. The manticore circles once, out of bowshot, and calls down to ask a name.
-4. Five nervous goblins far from home, with a sack of stolen boots, ask what the party would charge not to mention them.
-5. Hunters on the skyline shake their spears, then point to warn that the way ahead has collapsed or something is on it.
-6. Sefa the Late, asking after everyone's health; or loose stones run down the slope with nobody above.
+1. Dragon Overhead - At dusk or before dawn, it flies over the road and does not stop. Every animal hides for an hour.
+2. Orcs - Ten march in step behind a drum on the road, or two of their scouts are asleep by a cold fire.
+3. Manticore - Circles once, out of bowshot, and calls down to ask a name.
+4. Goblins - Five, nervous and far from home, with a sack of stolen boots. Ask what the party would charge not to mention them.
+5. Hunters - On the skyline, shaking their spears. Then point to warn that the way ahead has collapsed or something is on it.
+6. Sefa or Stones - Sefa the Late, asking after everyone's health; or loose stones run down the slope with nobody above.
