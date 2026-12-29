@@ -137,7 +137,7 @@ def build_document(setting: sc.Setting) -> str:
             l_anchor = sc.anchor_id("location", code, num)
             weight = f' <span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
             feats = "".join(
-                f'<li><span class="feature-label">{html.escape(lbl)}:</span> {ri(txt, setting, skip_location=loc.code)}</li>'
+                f'<li><span class="feature-label">{html.escape(lbl)}:</span> {sc.feature_html(txt, lambda v: ri(v, setting, skip_location=loc.code))}</li>'
                 for lbl, txt in loc.features
             )
             if loc.exits:
@@ -277,6 +277,7 @@ code { background: #f1e9da; padding: 0 3px; }
 .gloss-entry, .gloss-uses { display: block; color: #766a5a; font-size: 8.5pt; }
 .gloss-entry { font-style: italic; }
 .gloss-uses a::after { content: " (p. " target-counter(attr(href), page) ")"; color: #766a5a; }
+.feature-lines { margin: 0.15em 0 0.3em; padding-left: 1.2em; }
 .kv-table .part th { width: auto; padding-top: 0.6em; border-bottom: 0.5pt solid #cbbb98; }
 .statline td { background: #f1e9da; padding: 0.2em 0.5em; font-size: 9.5pt; }
 .statline .stat b { color: #7a2e1d; }

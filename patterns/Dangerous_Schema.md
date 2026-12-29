@@ -55,8 +55,8 @@ node Encounter {
   doing string
   reaction Reaction
   answers time opt          // how soon it reaches an alarm raised elsewhere in its region; unset, it does not come
-  want string opt
-  know string opt
+  want text opt
+  know text opt
   left gloss opt
   far gloss opt
 }

@@ -28,7 +28,7 @@ PLACED = {"Form", "Type", "AD", "MA", "Special", "Description", "Appears at", "M
 def note(loc: sc.Location) -> str:
     """A location's write-up below its name, each line a paragraph."""
     path = sc.SETTING / "region" / loc.region / f"{loc.num}.md"
-    body = [line for line in path.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
+    body = [re.sub(r"^- ([^:]+:)", r"**\1**", line) for line in path.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
     return "\n\n".join([f"{f'({loc.weight}) ' if loc.weight else ''}*{loc.tags}*", *body])
 
 

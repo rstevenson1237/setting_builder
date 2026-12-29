@@ -576,6 +576,12 @@ def check_location_file(diag, path, region_code, num, stub, connected, all_locat
             label = fm.group(1)
             features.append(label)
             feature_lines.append(s)
+        elif s.startswith("- ") and feature_lines:
+            if not re.match(r"- [A-Z][A-Za-z ]*: \S", s):
+                diag.error(path, f"a line under a Feature is `- [Label]: [text]`: {s[:50]!r}")
+            feature_lines[-1] += f" {s[2:]}"
+        else:
+            diag.error(path, f"a line that is no Feature, and no `- [Label]: [text]` under one: {s[:50]!r}")
 
     check_summary_promises(diag, path, summary, feature_lines)
     if re.search(r"\b(?:you|your|yours|yourself)\b", summary, re.I):

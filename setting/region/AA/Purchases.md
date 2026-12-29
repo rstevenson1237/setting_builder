@@ -17,7 +17,7 @@ Purchase AA.5 type="sale" item="a mule" price="listed" per="each" limit="three a
 Purchase AA.5 type="sale" item="King's Blue by the cloak-length" good="King's Blue" price="listed" per="a length"
 Purchase AA.5 type="sale" item="Dead Man's Bell, dried" good="Dead Man's Bell" price="listed" per="each" limit="two in the jar"
 Purchase AA.5 type="sale" item="a string of smoked eel" good="Wenayoo" price="listed" per="a dozen"
-Purchase AA.6 type="service" item="a gate token, good after dusk" price="50 cn" per="a month" limit="for householders' sureties"
+Purchase AA.6 type="service" item="a gate token, good after dusk" price="50 cn" per="a month" limit="a householder must vouch"
 Purchase AA.7 type="sale" item="a vial of holy water" price="listed" per="each" limit="two a week"
 Purchase AA.8 type="service" item="a grave dug and laid quiet" price="20 cn" per="a body"
 Purchase AA.9 type="sale" item="six torches" price="listed" per="a bundle"

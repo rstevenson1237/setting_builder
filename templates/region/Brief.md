@@ -27,7 +27,8 @@ field "Tables" from="Encounter.doing, Encounter.bound, Person.bound, Encounter.r
 ```
 
 ## Instructions
-Write every field of the rating's `brief`, in its order, from the seed and the tables
+Write for a referee who has read nothing else on the region: who does what, what happens next, and what a
+hint means. Write every field of the rating's `brief`, in its order, from the seed and the tables
 alone. The seed's fields are its nodes as prose, each member once, in sentences - never a field's words set down as they stand. A list field holds an
 item for each location its `holds=` gives it, in code order, as `--skeleton 4g [Region
 Code]` lists them; one that holds none is left out. What `drawn` names - the Conditions

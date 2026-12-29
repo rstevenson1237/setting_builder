@@ -25,8 +25,8 @@ node Person {               // one met on the way or camped off it: most are str
   reaction Reaction opt     // to strangers met out here; rolled where left out
   bound string opt          // where they are going, or what they are out here to find; left out, they live here
   company gloss opt         // who or what travels with them
-  wants string              // of whoever they meet, and what they offer for it
-  knows string              // what they have seen on their way, or of this ground
+  wants text                // of whoever they meet, and what they offer for it
+  knows text                // what they have seen on their way, or of this ground
   people entry Peoples opt  // where they are from, which their speech, dress and table show; every Person's, where the setting has Peoples
   member entry Factions opt // the faction they belong to, where they belong to one
   quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4e)
@@ -78,8 +78,8 @@ node Encounter {
   doing string
   bound string opt          // where it is going or what it hunts; left out, it stays by this place
   reaction Reaction
-  want string opt
-  know string opt
+  want text opt
+  know text opt
   left gloss opt
   far gloss opt
 }

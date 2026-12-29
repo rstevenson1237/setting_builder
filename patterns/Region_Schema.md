@@ -43,7 +43,7 @@ enum Dangerous_Kind collection "single holding"   // a worked complex in blocks,
 
 
 node Rung {                 // what the situation does next, true whether or not a party engages
-  if string                 // what sets it off
+  if text                   // what sets it off
   then text                 // what follows
 }
 node Entry {                // a way in
