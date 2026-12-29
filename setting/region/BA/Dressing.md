@@ -3,7 +3,7 @@
 ```kdl
 Dressing BA.1 obvious="A courtyard of fallen walls under one tower" former="the castle's inner ward" condition="scorched" ambiance="wind, sliding stones, warmth" layout="rubble, melted bell, chimney stump, chapel arch" left="The King's Castle Is Broken"
 Dressing BA.2 obvious="A roofless chapel, its floor split across" former="the king's chapel" condition="split" ambiance="one voice, reading" layout="lectern, altar, split floor, a loose page" left="The King's Castle Is Broken"
-Dressing BA.3 obvious="A hollow tower, gold heaped on its floor" former="the king's great tower" condition="hot" ambiance="slow breathing, hot metal" height=90 layout="heaped gold, king's hearth, chest of grey bars" left="The King's Castle Is Broken"
+Dressing BA.3 obvious="A hollow tower, a dragon curled on gold" former="the king's great tower" condition="hot" ambiance="slow breathing, hot metal" height=90 layout="heaped gold, king's hearth, chest of grey bars" left="The King's Castle Is Broken"
 Dressing BA.4 obvious="Goblins on a stair beside a chalked wall" former="the cellarer's stair" condition="chalked" ambiance="numbers shouted, a pot-bell" layout="price wall, high stool, barred stair down"
 Dressing BA.5 obvious="A smoky kitchen full of goblins and onions" former="the castle's kitchen" condition="greasy" ambiance="chopping, quarrels, onion smoke" layout="two hearths, long tables, boots, ash heap"
 Dressing BA.6 obvious="Empty wine racks behind an iron grille" former="the king's wine cellar" condition="barred" ambiance="dry corks, slow ticking" layout="grille, racks, straw bed, a slotted flagstone"

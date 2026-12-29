@@ -15,7 +15,7 @@ Codes: A.6
 ### The Settlers Come Down the River
 When: old - some two centuries ago
 Event: Settlers came down the river from the north and built nine towns, with castles to guard the land between them. The lords of the castles then took that land for themselves.
-Left: Milestones between the towns, numbered from the river, with the lords' tolls carved over the numbers.
+Left: Milestones between the towns, numbered from the river town, with the lords' tolls carved over the numbers.
 Codes: A.1, AA.1
 
 ### The King's Castle Is Broken

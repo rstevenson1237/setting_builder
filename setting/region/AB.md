@@ -1,6 +1,6 @@
 AB Lomarei
 
-Overview: Underwood is an elf town in the west wood, where a party comes for silver, bows and safe passage. At the last full moon a werewolf killed an elf, Halshei, inside the town. The speaker, Beshanvail, blames a werewolf from outside and offers 900 cn for one alive. The killer is her own son, Beshanrin, and she has hidden him. If he is still hidden in the town at the full moon, he breaks out, kills the silversmith and escapes through the hedge. If nobody brings in a werewolf by a week after that, forty archers kill every werewolf in the east wood, and the leaf path is closed to strangers for a month.
+Overview: Underwood is an elf town in the west wood, where a party comes for silver, bows and safe passage. At the last full moon a werewolf killed an elf, Relshei, inside the town. The speaker, Beshanvail, blames a werewolf from outside and offers 900 cn for one alive. The killer is her own son, Vailrin, and she has hidden him. If he is still hidden in the town at the full moon, he breaks out, kills the silversmith and escapes through the hedge. If nobody brings in a werewolf by a week after that, forty archers kill every werewolf in the east wood, and the leaf path is closed to strangers for a month.
 
 View: From a bend in the leaf path, 300 feet away, a party sees a thorn hedge higher than a man, with silver thread woven through it from the roots to the top. Inside it are about fifty houses among standing oaks, on level forest floor with a stream running through. The low roofs of grey bark are hard to tell from the trees. Mushrooms in a glass give a white glow at each door. No smoke rises above the leaves.
 
@@ -19,7 +19,7 @@ Places:
 - AB.4 - Bows and arrows. The dead elf's bench is covered, and his bow was never strung.
 - AB.5 - Wolfsbane, wine, shoes and black cloth. Two sellers have each noticed something odd about the speaker's family.
 - AB.6 - The speaker sells safe passage and holds trials. She says that her son is away hunting, but his bow is here.
-- AB.7 - The elves' dead lie in the treetops. Their keeper is hiding something found in Halshei's hand.
+- AB.7 - The elves' dead lie in the treetops. Their keeper is hiding something found in Relshei's hand.
 - AB.8 - A room under the coal bin, barred with silver thread. Scratching can be heard from it after dark.
 
 Tables:
@@ -27,6 +27,6 @@ d6 Events
 1. Trial - A woodcutter found with an axe in the wood is brought to the oak, and nobody will speak for him.
 2. Scratching - After dark, a child tells the party that something is digging under the Silver House.
 3. Hunters Return - Four archers come back from the east wood with one wounded, and no werewolf.
-4. The Red Coat - Robin Marsh walks to the speaker's oak with a heavy purse, and leaves without it.
-5. Night Supper - The speaker carries a covered bowl along Glen Walk at midnight, alone.
+4. The Red Coat - Robin Marsh leaves a heavy purse with the speaker. She has agreed to let thirty riders through the wood.
+5. Night Supper - The speaker carries a covered bowl along Glen Walk at midnight, alone. It is for her son (AB.8).
 6. Leaf Feast - The town eats standing round the spring, and hands every stranger the first piece.

@@ -288,6 +288,8 @@ def build_index(setting: sc.Setting, out: Path) -> None:
     if setting.tagline:
         body.append(f'<p class="tagline">{html.escape(setting.tagline)}</p>')
     body.append(f'<p class="outline">{render_inline(setting.outline, setting, page)}</p>')
+    if setting.calendar:
+        body.append(f'<p><strong>Calendar:</strong> {render_inline(setting.calendar, setting, page)}</p>')
 
     cards = []
     for href, label in nav_links(setting)[1:]:

@@ -15,7 +15,8 @@ its other fields; a shorter one shows each field, in short phrases or plain sent
 ```kdl
 // -- setting/BRIEF.md's genre governs every file here, and nothing here answers one of its lines differently.
 
-// -- Setting.md: its name, its form (a Place_Form, as a `Form:` line), a tag line no other setting of its genre fits, and an outline
+// -- Setting.md: its name, its form (a Place_Form, as a `Form:` line), a tag line no other setting of its genre fits, a `Calendar:` line
+//    that dates what a `Rung` waits for, counted from the day play begins, and an outline
 //    of two or three sentences: what the party does here, a pressure already going wrong
 //    that is not aimed at them, and what this setting has that a generic one lacks.
 
@@ -103,7 +104,7 @@ table Factions entry file="setting/Factions.md" cite=Faction {
   AD dice bonus="0..0"
   Want Want                   // concrete enough to be interfered with
   Identity text               // repeated identically everywhere: colour, device, habit, arms, mark, phrase, tongue
-  Resources text              // assets, territory, coin or manpower it can spend
+  Resources text              // who leads it, then the assets, territory, coin or manpower it can spend
   Knowledge text              // what makes it worth dealing with rather than only fighting
   Tactics text                // what it does when contested, and what that gains it
   Reactions text              // noticed, crossed, injured
@@ -122,7 +123,7 @@ table Peoples entry file="setting/Peoples.md" cite=People {
   Look text                   // what tells them at sight: dress and what they carry, before the body
   Tongue entry Language       // their own, which their goods and names are coined in
   Speech text                 // how they bend the common tongue: a turn of phrase or two a referee can say aloud
-  Names text                  // how a name is made, with some ready to use
+  Names text                  // how a name is made, with parts enough that people of one town open differently, and some ready to use
   Fare text                   // a dish, a drink, and how a stranger is fed
   Goods entry Goods list      // what they are known for, each from one of their regions
   Custom text                 // one thing they do that no other people does, and what keeping or breaking it brings a stranger
