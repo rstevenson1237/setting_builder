@@ -2,7 +2,7 @@
 
 ```kdl
 Seed A terrain="plains, forest" comes="Open grass between two rivers, with two dark woods and the king's road running between them. Every route from Passfoot to the rest of the country crosses it." who="The Free Lords, The Five Towns, The Order, The River Pirates, Knight, Bandit, Werewolf, Wolf, Griffon, The Ford Folk, The Lomarash, The Boamelo" changing="Fewer carts reach Passfoot each week. The lords' riders hold both fords, and turn back anyone who will not joust or pay. Carters leave the road early to avoid them and cut through the east wood. A family of werewolves there gives them supper, then hunts them at night." crossing="4-8 watches" off="6-12 watches"
-Rung A if="the full moon rises" then="For three nights the werewolves of the east wood hunt in the open, as far as the king's road. Anyone they bit this month and let go joins them."
+Rung A if="the full moon rises" then="For three nights the werewolves of the east wood hunt in the open, up to the wall of Passfoot. Anyone they bit this month and let go joins them."
 Rung A if="nobody beats the champion at the west ford by the end of the month" then="Thirty riders of the Red Boar cross behind him and ride to Passfoot to demand its 500 cn. After that, only the Boar's friends may use the ford."
 Entry A name="the king's road" from="Passfoot" stands="A line of numbered stones going north from the gate, with wheel ruts beside it and, on most days, nobody on it"
 Entry A name="the west ford" from="the West Bank" stands="A lord's champion in the shallows and two squires on the bank, from first light to last light" takes="A joust of up to three passes, or a tenth of the coin carried" refused="Nobody chases them. They can swim, or take a boat from the landing upstream"

@@ -27,4 +27,4 @@ d6 Encounter
 3. Dervishes - Four, filling in a dug water hole. Lift each waterskin to feel how full it is.
 4. Tent People - Twelve riders circle once at bowshot, then one comes to ask after everyone's health.
 5. False Potters - Two of the Black Wheel's soldiers in plain coats, with brooms and a water cart, who claim to be potters.
-6. Travellers - Tamar the Loud, heard long before being seen; or Nell Barrow and her ox, asking the way to the grass.
+6. Travellers - Tamar the Loud, heard long before being seen; or Dorcas Barrow and her ox, asking the way to the grass.

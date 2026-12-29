@@ -27,6 +27,6 @@ d6 Events
 1. Trial - A woodcutter found with an axe in the wood is brought to the oak, and nobody will speak for him.
 2. Scratching - After dark, a child tells the party that something is digging under the Silver House.
 3. Hunters Return - Four archers come back from the east wood with one wounded, and no werewolf.
-4. The Red Coat - Robin Marsh walks to the speaker's oak with a heavy purse, and leaves without it.
-5. Night Supper - The speaker carries a covered bowl along Glen Walk at midnight, alone.
+4. The Red Coat - Robin Marsh leaves a heavy purse with the speaker. She has agreed to let thirty riders through the wood.
+5. Night Supper - The speaker carries a covered bowl along Glen Walk at midnight, alone. It is for her son (AB.8).
 6. Leaf Feast - The town eats standing round the spring, and hands every stranger the first piece.

@@ -213,6 +213,25 @@ def check_quest_truths(diag: Diagnostics, schema):
                                              f"what is so - owed to step 4e")
 
 
+def check_first_names(diag: Diagnostics, schema, setting):
+    """No two people of the setting, inhabitants and Named Creatures alike, share a first name."""
+    held: dict[str, dict[str, str]] = {}
+    for r in setting.regions.values():
+        for n in r.files.get("People", []):
+            if n.name == "Person" and n.args and (name := str(n.props.get("name", ""))):
+                held.setdefault(first_name(name), {})[name] = str(n.args[0])
+    for title, _, f in tables.setting_entries(schema, "Named Creatures") or []:
+        held.setdefault(first_name(title), {})[title] = f.get("Appears at", "").strip()
+    for first, who in held.items():
+        if len(who) > 1:
+            diag.warn(SETTING / "region", f"{' and '.join(f'{n} ({c})' for n, c in who.items())} share the first name {first} - owed to step 4a")
+
+
+def first_name(name: str) -> str:
+    """The word a person is called by, past an article or a title."""
+    return next((w for w in name.split() if w not in ("The", "Old", "Widow", "Auntie")), name)
+
+
 def check_judgement_outputs(diag: Diagnostics, codes: set[str]):
     """A judgement check records findings and nothing else; the walk's routes and findings name real places and steps."""
     if not CHECKS.is_dir():
@@ -1741,6 +1760,7 @@ def main(draft: bool = False) -> int:
     check_ways(diag, setting, brief)
     check_judgement_outputs(diag, setting.codes)
     check_quest_truths(diag, schema)
+    check_first_names(diag, schema, setting)
 
     # A location reached from the region itself is no part of the stated graph.
     top = {c for r in setting.regions.values() for c, n in r.locations().items()

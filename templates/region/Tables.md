@@ -60,7 +60,7 @@ Most of a SAFE region's People are of the peoples the seed's `who` names, and on
 sold in it, beside what its neighbours do. A WILD region's Person is most often `bound` somewhere: to a place on the map, or after
 a thing or person an entry holds.
 
-A Person's name is made as their people's `Names` says, and written with its `form` per `patterns/Common_Schema.md`; a tongue or family
+A Person's name is made as their people's `Names` says, opens with a first name nobody else in the setting has, and written with its `form` per `patterns/Common_Schema.md`; a tongue or family
 name is recorded in `setting/Language.md` first. A Dressing's `mark` is the Identity of a
 faction that holds, passes through or contests the room; every faction a region's seed names in
 `who` is marked somewhere in it. A Dressing's `left` is each History event whose Left mark the

@@ -1,6 +1,6 @@
 BA The Broken Castle
 
-Overview: A dragon destroyed this castle, and one tower is still whole. Below are goblins' cellars, the crypts of the king's dead household, and older low halls. Parties come for the crown, the king's books or the captive squire. The dragon waits for the king's last payment. If the chaplain's book is taken from the chapel, the household comes up each dusk as far as the pass road and takes everyone it meets to its table. If nobody stops the Black Castle's undead within nine nights, they dig into the king's tomb, find it empty, and take control of the household.
+Overview: A dragon destroyed this castle, and one tower is still whole. Below are goblins' cellars, the crypts of the king's dead household, and older low halls. Parties come for the crown, the king's books or the captive squire. The dragon waits for the last payment. If the chaplain's book is taken from the chapel, the household comes up each dusk as far as the pass road kills and seats at its table everyone it meets. If nobody stops the Black Castle's undead within nine nights, they dig into the king's tomb, find it empty, and take control of the household.
 
 Approach: The goblins' steps, from the Price Hole: the goblins' price for each person, one way. The broken wall, from the pass road: a bare slope in full view of the dragon by day, but she is away at night. The cleft, from the Low Door: unguarded, but needs sixty feet of rope, and too narrow for anyone wearing a pack.
 

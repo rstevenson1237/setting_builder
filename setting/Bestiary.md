@@ -68,7 +68,7 @@ Description: Lean, grey undead with long nails, dog-like jaws and ragged burial 
 ### Werewolf
 Type: Fantasy
 AD: 4d6+1
-Special: Harmed only by silver or magic. Anyone who loses a die to its bite is infected, Damaging (Test of Constitution, Moonstruck).
+Special: Harmed only by silver or magic. Anyone who loses a die to its bite is infected, Damaging (Test of Constitution, Moonstruck). For the first year they change only at the full moon, and after that every night.
 MA: 2
 Numbers: 4
 Appearance: Ordinary people by day. At night, wolves as tall as a man's chest, or a form between the two.

@@ -8,7 +8,7 @@ Rumours of The Outland
 | 4 | There is an elf town inside the west wood, and it sells silver to anyone who has never cut a living tree. | T | AB.3 | The town is Underwood, and its silversmith is Doulshei. The path to it starts at the Knife Oak (A.10). |
 | 5 | The king is alive, and walled up in his own cellars. | U | none, the crypts under the Broken Castle | The king had himself walled in (BA.11). Whether he is still alive is for the referee to decide. |
 | 6 | The sexton of Passfoot has been selling the dead. | P | AA.9, AA.10 | Somebody is selling them, but it is the chandler, Osric Pell. The sexton is innocent. |
-| 7 | The river pirates paint their oars red so that the blood will not show, and they leave no crew alive. | F | E | They steal the cargo and let the boat and crew go. The red paint is only their mark. |
+| 7 | No barge gets through to the river town now. The pirates paint their oars red so that the blood will not show, and they leave no crew alive. | F | E | Most barges still reach the town. The pirates steal the cargo and let the boat and crew go. The red paint is only their mark. |
 | 8 | A family in the east wood gives travellers supper, and wolves come round the house the same night. | T | A.3 | The family are the wolves. |
 | 9 | The dervishes in the desert beyond the pass will share a well with anyone who asks politely. | F | C.2 | They refuse almost everyone, by the king's order. A party can still try to persuade them (Local Procedure: Asking at the Rope). |
 | 10 | The gate that the wizards opened in the western desert is still open. | U | none, the far end of the Combed Desert | The referee decides. |

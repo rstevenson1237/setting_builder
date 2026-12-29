@@ -7,11 +7,11 @@ AD: 11d6+4
 Special: Flies. Three times a day she breathes fire on everyone in front of her, Lethal (Test of Constitution, 3d, Fire).
 MA: 4
 Appears at: BA.3
-Who: Old red dragon, sixty feet long, lairing in the last standing tower of the Broken Castle. The king paid her in gold for thirty years to keep the lords away from the five towns. She destroyed his castle when the last payment was gilded lead.
+Who: Old red dragon, sixty feet long, lairing in the last standing tower of the Broken Castle. The king paid her in gold for twenty-nine years to keep the lords away from the five towns. She destroyed his castle when the thirtieth payment was gilded lead.
 Playing them: Patient and confident, with one clouded eye. Speaks perfect common, far more intelligent than most adventurers, not easily fooled. Called the Lodger by the goblins.
 On meeting: Opens one eye and asks if the party has brought her payment. Lets a polite party leave once. Attacks anyone who touches her gold.
 Wants: The payment she is owed for the thirtieth year.
-Deal: Accepts 9000 cn in gold, or the king's crown (BA.10), as full payment. Once paid, leaves by the next dawn and does not return.
+Deal: Accepts 9000 cn in gold, or the king's crown (BA.10), as full payment. That is as much as the other twenty-nine payments together, because he tried to cheat her. Once paid, leaves by the next dawn and does not return.
 Knows: What the king was paying her for. The king escaped down his private stair (behind the hearth in BA.3), and has not come out of the castle by any exit she can see.
 If attacked: Breathes fire at once, then fights from the air. If losing, flies out through the open top of the tower.
 
@@ -24,7 +24,7 @@ Appears at: BA.4
 Who: Goblin who controls the ways down from the castle's cellars, and sells a safe route.
 Playing them: Very old, in a judge's wig, on a high stool that brings her eyes level with a man's. Speaks slow, careful common. Never forgets a bargain, and always keeps it to the letter.
 On meeting: Counts the party aloud, looks over their gear to judge what they can pay, and quotes a total. Doubles it if they seem to be in a hurry.
-Wants: Steady income from tolls. Charges for every trip, so coming back up costs extra.
+Wants: Steady income from tolls. Charges for every trip, so coming back up costs the same again.
 Deal: One way down for 40 cn per person, or nothing for news of the orcs. The captive squire, Piers Askew (BA.6), for 600 cn. The ring on her thumb, which opens the bronze door (BA.8), for 300 cn.
 Knows: Every route between the cellars and the crypts, except the hidden lift under the wine cage (BA.6). The dead chaplain's reading (BA.2) keeps the dead household below ground.
 If attacked: Rings the pot-bell for the twelve goblins in the kitchen (BA.5), who arrive within 1 turn. Surrenders if cornered, offering free passage for her life.
