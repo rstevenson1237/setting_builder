@@ -148,6 +148,21 @@ On meeting: It circles the party once to judge its strength.
 Bargain: It lands to talk with anyone who flatters it, or who offers something it wants more than a meal.
 Description: Winged reptile sixty feet long. Red in mountains, white in snow, blue in deserts, black in swamps. Sleeps on its treasure in a high cave and hunts cattle for miles around. The ground near its lair is burned, frozen or blackened, and empty of birds. Speaks perfect common and is far more intelligent than most adventurers. Circles a party once to judge its strength, and may land to talk with anyone who flatters it or offers something it wants more than a meal.
 
+### Elf Archer
+Type: Humanoid
+AD: 1d6+1
+Special: none
+Numbers: 5
+Appearance: Wood Elves in grey and leaf-brown, with long bows and soft shoes.
+Goal: To keep axes, fire and shape-changers out of the old woods.
+Habitat: Old woods, near a path or a hidden hall.
+Signs: One arrow standing upright in the ground.
+Speech: Good common, exact and unhurried.
+On meeting: Stay hidden and shoot one arrow into the path as a warning. One of them then steps out to talk.
+Tactics: Shoot from the branches, and move away through the trees from anyone who comes close.
+Bargain: Let a party go if it leaves its axes behind.
+Description: Wood Elves in grey and leaf-brown, with long bows and soft shoes. Keep axes, fire and shape-changers out of the old woods. Speak good common, exact and unhurried. Stay hidden and shoot one arrow into the path as a warning, then one steps out to talk. Shoot from the branches and move away from anyone who comes close. Let a party go if it leaves its axes behind.
+
 ### Watchman
 Type: Men
 AD: 1d6

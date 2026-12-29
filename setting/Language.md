@@ -68,6 +68,13 @@ Coined here:
 - Nolanhal = nolan + hal - bow tree, the stave yew
 - Vailil = vail + -il - little light, a mushroom
 - Soreldail = sorel + dail - rain of leaves, a name
+- Doulrin = doul + rin - stream in the glen, a name
+- Sorelshei = sorel + shei - silver leaf, a name
+- Doulshei = doul + shei - silver glen, a name
+- Douldail = doul + dail - rain in the glen, a name
+- Halvail = hal + vail - light on the tree, a name
+- Beshanvail = beshan + vail - light under the oak, a name
+- Beshanrin = beshan + rin - stream by the oak, a name
 - Lomarei = lomar + -ei - place under the trees, a town
 - Rinlomar = rin + lomar - wood by the river
 - Feirlomar = feir + lomar - north wood
