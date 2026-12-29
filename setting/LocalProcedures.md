@@ -47,3 +47,15 @@ Results:
 - COMPLICATION: the geas is laid with one term the speaker chooses, and the way in is told after.
 - SUCCESS: the way in is told for a promise and no geas. Idris writes the promise down.
 Tell: The table is always laid for one more than is sitting at it, and a pen lies by the empty place.
+
+### Asking at the Rope
+Kind: contest
+Extends: Interaction
+Found at: C.2
+Roll: Skill - whoever asks for the party, against people who have said no for thirty years without raising their voices
+Stakes: Water for every one of the party and its beasts, against a day lost and a dry road on. The king's likeness on a gold crown, laid face up on the wall, gives Advantage; a lord's badge in sight gives Disadvantage. Whoever comes wearing the king's crown is not asked to roll.
+Results:
+- FAILURE: no, and the asker's face is drawn on the tally wall. No well in the desert will hear that party again until the moon changes.
+- COMPLICATION: one cup each, drunk standing, for a day of the party's work: hauling, raking or carrying a message to the next well.
+- SUCCESS: every skin filled and every beast watered, counted aloud, and a knot tied in a cord that the next well will honour once.
+Tell: A bucket stands on the wall with a cup beside it, dry, and the tally of everyone who was ever given water goes round the whole wall.

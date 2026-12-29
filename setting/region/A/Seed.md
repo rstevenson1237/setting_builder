@@ -9,6 +9,7 @@ Entry A name="the west ford" from="the West Bank" stands="A lord's champion in t
 Entry A name="the east ford" from="the East Valley" stands="Four riders with a black ram on their shields, in sight of their castle on the ridge across the water" takes="A tenth of the coin carried, or one magic item" refused="Turned round at lance's length; anyone who crosses by night is tracked at dawn"
 Entry A name="the landing" from="the Fork Swamp" stands="Reed People mending boats on the last firm bank, and a red-daubed post downstream that they do not look at" takes="Weapons laid in the bow under a wet cloth until the boat touches"
 Entry A name="the leaf path" from="Underwood" stands="An elf and five bows, seen when they choose to be" takes="Every axe held out to be looked at, and an answer about what it has cut" refused="Walked back to the grass without a word"
+Entry A name="the thin grass" from="the Shut Desert" stands="A dry-stone wall between two hills, with cups upside down along it, one for each carter who did not come back over it"
 Ruling A on="the king's road" buys="The stones are a mile apart, each in sight of the next by day: a party keeping to them is never Lost. In fog or by night they are open grass."
 Ruling A on="the woods" buys="A party sees no further than the hex it stands in. A fire under the trees is not seen from the grass, and a cart goes only where one has gone before."
 Ruling A on="the grass" buys="Smoke, a rider or a wagon shows a hex off by day, and so does the party."

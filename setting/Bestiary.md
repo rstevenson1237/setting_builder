@@ -191,3 +191,36 @@ Numbers: 1
 Sign: a mark
 Disposition: Lies still until metal is within reach, then follows it at a slow walk and does not tire.
 Description: A stretch of floor licked smooth as glass, with gold coins left on it, reaches a party first. It is wet stone as wide as a cart until some of it lifts, and it lives in damp halls and caves on iron, bronze and whatever is wearing them. It lies still until metal is within reach, then follows it at a slow walk and does not tire.
+
+### Dervish
+Type: Men
+AD: 2d6
+Special: Does not retreat or surrender. While one of its fellows lies dead in sight it has Advantage on Strike Blows.
+Sight: Lean, barefoot people in one grey sheet, heads shaved, each with a coil of well-rope over the shoulder and a curved knife under it.
+Range: The wells of the Shut Desert, eating dates and flat bread, and drinking a measured cup at dawn and dusk.
+Numbers: 9
+Sign: a sound
+Disposition: Stands between a stranger and the water, says no politely, and says it again.
+Description: A slow drum, or bare feet turning on sand, reaches a party first. Lean and barefoot in one grey sheet, heads shaved, each with a coil of well-rope over a curved knife, they keep the wells of the Shut Desert on dates, flat bread and a measured cup. They stand between a stranger and the water, say no politely, and say it again.
+
+### Nomad
+Type: Men
+AD: 1d6+1
+Special: Mounted, it has Advantage on Fire Missiles against anyone on foot.
+Sight: Riders in long striped coats with a cloth over the mouth, brass in one ear, and a short stiff bow across the saddle.
+Range: The two deserts, never ten nights at one well, living on sheep, salt and trade.
+Numbers: 12
+Sign: a sound
+Disposition: Rides once round a party at bowshot, then one comes in alone to ask after its health.
+Description: Bridle bells reach a party first. Riders in long striped coats with a cloth over the mouth, brass in one ear and a short stiff bow across the saddle, they cross the two deserts on sheep, salt and trade, never ten nights at one well. They ride once round a party at bowshot, and then one comes in alone to ask after its health.
+
+### Giant Scorpion
+Type: Beast
+AD: 4d6
+Special: Its sting is Lethal Poison (Test of Constitution, 2d, Poison). Whoever its claws take a die from is Held.
+Sight: A sand-coloured scorpion as long as a rowing boat, flat to the ground, with its tail folded over its back.
+Range: Dry ground with something to lie under, eating what comes into its shade.
+Numbers: 3
+Sign: a mark
+Disposition: Lies in shade all day, comes out at dusk to anything warm, and carries it back under.
+Description: A carcass dry as paper, with one hole in it, reaches a party first. Sand-coloured and as long as a rowing boat, flat to the ground with its tail folded over its back, it lives on dry ground wherever there is something to lie under. It lies in shade all day, comes out at dusk to anything warm, and carries it back under.

@@ -4,7 +4,7 @@ History of The Outland
 When: ancient - before any count of years
 Event: A people who were not men held the hills, cut halls under the pass and the ranges, and went out of them. Nobody agrees where.
 Left: Halls under the hills with doors a hand too low for a man, and heavy square coins with a hole through them.
-Codes: AA.5, B.3, BA.12, BA.13, BA.14
+Codes: AA.5, B.3, BA.12, BA.13, BA.14, C.8
 
 ### The Desert Gate Is Opened
 When: old - some four centuries ago
