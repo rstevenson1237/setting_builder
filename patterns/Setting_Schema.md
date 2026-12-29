@@ -139,7 +139,7 @@ table Goods entry file="setting/Goods.md" cite=Good stat="Rarity Value Wt" {
   Kind Good_Kind
   From region list            // where it grows or is made
   Rarity Rarity opt           // a forage's
-  Description text            // what it is and how it is known, by look, smell or taste; for a forage, the ground it grows on
+  Description text            // what it is, by look, smell or taste, then what a party can do with it; for a forage, the ground it grows on
   Brews Brew_Kind opt         // then what one dose does, plainly enough to adjudicate
   Value coin                  // of one, where it comes from
   Wt number
@@ -162,8 +162,8 @@ table Truths entry file="setting/Truths.md" layout="rows" {
   Codes place none
 }
 
-// -- Rumours: no speaker built in, and never what the players should do. A P names its
-//    false half (elsewhere, count, taken, person, creature, cause, age, survivor); U is
+// -- Rumours: no speaker built in, and never what the players should do. A P is
+//    wrong in one part (elsewhere, count, taken, person, creature, cause, age, survivor), which its Truth corrects; U is
 //    the referee's by design: nothing in the build confirms or denies it, and its Settled
 //    at is none. Each points at a region, location, person, creature,
 //    treasure, event, truth, faction, route or price.
@@ -172,7 +172,8 @@ table Rumours roll file="setting/Rumours.md" {
   "#" number
   Rumour text
   "T/P/F/U" Truth_Mark
-  "Settled at" place none     // and for a P, which half is false; for a U, none, then where a party would look
+  "Settled at" place none     // for a U, none, then where a party would look
+  Truth text opt              // what is so, for the referee alone; for a U, that the referee decides
 }
 
 // -- Finds. A result is the thing itself, tied to no place or container. Value is in
@@ -284,7 +285,7 @@ table Quests entry file="setting/Quests.md" cite=Quest layout="rows" {
   Object text                 // what, specifically
   Obstacle Obstacle
   Truth text opt              // what is so, where the Obstacle is misdescribed or misplaced: the referee's answer
-  Terms Pay                   // then the giver's own words
+  Terms Pay                   // then what is paid, how much and when
   "Points to" place none
 }
 ```

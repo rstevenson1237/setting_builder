@@ -5,4 +5,4 @@ Found at: BA.10
 Does: solution
 Cost: sought
 Origin: lost - The King's Castle Is Broken
-Description: Five plain gold points, one for each middle town, on a band worn thin at the brow. The dead household serves whoever wears it, for as long as it is worn. Evening takes it for the king's whole debt, and Passfoot's warden pays 5000 cn for it. The Free Lords, the Order and the Black Castle each send for whoever is known to have it.
+Description: A plain gold band with five points, one for each of the five middle towns. The king's dead household obeys whoever is wearing it. The desert's dervishes treat the wearer as the king (C.2). Evening accepts it as full payment of the king's debt, and Passfoot's warden pays 5000 cn for it. If people learn that a party has it, the Free Lords, the Order and the Black Castle each send someone to get it.
