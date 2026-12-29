@@ -428,10 +428,10 @@ def inhabitants(code: str) -> dict[tuple[str, str], dict]:
 def inhabitant_html(setting: "Setting", at: str, props: dict, render) -> tuple[str, str]:
     """An inhabitant's name as a button, and the box it opens: laid out as a citation's box, but
     held on the page, as an inhabitant lives in one place. The write-up's own lines win over the
-    table's, and its Bestiary citation gives the statline."""
+    table's. One with a `bestiary` has its statline, and the dice app.js tracks in a fight."""
     name = str(props.get("name"))
     loc = setting.all_locations.get(at)
-    prose, *lines = dict(loc.features).get(name, "").split("\n- ") if loc else [""]
+    _, *lines = dict(loc.features).get(name, "").split("\n- ") if loc else [""]
     head, rest = _reaction(props.get("reaction"))
     cited = lambda kind, key: f"({kind}: {props[key]})" if props.get(key) else ""
     rows = {"Personality": props.get("personality"), "Reaction": _also(head, rest), "Bound for": props.get("bound"),
@@ -440,18 +440,27 @@ def inhabitant_html(setting: "Setting", at: str, props: dict, render) -> tuple[s
         rows[label] = text.strip()
     rows |= {"People": cited("People", "people"), "Faction": cited("Faction", "member"), "Quest": cited("Quest", "quest")}
     body = "".join(f"<tr><th>{html.escape(k)}</th><td>{render(str(v)[:1].upper() + str(v)[1:])}</td></tr>" for k, v in rows.items() if v)
-    if m := BESTIARY_CITE_RE.search(prose):
-        t = next((t for t in setting.tables if t.name == "Bestiary"), None)
-        e = next((e for e in t.entries if e.title == m.group(2).strip()), None) if t else None
-        if e:
+    ad = ""
+    if kind := props.get("bestiary"):
+        t = setting.table("Bestiary")
+        if e := next((e for e in (t.entries if t else []) if e.title == kind), None):
             f = dict(e.fields)
+            ad = f' data-name="{html.escape(name)}" data-ad="{html.escape(f.get("AD", ""))}"'
             stats = [f"<b>{html.escape(e.title)}</b>"] + [f"<b>{html.escape(k)}</b> {render(f[k])}" for k in statline(t.name) if f.get(k) and k != "Numbers"]
             body = '<tr class="statline"><td colspan="2">' + " · ".join(f'<span class="stat">{x}</span>' for x in stats) + "</td></tr>" + body
     box = f"who-{slugify(at)}-{slugify(name)}"
-    return (f'<button type="button" class="who" aria-expanded="false" aria-controls="{box}">{html.escape(name)}</button>',
-            f'<div class="cite-box" id="{box}" role="group" hidden><div class="cite-box-head"><strong class="cite-box-title">'
+    marks = f' data-table="Inhabitants" data-title="{html.escape(name)}"' if ad else ""
+    return (f'<button type="button" class="who"{marks} aria-expanded="false" aria-controls="{box}">{html.escape(name)}</button>',
+            f'<div class="cite-box" id="{box}" role="group"{ad} hidden><div class="cite-box-head"><strong class="cite-box-title">'
             f'{html.escape(name)}, {html.escape(str(props.get("role")))}</strong></div>'
             f'<div class="cite-box-body"><table class="kv-table">{body}</table></div></div>')
+
+
+def with_stats(loc: "Location") -> list[tuple[str, str]]:
+    """A location's Features, each Person's with the creature they fight as: what a page that opens no box shows."""
+    kinds = {name: p["bestiary"] for (at, name), p in inhabitants(loc.region).items() if at == loc.code and p.get("bestiary")}
+    return [(label, "\n- ".join([text.split("\n- ")[0], f"Fights as: (Bestiary: {kinds[label]})", *text.split("\n- ")[1:]])
+             if label in kinds else text) for label, text in loc.features]
 
 
 def inhabitants_html(setting: "Setting", code: str, lines: list[str], render) -> str:
@@ -1296,7 +1305,7 @@ def cite_data(setting: Setting, render) -> dict:
             for e in t.entries:
                 title, rows = entry_card(t, e, render)
                 card = {"html": f'<h4>{title}</h4><table class="kv-table">{rows}</table>'}
-                if d := dice(t):
+                if (d := dice(t)) and d in statline(t.name):       # one to fight, so the box tracks its dice
                     card["ad"] = dict(e.fields).get(d, "")
                 f = dict(e.fields)
                 if f.get("Kind", "").startswith("table") and "\n- " in "\n" + f.get("Results", ""):

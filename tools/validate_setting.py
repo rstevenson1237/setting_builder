@@ -1053,6 +1053,12 @@ def check_member_cites(diag: Diagnostics, setting, schema):
                         placed.setdefault(loc, set()).add(str(n.props.get("bestiary")))
                     elif n.name in ("Faction", "Garrison"):
                         placed.setdefault(loc, set()).update(fields.get(str(n.props.get("faction")), []))
+        for loc, name in sc.inhabitants(code):
+            path = region.dir / f"{loc.partition('.')[2]}.md"
+            line = next((l for l in path.read_text().splitlines() if l.startswith(f"**{name}:**")), "") if path.exists() else ""
+            if m := sc.BESTIARY_CITE_RE.search(line):
+                diag.warn(path, f"{name} cites Bestiary : {m.group(2).strip()} - a Person's stats are their `bestiary` in "
+                                f"People.md, shown with them; owed to step 4d")
         for loc, names in placed.items():
             path = region.dir / f"{loc.partition('.')[2]}.md"
             if not loc.startswith(f"{code}.") or not path.exists():

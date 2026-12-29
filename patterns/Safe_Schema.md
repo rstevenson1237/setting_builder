@@ -73,6 +73,7 @@ node Person {               // one who lives or lodges here, found where a party
   form Name_Form
   role gloss
   personality gloss
+  bestiary entry Bestiary opt // whose stats they fight with; left out for one who is no fighter
   wants text                // of a stranger, and what it offers for it
   knows text                // what a party can learn from them
   people entry Peoples opt  // where they are from, which their speech, dress and table show; every Person's, where the setting has Peoples

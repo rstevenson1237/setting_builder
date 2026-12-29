@@ -138,7 +138,7 @@ def build_document(setting: sc.Setting) -> str:
             weight = f' <span class="badge badge-weight-{loc.weight.lower()}">{loc.weight}</span>' if loc.weight else ""
             feats = "".join(
                 f'<li><span class="feature-label">{html.escape(lbl)}:</span> {sc.feature_html(txt, lambda v: ri(v, setting, skip_location=loc.code))}</li>'
-                for lbl, txt in loc.features
+                for lbl, txt in sc.with_stats(loc)
             )
             if loc.exits:
                 exit_items = "".join(

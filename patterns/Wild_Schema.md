@@ -22,6 +22,7 @@ node Person {               // one met on the way or camped off it: most are str
   form Name_Form
   role gloss
   personality gloss
+  bestiary entry Bestiary opt // whose stats they fight with; left out for one who is no fighter
   reaction Reaction opt     // to strangers met out here; rolled where left out
   bound string opt          // where they are going, or what they are out here to find; left out, they live here
   company gloss opt         // who or what travels with them

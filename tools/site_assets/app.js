@@ -476,13 +476,14 @@
     var wrap = el("div", "ad-track");
     for (var i = 1; i <= count; i++) {
       var row = el("div", "ad-row");
-      row.appendChild(el("span", "ad-name", name + " " + i));
+      var each = name + (count > 1 ? " " + i : "");
+      row.appendChild(el("span", "ad-name", each));
       var dots = el("span", "ad-dots");
       for (var d = 1; d <= n; d++) {
         var dot = el("button", "ad-dot");
         dot.type = "button";
         dot.setAttribute("aria-pressed", "false");
-        dot.setAttribute("aria-label", name + " " + i + ", Attack Die " + d + " of " + n + " lost");
+        dot.setAttribute("aria-label", each + ", Attack Die " + d + " of " + n + " lost");
         dot.addEventListener("click", function () {
           this.setAttribute("aria-pressed", this.getAttribute("aria-pressed") === "true" ? "false" : "true");
         });
@@ -490,7 +491,7 @@
       }
       row.appendChild(dots);
       if (bonus) { row.appendChild(el("span", "ad-bonus", bonus[1])); }
-      row.appendChild(dieRoller(name + " " + i, mod));
+      row.appendChild(dieRoller(each, mod));
       wrap.appendChild(row);
     }
     return wrap;
@@ -560,12 +561,13 @@
           shown(title, count);
         } else {
           label.textContent = table + ": " + title;
+          if (card.ad) { body.appendChild(creatureTracker(title, card.ad, 1)); }
           shown(title);
         }
       };
       render();
       if (card.roll) { addRoller(body, actions); }
-      if (kind === "creature") {
+      if (card.ad) {
         var again = button("Reset", "Clear every circle", render);
         actions.appendChild(again);
       }
@@ -612,6 +614,17 @@
     var box = document.getElementById(who.getAttribute("aria-controls"));
     if (!box._closes) {
       box._closes = el("span", "cite-box-actions");
+      var ad = box.getAttribute("data-ad");
+      if (ad) {
+        var body = box.querySelector(".cite-box-body"), track = function () {
+          var old = body.querySelector(".ad-track");
+          if (old) { old.remove(); }
+          body.appendChild(creatureTracker(box.getAttribute("data-name"), ad, 1));
+        };
+        track();
+        box._closes.appendChild(button("Reset", "Clear every circle", track));
+        document.dispatchEvent(new CustomEvent("cite-shown", { detail: { link: who, box: box, table: who.getAttribute("data-table"), key: who.getAttribute("data-title"), count: 1 } }));
+      }
       box._closes.appendChild(button("\u00d7", "Close", function () { who.click(); who.focus(); }));
       box.querySelector(".cite-box-head").appendChild(box._closes);
     }
