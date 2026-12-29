@@ -860,6 +860,8 @@ def parse_location_file(region_code: str, num: int) -> Location:
         fm = FEATURE_RE.match(s)
         if fm:
             features.append((fm.group(1).strip(), fm.group(2).strip()))
+        elif s.startswith("- ") and features:
+            features[-1] = (features[-1][0], f"{features[-1][1]}\n{s}")
 
     exits = parse_exits(exits_raw)
 
@@ -1121,6 +1123,14 @@ def value_html(value: str, render) -> str:
         return render(value)
     out = f"<p>{render(' '.join(prose))}</p>" if prose else ""
     return out + "<ul>" + "".join(f"<li>{render(i)}</li>" for i in items) + "</ul>"
+
+
+def feature_html(text: str, render) -> str:
+    """A Feature's body: its prose, then its `- [Label]: [text]` lines as a list, each label set apart."""
+    prose, *items = text.split("\n- ")
+    rows = "".join(f"<li><b>{html.escape(label)}:</b> {render(rest.strip())}</li>" if colon else f"<li>{render(label)}</li>"
+                   for label, colon, rest in (i.partition(":") for i in items))
+    return render(prose) + (f'<ul class="feature-lines">{rows}</ul>' if rows else "")
 
 
 def folded(table: str) -> set[str]:

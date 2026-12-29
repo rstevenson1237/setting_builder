@@ -615,7 +615,7 @@ def build_location(setting: sc.Setting, out: Path, code: str, num: int) -> None:
 
     feature_items = "".join(
         f'<li><span class="feature-label">{html.escape(label)}:</span> '
-        f'{render_inline(text, setting, page, skip_location=loc.code)}</li>'
+        f'{sc.feature_html(text, lambda v: render_inline(v, setting, page, skip_location=loc.code))}</li>'
         for label, text in loc.features
     )
     body.append(f'<ul class="feature-list">{feature_items}</ul>')

@@ -215,6 +215,8 @@ def features(paths: list[Path]) -> list[tuple[Path, str, str]]:
             m = FEATURE_RE.match(line.strip())
             if m and m.group(1).strip() != "Exits":
                 out.append((path, m.group(1).strip(), m.group(2).strip()))
+            elif out and out[-1][0] == path and line.startswith("- "):
+                out[-1] = (path, out[-1][1], f"{out[-1][2]} {line[2:].strip()}")
     return out
 
 

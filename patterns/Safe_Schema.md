@@ -73,8 +73,8 @@ node Person {               // one who lives or lodges here, found where a party
   form Name_Form
   role gloss
   personality gloss
-  wants string              // of a stranger, and what it offers for it
-  knows string              // what a party can learn from them
+  wants text                // of a stranger, and what it offers for it
+  knows text                // what a party can learn from them
   people entry Peoples opt  // where they are from, which their speech, dress and table show; every Person's, where the setting has Peoples
   member entry Factions opt // the faction they belong to, where they belong to one
   quest entry Quests opt    // the quest they give; left empty until Quests.md is written (step 4e)
@@ -97,8 +97,8 @@ node Encounter {
   one-of Creature NamedCreature Faction
   doing string
   reaction Reaction
-  want string opt
-  know string opt
+  want text opt
+  know text opt
   left gloss opt
   far gloss opt
 }
