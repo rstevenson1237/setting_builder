@@ -21,6 +21,8 @@ import site_common as sc
 import tables
 
 FORMAT, VERSION = "setting-tabletop", 3
+# A Named Creature's fields its note leaves out: set elsewhere in its record, or a pointer.
+PLACED = {"Form", "Type", "AD", "MA", "Special", "Description", "Appears at", "Member", "Quest"}
 
 
 def note(loc: sc.Location) -> str:
@@ -37,12 +39,13 @@ def fields(entry: sc.Entry) -> dict[str, str]:
 def creatures(setting: sc.Setting) -> list[dict]:
     """The setting's Bestiary and its Named Creatures, as a table sheet holds them."""
     out = []
-    for table, told in (("Bestiary", ()), ("Named Creatures", ("Reacts", "Wants", "Asks", "Knows"))):
+    for table, named in (("Bestiary", False), ("Named Creatures", True)):
         for e in (t.entries if (t := setting.table(table)) else []):
             f = fields(e)
             out.append({"name": e.title, "ad": f["AD"], "ma": int(f.get("MA", 1)), "special": f.get("Special", ""), "numbers": f.get("Numbers", "1"),
-                        "note": "\n\n".join([f"*{f['Type']}*", f["Description"], *(f"**{k}:** {f[k]}" for k in told if k in f)]),
-                        **({"named": True} if told else {})})
+                        "note": "\n\n".join([f"*{f['Type']}*", *([f["Description"]] if "Description" in f else []),
+                                             *(f"**{k}:** {v}" for k, v in f.items() if named and k not in PLACED)]),
+                        **({"named": True} if named else {})})
     return out
 
 

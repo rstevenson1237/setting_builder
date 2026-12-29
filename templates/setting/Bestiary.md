@@ -9,7 +9,7 @@ template scope="setting" writes="setting/Bestiary.md" shape="Bestiary"
 read "setting/Setting.md"
 read "setting/History.md"
 read "setting/Truths.md"
-field "Bestiary.Description" from="Bestiary.Appearance, Bestiary.Goal, Bestiary.Habitat, Bestiary.Signs, Bestiary.On meeting, Bestiary.Tactics, Bestiary.Defeat, Bestiary.Bargain" sentences="1-3"
+field "Bestiary.Description" from="Bestiary.Appearance, Bestiary.Goal, Bestiary.Habitat, Bestiary.Signs, Bestiary.Speech, Bestiary.On meeting, Bestiary.Tactics, Bestiary.Defeat, Bestiary.Bargain" sentences="1-3"
 ```
 
 ## Instructions

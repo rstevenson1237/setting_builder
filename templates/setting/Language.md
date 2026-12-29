@@ -16,7 +16,8 @@ field "Language.Coined here" from="Person.name, Person.form, Named Creatures.For
 ```
 
 ## Instructions
-Each tongue states who speaks it, its consonants and vowels, its syllable shape, its
+Each tongue answers what a referee needs at the table - who speaks it, what to know, how it sounds, and
+what a party without it can do - then holds what a new word is made from: its consonants and vowels, its syllable shape, its
 affixes, and its roots, for each tongue `setting/BRIEF.md` names. Consonants and vowels are written
 as the letters a name spells them with, digraphs included; the syllable opens with its
 pattern, in C, V and parentheses round what is optional, which every root fits once or more.

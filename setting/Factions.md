@@ -11,13 +11,13 @@ Factions of The Outland
 ### The Five Towns
 Form: common
 AD: 4d6
-Want: legitimacy - a king all five will kneel to, before a castle takes the first of them.
+Want: legitimacy - a king that all five towns accept, before a castle captures one of them.
 Identity: A white tower on a green field over every gate, and wardens who wear the gate key on a green cord.
-Resources: Five walled towns, three hundred militia between them, the market of the river town, and the king's road as far as each can see it.
-Knowledge: What every lord asks in toll, which roads are open this month, and where the king's own household came from. Not what became of him.
-Tactics: Bars the gates, sends to the other four, and hires strangers rather than spend its own people.
-Reactions: Noticed: a warden asks a party's business and what it has seen on the road. Crossed: the gate and the market are shut to it in that town, and in the other four within the week. Injured: a price is nailed up in all five.
-Goals: Find the king's crown, or proof of his death. Hold the Forkland until there is somebody to hold it for.
+Resources: Five walled towns, 300 militia in total, the river town's market, and the parts of the king's road in sight of their walls.
+Knowledge: The toll each lord charges, which roads are open this month, and where the king's household came from. They do not know what happened to the king.
+Tactics: Shuts the gates and sends to the other four towns for help. It hires strangers so that it does not have to risk its own people.
+Reactions: Noticed: a warden asks the party its business, and for news of the road. Crossed: the party is banned from that town's gate and market, and from the other four within a week. Injured: all five towns post a reward for the party.
+Goals: Find the king's crown, or proof that he is dead. Keep the Forkland from the lords until there is a new king.
 Relations:
 - The Order - Friendly
 - The Free Lords - Antipathy
@@ -28,13 +28,13 @@ Fields: Watchman
 ### The Order
 Form: common
 AD: 4d6
-Want: person - a sworn templar crowned by the Five Towns.
-Identity: A black cross on undyed wool, and iron rings worn over the glove, one for each grave-field laid quiet.
-Resources: A chapel in most towns, a few castles, eighty templars, a tithe from everyone it buries, and the only clerics who have the burial words whole.
-Knowledge: The burial words, what each kind of the dead fears, and which high clerics can raise a body. It says so only to those who tithe.
-Tactics: Withdraws its cleric, lets one night pass, and asks again.
-Reactions: Noticed: a cleric asks who a party's dead are and where they lie. Crossed: no healing and no burial until a quest is done. Injured: templars ride, by daylight and in good order.
-Goals: Lay the graves of all five middle towns. Recover the king's chapel book from under the Broken Castle.
+Want: person - one of its own templars, crowned king by the Five Towns.
+Identity: A black cross on undyed wool, and iron rings worn over the glove, one for each graveyard laid to rest.
+Resources: A chapel in most towns, a few castles, 80 templars, a tithe from every burial, and the only clerics who know all of the burial words.
+Knowledge: The burial words, what each kind of undead fears, and which high clerics can raise the dead. It shares this only with those who pay the tithe.
+Tactics: Recalls its cleric from the town, so that the dead walk that night with nobody to stop them. The next day it repeats its demand.
+Reactions: Noticed: a cleric asks who the party has lost, and where they are buried. Crossed: its clerics refuse the party healing and burial until it completes a quest for them. Injured: templars hunt the party openly, by day and in force.
+Goals: Lay the dead to rest in all five middle towns. Recover the king's chapel book from the Broken Castle.
 Relations:
 - The Five Towns - Tolerated
 - The Free Lords - Neutral
@@ -45,13 +45,13 @@ Fields: none
 ### The Free Lords
 Form: common
 AD: 5d6
-Want: resource - the Forkland, its two towns and the grass that would feed their horses.
-Identity: Each a beast of their own on shield and banner, and a lance carried upright until a stranger is met, then levelled.
-Resources: A dozen and more castles, each with thirty to a hundred men, war horses, griffons in a few stables, and a toll on every road they can see.
-Knowledge: Each other's strength, quarrels and stables, and who paid whom before the king's castle fell. They will tell it against a rival.
-Tactics: Sends one champion to settle it before witnesses, and an army only when the champion loses badly.
-Reactions: Noticed: a rider comes down with a challenge or a price. Crossed: tolls double in sight of that castle. Injured: the lord comes in person, and the neighbouring lords come to watch.
-Goals: Ride to the Forkland each month and be seen there. Keep any one lord from taking it alone.
+Want: resource - the Forkland, with its two towns and good grazing for their horses.
+Identity: Each lord has a different beast on shield and banner. Their riders carry their lances upright, and lower them when they meet a stranger.
+Resources: More than a dozen castles, each with 30 to 100 men, war horses, a few griffons, and a toll on every road in sight.
+Knowledge: How strong each lord is, who is quarrelling with whom, and who paid whom before the king's castle fell. A lord will share this to harm a rival.
+Tactics: Sends one champion to settle the matter by single combat in front of witnesses. An army follows only if the champion loses badly.
+Reactions: Noticed: a rider comes to challenge the party or demand a toll. Crossed: the party pays double tolls in sight of that lord's castle. Injured: the lord comes to fight in person, and the neighbouring lords come to watch.
+Goals: Ride through the Forkland each month to show their claim to it. Stop any one lord from taking it alone.
 Relations:
 - The Five Towns - Antipathy
 - The Order - Neutral
@@ -62,13 +62,13 @@ Fields: Bandit, Griffon, Knight, Orc
 ### The Black Castle
 Form: common
 AD: 4d6
-Want: knowing - how the king's dead were kept in the ground, so that it can be undone everywhere.
-Identity: Black sailcloth over the face, and a silver coin sewn over each eye of the dead who serve.
-Resources: A castle on a mere in the Sunken Country, the drowned dead of the swamp, barges that need no crew, and agents who look like mourners.
-Knowledge: What lies in the crypts under the pass and who was put there, and how to speak with the dead. It trades answers for bodies.
-Tactics: Sends the dead first and a polite letter after.
-Reactions: Noticed: a mourner falls in beside a party and asks whom it has lost. Crossed: a party's own dead do not lie still. Injured: something it buried comes to its door each night.
-Goals: Reach the king's crypt under the pass before the Order does. Buy the bodies of lords.
+Want: knowing - how the king kept his dead in their graves, so that it can undo this everywhere.
+Identity: Black sailcloth over the face, and a silver coin sewn over each eye of the undead who serve.
+Resources: A castle on a lake in the Sunken Country, the drowned dead of the swamp, barges that need no crew, and agents dressed as mourners.
+Knowledge: Who is buried in the crypts under the pass, and how to speak with the dead. It answers questions in exchange for bodies.
+Tactics: Sends its undead to attack first, then a polite letter with its demands.
+Reactions: Noticed: an agent dressed as a mourner joins the party on the road and asks who it has lost. Crossed: anyone the party buries rises again as undead. Injured: each night, one of the dead the party has buried comes to where it sleeps.
+Goals: Reach the king's tomb under the Broken Castle before the Order does. Buy the bodies of lords.
 Relations:
 - The Five Towns - Neutral
 - The Order - Hatred
@@ -79,13 +79,13 @@ Fields: Ghoul, Skeleton
 ### The River Pirates
 Form: common
 AD: 3d6
-Want: route - both rivers, from the Fork Swamp to the river town, with nobody else's toll on them.
-Identity: Red-painted oar blades, and a heron's whistle called twice across the water.
-Resources: Thirty shallow boats, two hundred crew, hidden landings in the Fork Swamp, and the cargoes nobody has claimed back.
-Knowledge: The channels of the Fork Swamp, what is sunk in it and where, and what lives in the deep water.
-Tactics: Takes the cargo, leaves the boat and the crew, and is back in the reeds before the bank can be raised.
-Reactions: Noticed: a whistle, and a boat that keeps pace out of bowshot. Crossed: it holds the slowest boat for ransom. Injured: it burns landings by night.
-Goals: Take the next iron barge before the river town can guard it. Keep the towns without a king.
+Want: route - control of both rivers from the Fork Swamp to the river town, with nobody else charging tolls.
+Identity: Red-painted oar blades, and a heron's whistle given twice as a signal.
+Resources: 30 shallow boats, 200 crew, hidden landings in the Fork Swamp, and stolen cargo.
+Knowledge: The safe channels through the Fork Swamp, what has sunk there and where, and what lives in the deep water.
+Tactics: Steals the cargo but leaves the boat and its crew, then hides in the reeds before help can arrive.
+Reactions: Noticed: the party hears a whistle, and a boat follows it out of bowshot. Crossed: the pirates take the party's slowest boat and hold it for ransom. Injured: they burn landings by night.
+Goals: Capture the next barge of iron before the river town can guard it. Stop the towns from choosing a king.
 Relations:
 - The Five Towns - Hatred
 - The Order - Neutral

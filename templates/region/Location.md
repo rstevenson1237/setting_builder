@@ -36,7 +36,7 @@ cite "Test of Fate" form="(Test of Fate, [Condition])" example="(Test of Fate, E
 - A Dressing's `mark` is the faction's Identity, shown on something in the room.
 - A Person is a Feature named for them: what they want and know come out in what they say
   and do, never as a list, and a `quest` they hold is cited there; a Named Creature met by name is written
-  the same way, from its entry's Asks, Knows and Quest. Their `people` shows once, in how they speak,
+  the same way, from its entry's Deal, Knows and Quest. Their `people` shows once, in how they speak,
   dress or eat, and is not named unless they would name it. A WILD
   region's Person shows how they take strangers and where they are `bound` before they say a word: in their pace, load and `company`. A `member` is the
   referee's: the Feature shows one of the faction's Identity marks as a party could catch it - seen,

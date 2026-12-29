@@ -1159,8 +1159,10 @@ def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) ->
     line = lambda v: "; ".join(l.removeprefix("- ").strip() for l in v.splitlines() if l.strip())
     strip = " · ".join(f'<span class="stat"><b>{html.escape(k)}</b> {render(line(f[k]))}</span>' for k in stat)
     fields = e.fields
+    first, _, part = str(table_props(t.name).get("part", "")).partition(": ")
     rows = (f'<tr class="statline"><td colspan="2">{strip}</td></tr>' if stat else "") + \
-        "".join(f"<tr><th>{html.escape(k)}</th><td>{value_html(v, render)}</td></tr>"
+        "".join((f'<tr class="part"><th colspan="2">{html.escape(part)}</th></tr>' if k == first else "")
+                + f"<tr><th>{html.escape(k)}</th><td>{value_html(v, render)}</td></tr>"
                 for k, v in fields if k not in shown)
     for m in t.members:
         if m.type == "finds" and f.get(m.name):

@@ -22,9 +22,10 @@ Appearance: Small, grey, big-eared humanoids with short spears and scavenged gea
 Goal: Money, and anything they can eat or sell.
 Habitat: Cellars, caves and ruins, away from sunlight.
 Signs: The sound of arguing.
+Speech: Broken common.
 On meeting: They demand a toll, and ask for more if the party looks rich.
 Bargain: The toll.
-Description: Goblins are small, grey, big-eared humanoids with short spears and scavenged gear. They live in cellars, caves and ruins, avoid sunlight, and can often be heard arguing. They prefer charging a toll to fighting, and ask for more if the party looks rich.
+Description: Goblins are small, grey, big-eared humanoids with short spears and scavenged gear. They live in cellars, caves and ruins, avoid sunlight, and can often be heard arguing. In broken common they demand a toll, which they prefer to fighting, and ask for more if the party looks rich.
 
 ### Orc
 Type: Humanoid
@@ -35,9 +36,10 @@ Appearance: Broad, tusked fighters in black-painted mail, with their tribe's sym
 Goal: Food, from raiding or as pay from a lord.
 Habitat: Caves and stockades in the hills, one tribe to each.
 Signs: Drums and marching songs.
+Speech: Simple, blunt common.
 On meeting: They ask which lord or tribe the party serves.
 Tactics: They attack orcs of another tribe before anyone else.
-Description: Orcs are broad, tusked fighters in black-painted mail, with their tribe's symbol on every shield. Each tribe holds a cave or stockade in the hills, lives by raiding or by fighting for a lord who feeds it, and marches to drums that can be heard from far away. Orcs ask which lord or tribe the party serves, and attack orcs of another tribe before anyone else.
+Description: Orcs are broad, tusked fighters in black-painted mail, with their tribe's symbol on every shield. Each tribe holds a cave or stockade in the hills, lives by raiding or by fighting for a lord who feeds it, and marches to drums that can be heard from far away. In simple common, orcs ask which lord or tribe the party serves, and attack orcs of another tribe before anyone else.
 
 ### Skeleton
 Type: Undead
@@ -47,9 +49,9 @@ Numbers: 8
 Appearance: Animated bones, armed with whatever they were buried with.
 Goal: To kill the living.
 Habitat: Crypts and unblessed graveyards.
-Signs: The clicking of bones.
+Speech: Completely silent, even when moving.
 Defeat: They fight until destroyed.
-Description: Skeletons are animated bones, armed with whatever they were buried with. They are found in crypts and unblessed graveyards, and their bones click as they move. They attack the nearest living creature and fight until destroyed.
+Description: Skeletons are animated bones, armed with whatever they were buried with. They are found in crypts and unblessed graveyards, and make no sound at all, even when they move. They attack the nearest living creature and fight until destroyed.
 
 ### Ghoul
 Type: Undead
@@ -73,9 +75,10 @@ Appearance: Ordinary people by day. At night, wolves as tall as a man's chest, o
 Goal: To hunt deer, livestock and travellers.
 Habitat: Woods near a road or town, one family to a wood.
 Signs: Wolf tracks that turn into bare footprints.
+Speech: Normal in human form, none as a wolf.
 On meeting: By day they pose as guides or woodcutters, and ask what metal the party carries, to learn if it has silver.
 Tactics: They attack after dark.
-Description: Werewolves look like ordinary people by day, and at night become wolves as tall as a man's chest, or a form between the two. A family lives in woods near a road or town, hunts deer, livestock and travellers, and leaves wolf tracks that turn into bare footprints. By day they pose as guides or woodcutters and try to learn whether the party carries silver, then attack after dark.
+Description: Werewolves look like ordinary people by day, and at night become wolves as tall as a man's chest, or a form between the two. A family lives in woods near a road or town, hunts deer, livestock and travellers, and leaves wolf tracks that turn into bare footprints. They can speak only in human form, so by day they pose as guides or woodcutters and try to learn whether the party carries silver, then attack after dark.
 
 ### Wolf
 Type: Beast
@@ -99,10 +102,11 @@ Appearance: Heavy-browed people in animal hides, with stone axes and throwing sp
 Goal: To hunt mammoth and goat, and keep strangers away.
 Habitat: Caves in high hills and mountains.
 Signs: Red handprints at a cave mouth.
+Speech: A few words of common, helped out with gestures.
 On meeting: They stand on a ridge and shake their spears as a warning.
 Defeat: They run from a fight they are losing.
 Bargain: They trade meat for iron or anything red.
-Description: Cavemen are heavy-browed people in animal hides, with stone axes and throwing spears. They hunt mammoth and goat in high hills and mountains, and mark their caves with red handprints. They shake their spears from a ridge to warn strangers away, but will trade meat for iron or anything red, and they run from a fight they are losing.
+Description: Cavemen are heavy-browed people in animal hides, with stone axes and throwing spears. They hunt mammoth and goat in high hills and mountains, and mark their caves with red handprints. They shake their spears from a ridge to warn strangers away, but know enough common to trade meat for iron or anything red, and they run from a fight they are losing.
 
 ### Griffon
 Type: Fantasy
@@ -132,16 +136,17 @@ Description: A giant spider is black and long-legged, with a body the size of a 
 ### Dragon
 Type: Wyrm
 AD: 10d6+4
-Special: Flies. Speaks the common tongue. Three times a day it breathes on everyone in front of it, Lethal (Test of Constitution, 3d, Fire). The Wound is Fire from a red dragon, Blast from a blue, Frost from a white and Poison from a black.
+Special: Flies. Three times a day it breathes on everyone in front of it, Lethal (Test of Constitution, 3d, Fire). The Wound is Fire from a red dragon, Blast from a blue, Frost from a white and Poison from a black.
 MA: 4
 Numbers: 1
 Appearance: A winged reptile sixty feet long: red in mountains, white in snow, blue in deserts and black in swamps.
 Goal: Treasure, and cattle to eat.
 Habitat: A high cave with a bed of coins. It hunts for miles around and returns by night.
 Signs: Burned, frozen or blackened ground, and no birds.
+Speech: Perfect common. It is far more intelligent than most adventurers.
 On meeting: It circles the party once to judge its strength.
 Bargain: It lands to talk with anyone who flatters it, or who offers something it wants more than a meal.
-Description: A dragon is a winged reptile sixty feet long: red in mountains, white in snow, blue in deserts and black in swamps. It sleeps on its treasure in a high cave, hunts cattle for miles around, and leaves the ground near its lair burned, frozen or blackened and empty of birds. It circles a party once to judge its strength, and lands to talk with anyone who flatters it or offers something it wants more than a meal.
+Description: A dragon is a winged reptile sixty feet long: red in mountains, white in snow, blue in deserts and black in swamps. It sleeps on its treasure in a high cave, hunts cattle for miles around, and leaves the ground near its lair burned, frozen or blackened and empty of birds. It speaks perfect common and is far more intelligent than most adventurers: it circles a party once to judge its strength, and lands to talk with anyone who flatters it or offers something it wants more than a meal.
 
 ### Watchman
 Type: Men
@@ -177,9 +182,10 @@ Appearance: A lion the size of a horse, with leathery wings, a spiked tail and a
 Goal: To eat people.
 Habitat: Hilltops and crags.
 Signs: Spines as long as an arm, stuck in the ground.
+Speech: Clear common, enough for a long conversation.
 On meeting: It stays out of reach, talks, and asks for names while it picks a target.
 Tactics: It attacks from the air with its tail spines.
-Description: A manticore is a lion the size of a horse, with leathery wings, a spiked tail and a bearded human face. It lairs on hilltops and crags, where its long spines are found stuck in the ground, and hunts people for food. It talks to a party from out of reach while it picks a target, then attacks from the air with its tail spines.
+Description: A manticore is a lion the size of a horse, with leathery wings, a spiked tail and a bearded human face. It lairs on hilltops and crags, where its long spines are found stuck in the ground, and hunts people for food. It speaks clear common, and talks to a party from out of reach while it picks a target, then attacks from the air with its tail spines.
 
 ### Gargoyle
 Type: Construct
@@ -191,8 +197,9 @@ Appearance: A horned, winged creature of grey stone.
 Goal: To keep intruders off its wall.
 Habitat: The walls of old castles. It does not eat.
 Signs: Claw marks in the stone, in groups of four.
+Speech: None. It is silent.
 Tactics: It stays still until someone climbs or flies over the wall, then drops on them.
-Description: A gargoyle is a horned, winged creature of grey stone that does not eat. It sits on the wall of an old castle, and leaves claw marks in the stone in groups of four. It stays still until someone climbs or flies over the wall, then drops on them.
+Description: A gargoyle is a horned, winged creature of grey stone that does not eat. It sits on the wall of an old castle, and leaves claw marks in the stone in groups of four. It stays still and silent until someone climbs or flies over the wall, then drops on them.
 
 ### Wight
 Type: Undead
@@ -203,9 +210,10 @@ Appearance: A dead servant in fine livery and white gloves, with a grey face and
 Goal: To go on serving its master's household.
 Habitat: The tomb or house of those it served.
 Signs: The sound of chairs being moved and doors being opened.
+Speech: Formal, polite common.
 On meeting: It asks strangers for a name and a reason for coming, and treats anyone who answers as a guest.
 Tactics: It takes off its gloves and attacks anyone who steals or strikes a blow.
-Description: A wight is a dead servant in fine livery and white gloves, with a grey face and faintly glowing eyes. It still works in the tomb or house of those it served, and can be heard moving chairs and opening doors. It treats strangers who give a name and a reason for coming as guests, but takes off its gloves and attacks anyone who steals or strikes a blow.
+Description: A wight is a dead servant in fine livery and white gloves, with a grey face and faintly glowing eyes. It still works in the tomb or house of those it served, and can be heard moving chairs and opening doors. It speaks formally and politely, and treats strangers who give a name and a reason for coming as guests, but takes off its gloves and attacks anyone who steals or strikes a blow.
 
 ### Grey Ooze
 Type: Horror
@@ -241,8 +249,9 @@ Appearance: Riders in long striped coats, with a cloth over the mouth, a brass e
 Goal: To trade, and to reach the next well.
 Habitat: The two deserts, with their sheep. They stay less than ten nights at any well.
 Signs: The sound of bridle bells.
+Speech: Common, and enough of the Riders' Tongue to trade in it.
 On meeting: They circle the party once at bowshot, then send one rider to greet it.
-Description: Nomads are riders in long striped coats, with a cloth over the mouth, a brass earring and a short bow. They cross the two deserts with sheep and salt to trade, stay less than ten nights at any well, and can be heard by their bridle bells. They circle a party once at bowshot, then send one rider to greet it.
+Description: Nomads are riders in long striped coats, with a cloth over the mouth, a brass earring and a short bow. They cross the two deserts with sheep and salt to trade, stay less than ten nights at any well, and can be heard by their bridle bells. They circle a party once at bowshot, then send one rider to greet it in common.
 
 ### Giant Scorpion
 Type: Beast

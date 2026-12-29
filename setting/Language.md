@@ -1,7 +1,9 @@
 Tongues of The Outland
 
 ## The Common Tongue
-Spoken by: arrived - every town and castle, brought down the river by the settlers.
+Speakers: Everyone in the towns and castles, and most people met on the road.
+What to know: Most peoples speak it as well as their own language. A creature's entry says so if it speaks common badly or unusually well.
+Sounds like: Everyday English. Names of places and families are plain words, often two joined together.
 Consonants: b, c, d, f, g, h, k, l, m, n, p, r, s, t, th, w, y
 Vowels: a, e, i, o, u, ea, ee, oo
 Syllable: (C)(C)V(C)(C), closed or open, plain English words set side by side
@@ -30,7 +32,10 @@ Roots:
 Coined here:
 
 ## The Wood Speech
-Spoken by: present - the elves of the woods and of Underwood, the centaurs, and what else in the forest talks.
+Speakers: The Wood Elves, the centaurs, and other forest creatures that can talk.
+What to know: It is the everyday language of Underwood and the old woods. The Wood Elves also speak common, but many of the forest's other creatures do not.
+Sounds like: Soft and unhurried, with many l, n, r and sh sounds.
+Without it: A Wood Elf can interpret.
 Consonants: b, d, f, h, l, m, n, r, s, sh, v, w
 Vowels: a, e, i, o, u, ai, ei, ou
 Syllable: CV(C), opened by one consonant and closed, if at all, by l, n, r or sh
@@ -64,10 +69,13 @@ Coined here:
 - Soreldail = sorel + dail - rain of leaves, a name
 
 ## The Riders' Tongue
-Spoken by: arrived - the green riders of the Combed Desert, who speak it aloud only to strangers and to beasts, and the nomads who trade with them, badly.
+Speakers: The green riders of the Combed Desert. The Tent People know enough of it to trade.
+What to know: The riders came through the desert gate from another world, and speak mind to mind among themselves. They use this language aloud only with outsiders and animals.
+Sounds like: Short, hard words, with the weight on the first sound.
+Without it: Simple trade works by gesture. For anything more, one of the Tent People can interpret, badly.
 Consonants: d, g, j, k, kt, p, r, t, x, z
 Vowels: a, o, u, aa, uu
-Syllable: CVC(C), always closed, struck hard on the first sound
+Syllable: CVC(C), always closed, with the stress on the first sound
 Affixes: -ak - place; -uz - belonging; -og - greatness; -ut - plural; ja- - negation
 Roots:
 - tark - a rider
@@ -98,10 +106,13 @@ Coined here:
 - Jazuur = ja- + zuur - no light, a black drink
 
 ## The Reed Talk
-Spoken by: present - the boat people of the two swamps, who use it across water, to each other and to eels.
+Speakers: The Reed People of the two swamps.
+What to know: It carries well over water, so the Reed People use it to call between boats. They also speak common.
+Sounds like: Low and even, with open vowels and no part of a word stressed.
+Without it: The Reed People will speak common to strangers, but a party cannot follow what they call to each other.
 Consonants: b, g, l, m, n, ng, p, w, y
 Vowels: a, e, o, oa, oo, ua
-Syllable: CV, always open, said evenly with no part leaned on
+Syllable: CV, always open, with no stress
 Affixes: -ne - place; -mo - plural; -le - smallness; po- - negation
 Roots:
 - moa - water
@@ -130,10 +141,13 @@ Coined here:
 - Gomagela = goma + gela - red claw, a crab
 
 ## The High Speech
-Spoken by: present - the cave people of the hills and the high ranges, short words with a hand to finish them.
+Speakers: The High Hunters, and the other cave people of the hills and mountains.
+What to know: Many words are finished with a hand sign, so it is hard to follow in the dark or with full hands. High Hunters speak some common, and wilder cavemen only a few words.
+Sounds like: Short, clipped words with long pauses.
+Without it: Gestures are enough to trade, warn or give directions.
 Consonants: b, gh, h, hr, l, m, n, r, s, th
 Vowels: a, i, o, u
-Syllable: CVC, shut like a door
+Syllable: CVC, always closed
 Affixes: -um - place; -ith - plural; -on - greatness; na- - negation
 Roots:
 - ghan - a hill, ground
