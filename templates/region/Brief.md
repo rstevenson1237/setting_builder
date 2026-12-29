@@ -9,6 +9,7 @@ location.
 ## Context
 ```kdl
 template scope="[Region Code]" writes="setting/region/[Region Code].md" shape="brief"
+read "setting/region/Regions.md" part="the regions inside this one"
 read "setting/region/[Region Code]/Seed.md"
 read "setting/region/[Region Code]/[Table].md"
 field "Overview" from="Seed.comes, Seed.who, Seed.changing, Rung"
@@ -19,6 +20,7 @@ field "Terrain" from="Seed.terrain, Ruling"
 field "Arrival" from="Dressing.obvious, Dressing.layout"
 field "Plan" from="Block, Way, Location.type"
 field "Ways" from="Stop.feature, Stop.at, Stop.to, Dressing.obvious"
+field "Regions" from="Entry.from, Connection.to, View, Region.tag"
 field "Landmarks" from="Dressing.obvious, Dressing.ambiance, Stop.sight"
 field "Entrances" from="Dressing.obvious, Dressing.layout, Connection.to"
 field "Prizes" from="Dressing.obvious, Dressing.layout, Connection.type"
@@ -30,7 +32,7 @@ field "Tables" from="Encounter.doing, Encounter.bound, Person.bound, Encounter.r
 Write for a referee who has read nothing else on the region: who does what, what happens next, and what a
 hint means. Write every field of the rating's `brief`, in its order, from the seed and the tables
 alone. The seed's fields are its nodes as prose, each member once, in sentences - never a field's words set down as they stand. A list field holds an
-item for each location its `holds=` gives it, in code order, as `--skeleton 4g [Region
+item for each location or region its `holds=` gives it, in code order, as `--skeleton 4g [Region
 Code]` lists them; one that holds none is left out. What `drawn` names - the Conditions
 among it - is never written here.
 

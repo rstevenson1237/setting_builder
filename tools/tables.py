@@ -296,7 +296,7 @@ class Schema:
                 if m.type not in self.values and m.type not in f.enums:
                     p(f"folder {name}: brief field {m.name}: unknown type {m.type!r}")
                 for h in str(m.props.get("holds", "")).split():
-                    if h not in ("entrance", "rest") and h not in f.enums.get(f.type, {}) \
+                    if h not in ("entrance", "region", "rest") and h not in f.enums.get(f.type, {}) \
                             and h not in f.enums.get(f.type, {}).values():
                         p(f"folder {name}: brief field {m.name} holds {h!r}, which {f.type} does not hold")
             for k, v in f.words.items():
@@ -748,14 +748,23 @@ class Region:
         return next((n for n in self.files.get("Seed", []) if n.name == node), None)
 
 
+def inside(setting: "Setting", code: str) -> list[str]:
+    """The SAFE and DANGEROUS regions that lie in a WILD one: its code and one letter more."""
+    return sorted(c for c, r in setting.regions.items() if len(c) == 2 and c[0] == code and r.rating.upper() != "WILD") \
+        if setting.regions[code].rating.upper() == "WILD" else []
+
+
 def brief_holds(setting: "Setting", r: Region) -> dict[str, list[str]]:
     """Each list field of the region's brief -> the locations it holds, in code order: by
-    its `holds=`, each location to the first field naming it."""
+    its `holds=`, each location to the first field naming it. `region` holds the regions inside this one."""
     out, left = {}, sorted(r.locations(), key=lambda c: int(c.split(".")[1]))
     groups = r.folder.enums.get(r.folder.type, {}) if r.folder else {}
     for m in (r.folder.brief if r.folder else []):
         want = str(m.props.get("holds", "")).split()
         if not want:
+            continue
+        if want == ["region"]:
+            out[m.name] = inside(setting, r.code)
             continue
         def held(c):
             t = r.locations()[c].props.get("type")

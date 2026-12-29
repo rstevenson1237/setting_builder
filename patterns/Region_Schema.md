@@ -10,9 +10,9 @@ each region, by rating, beside its tables:
 - its `brief`, `setting/region/[Code].md`, written from the seed and the tables and stale
   when they change: the seed's fields as prose, then one list field per `holds=`, each
   item opening with the codes it is about. `holds=` names location types, `entrance`
-  (a location joined to a region that is not DANGEROUS) or `rest`; each location is held
-  by the first field naming it, and named by exactly that one; a list field that holds no
-  location is left out. How long each field or item runs is `setting/BRIEF.md`'s `words`.
+  (a location joined to a region that is not DANGEROUS), `region` (each region inside this one) or `rest`; each location is held
+  by the first field naming it, and named by exactly that one; a list field that holds
+  nothing is left out. How long each field or item runs is `setting/BRIEF.md`'s `words`.
 - what is `drawn` from the seed and the tables beside the brief, never written: Conditions,
   Inhabitants, Services, Goods, Procedures, Loot, Alarm, Leads, Secrets.
 
@@ -78,6 +78,7 @@ region Wild {
     Approach text           // every Entry, and the crossing on and off the best route
     Terrain text            // the Seed's terrain, then every Ruling
     Ways text list out=bullets holds=Route      // how long it takes, its stops in order and where each leads
+    Regions text list out=bullets holds=region  // the towns and dungeons inside it: what shows from outside, which Way or location leads there, what a party goes for
     Landmarks text list out=bullets holds=Landmark   // what shows of it and from how far, how it is reached from a Way
     Places text list out=bullets holds=rest     // what is noticed or heard there, a secret shown only as what a party can notice
     Tables text out=table   // d6 Encounter
