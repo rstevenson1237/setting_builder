@@ -1139,14 +1139,18 @@ def statline(table: str) -> list[str]:
     return str(schema().table_props.get(table, {}).get("stat", "")).split()
 
 
+# How a name was made: the writer's, never shown to a referee.
+NAMING = {"Name_Form"}
+
+
 def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) -> tuple[str, str]:
     """An entry's title line and its field rows, its statline first: what a card and a
     citation's box both show. `omit` names fields the caller sets elsewhere."""
     enums = schema().setting_enums
     dice = next((m.name for m in t.members if m.type == "dice"), None)
-    tag = next((m.name for m in t.members if m.type in enums and not m.is_list), None)
+    tag = next((m.name for m in t.members if m.type in enums and not m.is_list and m.type not in NAMING), None)
     f = dict(e.fields)
-    shown = set(omit) | folded(t.name)
+    shown = set(omit) | folded(t.name) | {m.name for m in t.members if m.type in NAMING}
     title = html.escape(e.title)
     if tag and len(f.get(tag, "").split()) <= 3 and tag in f:
         title += f' <span class="typetag">({html.escape(f[tag])})</span>'
@@ -1159,8 +1163,10 @@ def entry_card(t: SettingTable, e: Entry, render, omit: tuple[str, ...] = ()) ->
     line = lambda v: "; ".join(l.removeprefix("- ").strip() for l in v.splitlines() if l.strip())
     strip = " · ".join(f'<span class="stat"><b>{html.escape(k)}</b> {render(line(f[k]))}</span>' for k in stat)
     fields = e.fields
+    first, _, part = str(table_props(t.name).get("part", "")).partition(": ")
     rows = (f'<tr class="statline"><td colspan="2">{strip}</td></tr>' if stat else "") + \
-        "".join(f"<tr><th>{html.escape(k)}</th><td>{value_html(v, render)}</td></tr>"
+        "".join((f'<tr class="part"><th colspan="2">{html.escape(part)}</th></tr>' if k == first else "")
+                + f"<tr><th>{html.escape(k)}</th><td>{value_html(v, render)}</td></tr>"
                 for k, v in fields if k not in shown)
     for m in t.members:
         if m.type == "finds" and f.get(m.name):

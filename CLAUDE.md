@@ -16,11 +16,14 @@ Loaded on every request; it holds only what must be re-checked each time.
 
 Every line of setting content passes these tests; they outrank every template and schema.
 
+- **It reads like a rule book, not a novel.** Short sentences, common words, the present tense. A referee who has read
+  nothing else understands it at first reading: it says who does what, and says outright what a detail means. No hints,
+  riddles or figures of speech.
 - **It reaches the players.** A setting fact becomes something players can see, hear, be told, pick up or decide about; a
   referee instruction changes how something is run. Anything else is cut.
 - **It can be acted on.** A fact names what a party can do about it, and where.
 - **It leaves the decision to the players.** State what is true and visible - never what the party will conclude, what
-  they should do, or how events will resolve.
+  they should do, or how events will resolve. The referee is told every secret and what it means.
 - **It is said once**, at the highest level where it is true.
 
 The genre's conventions are free to use: a familiar shape costs a few words, and the detail saved goes to what makes this

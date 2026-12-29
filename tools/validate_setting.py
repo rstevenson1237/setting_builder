@@ -1067,6 +1067,22 @@ def check_lengths(diag: Diagnostics, schema):
                                   f"{lo}{'+' if hi is None else '' if hi == lo else f'-{hi}'}")
 
 
+def check_repeated_wording(diag: Diagnostics, schema):
+    """A run of four words shared by the Descriptions of over a quarter of a table's entries, and five at least."""
+    for table in schema.tables:
+        runs: dict[str, set[str]] = {}
+        entries = [(title, v["Description"]) for title, _, v in tables.setting_entries(schema, table) or [] if v.get("Description")]
+        for title, text in entries:
+            words = re.findall(r"[a-z0-9'-]+", text.lower())
+            for i in range(len(words) - 3):
+                runs.setdefault(" ".join(words[i:i + 4]), set()).add(title)
+        shared = {run: who for run, who in runs.items() if len(who) >= max(5, len(entries) / 4)}
+        if shared:
+            run = max(shared, key=lambda r: len(shared[r]))
+            diag.warn(ROOT / schema.tables[table][1], f"{len(shared[run])} of {len(entries)} Descriptions say {run!r} - "
+                                                      f"write each for its own entry")
+
+
 def check_history_order(diag: Diagnostics, schema):
     """History runs oldest first: each entry's Age is no younger than the one before."""
     ages = list(schema.setting_enums.get("Age", []))
@@ -1683,6 +1699,7 @@ def main(draft: bool = False) -> int:
         diag.warn(tables.BRIEF, problem)
     check_rumours(diag)
     check_glosses(diag, schema)
+    check_repeated_wording(diag, schema)
     check_top_level_files(diag)
     check_statblocks(diag, SETTING / "Bestiary.md", "Bestiary", expect_special=True)
     check_statblocks(diag, SETTING / "NamedCreatures.md", "Named Creature", expect_special=True)

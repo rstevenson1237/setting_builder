@@ -6,7 +6,11 @@ of its entries by: `(Label: Title)`. Its `stat=`, fields set
 on one line under the entry's title, as a referee scans a stat block; its `timeline=`, a field
 the site and PDF set its entries on a rail by, in the file's order, marking each era its
 enum opens with; its `glossary=`, a field whose `- ` items, each a term then ` = ` or ` - `,
-the site and PDF gather from every entry into one list, each term with the names using it.
+the site and PDF gather from every entry into one list, each term with the names using it; its
+`part=`, a field and the heading the site and PDF set above it and the fields after it.
+
+A table of more than about 12 entries shows a Description, one to three sentences combining its
+other fields; a shorter one shows each field, a plain sentence or more for each.
 
 ```kdl
 // -- setting/BRIEF.md's genre governs every file here, and nothing here answers one of its lines differently.
@@ -25,9 +29,11 @@ the site and PDF gather from every entry into one list, each term with the names
 // -- Tongues. A coinage is registered under its tongue's "Coined here", decomposed into
 //    that tongue's roots and affixes and glossed once; it is used only in a name whose
 //    Name_Form is family or tongue, and each such name is a coinage recorded here.
-enum Speakers present departed arrived side non-people jargon liturgy
-table Language doc file="setting/Language.md" heading=2 title="Tongues of [Setting Name]" glossary="Coined here" {
-  "Spoken by" Speakers
+table Language doc file="setting/Language.md" heading=2 title="Tongues of [Setting Name]" glossary="Coined here" part="Consonants: Making new words" {
+  Speakers text               // who speaks it?
+  "What to know" text         // what does it tell a party, or change at the table?
+  "Sounds like" text          // how does a referee voice it?
+  "Without it" text opt       // what can a party that does not speak it still do, and who can interpret?
   Consonants text             // an inventory no other tongue shares
   Vowels text
   Syllable text               // a shape no other tongue shares, as (C)V(C)
@@ -46,19 +52,25 @@ table Language doc file="setting/Language.md" heading=2 title="Tongues of [Setti
 // Construct a made thing; Horror no natural kind; Fey bound by its own rules; Fiend from
 // outside the world; Fantasy this setting's own.
 enum Bestiary_Type Men Humanoid Giant Beast Wyrm Undead Construct Horror Fey Fiend Fantasy
-enum Sign "a mark" "a track" "a sound" "a smell"
 table Bestiary entry file="setting/Bestiary.md" stat="AD MA Numbers Special" {
   Type Bestiary_Type
   AD dice count="1-18" bonus="-2..6"   // 1 a man's match; 2-3 superior; 4-5 larger, highly dangerous;
                                        // 6-8 supernatural; 9-12 gargantuan; 13-16 served; 17-18 a titan
   Special text                         // what its dice do not say, a line per ability, or `none`
   MA number range="2-6" opt            // dice rolled at once in Encounter Initiative, each its own action, about AD/4; omitted at 1
-  Sight text                           // what a party sees of any creature of the kind when it comes into view
-  Range text opt                       // where it lives and what it eats
   Numbers number opt                   // how many one lair or band holds
-  Sign Sign opt                        // what reaches a party before it does
-  Disposition text opt                 // what it does on being met, before anyone fights
-  Description text                     // the referee's read of it, written from Sight, Range, Sign and Disposition
+  // What does the referee need to know to run it? Each is of the whole kind, and an optional
+  // one is left out where its answer is what any referee would assume.
+  Appearance text                      // what do the players see?
+  Goal text                            // what does it want?
+  Habitat text opt                     // where is it usually found?
+  Signs text opt                       // what could warn the players that it is near?
+  Speech text opt                      // how well does it speak the common tongue, or is it silent? Left out for an ordinary person or animal
+  "On meeting" text opt                // what does it do first, if it does not simply attack?
+  Tactics text opt                     // how does it fight, if it does more than attack the nearest enemy?
+  Defeat text opt                      // does it flee, surrender or fight to the death?
+  Bargain text opt                     // what will it accept to leave the party alone?
+  Description text                     // the answers above, combined into plain prose
 }
 
 table "Named Creatures" entry file="setting/NamedCreatures.md" cite="Named Creature" stat="AD MA Special" {   // as an Encounter meets it
@@ -68,13 +80,16 @@ table "Named Creatures" entry file="setting/NamedCreatures.md" cite="Named Creat
   Special text                // what its dice do not say, or `none`
   MA number range="2-6" opt
   "Appears at" place from=NamedCreature
-  Reacts text                 // what it does on meeting a party
-  Wants text                  // a standing goal, stated without the party
-  Asks text opt               // what it wants of a party, and what it offers for it
-  Knows text opt
+  // Each a plain sentence or more, in the referee's words.
+  Who text                    // who are they, and why do they matter to a party?
+  "Playing them" text         // how do they look, speak and act? One mannerism is enough
+  "On meeting" text           // what do they do first, and what changes it?
+  Wants text                  // what is their goal, and why?
+  Deal text opt               // what do they ask of a party, and what do they give for it, with prices
+  Knows text opt              // what can a party learn from them? Name the location it is about
+  "If attacked" text opt      // what do they do, who comes to help, and when do they give up?
   Member entry Factions opt   // the faction it leads or belongs to
   Quest entry Quests opt      // the quest it gives; left empty until Quests.md is written (step 4e)
-  Description text            // one to three sentences, as a Bestiary entry's
 }
 
 // -- Factions. AD is set against other factions' dice and nothing else; a goal is a
@@ -90,7 +105,7 @@ table Factions entry file="setting/Factions.md" cite=Faction {
   Identity text               // repeated identically everywhere: colour, device, habit, arms, mark, phrase, tongue
   Resources text              // assets, territory, coin or manpower it can spend
   Knowledge text              // what makes it worth dealing with rather than only fighting
-  Tactics text                // its move when contested
+  Tactics text                // what it does when contested, and what that gains it
   Reactions text              // noticed, crossed, injured
   Goals text                  // the objectives driving it now
   Relations relation          // each other faction, by Relation

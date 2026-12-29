@@ -8,7 +8,7 @@ The peoples of the setting: who anyone met comes from, and how a referee voices,
 template scope="setting" writes="setting/Peoples.md" shape="Peoples"
 read "setting/Setting.md"
 read "setting/History.md"
-read "setting/Language.md" part="Spoken by, roots and Coined here"
+read "setting/Language.md" part="Speakers, roots and Coined here"
 read "setting/region/Regions.md"
 read "setting/Goods.md" part="titles" once="written"
 field "Peoples.Home" from="Region.name"

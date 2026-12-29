@@ -277,6 +277,7 @@ code { background: #f1e9da; padding: 0 3px; }
 .gloss-entry, .gloss-uses { display: block; color: #766a5a; font-size: 8.5pt; }
 .gloss-entry { font-style: italic; }
 .gloss-uses a::after { content: " (p. " target-counter(attr(href), page) ")"; color: #766a5a; }
+.kv-table .part th { width: auto; padding-top: 0.6em; border-bottom: 0.5pt solid #cbbb98; }
 .statline td { background: #f1e9da; padding: 0.2em 0.5em; font-size: 9.5pt; }
 .statline .stat b { color: #7a2e1d; }
 

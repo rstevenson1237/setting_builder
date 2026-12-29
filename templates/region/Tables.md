@@ -12,7 +12,7 @@ read "setting/region/Regions.md" part="this region's die"
 read "setting/region/[Region Code]/Locations.md"
 read "setting/region/[Region Code]/Connections.md"
 read "setting/region/[Region Code]/[Table].md"
-read "setting/Bestiary.md" part="titles, Numbers and Disposition"
+read "setting/Bestiary.md" part="titles, Numbers, Signs and On meeting"
 read "setting/Factions.md" part="titles, Identity and Fields"
 read "setting/Peoples.md" part="titles, Tongue and Names" once="written"
 read "setting/Goods.md" part="titles, From and Value" once="written"
@@ -49,7 +49,7 @@ Each room gets the entries its type's `rate` line in `setting/BRIEF.md` gives, c
 for a reason its tags give, and toward `setting/BRIEF.md`'s targets. The occupants the seed's `who`
 names are placed as Encounters - in a SAFE region as People, Named Creatures and Faction members, and a
 Garrison at an Authority; in a WILD region one person met by name, on the road or
-at a camp, is a Person; in a DANGEROUS region that one is a Named Creature, its entry's Asks what it
+at a camp, is a Person; in a DANGEROUS region that one is a Named Creature, its entry's Deal what it
 bargains for and a Purchase under it what it sells - and a `procedure` line in the region's node of `setting/BRIEF.md` as a
 Procedure entry at the location it fits, any type and at most one a location. A room a
 Purpose's `signs` names carries a sign of it. A Lair location holds its holder as an Encounter and how it is
