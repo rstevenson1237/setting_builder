@@ -28,7 +28,12 @@ PLACED = {"Form", "Type", "AD", "MA", "Special", "Description", "Appears at", "M
 def note(loc: sc.Location) -> str:
     """A location's write-up below its name, each line a paragraph."""
     path = sc.SETTING / "region" / loc.region / f"{loc.num}.md"
-    body = [re.sub(r"^- ([^:]+:)", r"**\1**", line) for line in path.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
+    kinds = {f"**{name}:**": p["bestiary"] for (at, name), p in sc.inhabitants(loc.region).items() if at == loc.code and p.get("bestiary")}
+    body = []
+    for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+        if line.strip():
+            body.append(re.sub(r"^- ([^:]+:)", r"**\1**", line))
+            body += [f"**Fights as:** {kind}" for label, kind in kinds.items() if line.startswith(label)]
     return "\n\n".join([f"{f'({loc.weight}) ' if loc.weight else ''}*{loc.tags}*", *body])
 
 
@@ -50,12 +55,16 @@ def creatures(setting: sc.Setting) -> list[dict]:
 
 
 def met(setting: sc.Setting, loc: sc.Location) -> list[dict]:
-    """The creatures a location's write-up cites with a count, and each Named Creature that appears there."""
+    """The creatures a location's write-up cites with a count, each Person there who fights as a
+    creature no count holds, and each Named Creature that appears there."""
     known, out = setting.entry_titles("Bestiary"), []
     for m in sc.BESTIARY_CITE_RE.finditer(note(loc)):
         count, name = m.group(1).rsplit(",", 1)[-1].strip(), m.group(2).strip()
         if name in known and re.fullmatch(r"\d+(-\d+)?", count):
             out.append({"name": name, "count": count})
+    cited = {c["name"] for c in out}
+    out += [{"name": p["bestiary"], "count": "1"} for (at, _), p in sc.inhabitants(loc.region).items()
+            if at == loc.code and p.get("bestiary") in known - cited]
     named = setting.table("Named Creatures")
     return out + [{"name": e.title, "count": "1"} for e in (named.entries if named else [])
                   if loc.code in re.split(r"[,\s]+", fields(e).get("Appears at", ""))]

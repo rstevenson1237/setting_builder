@@ -447,6 +447,7 @@
     "Keys": { once: true, take: "Take key" },      // taken as treasure is, and still cited at its door
     "Lore": { once: true, act: "Mark as found", done: "Found", note: "Lore found" },
     "Named Creatures": { once: true, act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" },
+    "Inhabitants": { once: true, act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" },
     "Bestiary": { act: "Mark as vanquished", done: "Vanquished", note: "Vanquished" }
   };
   // The button that marks an entry, or once marked its day and an undo.
@@ -497,7 +498,7 @@
   function markTaken() {
     var keys = Object.assign({}, store.marks);
     store.treasure.forEach(function (f) { if (f.cite) { keys[f.cite] = f; } });
-    document.querySelectorAll("a.cite").forEach(function (a) {
+    document.querySelectorAll("a.cite, button.who[data-table]").forEach(function (a) {
       if (a.closest(".cite-box")) { return; }
       // A key is struck through where it was found; at its door, the citation says who has it.
       var at = citeOf(a), by = keys[at.key], node = a.closest(".notation") || a;
