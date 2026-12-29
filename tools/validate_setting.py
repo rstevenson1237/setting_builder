@@ -752,6 +752,7 @@ def check_rumours(diag: Diagnostics):
            if re.match(r"^\|\s*\d+\s*\|", l) and re.search(r"\|\s*[TPFU]\s*\|", l)]
     if len(tpf) != len(rownums):
         diag.warn(path, "not every rumour row carries a T/P/F/U mark")
+    has_truth = re.search(r"\|\s*Truth\s*\|\s*$", text, re.M)
     for line in tpf:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         mark = next((i for i, c in enumerate(cells) if c in "TPFU" and len(c) == 1), None)
@@ -759,6 +760,8 @@ def check_rumours(diag: Diagnostics):
                 and not cells[mark + 1].lower().startswith("none"):
             diag.error(path, f"rumour {cells[0]} is U but settled at {cells[mark + 1][:30]!r} - a U is one the "
                              f"build neither confirms nor denies, settled at none")
+        if mark is not None and cells[mark] == "P" and has_truth and not cells[-1]:
+            diag.error(path, f"rumour {cells[0]} is P with no Truth - it says which part is wrong, and what is so")
 
 
 def check_glosses(diag: Diagnostics, schema):
