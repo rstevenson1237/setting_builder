@@ -418,6 +418,58 @@ def _inhabitants(r, setting) -> list[str]:
     return out
 
 
+def inhabitants(code: str) -> dict[tuple[str, str], dict]:
+    """A region's Person entries, by location and name."""
+    r = region_tables().regions.get(code)
+    return {(str(n.args[0]), str(n.props.get("name"))): n.props
+            for n in (r.files.get("People", []) if r else []) if n.name == "Person" and n.args}
+
+
+def inhabitant_html(setting: "Setting", at: str, props: dict, render) -> tuple[str, str]:
+    """An inhabitant's name as a button, and the box it opens: laid out as a citation's box, but
+    held on the page, as an inhabitant lives in one place. The write-up's own lines win over the
+    table's, and its Bestiary citation gives the statline."""
+    name = str(props.get("name"))
+    loc = setting.all_locations.get(at)
+    prose, *lines = dict(loc.features).get(name, "").split("\n- ") if loc else [""]
+    head, rest = _reaction(props.get("reaction"))
+    cited = lambda kind, key: f"({kind}: {props[key]})" if props.get(key) else ""
+    rows = {"Personality": props.get("personality"), "Reaction": _also(head, rest), "Bound for": props.get("bound"),
+            "With": props.get("company"), "Wants": props.get("wants"), "Knows": props.get("knows")}
+    for label, _, text in (l.partition(":") for l in lines):
+        rows[label] = text.strip()
+    rows |= {"People": cited("People", "people"), "Faction": cited("Faction", "member"), "Quest": cited("Quest", "quest")}
+    body = "".join(f"<tr><th>{html.escape(k)}</th><td>{render(str(v)[:1].upper() + str(v)[1:])}</td></tr>" for k, v in rows.items() if v)
+    if m := BESTIARY_CITE_RE.search(prose):
+        t = next((t for t in setting.tables if t.name == "Bestiary"), None)
+        e = next((e for e in t.entries if e.title == m.group(2).strip()), None) if t else None
+        if e:
+            f = dict(e.fields)
+            stats = [f"<b>{html.escape(e.title)}</b>"] + [f"<b>{html.escape(k)}</b> {render(f[k])}" for k in statline(t.name) if f.get(k) and k != "Numbers"]
+            body = '<tr class="statline"><td colspan="2">' + " · ".join(f'<span class="stat">{x}</span>' for x in stats) + "</td></tr>" + body
+    box = f"who-{slugify(at)}-{slugify(name)}"
+    return (f'<button type="button" class="who" aria-expanded="false" aria-controls="{box}">{html.escape(name)}</button>',
+            f'<div class="cite-box" id="{box}" role="group" hidden><div class="cite-box-head"><strong class="cite-box-title">'
+            f'{html.escape(name)}, {html.escape(str(props.get("role")))}</strong></div>'
+            f'<div class="cite-box-body"><table class="kv-table">{body}</table></div></div>')
+
+
+def inhabitants_html(setting: "Setting", code: str, lines: list[str], render) -> str:
+    """The Inhabitants section: each Person's name opens their box, every other line as written."""
+    held = inhabitants(code)
+    out = []
+    for line in lines:
+        m = re.match(r"(\S+) \*\*(.+?)\*\*, ", line)
+        props = held.get(m.groups()) if m else None
+        if props is None:
+            out.append(f"<li>{render(line)}</li>")
+            continue
+        name, box = inhabitant_html(setting, m.group(1), props, render)
+        temper = _reaction(props.get("reaction"))[0].lower()
+        out.append(f"<li>{render(m.group(1))} {name}, {render(str(props.get('role')))}{f' - {temper}' if temper else ''}{box}</li>")
+    return f"<ul>{''.join(out)}</ul>"
+
+
 def _conditions(r) -> list[str]:
     """The seed's Conditions, one line a member, as every room holds them unless it says otherwise."""
     c = r.seed("Conditions")

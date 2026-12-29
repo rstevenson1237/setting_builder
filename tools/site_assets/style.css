@@ -787,6 +787,12 @@ a.sx-chip:hover { border-color: var(--accent); }
 /* A citation opened in place */
 a.cite { text-decoration-style: dotted; text-underline-offset: 2px; }
 a.cite[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
+button.who {
+  font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 2px;
+}
+button.who[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px; }
+@media (scripting: none) { .cite-box[hidden] { display: block !important; } }
 .cite-box {
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);

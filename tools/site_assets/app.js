@@ -605,4 +605,18 @@
     }).catch(function () { window.location.href = a.href; });
   });
 
+  // An inhabitant's name opens the box the page holds for them.
+  document.addEventListener("click", function (e) {
+    var who = e.target.closest && e.target.closest("button.who");
+    if (!who) { return; }
+    var box = document.getElementById(who.getAttribute("aria-controls"));
+    if (!box._closes) {
+      box._closes = el("span", "cite-box-actions");
+      box._closes.appendChild(button("\u00d7", "Close", function () { who.click(); who.focus(); }));
+      box.querySelector(".cite-box-head").appendChild(box._closes);
+    }
+    box.hidden = !box.hidden;
+    who.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+  });
+
 })();

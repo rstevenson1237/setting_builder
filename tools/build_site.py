@@ -559,9 +559,10 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
 
     for label, text in region.fields:
         body.append(section(label, sc.field_html(text, lambda t: render_inline(t, setting, page))))
+    render = lambda t: render_inline(t, setting, page)
     for label, lines in region.drawn:
-        body.append(section(label, sc.field_html("\n".join("- " + l for l in lines),
-                                                 lambda t: render_inline(t, setting, page))))
+        body.append(section(label, sc.inhabitants_html(setting, code, lines, render) if label == "Inhabitants"
+                            else sc.field_html("\n".join("- " + l for l in lines), render)))
 
     for table_label, table_rows in region.tables:
         rows = "".join(
@@ -613,11 +614,16 @@ def build_location(setting: sc.Setting, out: Path, code: str, num: int) -> None:
     body.append(f'<p class="{sc.line_class("summary", "player-summary")}">{render_inline(loc.player_summary, setting, page, skip_location=loc.code)}</p>')
     body.append(f'<p class="referee-notes">{render_inline(loc.referee_notes, setting, page, skip_location=loc.code)}</p>')
 
-    feature_items = "".join(
-        f'<li><span class="feature-label">{html.escape(label)}:</span> '
-        f'{sc.feature_html(text, lambda v: render_inline(v, setting, page, skip_location=loc.code))}</li>'
-        for label, text in loc.features
-    )
+    render = lambda v: render_inline(v, setting, page, skip_location=loc.code)
+    people = sc.inhabitants(code)
+
+    def feature(label: str, text: str) -> str:
+        if props := people.get((loc.code, label)):      # their lines are in the box their name opens
+            name, box = sc.inhabitant_html(setting, loc.code, props, render)
+            return f'<li><span class="feature-label">{name}:</span> {render(text.partition(chr(10))[0])}{box}</li>'
+        return f'<li><span class="feature-label">{html.escape(label)}:</span> {sc.feature_html(text, render)}</li>'
+
+    feature_items = "".join(feature(label, text) for label, text in loc.features)
     body.append(f'<ul class="feature-list">{feature_items}</ul>')
 
     if loc.exits:
@@ -780,6 +786,13 @@ def check(setting: sc.Setting, out_dir: Path) -> list[str]:
         table = out_dir / table_file(code)
         problems += [f"{table_file(code)}: {p}" for p in
                      (tabletop.problems(setting.regions[code], json.loads(table.read_text(encoding="utf-8"))) if table.exists() else ["not built"])]
+    for code in setting.region_order:
+        for at, name in sc.inhabitants(code):
+            box = f'id="who-{sc.slugify(at)}-{sc.slugify(name)}"'
+            loc = setting.all_locations.get(at)
+            pages = [f"region/{code}/index.html"] + ([f"region/{code}/{loc.num}.html"] if loc and name in dict(loc.features) else [])
+            problems += [f"{page}: no box for {name}" for page in pages
+                         if (out_dir / page).exists() and box not in (out_dir / page).read_text(encoding="utf-8")]
     cites = json.loads((out_dir / "cites.json").read_text(encoding="utf-8"))
     for t in setting.tables:
         held = cites["roll" if t.kind == "roll" else "entry"].get(t.name, {})
