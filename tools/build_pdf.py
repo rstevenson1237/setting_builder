@@ -78,6 +78,7 @@ def build_document(setting: sc.Setting) -> str:
   <h1 class="cover-title">{html.escape(setting.name)}</h1>
   <p class="cover-tags">{html.escape(setting.tagline)}</p>
   <p class="cover-outline">{ri(setting.outline, setting)}</p>
+  <p class="cover-outline">{ri(setting.calendar, setting)}</p>
 </section>
 """)
 

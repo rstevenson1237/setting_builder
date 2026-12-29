@@ -15,7 +15,8 @@ its other fields; a shorter one shows each field, in short phrases or plain sent
 ```kdl
 // -- setting/BRIEF.md's genre governs every file here, and nothing here answers one of its lines differently.
 
-// -- Setting.md: its name, its form (a Place_Form, as a `Form:` line), a tag line no other setting of its genre fits, and an outline
+// -- Setting.md: its name, its form (a Place_Form, as a `Form:` line), a tag line no other setting of its genre fits, a `Calendar:` line
+//    that dates what a `Rung` waits for, counted from the day play begins, and an outline
 //    of two or three sentences: what the party does here, a pressure already going wrong
 //    that is not aimed at them, and what this setting has that a generic one lacks.
 

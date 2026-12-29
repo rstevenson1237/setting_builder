@@ -1,6 +1,6 @@
 C Jadurzod
 
-Overview: This desert is the short way south for anyone with enough water. The king told the dervishes to guard its wells so that no army could cross, and they still refuse everyone. The Tent People lost their permission to drink when the king was lost. The lord of the Black Wheel, to the south, is burying jars of water for his army. If a month passes and nobody finds or destroys the jars, two hundred riders cross in three nights and reach the Forkland. If blood is shed at a well, the dervishes there fill it in, and the Tent People chase whoever they blame.
+Overview: This desert is the short way south for anyone with enough water. The king told the dervishes to guard its wells so that no army could cross, and they still refuse everyone. The Tent People lost their permission to drink when the king was lost. The lord of the Black Wheel, to the south, is burying jars of water for his army. If the month ends and nobody has found or destroyed the jars, two hundred riders cross in three nights and reach the Forkland. If blood is shed at a well, the dervishes there fill it in, and the Tent People chase whoever they blame.
 
 Approach: Wishbone Hills: two posts and a rope. Forkland: a wall of upturned cups. Middle Plain: a dry trough and a white stake. White Wall: at the pass, riders of the Black Wheel inspect every waterskin and demand an oath of silence. Crossing takes 3 to 5 watches by the stakes, or 5 to 9 off them.
 

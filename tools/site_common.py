@@ -121,6 +121,7 @@ class Setting:
     name: str = ""
     tagline: str = ""
     outline: str = ""
+    calendar: str = ""
     tables: list[SettingTable] = field(default_factory=list)
     prose: list[ProseFile] = field(default_factory=list)
     regions: dict[str, Region] = field(default_factory=dict)
@@ -246,12 +247,14 @@ def read_records(path: Path, level: int = 3) -> list[Record]:
 LOC_CODE_TOKEN_RE = re.compile(r"\b[A-Z]+\.\d+\b")
 
 
-def parse_setting() -> tuple[str, str, str]:
+def parse_setting() -> tuple[str, str, str, str]:
     path = SETTING / "Setting.md"
     lines = [l for l in (path.read_text().splitlines() if path.exists() else [])
              if l.strip() and not l.startswith("Form:")]
+    calendar = next((l[9:].strip() for l in lines if l.startswith("Calendar:")), "")
+    lines = [l for l in lines if not l.startswith("Calendar:")]
     if not lines:
-        return "", "", ""
+        return "", "", "", ""
     name = lines[0].strip()
     rest = lines[1:]
     tagline = ""
@@ -259,7 +262,7 @@ def parse_setting() -> tuple[str, str, str]:
         tagline, rest = rest[0].strip(), rest[1:]
     outline = " ".join(l.strip() for l in rest).strip()
     outline = outline.strip("*").strip()
-    return name, tagline, outline
+    return name, tagline, outline, calendar
 
 
 
@@ -1034,7 +1037,7 @@ def load_prose() -> list[ProseFile]:
 
 def load_setting() -> Setting:
     s = Setting()
-    s.name, s.tagline, s.outline = parse_setting()
+    s.name, s.tagline, s.outline, s.calendar = parse_setting()
     s.name = s.name or "Untitled Setting"              # until step 2a names it
     s.tables = load_tables()
     s.prose = load_prose()
