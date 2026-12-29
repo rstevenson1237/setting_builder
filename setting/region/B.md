@@ -1,4 +1,4 @@
-B The Wishbone Hills
+B Molghan
 
 Overview: Three arms of steep, bare hill meet under a broken castle, which stands over the only road. Goblins under the castle charge everyone who crosses the pass, and have just doubled the price. The lord of the Black Ram has hired orcs to take the pass from them before the first snow. The hill families, who spend the winter below it, cannot get through. If a week passes and nobody pays the goblins for the squire they hold, they sell him to the Widow Ash of Passfoot (AA.10). If the orcs reach the gatehouse, they beat the goblins in three nights, and their toll is meat or a head.
 

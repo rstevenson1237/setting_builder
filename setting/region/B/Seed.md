@@ -1,4 +1,4 @@
-# Seed of B The Wishbone Hills
+# Seed of B Molghan
 
 ```kdl
 Seed B terrain="mountains" comes="Three arms of steep, bare hill that meet in the middle, with a broken castle over the only road. A party comes here to reach the castle or the desert, or to take a short way south." who="Goblin, Orc, Caveman, Manticore, Gargoyle, The Ghanhonith, The Five Towns" changing="The goblins under the castle charge everyone who crosses the pass, and have just doubled the price. The lord of the Black Ram is tired of paying, and has hired orcs to take the pass from them before the first snow. The hill families, who spend the winter below the pass, cannot get through." crossing="3-6 watches" off="6-12 watches"

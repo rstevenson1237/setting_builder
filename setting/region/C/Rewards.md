@@ -1,4 +1,4 @@
-# Rewards of C The Shut Desert
+# Rewards of C Jadurzod
 
 ```kdl
 Reward C.4 container="a salt-stuck boat locker" contents="Treasure I"

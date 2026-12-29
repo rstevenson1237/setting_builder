@@ -1,4 +1,4 @@
-# Stops of C The Shut Desert
+# Stops of C Jadurzod
 
 ```kdl
 Stop C.1 feature="the rope's far side" at="at the two posts" sight="Pebbles, one for each horse turned back"

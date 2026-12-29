@@ -1,4 +1,4 @@
-# Connections of B The Wishbone Hills
+# Connections of B Molghan
 
 ```kdl
 Way B.1 to="B.3" orientation="down the slope below the castle"

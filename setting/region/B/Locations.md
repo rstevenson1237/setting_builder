@@ -1,4 +1,4 @@
-# Locations of B The Wishbone Hills
+# Locations of B Molghan
 
 ```kdl
 Location B.1 name="The Pass Road" tags="steep, scorched, overlooked" type="Route"

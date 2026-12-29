@@ -1,4 +1,4 @@
-# Rewards of B The Wishbone Hills
+# Rewards of B Molghan
 
 ```kdl
 Reward B.2 container="a crock of takings" contents="Treasure I" { Encounter doing="sleeping on it in turns" reaction="Hostile" { Creature bestiary="Goblin" count=2 } }

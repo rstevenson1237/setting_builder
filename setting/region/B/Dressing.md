@@ -1,4 +1,4 @@
-# Dressing of B The Wishbone Hills
+# Dressing of B Molghan
 
 ```kdl
 Dressing B.1 obvious="A steep road under one standing tower" condition="scorched" ambiance="wind, small stones falling" layout="switchbacks, burnt verges, drops, rubble, stone posts" mark="The Five Towns" left="The King's Castle Is Broken"

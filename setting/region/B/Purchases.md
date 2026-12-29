@@ -1,4 +1,4 @@
-# Purchases of B The Wishbone Hills
+# Purchases of B Molghan
 
 ```kdl
 Purchase B.1 type="sale" item="a long flint knife" good="Banon" price="listed" per="each" limit="nine on the hide"

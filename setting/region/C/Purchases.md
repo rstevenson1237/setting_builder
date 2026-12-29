@@ -1,4 +1,4 @@
-# Purchases of C The Shut Desert
+# Purchases of C Jadurzod
 
 ```kdl
 Purchase C.1 type="sale" item="a pouch of burnt seeds" good="Jazuur" price="listed" per="a pouch" limit="five, from Tamar"

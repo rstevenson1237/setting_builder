@@ -336,6 +336,11 @@ def parse_field(lines: list[str], label: str) -> str:
     return dict(fields).get(label, "")
 
 
+def region_title(info: dict) -> str:
+    """A region's name, with what a tongue name means beside it."""
+    return info["name"] + (f", {info['gloss']}" if info["gloss"] not in ("", "none") else "")
+
+
 def parse_region_overview(code: str, gaz: dict) -> Region:
     """The region's brief, and what is drawn from its tables beside it, as one run sheet."""
     fields: list[tuple[str, str]] = []
@@ -345,7 +350,7 @@ def parse_region_overview(code: str, gaz: dict) -> Region:
         _parse_region_fields(brief.read_text().splitlines()[1:], fields, tables)
     info = gaz[code]
     return Region(
-        code=code, name=info["name"], rating=info["rating"], die=info["die"], tags=info["tags"],
+        code=code, name=region_title(info), rating=info["rating"], die=info["die"], tags=info["tags"],
         gazetteer_blurb=info["blurb"], fields=fields, tables=tables, drawn=drawn(code),
     )
 

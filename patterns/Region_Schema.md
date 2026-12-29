@@ -27,7 +27,7 @@ enum Region_Die d4 d6 d8 d10 d12
 node Region file="setting/region/Regions.md" {   // opens with the region's code; one or two capital letters, ascending; a group (FA, FB) shares its first letter, which alone is only the WILD region the group lies in
   name string               // per setting/BRIEF.md's naming
   form Place_Form           // of the name
-  gloss gloss               // what a tongue name means; `none` where the name is plain
+  gloss gloss               // what common speakers call a place with a tongue name, written wherever prose names it; `none` where the name is plain
   rating Rating
   die Region_Die            // setting/BRIEF.md's, per Procedures.md
   joins region list         // every region it borders, and the WILD region a DANGEROUS one opens from; a join is mutual

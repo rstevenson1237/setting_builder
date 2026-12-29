@@ -1,4 +1,4 @@
-# People of B The Wishbone Hills
+# People of B Molghan
 
 ```kdl
 Person B.1 name="Isk Hinghan" form="family" role="hunter and trader" personality="blunt, humorous, unhurried" reaction="Neutral - until meat is carried" company="two grown daughters" wants="Red cloth, iron, and news of the orcs." knows="Eleven people went under the gatehouse at the last new moon, and only one came back." people="The Ghanhonith"
