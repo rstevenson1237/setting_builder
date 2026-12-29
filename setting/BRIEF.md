@@ -175,7 +175,7 @@ region I rating=WILD die=d10 locations=12 {
 }
 
 region J rating=WILD die=d10 locations=10 {
-  outline "The High Pass: the great northern range, snow on its heads, with one road through it from north to south and a castle at each end and one at its middle. Its ground: high mountain, snow, one long pass."
+  outline "The High Pass: the great northern range, snow on its heads, with one road through it from north to south and a castle at each end and one at its middle. The south castle is the Order's, and a high cleric lives there. Its ground: high mountain, snow, one long pass."
 }
 
 region K rating=WILD die=d8 locations=9 {

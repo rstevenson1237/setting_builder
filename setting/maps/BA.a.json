@@ -3,7 +3,6 @@
  "version": 1,
  "id": "BA.a",
  "kind": "dungeon",
- "approved": "2026-12-27 ec2282f7f34c",
  "name": "The Broken Keep",
  "scale": {"per":10,"unit":"feet"},
  "look": {"paper":"#ffffff","rock":"#ffffff","floor":"#ffffff","wall":"#000000","grid":"#a9b8c4","ink":"#000000","hatch":"#000000","fine":true,"squares":true,"thick":1.4},
@@ -34,18 +33,19 @@
   {"id":"i22","t":"symbol","kind":"rubble","x":13.6,"y":2.4,"a":0,"s":0.6,"of":"BA.1"},
   {"id":"i23","t":"symbol","kind":"rubble","x":16.8,"y":12.9,"a":0,"s":0.6,"of":"BA.1"},
   {"id":"i24","t":"symbol","kind":"statue","x":12.5,"y":10.8,"a":0,"s":0.6,"of":"BA.1"},
-  {"id":"i25","t":"symbol","kind":"rubble","x":18.7,"y":4.6,"a":0,"s":0.6,"of":"BA.2"},
-  {"id":"i26","t":"symbol","kind":"trap","x":18.7,"y":7.4,"a":0,"s":0.6,"of":"BA.2"},
-  {"id":"i27","t":"symbol","kind":"altar","x":21,"y":6,"a":90,"s":0.6,"of":"BA.2"},
-  {"id":"i28","t":"symbol","kind":"chest","x":20,"y":5,"a":0,"s":0.6,"of":"BA.2"},
-  {"id":"i29","t":"symbol","kind":"chest","x":5,"y":5,"a":0,"s":1,"of":"BA.3"},
-  {"id":"i30","t":"symbol","kind":"fire","x":2.8,"y":4.6,"a":0,"s":0.6,"of":"BA.3"},
-  {"id":"i31","t":"wall","pts":[[20,8],[15.7,8]]}
+  {"id":"i25","t":"area","kind":"gap","pts":[[18.45,3.9],[18.95,3.9],[18.85,4.7],[19.02,5.3],[18.9,6.1],[19.02,6.9],[18.88,7.5],[18.95,8.1],[18.45,8.1],[18.38,7.4],[18.52,6.8],[18.38,6.1],[18.5,5.3],[18.36,4.7]],"of":"BA.2"},
+  {"id":"i26","t":"symbol","kind":"rubble","x":20.4,"y":7.2,"a":0,"s":0.6,"of":"BA.2"},
+  {"id":"i27","t":"symbol","kind":"trap","x":17.7,"y":5,"a":0,"s":0.6,"of":"BA.2"},
+  {"id":"i28","t":"symbol","kind":"altar","x":21,"y":6,"a":90,"s":0.6,"of":"BA.2"},
+  {"id":"i29","t":"symbol","kind":"chest","x":20,"y":5,"a":0,"s":0.6,"of":"BA.2"},
+  {"id":"i30","t":"symbol","kind":"chest","x":5,"y":5,"a":0,"s":1,"of":"BA.3"},
+  {"id":"i31","t":"symbol","kind":"fire","x":2.8,"y":4.6,"a":0,"s":0.6,"of":"BA.3"},
+  {"id":"i32","t":"wall","pts":[[20,8],[15.7,8]]}
  ],
  "places": [
   {"code":"BA.1","name":"The Fallen Court","at":[13.95,8.15],"box":[5.8,1.5,21.9,14.8],"outline":[[[14.5,8],[20.5,8],[20.5,11.407],[20.596,11.413],[20.788,11.451],[20.974,11.514],[21.15,11.601],[21.313,11.71],[21.461,11.839],[21.59,11.987],[21.699,12.15],[21.786,12.326],[21.849,12.512],[21.887,12.704],[21.9,12.9],[21.887,13.096],[21.849,13.288],[21.786,13.474],[21.699,13.65],[21.59,13.813],[21.461,13.961],[21.313,14.09],[21.15,14.199],[20.974,14.286],[20.788,14.349],[20.596,14.387],[20.4,14.4],[20.204,14.387],[20.012,14.349],[19.826,14.286],[19.65,14.199],[19.487,14.09],[19.339,13.961],[19.21,13.813],[19.101,13.65],[19.014,13.474],[18.951,13.288],[18.913,13.096],[18.9,12.9],[18.911,12.727],[18.4,12.8],[17,14.2],[15.4,13.2],[13.8,14.8],[12,13.8],[10.6,14.6],[9.2,13.2],[8.7,13.033],[8.686,13.074],[8.599,13.25],[8.49,13.413],[8.361,13.561],[8.213,13.69],[8.05,13.799],[7.874,13.886],[7.688,13.949],[7.496,13.987],[7.3,14],[7.104,13.987],[6.912,13.949],[6.726,13.886],[6.55,13.799],[6.387,13.69],[6.239,13.561],[6.11,13.413],[6.001,13.25],[5.914,13.074],[5.851,12.888],[5.813,12.696],[5.8,12.5],[5.813,12.304],[5.851,12.112],[5.914,11.926],[6.001,11.75],[6.11,11.587],[6.239,11.439],[6.387,11.31],[6.55,11.201],[6.726,11.114],[6.912,11.051],[7.104,11.013],[7.3,11],[7.4,11.007],[7.4,9.4],[9,9],[9,1.5],[14.5,1.5]]],"says":["Room of straight and curved walls, at most 160 feet east to west and 135 feet north to south.","Open to the sky.","Archway in the north wall (the one 60 feet long), 25 feet from its west end, to BA.2.","Opening in the middle of the west wall (the one 75 feet long), 10 feet wide, to a passage to BA.3 (10 feet).","Shaft down in the middle, to BA.5.","Rubble against the wall to the south-west.","Rubble toward the south-east, 15 feet from the wall.","Rubble in the south corner.","Rubble in the north-east corner.","Rubble in the south corner.","Statue toward the south-west, 30 feet from the wall.","Way out in the south corner, down the fallen wall, off this map.","From the archway in the north wall (the one 60 feet long), 25 feet from its west end: does not see the rubble in the north-east corner.","From the opening in the middle of the west wall (the one 75 feet long): does not see the rubble against the wall to the south-west."]},
   {"code":"BA.3","name":"The Standing Tower","at":[5,5],"box":[2,2,8,8],"outline":[[[5.392,2.026],[5.776,2.102],[6.148,2.228],[6.5,2.402],[6.826,2.62],[7.121,2.879],[7.38,3.174],[7.598,3.5],[7.772,3.852],[7.898,4.224],[7.974,4.608],[8,5],[7.974,5.392],[7.898,5.776],[7.772,6.148],[7.598,6.5],[7.38,6.826],[7.121,7.121],[6.826,7.38],[6.5,7.598],[6.148,7.772],[5.776,7.898],[5.392,7.974],[5,8],[4.608,7.974],[4.224,7.898],[3.852,7.772],[3.5,7.598],[3.174,7.38],[2.879,7.121],[2.62,6.826],[2.402,6.5],[2.228,6.148],[2.102,5.776],[2.026,5.392],[2,5],[2.026,4.608],[2.102,4.224],[2.228,3.852],[2.402,3.5],[2.62,3.174],[2.879,2.879],[3.174,2.62],[3.5,2.402],[3.852,2.228],[4.224,2.102],[4.608,2.026],[5,2]]],"says":["Round room, 60 feet across, 90 feet high.","Open to the sky.","Opening in the wall to the east, 10 feet wide, to a passage to BA.1 (10 feet).","Stairs down against the wall to the north-west, to BA.10.","Chest in the middle.","Brazier against the wall to the west."]},
-  {"code":"BA.2","name":"The Chapel","at":[18.85,6],"box":[15.7,4,22,8],"outline":[[[20.518,4.068],[21,4.268],[21.414,4.586],[21.732,5],[21.932,5.482],[22,6],[21.932,6.518],[21.732,7],[21.414,7.414],[21,7.732],[20.518,7.932],[20,8],[15.7,8],[15.7,4],[20,4]]],"says":["Room of straight and curved walls, at most 65 feet east to west and 40 feet north to south.","Open to the sky.","Archway in the south wall, 10 feet from its west end, to BA.1.","Shaft down in the middle, to BA.9.","Rubble against the north wall, 15 feet from its east end.","Trap against the south wall, 15 feet from its east end.","Altar against the wall to the east.","Chest against the wall to the north-east."]}
+  {"code":"BA.2","name":"The Chapel","at":[18.85,6],"box":[15.7,4,22,8],"outline":[[[20.518,4.068],[21,4.268],[21.414,4.586],[21.732,5],[21.932,5.482],[22,6],[21.932,6.518],[21.732,7],[21.414,7.414],[21,7.732],[20.518,7.932],[20,8],[15.7,8],[15.7,4],[20,4]]],"says":["Room of straight and curved walls, at most 65 feet east to west and 40 feet north to south.","Open to the sky.","A gap in the floor in the middle, 6.5 feet by 40 feet.","Archway in the south wall, 10 feet from its west end, to BA.1.","Shaft down in the middle, to BA.9.","Rubble against the wall to the south-east.","Trap against the middle of the north wall.","Altar against the wall to the east.","Chest against the wall to the north-east."]}
  ],
  "ways": [
   {"a":"BA.1","b":"BA.3","doors":[null,null],"between":[],"long":10,"wide":10,"line":[[9,5],[8.5,5],[8,5]],"says":"Passage, 10 feet wide, 10 feet long, of built stone. Runs west 10 feet. Opening at its start, opening at its end."},
@@ -63,6 +63,7 @@
   {"must":"show BA.1 from BA.3","answer":"some of its floor shows","met":true},
   {"must":"hide BA.2 from BA.3","answer":"none of its floor shows","met":true},
   {"must":"whoever climbs the broken wall crosses the court in view of the tower's breach to reach the flue or the chapel","answer":"the wall is climbed at the south, and the breach, the flue and the chapel arch all open on the court north of it","met":true},
+  {"must":"the split crosses the chapel's whole floor from wall to wall","answer":"a 5-foot gap runs from the north wall to the south wall, 20 feet east of the arch","met":true},
   {"must":"the chapel's lectern stands on the far side of the split floor from its arch","answer":"the arch opens at the nave's west end, the split runs across 20 feet east of it, and the lectern stands past it beside the altar","met":true}
  ]
 }

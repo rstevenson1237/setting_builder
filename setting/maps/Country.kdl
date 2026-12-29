@@ -26,7 +26,7 @@ map "Country" {
   region "X" { ground "plains" least=85 }
   must "it is the Outdoor Survival board hex for hex: its 43 columns and 34 rows, its ground, its rivers and its fords"
   must "the board's nine towns and twenty-six castles stand on their own hexes, the one over Passfoot's pass broken"
-  must "every trail the board draws is cut through the same woods, hills and swamp, and no road runs on over the open grass"
+  must "every trail the board draws is cut through the same woods, hills and swamp, and the only road over open grass is the king's, along his stones"
   must "Passfoot sees the Broken Castle, and the pass runs from the one under the other to the desert"
   place "A.1" on="plains"
   place "A.2" on="plains"

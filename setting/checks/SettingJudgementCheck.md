@@ -2,9 +2,6 @@
 
 Confirmed on every item: regions A, AA, B, BA and C, once their findings were settled.
 
-## Setting-level
-- Every secret has its answer: Marget Stile (A.3), Beshanrin (AB.8) and anyone Moonstruck need a high cleric, as does raising the dead, and nothing says where one is. Source: generator.
-
 ## Region AB
 - Distinct: ten elves have names made from the same four first roots, among them Doulrin, Doulshei and Douldail, and Halrin, Halvail and Halshei. A referee will confuse them. Source: schema, `Peoples` Names.
 
@@ -16,5 +13,4 @@ Confirmed on every item: regions A, AA, B, BA and C, once their findings were se
 - The gate to the world with two moons (History.md) - its mark is at A.6 alone.
 
 ## Open Items
-- Say where the nearest high cleric is, in Edda's Knows (AA.7) - the user's to choose
 - Rename some of Lomarei's elves, from more first roots - the user's to choose
