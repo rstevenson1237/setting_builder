@@ -1,30 +1,30 @@
 B The Wishbone Hills
 
-Overview: Three arms of steep bare hill meet in one knot, with a broken castle over the only road and somebody watching from every skyline. Goblins under the castle sell the way over the pass and have doubled the price; a lord tired of paying has hired orcs to take it before the snow, and the hill families who winter below are squeezed from both sides. If a week passes and nobody pays, the goblins sell a lord's squire to a veiled buyer from Passfoot. If the orcs reach the gatehouse, three nights of drums end with an eye painted on the rubble and the toll in meat or heads.
+Overview: Three arms of steep, bare hill meet under a broken castle, which stands over the only road. Goblins under the castle charge everyone who crosses the pass, and have just doubled the price. The lord of the Black Ram has hired orcs to take the pass from them before the first snow. The hill families, who spend the winter below it, cannot get through. If a week passes and nobody pays the goblins for the squire they hold, they sell him to the Widow Ash of Passfoot (AA.10). If the orcs reach the gatehouse, they beat the goblins in three nights, and their toll is meat or a head.
 
-Approach: From Passfoot, the hill gate, whose watcher counts each party up. From the Forkland, a sheep path past a red-handed cairn. From the Shut Desert, two posts and a rope. From the West Bank, a bare spur stuck with spines. From the Middle Plain, a paved road to a castle that asks a name. From the Broken Castle, the goblins' hole. End to end takes 3 to 6 watches by road and ridge, 6 to 12 otherwise.
+Approach: From Passfoot, a watcher at the hill gate counts each party. A sheep path from the Forkland passes a red-handed cairn. Two posts and a rope mark the Shut Desert. From the West Bank, a bare ridge has a manticore's spines in it. From the Middle Plain, a paved road leads to a wizard's castle. From the Broken Castle, goblins guard the hole. It takes 3 to 6 watches by road and ridge, or 6 to 12 otherwise.
 
-Terrain: Mountains. On the pass road a party is never Lost, and is seen from the castle's tower and the caves the whole way. On the open hill a FAILURE to Navigate also ends the watch at a drop, to climb or go round by the last hex. On a skyline by day a party sees two hexes and is seen from two. Above the road, a night without a fire or thick hide counts as a night on the snow.
+Terrain: Mountains. A party on the pass road is never Lost, but can be seen from the castle's tower and the caves the whole way. On the open hill, a FAILURE to Navigate also brings the party to a cliff, where it must climb or go back to the last hex. By day, a party on a ridge can see two hexes and be seen from two. Above the road, a night without a fire or thick hides counts as a night on the snow.
 
 Ways:
-- B.1 - The pass road, 12 miles from Passfoot to the desert: hunters trading at a flat stone, a cart melted into the turf, a slide with a foot-track to the Low Door B.3, the fallen gatehouse and its goblins B.2, and two posts at the edge of the sand. Orcs march on it behind a drum.
+- B.1 - The pass road, 12 miles from Passfoot to the desert. It passes hunters trading at a flat stone, a cart melted by dragon fire, a landslide with a path to the Low Door B.3, and the goblins' gatehouse B.2, and ends at two posts by the sand. Ten orcs are marching along it behind a drum.
 
 Landmarks:
-- B.2 - Smoke from a hill of rubble across the road, and a price board. Ten goblins, who keep to a price once it is agreed.
-- B.4 - Red handprints round three caves, in view of the road. Spears go down for whoever carries something.
-- B.5 - A bald knoll on the west spur, stuck with yard-long spines, and a deep voice under it saying names.
-- B.6 - A square tower where the ridges meet, seen from the pass, a tarred woodstack on its roof and one frightened survivor inside.
-- B.7 - A split hill with a path through it, half a mile instead of a day. The rock mutters when anyone speaks.
-- B.8 - A white castle at the southern tip, stone beasts along the wall, all facing the road. The table is laid for one more.
+- B.2 - Smoke from a hill of rubble across the road, and a price board. Ten goblins charge for the way through, and keep to an agreed price.
+- B.4 - Three caves ringed with red handprints, in sight of the road. The hunters lower their spears for anyone who shares meat.
+- B.5 - A bald hilltop on the west spur, stuck with long spines. The manticore there asks for names before it attacks.
+- B.6 - A square tower where the ridges meet, with an unlit signal fire on its roof. A frightened carter from Passfoot hides inside.
+- B.7 - A split hill with a path through it, which saves a day. Loud noise brings the rock down.
+- B.8 - A wizard's white castle at the southern tip, with stone beasts along its wall. Visitors who give a name are invited to dinner.
 
 Places:
-- B.3 - A waist-high stone door under a fresh slide, breathing cold. A slot inside it is polished by something square.
+- B.3 - A waist-high stone door uncovered by a landslide. Square coins open and close it, and it leads under the castle.
 
 Tables:
 d6 Encounter
-1. At dusk or before dawn, a shadow longer than the road is wide crosses it, and does not turn aside. Nothing moves for an hour.
-2. A drum: ten orcs in step on the road, or their two scouts asleep by a cold fire.
-3. A bearded face with wings circles once, out of bowshot, and calls down to ask a name.
-4. Five goblins with a sack of boots, off their ground and nervous, who quote a price for not being mentioned.
-5. Hunters on the skyline shake their spears, then point: the way ahead is down, or something is on it.
-6. Sefa the Late, asking after everyone's health; or stones running down the slope, with nobody above.
+1. At dusk or before dawn, the dragon flies over the road and does not stop. Every animal hides for an hour.
+2. Ten orcs march in step behind a drum on the road, or two of their scouts are asleep by a cold fire.
+3. The manticore circles once, out of bowshot, and calls down to ask a name.
+4. Five nervous goblins far from home, with a sack of stolen boots, ask what the party would charge not to mention them.
+5. Hunters on the skyline shake their spears, then point to warn that the way ahead has collapsed or something is on it.
+6. Sefa the Late, asking after everyone's health; or loose stones run down the slope with nobody above.

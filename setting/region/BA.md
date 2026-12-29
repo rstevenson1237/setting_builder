@@ -1,34 +1,34 @@
 BA The Broken Castle
 
-Overview: A castle broken from the air: one whole tower, and under it goblins' cellars, a dead household's crypts and older low halls. Parties come for the crown, the king's books or the squire. The Black Castle's dead are digging toward the king's tomb with nine nights left; above, a dragon waits for the last of thirty payments. If the chaplain's book leaves the chapel, the household comes up each dusk as far as the pass road and seats whoever it meets. If the digging ends, they find it empty and the steward serves a woman in a veil.
+Overview: A dragon destroyed this castle, and one tower is still whole. Below are goblins' cellars, the crypts of the king's dead household, and older low halls. Parties come for the crown, the king's books or the captive squire. The dragon waits for the king's last payment. If the chaplain's book is taken from the chapel, the household comes up each dusk as far as the pass road and takes everyone it meets to its table. If nobody stops the Black Castle's undead within nine nights, they dig into the king's tomb, find it empty, and take control of the household.
 
-Approach: The goblins' steps, from the Price Hole, cost their price a head, one way. The broken wall, from the pass road, is a bare slope under the tower: by day it is watched, by night the tower is empty. The cleft, from the Low Door, takes sixty feet of rope and nobody guards it, but no pack fits through.
+Approach: The goblins' steps, from the Price Hole, cost the goblins' price for each person, one way. The broken wall, from the pass road, is a bare slope in full view of the dragon by day, but she is away at night. The cleft, from the Low Door, is unguarded. It needs sixty feet of rope, and is too narrow for anyone wearing a pack.
 
 Entrances:
-- BA.1 - A slope of fallen wall up to a burnt court, a chimney stump smoking in the middle of it. Air breathes at the tower's breach.
-- BA.4 - Steps down to numbers chalked on a wall and a goblin in a judge's wig, who sells the ways down and wears a silver ring (Named Creature: Auntie Twice).
-- BA.12 - A crack that breathes cold, and sixty feet below it a cave with a pool, hanging ropes and five packs in a row.
+- BA.1 - A slope of fallen wall up to a burnt courtyard. Onion smoke rises from a chimney stump that drops to the goblins' kitchen. The dragon's tower is on the far side.
+- BA.4 - Steps down to a wall of chalked prices and a goblin in a judge's wig, who sells the ways down and wears the chamberlain's ring (Named Creature: Auntie Twice).
+- BA.12 - A crack that drops sixty feet to a cave with a pool, hanging ropes and five packs left in a row.
 
 Prizes:
-- BA.3 - Evening, a red dragon, lies on twenty-nine years of gold and asks for the thirtieth (Named Creature: Evening). The hearth's iron back has no soot on it.
-- BA.10 - The king's crown on an empty tomb, behind a bronze door that a ring opens. The steward guards it and wants the digging stopped (Named Creature: Hugh Marrable).
-- BA.13 - Gold in nine stone hands, under blocks that fall when it is lifted. A grey ooze lies along the floor, and goes for metal.
+- BA.3 - Evening, a red dragon, lies on twenty-nine years of gold and wants the thirtieth payment (Named Creature: Evening). A secret stair behind the hearth leads to the king's tomb.
+- BA.10 - The king's crown, on an empty tomb behind a bronze door that a ring opens. The dead steward guards it, and wants the digging stopped (Named Creature: Hugh Marrable).
+- BA.13 - Gold in nine stone hands. Blocks fall on anyone who lifts it. A grey ooze lies on the floor and attacks whoever carries metal.
 
 Places:
-- BA.2 - A dead chaplain reads aloud across a split floor and stops at the same line each time. A page lies loose on the tiles.
-- BA.5 - Twelve goblins, two fires, a heap of boots, and five barefoot people peeling onions.
-- BA.6 - A squire in a wine cellar, with a flagstone that ticks (Named Creature: Piers Askew). Two goblins keep the grille.
-- BA.7 - A well with a new rope, a long echo, and candlelight from a window partway down.
-- BA.8 - Six dead servants at a laid table ask what name to give. One candle bracket has no wax.
-- BA.9 - Picks in the dark: skeletons and ghouls with coins on their eyes, digging west between stone lords.
-- BA.11 - A brick wall across the way down, a stool set facing it, and boot-prints going one way.
-- BA.14 - Stone balances, one hanging low, beside a slab under a dark shaft. It takes square coins.
+- BA.2 - A dead chaplain reads burial words across a split floor. A page missing from his book lies on the tiles. With it he can lay all the castle's dead to rest.
+- BA.5 - Twelve goblins cook here, with five human prisoners peeling onions and a heap of boots taken as tolls.
+- BA.6 - A captive squire in a wine cellar, with two goblins at the grille (Named Creature: Piers Askew). A flagstone here is a hidden lift.
+- BA.7 - A well with a rope that is too short, and a window partway down into the Lords' Walk.
+- BA.8 - Six dead servants wait at a laid table. They treat anyone who gives a name as a guest.
+- BA.9 - The Black Castle's skeletons and ghouls dig west from between the lords' tombs, toward the king's.
+- BA.11 - A new brick wall. The king had it built behind him on the night the castle fell.
+- BA.14 - A room of stone balances that works the lift. It takes one square coin for each person.
 
 Tables:
 d6 Danger
-6. Picks, evenly, somewhere below or beside; or a pot-bell and a number shouted.
-5. The reading voice stops. Everything dead stands still until it begins again, three breaths later.
-4. The dragon turns over: mortar and small stones come down on whoever is not against a wall.
-3. A stretch of wet stone is lying across the way they came, and it was not there before.
-2. A servant with a candle, gloves on, looking for guests who have left the table.
-1. At dusk or dawn, Evening at the breach, awake. Otherwise two ghouls behind the last in line, hauling a sack that is not yet full.
+6. The sound of steady digging nearby; or a pot rings and a goblin shouts a number.
+5. The chaplain stops reading. All the undead stand still for three breaths, until he starts again.
+4. The dragon turns over. Small stones and mortar fall on everyone who is not against a wall.
+3. The grey ooze lies across the way the party came, looking like wet stone.
+2. A dead servant with a candle and white gloves is looking for guests who have left the table.
+1. At dusk or dawn, Evening is awake at the tower's breach. At other times, two ghouls with a sack attack the last person in line.
