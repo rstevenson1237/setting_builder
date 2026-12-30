@@ -36,11 +36,14 @@
   function change(act) {
     var store = records.store(), t = store.time = time();
     var before = JSON.stringify({ day: store.day, time: Object.assign({}, t, { past: [] }) });
+    var minutes = clockAt();
     act(t);
-    t.past = t.past.concat(before).slice(-UNDO_STEPS);
+    records.burn(clockAt() - minutes);
+    t.past = (t.past || []).concat(before).slice(-UNDO_STEPS);
     cardOpen = true;
     records.save(store.day !== JSON.parse(before).day);
   }
+  function clockAt() { return (records.store().day * WATCHES + time().watch) * TURNS_A_WATCH * 10 + time().turn * 10; }
   function undo() {
     var store = records.store(), past = time().past, before = JSON.parse(past[past.length - 1]);
     var dayMoved = store.day !== before.day;
@@ -190,7 +193,7 @@
       parts.push(button("danger", "tt-danger", "Danger " + time().danger, "Danger " + time().danger + ". Show or change it", function () { cardOpen = !cardOpen; draw(); }));
     }
     var back = button("undo", "tt-x", "↶", "Undo the last step", undo);
-    back.disabled = busy || !time().past.length;
+    back.disabled = busy || !(time().past || []).length;
     parts.push(back);
     return [parts, [clockButton, pips(), whereSelect()]];
   }

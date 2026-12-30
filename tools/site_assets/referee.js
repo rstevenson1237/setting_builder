@@ -1,7 +1,8 @@
 /* The referee's tools: notes on each location, the campaign log and the party's character sheets.
-   Everything is kept in this browser's localStorage under one key per setting. The party can also be
-   kept in the cloud, in a room that its players and OSR VTT share; the rest moves between browsers
-   only as an exported file. Pages mark where each tool goes:
+   Everything is one campaign, kept in this browser's localStorage under one key per setting. OSR VTT
+   shares the clock and the party there (its src/lib/book.ts), so a change to the shape of either is a
+   change to both. The campaign can be kept in the cloud instead, in a room that the players and the
+   table open too; a backup is an exported file. Pages mark where each tool goes:
      section.ref-notes[data-location]   a location's notes (location pages)
      a.location-row[data-location]      a count of its notes (region pages)
      #referee-app[data-view]            "referee" (the campaign log), "party" (the character sheets
@@ -57,7 +58,21 @@
     document.dispatchEvent(new CustomEvent("records-changed"));
   }
 
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  // Ids sort in the order they were made, which is how a list from the cloud is put in order.
+  var lastId = 0;
+  function uid() { lastId = Math.max(lastId + 1, Date.now()); return lastId.toString(36) + Math.random().toString(36).slice(2, 7); }
+  // Where the campaign is kept, for the pages' hints.
+  function kept() { return link ? "Kept in the cloud" : "Kept in this browser"; }
+  // Time that goes by burns the table's torches down, as it does there (pass() in its store.svelte.ts).
+  function burn(minutes) {
+    var ended = [];
+    ((store.time || {}).timers || []).forEach(function (t) {
+      if (minutes <= 0 || t.left <= 0) { return; }
+      t.left -= minutes / 10;
+      if (t.left <= 0) { ended.push(t.name + (t.table ? ": roll for it at the table." : ": time is up.")); t.left = t.every ? t.every - (-t.left % t.every) : 0; }
+    });
+    if (ended.length) { notice(ended.join(" ")); }
+  }
   function today() { return new Date().toISOString().slice(0, 10); }
 
   // -------------------------------------------------------------------------
@@ -208,7 +223,7 @@
           h("span", { class: "hint" }, " · " + note.at),
           h("span", { class: "ref-note-actions" },
             button("Edit", function () {
-              var area = h("textarea", { class: "ref-text", rows: 3, value: note.text });
+              var area = h("textarea", { class: "ref-text", rows: 3, value: note.text, "data-hold": true });
               text.replaceWith(h("div", {}, area, button("Save", function () {
                 note.text = area.value.trim() || note.text;
                 save(); onchange();
@@ -246,7 +261,7 @@
       var typed = section.querySelector(".ref-note-form > .ref-text");      // kept across a redraw
       section.replaceChildren(
         h("h2", {}, "Referee notes"),
-        h("p", { class: "hint" }, "What the party did here and what it changed. Kept in this browser; back it up from the ",
+        h("p", { class: "hint" }, "What the party did here and what it changed. " + kept() + "; back it up from the ",
           h("a", { href: ROOT + "referee.html" }, "Campaign Log"), "."),
         noteList(notes, function () { if (!notes.length) { delete store.notes[code]; save(); } draw(); }),
         noteForm("What happened at " + code + "?", function (note) {
@@ -286,7 +301,13 @@
         owed.length && !document.querySelector('#referee-app[data-view="hirelings"]') ? h("a", { href: ROOT + "hirelings.html" }, "Pay them") : "");
       due.hidden = !owed.length;
     }
-    function setDay(d) { store.day = Math.max(1, d); if (store.time) { store.time.past = []; } save(); show(); onchange(); }
+    function setDay(d) {
+      var before = store.day;
+      store.day = Math.max(1, d);
+      burn((store.day - before) * 1440);
+      if (store.time) { store.time.past = []; }
+      save(); show(); onchange();
+    }
     show();
     return h("div", {}, h("div", { class: "ref-row" },
       button("−", function () { setDay(store.day - 1); }), h("span", {}, "Day "), dayOut,
@@ -344,8 +365,8 @@
       h("p", { class: "hint" }, "Everything on this page, the notes on each location and the ",
         h("a", { href: ROOT + "party.html" }, "Party"), "'s sheets, ",
         h("a", { href: ROOT + "party-treasure.html" }, "Treasure"), " and ",
-        h("a", { href: ROOT + "hirelings.html" }, "Hirelings"), " are kept in this browser only. ",
-        "Export a backup to keep them safe or to move them to another browser."),
+        h("a", { href: ROOT + "hirelings.html" }, "Hirelings"), link ? " are kept in the cloud. Export a backup to keep a copy of your own."
+          : " are kept in this browser only. Export a backup to keep them safe, or keep the campaign in the cloud from the Party page."),
       h("section", { class: "doc-section" },
         h("h2", {}, "In-game day"),
         dayRow(drawLog),
@@ -359,10 +380,10 @@
             download("referee-" + (body.getAttribute("data-setting") || "setting") + "-" + today() + ".json", store);
           }, "ref-btn ref-primary"),
           button("Restore a backup…", function () { file.click(); }), file,
-          guarded("Erase everything", "Erase all notes and sheets?", function () {
+          guarded("Erase everything", link ? "Erase all notes and sheets, in the cloud too?" : "Erase all notes and sheets?", function () {
             store = blank(); save(); drawReferee(app);
           })),
-        h("p", { class: "hint" }, "Restoring replaces everything kept here with the file's contents.")));
+        h("p", { class: "hint" }, "Restoring replaces everything here" + (link ? " and in the cloud" : "") + " with the file's contents.")));
   }
 
   // -------------------------------------------------------------------------
@@ -578,7 +599,7 @@
   }
 
   function findForm(where) {
-    var item = h("input", { class: "ref-input", placeholder: "What was found", "aria-label": "Treasure" });
+    var item = h("input", { class: "ref-input", placeholder: "What was found", "aria-label": "Treasure", "data-hold": true });
     var value = h("input", { type: "number", min: 0, class: "ref-num", placeholder: "Value", "aria-label": "Value in cn" });
     var wt = h("input", { type: "number", min: 0, step: "any", class: "ref-num", placeholder: "Weight", "aria-label": "Weight in wt" });
     return h("form", { class: "ref-row", onsubmit: function (e) {
@@ -990,7 +1011,7 @@
     var recruits = those("hired", "recruit"), found = those("found"), gone = those("gone");
 
     app.replaceChildren(
-      h("p", { class: "hint" }, "Hirelings are paid for a task and recruits adventure for a share. Kept in this browser, and in the ",
+      h("p", { class: "hint" }, "Hirelings are paid for a task and recruits adventure for a share. " + kept() + ", and in the ",
         h("a", { href: ROOT + "referee.html" }, "Campaign Log"), "'s backup."),
       h("datalist", { id: "ref-jobs" }, hiring.wages.map(function (w) { return h("option", { value: w.job }, w.wage + " a day"); })),
       h("section", { class: "doc-section" }, h("h2", {}, "In-game day"), dayRow(function () { drawHirelings(app); })),
@@ -1533,16 +1554,17 @@
   }
 
   // -------------------------------------------------------------------------
-  // The cloud: the party kept in a room of OSR VTT's, where each player opens their own sheet and the
-  // table shows the same characters. osr-cloud.mjs, built there, does the talking and is fetched only
-  // here. `link` is { room, name, base }: `base` holds each character as the room last had it, so that
-  // what changed here since is known, and is sent even after the page was closed too soon.
+  // The cloud: the campaign kept in a room of OSR VTT's, where each player opens their own sheet and the
+  // table shows the same characters and clock. osr-cloud.mjs, built there, does the talking and is
+  // fetched only here. `link` is { room, name, base, time, records }: the last three hold the campaign
+  // as the room last had it, so that what changed here since is known, and is sent even after the page
+  // was closed too soon. Unfinished characters stay in this browser.
   // -------------------------------------------------------------------------
 
   var CLOUD_KEY = KEY + ":cloud", link = null;
   try { link = JSON.parse(localStorage.getItem(CLOUD_KEY) || "null"); } catch (e) { /* kept in this browser */ }
   var cloud = null, live = null, seats = [], sendTimer = 0, cloudLoad = null;
-  var heard = null, typedAt = 0;                  // characters that arrived while a field was being typed in
+  var heard = null, typedAt = 0;                  // what arrived while a field was being typed in
   var statusLine = h("p", { class: "hint ref-cloud-status", role: "status", hidden: true });
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
@@ -1561,15 +1583,57 @@
   }
   function whatWentWrong(e) { return e instanceof Error && !("code" in e) ? e.message : "The cloud could not be reached. Check the connection and try again."; }
 
+  // Makes one value say what another does, keeping the objects that are still there: what is drawn holds on to them.
+  function become(a, b) {
+    if (Array.isArray(a)) { a.length = b.length; } else { Object.keys(a).forEach(function (k) { if (!(k in b)) { delete a[k]; } }); }
+    Object.keys(b).forEach(function (k) {
+      if (a[k] && b[k] && typeof a[k] === "object" && typeof b[k] === "object" && Array.isArray(a[k]) === Array.isArray(b[k])) { become(a[k], b[k]); } else { a[k] = b[k]; }
+    });
+  }
+
+  // The referee's records as the cloud keeps them: a list is held by its entries' ids, so that two
+  // devices can add to it at once.
+  var LISTS = ["log", "treasure", "hirelings"], MAPS = ["marks", "repute", "split"];
+  function byId(list) { var out = {}; list.forEach(function (x) { x.id = x.id || uid(); out[x.id] = x; }); return out; }
+  function listOf(map) { return Object.keys(map).sort().map(function (id) { return map[id]; }).filter(function (x) { return x.id; }); }
+  function records() {
+    var out = { notes: {} };
+    Object.keys(store.notes).forEach(function (code) { if (store.notes[code].length) { out.notes[code] = byId(store.notes[code]); } });
+    LISTS.forEach(function (k) { out[k] = byId(store[k]); });
+    MAPS.forEach(function (k) { out[k] = store[k]; });
+    return clone(out);
+  }
+  function filled(r) {
+    var out = { notes: {} };
+    LISTS.concat(MAPS, "notes").forEach(function (k) { out[k] = (r || {})[k] || {}; });
+    return out;
+  }
+  function putRecords(r) {
+    var now = Object.assign({}, store, { notes: {} });
+    Object.keys(r.notes).forEach(function (code) { var list = listOf(r.notes[code]); if (list.length) { now.notes[code] = list; } });
+    LISTS.forEach(function (k) { now[k] = listOf(r[k]); });
+    MAPS.forEach(function (k) { now[k] = r[k]; });
+    now.split = Object.assign(blank().split, now.split);
+    become(store, clone(now));
+  }
+  function time(was) { return clone(cloud.sharedTime(store, SETTING, was)); }
+  function putTime(t) { var now = clone(cloud.bookTime(t, SETTING)); store.day = now.day; store.time = now.time; }
+  function begun() { return store.day > 1 || !!store.time; }
+
   // What changed here and has not been sent.
   function unsent() {
-    var now = {}, out = [];
+    var now = {}, out = { characters: [] };
     store.party.forEach(function (c) {
       now[c.id] = true;
-      if (!link.base[c.id]) { out.push({ now: clone(c) }); }
-      else if (cloud.patchOf(link.base[c.id], c).length) { out.push({ was: link.base[c.id], now: clone(c) }); }
+      if (!link.base[c.id]) { out.characters.push({ now: clone(c) }); }
+      else if (cloud.patchOf(link.base[c.id], c).length) { out.characters.push({ was: link.base[c.id], now: clone(c) }); }
     });
-    Object.keys(link.base).forEach(function (id) { if (!now[id]) { out.push({ was: link.base[id] }); } });
+    Object.keys(link.base).forEach(function (id) { if (!now[id]) { out.characters.push({ was: link.base[id] }); } });
+    if (!PLAYER) {
+      out.records = cloud.patchOf(filled(link.records), records());
+      if (cloud.patchOf(link.time || {}, time(link.time)).length) { out.time = time(link.time); }
+    }
+    out.any = out.characters.length > 0 || (out.records || []).length > 0 || !!out.time;
     return out;
   }
   function sendSoon() {
@@ -1581,28 +1645,25 @@
     clearTimeout(sendTimer);
     if (!live) { return Promise.resolve(); }
     var changes = unsent();
-    if (!changes.length) { return Promise.resolve(); }
+    if (!changes.any) { return Promise.resolve(); }
     var sent = live.send(changes);
     // Kept in the browser only once the room has it all: see hear().
-    changes.forEach(function (x) { if (x.now) { link.base[x.now.id] = x.now; } else { delete link.base[x.was.id]; } });
+    changes.characters.forEach(function (x) { if (x.now) { link.base[x.now.id] = x.now; } else { delete link.base[x.was.id]; } });
+    if (!PLAYER) { link.records = records(); link.time = changes.time || link.time; }
     return sent;
   }
 
-  // The characters as the room has them now, with what was changed here since laid over them.
+  // The campaign as the room has it now, with what was changed here since laid over it.
   function hear(all, settled) {
     var there = {}, changed = false;
-    seats = all;
-    all.forEach(function (s) { if (!PLAYER || s.owner === live.uid) { there[s.id] = s.character; } });
+    seats = all.seats;
+    seats.forEach(function (s) { if (!PLAYER || s.owner === live.uid) { there[s.id] = s.character; } });
     Object.keys(there).forEach(function (id) {
       var c = store.party.filter(function (x) { return x.id === id; })[0], base = link.base[id];
       if (!c && base) { return; }                 // deleted here, and still to be sent
       var now = c && base ? cloud.withPatch(there[id], cloud.patchOf(base, c)) : clone(there[id]);
       if (!c) { store.party.push(now); changed = true; }
-      else if (cloud.patchOf(c, now).length) {
-        Object.keys(c).forEach(function (k) { delete c[k]; });
-        Object.assign(c, now);
-        changed = true;
-      }
+      else if (cloud.patchOf(c, now).length) { become(c, now); changed = true; }
       link.base[id] = there[id];
     });
     store.party.slice().forEach(function (c) {
@@ -1611,16 +1672,33 @@
       delete link.base[c.id];
       changed = true;
     });
+    if (!PLAYER) {
+      var mine = records(), theirs = filled(all.records), merged = cloud.withPatch(theirs, cloud.patchOf(filled(link.records), mine));
+      if (cloud.patchOf(mine, merged).length) { putRecords(merged); changed = true; }
+      link.records = theirs;
+      if (all.time) {
+        var was = time(link.time || all.time);
+        // A campaign from before its clock was in the cloud: time only goes forward, so the later clock is right.
+        var at = link.time ? cloud.withPatch(all.time, cloud.patchOf(link.time, was)) : begun() && was.clock > all.time.clock ? was : all.time;
+        if (cloud.patchOf(was, at).length) { putTime(at); changed = true; }
+        link.time = all.time;
+      }
+    }
     keep();
-    if (settled && !unsent().length) { keepLink(); }
+    if (settled && !unsent().any) { keepLink(); }
     sendSoon();
     return changed;
   }
   // A field being typed in is not drawn over: what arrives waits until it is left, or left alone for a while.
   function typing() {
+    // What is typed in a field marked data-hold is kept nowhere until a button is pressed, so it is waited for longer.
+    var held = Array.prototype.some.call(document.querySelectorAll("#content [data-hold]"), function (f) { return f.value; });
+    if (held && Date.now() - typedAt < 120000) { return true; }
     var at = document.activeElement;
-    return app.contains(at) && at.matches("textarea, select, input:not([type=checkbox], [type=radio])") && Date.now() - typedAt < 6000;
+    return !!at && !!at.closest("#content") && at.matches("textarea, select, input:not([type=checkbox], [type=radio])") && Date.now() - typedAt < 6000;
   }
+  ["input", "focusin"].forEach(function (kind) { document.addEventListener(kind, function () { typedAt = Date.now(); }); });
+  document.addEventListener("focusout", function () { setTimeout(function () { take(); redrawWaiting(); }, 300); });      // after the press that left the field
   function take() {
     if (!heard || !live) { return; }
     if (typing()) { setTimeout(take, 1000); return; }
@@ -1634,10 +1712,19 @@
     if (view === "party" || view === "player") {
       if (/^#new=/.test(location.hash)) { return; }
       drawParty(app, true);
-    } else { draw(); }
+    } else { redrawAll(); }
+  }
+  // The same for what another tab or the table wrote in this browser: the store has it at once, the page a little later.
+  var waiting = false;
+  function redrawSoon() { waiting = true; redrawWaiting(); }
+  function redrawWaiting() {
+    if (!waiting) { return; }
+    if (typing()) { setTimeout(redrawWaiting, 1000); return; }
+    waiting = false;
+    drawShared();
   }
 
-  // Opens the room this browser's party is kept in.
+  // Opens the room this browser's campaign is kept in.
   function connect(as) {
     return loadCloud().then(function () {
       return cloud.Party.open(link.room, as, {
@@ -1656,14 +1743,18 @@
   function gone() {
     live = null; link = null; seats = []; keepLink();
     drawShared();
-    say(PLAYER ? "The referee has deleted this room." : "That room was deleted, so the party is kept in this browser only.", true);
+    say(PLAYER ? "The referee has deleted this room." : "That campaign was deleted from the cloud, so it is kept in this browser only.", true);
   }
   function disconnect() {
     return sendNow().then(function () { live.leave(); live = null; link = null; seats = []; keepLink(); say(""); });
   }
 
   function pageLink(page) { return new URL(ROOT + page, location.href).href.replace(/#.*$/, ""); }
-  function tableLink() { return h("a", { class: "ref-btn", href: "/osr-vtt/?room=" + encodeURIComponent(ROOM || link.room), target: "osr-vtt" }, "Open the table"); }
+  function tableLink() {
+    var room = ROOM || (link && link.room);
+    return h("a", { class: "ref-btn", href: "/osr-vtt/?" + (room ? "room=" + encodeURIComponent(room) : "book=" + SETTING + "&name=" + encodeURIComponent(brand())), target: "osr-vtt" }, "Open the table");
+  }
+  function brand() { return document.querySelector(".brand").textContent.trim(); }
 
   // A part to unfold, which stays unfolded when the page is drawn again.
   var unfolded = {};
@@ -1676,9 +1767,9 @@
   function drawCloud() {
     var box = h("section", { class: "ref-cloud" });
     if (!link) {
-      box.append(h("p", { class: "hint" }, "The party's sheets, kept in this browser only."),
-        button("Keep in the cloud…", function () { drawJoin(box); }, "ref-btn ref-primary"),
-        h("p", { class: "hint" }, "In the cloud, each player opens their own sheet on their own device, and the table shows the same characters. You sign in with Google; they need no account."));
+      box.append(h("p", { class: "hint" }, "This campaign is kept in this browser only. The table opened here shares its party and clock."),
+        h("div", { class: "ref-row" }, tableLink(), button("Keep in the cloud…", function () { drawJoin(box); }, "ref-btn ref-primary")),
+        h("p", { class: "hint" }, "In the cloud, each player opens their own sheet on their own device, and you can open the campaign on any of yours. You sign in with Google; they need no account."));
       return box;
     }
     if (!live) { box.append(h("p", { class: "hint" }, "Opening “" + link.name + "” in the cloud…")); return box; }
@@ -1687,7 +1778,7 @@
     code.innerHTML = cloud.qr(address);
     var played = seats.filter(function (s) { return s.owner; });
     append(box, [
-      h("p", {}, "The party of ", h("strong", {}, link.name), " is kept in the cloud."),
+      h("p", {}, h("strong", {}, link.name), " is kept in the cloud."),
       h("div", { class: "ref-row" }, tableLink(),
         h("input", { class: "ref-input", readonly: true, value: address, "aria-label": "Link for the players", onfocus: function (e) { e.target.select(); } }),
         button("Copy the players' link", function () {
@@ -1699,7 +1790,8 @@
           tip(button("Release", function () { live.release(s.id); }), "Release", "The character can be picked again, by the same player on another device or by somebody else. Nothing on the sheet is lost."));
       })) : null,
       folded("Keep in this browser instead",
-        h("p", {}, "The characters stay here as they are now. Players can no longer change them, and the table no longer follows them."),
+        h("p", {}, "The characters, the clock and your records stay here as they are now. Players can no longer change them."),
+        h("p", {}, "The maps stay with the cloud copy. To have them here too, first open the table and pick “Keep a copy in this browser” from its menu."),
         h("div", { class: "ref-row" },
           button("Keep the cloud copy too", function () { disconnect().then(function () { drawParty(app); }); }),
           guarded("Delete the cloud copy", "Delete its maps, tokens and journal too?", function () {
@@ -1724,7 +1816,7 @@
 
     function choose() {
       return cloud.myRooms().then(function (rooms) {
-        var title = document.querySelector(".brand").textContent;
+        var title = brand();
         var name = h("input", { class: "ref-input", value: title, "aria-label": "Name of the campaign", maxlength: 80 });
         box.replaceChildren(
           h("div", { class: "ref-row" }, name, button("Start a new campaign", function () {
@@ -1739,33 +1831,44 @@
     }
     function busy() { box.replaceChildren(h("p", { class: "hint" }, "One moment…")); }
 
-    // A character both have, and not alike: the referee says once which to keep.
+    // What both have, and not alike: the referee says once which to keep. What only one has is kept.
     function compare(id) {
       return cloud.differing(id, store.party).then(function (said) {
-        if (!said.differ.length) { return start(id, said); }
-        var names = said.differ.map(function (c) { return c.name || "Unnamed"; }).join(", ");
-        box.replaceChildren(h("p", {}, "The campaign and this browser do not say the same of: ", h("strong", {}, names), ". Which is right?"),
+        var names = said.differ.map(function (c) { return c.name || "Unnamed"; }), mine = records(), theirs = filled(said.records);
+        var both = cloud.withPatch(mine, cloud.patchOf({}, theirs));
+        if (said.time && begun() && time(said.time).clock !== said.time.clock) { names.push("the clock"); }
+        if (cloud.patchOf(mine, both).some(function (p) { return p.path[0] !== "split" && p.path.reduce(function (at, k) { return at && at[k]; }, mine) !== undefined; })) { names.push("your notes and records"); }
+        function campaign() {
+          busy();
+          said.differ.forEach(function (c) { become(store.party.filter(function (x) { return x.id === c.id; })[0], clone(c)); });
+          putRecords(both);
+          if (said.time) { putTime(said.time); }
+          return start(id, said);
+        }
+        if (!names.length) { return said.time && !begun() ? campaign() : start(id, said); }
+        box.replaceChildren(h("p", {}, "The campaign and this browser do not say the same of: ", h("strong", {}, names.join(", ")), ". Which is right?"),
           h("div", { class: "ref-row" },
-            button("The campaign", function () {
-              busy();
-              said.differ.forEach(function (c) {
-                var mine = store.party.filter(function (x) { return x.id === c.id; })[0];
-                Object.keys(mine).forEach(function (k) { delete mine[k]; });
-                Object.assign(mine, clone(c));
-              });
-              start(id, said).catch(wrong);
-            }),
+            button("The campaign", function () { campaign().catch(wrong); }),
             button("This browser", function () { busy(); start(id, said).catch(wrong); }),
             button("Not now", function () { drawParty(app); })));
       });
     }
-    // What the room has of the characters here is where their changes are counted from.
+    // What the room has of what is here is where changes are counted from.
     function start(id, said) {
-      link = { room: id, name: "", base: {} };
+      link = { room: id, name: "", base: {}, time: said.time, records: only(filled(said.records), records()) };
       (said.inRoom || []).forEach(function (c) { if (store.party.some(function (x) { return x.id === c.id; })) { link.base[c.id] = c; } });
       keep(); keepLink();
       return connect(cloud.myName() || "Referee").then(function () { drawParty(app); }, function (e) { link = null; keepLink(); throw e; });
     }
+  }
+  // The part of the room's records that this browser has too: the rest is new here, and not deleted here.
+  function only(theirs, mine) {
+    var out = {};
+    Object.keys(theirs).forEach(function (k) {
+      var deep = theirs[k] && typeof theirs[k] === "object" && !Array.isArray(theirs[k]) && !theirs[k].id;
+      if (k in mine) { out[k] = deep ? only(theirs[k], mine[k] || {}) : theirs[k]; }
+    });
+    return out;
   }
 
   // -- A player's side: a name, then a character
@@ -1823,46 +1926,42 @@
     draw = function () { ({ referee: drawReferee, party: drawParty, player: drawParty, "party-treasure": drawTreasure, hirelings: drawHirelings })[view](app); };
     redrawers.push(draw);
     if (view === "party" || PLAYER) { window.addEventListener("hashchange", draw); }
-    // Only a page that shows or changes the sheets opens the room.
-    if (view !== "referee") {
-      app.before(statusLine);
-      ["input", "focusin"].forEach(function (kind) { app.addEventListener(kind, function () { typedAt = Date.now(); }); });
-      app.addEventListener("focusout", function () { setTimeout(take, 0); });
-      window.addEventListener("pagehide", sendNow);
-      document.addEventListener("visibilitychange", function () { if (document.hidden) { sendNow(); } });
-    }
-    if (PLAYER && ROOM && link && savedName()) { comeIn(savedName()); }
-    else {
-      draw();
-      if (link && !PLAYER && view !== "referee") {
-        say("Opening the cloud…");
-        loadCloud().then(function () { return cloud.signedIn(); }).then(function (signed) {
-          if (!signed) { throw new Error("You are signed out of the cloud. Changes are kept in this browser until you sign in again."); }
-          return connect(savedName() || "Referee");
-        }).then(drawShared).catch(function (e) {
-          if (/^There is no room/.test(e.message)) { gone(); return; }
-          say(whatWentWrong(e) + " ", true);
-          statusLine.append(button("Sign in with Google", function () {
-            cloud.signIn().then(function () { return connect(savedName() || "Referee"); }).then(drawShared).catch(function (x) { say(whatWentWrong(x), true); });
-          }));
-        });
-      }
-    }
+    app.before(statusLine);
+    if (PLAYER && ROOM && link && savedName()) { comeIn(savedName()); } else { draw(); }
+  } else {
+    document.querySelectorAll("section.ref-notes[data-location]").forEach(function (s) { s.after(statusLine); });
+  }
+  window.addEventListener("pagehide", sendNow);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { sendNow(); } });
+  // Every page keeps time and may be written on, so every page opens the campaign, once it has drawn.
+  if (link && !PLAYER) {
+    say("Opening the cloud…");
+    loadCloud().then(function () { return cloud.signedIn(); }).then(function (signed) {
+      if (!signed) { throw new Error("You are signed out of the cloud. Changes are kept in this browser until you sign in again."); }
+      return connect(savedName() || "Referee");
+    }).then(redrawSoon).catch(function (e) {
+      if (/^There is no room/.test(e.message)) { gone(); return; }
+      say(whatWentWrong(e) + " ", true);
+      statusLine.append(button("Sign in with Google", function () {
+        cloud.signIn().then(function () { return connect(savedName() || "Referee"); }).then(redrawSoon).catch(function (x) { say(whatWentWrong(x), true); });
+      }));
+    });
   }
 
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY) {
-      var party = store.party;
-      store = load();
-      if (live) { store.party = party; }      // the room says how the characters are
-      redrawAll(); document.dispatchEvent(new CustomEvent("records-changed"));
-    }
+    if (e.key !== KEY) { return; }
+    var now = load();
+    if (live) { now.party = store.party; }      // the room says how the characters are
+    become(store, now);
+    sendSoon();
+    redrawSoon();
   });
 
   // For time.js. A save that moved the day redraws what is stamped with it or paid by it; the
   // sheets show no day, and are left as they are.
   window.refereeRecords = {
     store: function () { return store; },
+    burn: burn,
     save: function (dayMoved) {
       save();
       if (dayMoved && (!app || view === "referee" || view === "hirelings")) { redrawAll(); }
