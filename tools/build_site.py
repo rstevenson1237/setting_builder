@@ -219,8 +219,22 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
 """
 
 
+def alone_header(setting: sc.Setting) -> str:
+    return f"""
+<header class="site-header">
+  <div class="header-bar">
+    <span class="brand">{html.escape(setting.name)}</span>
+    <div class="dice-pill" role="group" aria-label="Dice roller"></div>
+    <div class="theme-chooser"></div>
+  </div>
+</header>
+"""
+
+
 def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, description: str = "",
-               extra_scripts: list[str] | None = None, extra_styles: list[str] | None = None, footer_note: str = "", main_class: str = "page") -> str:
+               extra_scripts: list[str] | None = None, extra_styles: list[str] | None = None, footer_note: str = "", main_class: str = "page",
+               alone: bool = False) -> str:
+    """One page of the site. A page that stands `alone` leads nowhere into the setting: it has the name, the dice and the theme."""
     css_rel = rel_asset(current_page, "assets/style.css")
     js_rel = rel_asset(current_page, "assets/app.js")
     shim_rel = rel_asset(current_page, "assets/cannon-shim.js")
@@ -242,20 +256,20 @@ def page_shell(setting: sc.Setting, current_page: str, title: str, body: str, de
 <link rel="stylesheet" href="{css_rel}">{style_tags}
 <script type="importmap">{{"imports": {{"three": "{THREE_URL}", "cannon": "{shim_rel}"}}}}</script>
 </head>
-<body data-cites="{rel_asset(current_page, 'cites.json')}" data-setting="{sc.slugify(setting.name)}">
+<body{' class="alone"' if alone else ''} data-cites="{rel_asset(current_page, 'cites.json')}" data-setting="{sc.slugify(setting.name)}">
 <a class="skip-link" href="#content">Skip to content</a>
-{nav_html(setting, current_page)}
+{nav_html(setting, current_page) if not alone else alone_header(setting)}
 <div class="site-body">
 <main class="{main_class}" id="content" tabindex="-1">
 {body}
 </main>
 <footer class="site-footer">
-  <p>{footer}</p>
+  <p>{footer if not alone else html.escape(setting.name)}</p>
 </footer>
 </div>
 <script src="{js_rel}"></script>
 <script src="{rel_asset(current_page, 'assets/referee.js')}"></script>
-<script src="{rel_asset(current_page, 'assets/time.js')}"></script>
+{f'<script src="{rel_asset(current_page, "assets/time.js")}"></script>' if not alone else ""}
 {extra_tags}
 </body>
 </html>
@@ -414,13 +428,13 @@ def hire_data(setting: sc.Setting) -> dict:
 
 def build_referee(setting: sc.Setting, out: Path) -> None:
     """The referee's pages, drawn in the browser by assets/referee.js from what it keeps there.
-    party.html carries each class and the rules its tooltips explain as data, for its character sheets;
+    party.html and player.html carry each class and the rules its tooltips explain as data, for their character sheets;
     hirelings.html carries what Recruitment needs."""
     import json
 
-    for page, name in REFEREE_PAGES:
-        data = ""
-        if page == "party.html":
+    for page, name in REFEREE_PAGES + [("player.html", "Your character")]:
+        data, alone = "", page == "player.html"
+        if page in ("party.html", "player.html"):
             classes = [playbooks.sheet_data(path) | {"page": href, "pdf": playbook_pdf(href)}
                        for href, _, path in playbook_pages()]
             data = json.dumps({"classes": classes, "rules": playbooks.rules_data()}).replace("</", "<\\/")
@@ -429,7 +443,7 @@ def build_referee(setting: sc.Setting, out: Path) -> None:
             data = f'<script type="application/json" id="hire-data">{json.dumps(hire_data(setting))}</script>'
         body = (f'<h1>{name}</h1><div id="referee-app" data-view="{page[:-5]}">'
                 '<p class="hint">This page needs JavaScript; what it holds is kept in this browser.</p></div>' + data)
-        write_page(out, page, page_shell(setting, page, name, body))
+        write_page(out, page, page_shell(setting, page, name, body, "A character sheet." if alone else "", alone=alone))
 
 
 def render_static_inline(text: str) -> str:

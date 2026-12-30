@@ -1054,6 +1054,14 @@ button.who[aria-expanded="true"] { background: var(--bg-alt); border-radius: 3px
 .ref-place h3 { margin-bottom: 0.2rem; }
 .badge.ref-count { background: var(--ink-soft); margin-left: 0.3rem; }
 
+/* The party in the cloud, and a player's page, which has no menu. */
+.ref-cloud { background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.9rem; margin: 1rem 0; }
+.ref-cloud > p { margin: 0.3rem 0; }
+.ref-cloud details { margin: 0.5rem 0; }
+.ref-qr { width: min(16rem, 100%); background: #fff; margin: 0.5rem 0; }
+.ref-qr svg { display: block; width: 100%; height: auto; }
+button.ref-card { font: inherit; text-align: left; cursor: pointer; }
+body.alone .site-body { padding-left: 0; }
 .ref-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; margin: 1rem 0; }
 .ref-card {
   display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.9rem; text-decoration: none;
