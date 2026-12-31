@@ -25,6 +25,10 @@ FORMAT, VERSION = "setting-tabletop", 3
 PLACED = {"Form", "Type", "AD", "MA", "Special", "Description", "Appears at", "Member", "Quest"}
 
 
+# The kinds of place that players do not know of on a map of a town or of open country until the referee shows them.
+UNKNOWN = {"Lair", "Ruin", "Hidden", "Secret"}
+
+
 def note(loc: sc.Location) -> str:
     """A location's write-up below its name, each line a paragraph."""
     path = sc.SETTING / "region" / loc.region / f"{loc.num}.md"
@@ -72,7 +76,7 @@ def met(setting: sc.Setting, loc: sc.Location) -> list[dict]:
 
 def key(loc: sc.Location, at: tuple[float, float], here: set[str]) -> dict:
     return {"code": loc.code, "name": loc.name, "note": note(loc), "x": round(at[0], 2), "y": round(at[1], 2),
-            "to": [code for _, code, _ in loc.exits if code not in here]}
+            "to": [code for _, code, _ in loc.exits if code not in here], **({"hidden": True} if loc.weight in UNKNOWN else {})}
 
 
 def block_map(region: sc.Region, bid: str) -> dict | None:

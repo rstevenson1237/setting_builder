@@ -1176,4 +1176,5 @@ body.alone .site-body { padding-left: 0; }
 
 .playbook-links { text-align: center; }
 .map-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-.map-links [hidden] { display: none; }
+.map-links[hidden], .map-links [hidden] { display: none; }
+#referee-app .ref-row + h3 { margin-top: 1.6rem; }
