@@ -552,14 +552,18 @@ def table_links(page: str, code: str) -> str:
 
 
 def build_tabletop(setting: sc.Setting, out: Path) -> None:
-    """tabletop/[Code].json: each region's maps, keyed, for the virtual tabletop."""
+    """tabletop/[Code].json: each region's maps, keyed, for the virtual tabletop, and index.json, the list of them that a table set up with players fetches from."""
     passing = time_data(setting)
     import json
 
+    listed = []
     for code in setting.region_order:
         if held := tabletop.region_file(setting, code, passing):
             (out / table_file(code)).parent.mkdir(exist_ok=True)
             (out / table_file(code)).write_text(json.dumps(held), encoding="utf-8")
+            listed.append({"code": code, "name": held["name"], "maps": [{"id": m["id"], "name": m["name"]} for m in held["maps"]]})
+    if listed:
+        (out / table_file("index")).write_text(json.dumps({"format": "setting-tabletop-list", "setting": sc.slugify(setting.name), "regions": listed}), encoding="utf-8")
 
 
 def build_region(setting: sc.Setting, out: Path, code: str) -> None:
