@@ -202,6 +202,8 @@ def nav_html(setting: sc.Setting, current_page: str) -> str:
     </button>
     <a class="brand" href="{rel_asset(current_page, 'index.html')}">{html.escape(setting.name)}</a>
     <div class="dice-pill" role="group" aria-label="Dice roller"></div>
+    <span class="site-day" hidden></span>
+    <a class="table-button" hidden>Table</a>
     <div class="theme-chooser"></div>
   </div>
 </header>
@@ -225,6 +227,8 @@ def alone_header(setting: sc.Setting) -> str:
   <div class="header-bar">
     <span class="brand">{html.escape(setting.name)}</span>
     <div class="dice-pill" role="group" aria-label="Dice roller"></div>
+    <span class="site-day" hidden></span>
+    <a class="table-button" hidden>Table</a>
     <div class="theme-chooser"></div>
   </div>
 </header>
@@ -544,15 +548,8 @@ def table_file(code: str) -> str:
     return f"tabletop/{code}.json"
 
 
-def table_links(page: str, code: str) -> str:
-    """A region's maps for the virtual tabletop: opened there (app.js finds it beside this site), or as a file to open in it."""
-    href = rel_asset(page, table_file(code))
-    return (f'<p class="map-links"><a href="{href}" data-tabletop hidden>Open on the table</a>'
-            f'<a href="{href}" download>⬇ Map file for the table</a></p>')
-
-
 def build_tabletop(setting: sc.Setting, out: Path) -> None:
-    """tabletop/[Code].json: each region's maps, keyed, for the virtual tabletop, and index.json, the list of them that a table set up with players fetches from."""
+    """tabletop/[Code].json: each region's maps, keyed, for the virtual tabletop, and index.json, the list of them that the table and the time tracker read."""
     passing = time_data(setting)
     import json
 
@@ -575,6 +572,7 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
         f'<h1>{code} {html.escape(region.name)} '
         f'<span class="badge badge-{region.rating.lower()}">{region.rating} {region.die}</span></h1>',
         f'<p class="tagline">{render_inline(region.gazetteer_blurb, setting, page, no_links=True)}</p>',
+        '<div class="party-here" hidden></div>',
     ]
 
     for label, text in region.fields:
@@ -609,7 +607,7 @@ def build_region(setting: sc.Setting, out: Path, code: str) -> None:
         return f'<div class="location-list">{"".join(loc_row(n) for n in nums)}</div>'
 
     if drawn := sc.drawn_html(code, sc.maps_fit_block, (setting, RESOLVER, page)):
-        body.append(section("Map", f'{table_links(page, code) if (out / table_file(code)).exists() else ""}{drawn}'))
+        body.append(section("Map", drawn))
     body.append(section("Locations", loc_list(sorted(region.locations))))
     if lines := sc.connection_lines(code, setting):
         body.append(section("Connections", connections_list(lines)))

@@ -45,14 +45,6 @@
     }
   }
 
-  // A region's maps open in osr-vtt, the virtual tabletop published beside this site. It is handed the file's address,
-  // so a site opened from a folder offers only the file.
-  Array.prototype.forEach.call(document.querySelectorAll("a[data-tabletop]"), function (a) {
-    if (!/^https?:$/.test(location.protocol)) { return; }
-    a.href = "/osr-vtt/?open=" + encodeURIComponent(new URL(a.getAttribute("href"), location.href).pathname);
-    a.hidden = false;
-  });
-
   // The dice pill sits beside the site's name while it fits there on one line, then on a row of its
   // own, and last on two lines (.stacked), each a .dp-line. Its width follows what it holds, so it is measured.
   var pillHost = document.querySelector(".dice-pill");

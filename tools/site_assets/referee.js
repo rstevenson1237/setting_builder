@@ -309,6 +309,7 @@
       save(); show(); onchange();
     }
     show();
+    if (atTable()) { return h("div", {}, h("p", {}, "Day ", dayOut, ". The day moves at the table."), due); }
     return h("div", {}, h("div", { class: "ref-row" },
       button("−", function () { setDay(store.day - 1); }), h("span", {}, "Day "), dayOut,
       button("+", function () { setDay(store.day + 1); })), due);
@@ -1526,7 +1527,6 @@
       h("div", { class: "ref-sheet-head" },
         h("div", {}, h("strong", {}, k.title), k.page && !PLAYER ? [" · ", h("a", { href: ROOT + k.page }, "Playbook")] : null),
         h("div", { class: "ref-row" },
-          PLAYER ? tableLink() : null,
           k.pdf ? h("a", { class: "ref-btn", href: ROOT + k.pdf, download: true }, "⬇ Playbook (PDF)") : null,
           button("Export character", function () {
             download((c.name || c.class).replace(/[^\w-]+/g, "-") + ".json", { kind: "character", character: c });
@@ -1674,6 +1674,7 @@
       delete link.base[c.id];
       changed = true;
     });
+    if (PLAYER && all.day && all.day !== store.day) { store.day = all.day; changed = true; }
     if (!PLAYER) {
       var mine = records(), theirs = filled(all.records), merged = cloud.withPatch(theirs, cloud.patchOf(filled(link.records), mine));
       if (cloud.patchOf(mine, merged).length) { putRecords(merged); changed = true; }
@@ -1710,6 +1711,7 @@
     if (changed || before !== JSON.stringify(seats.map(function (s) { return [s.id, s.owner, s.player]; }))) { drawShared(); }
   }
   function drawShared() {
+    drawHeader();
     document.dispatchEvent(new CustomEvent("records-changed"));
     if (view === "party" || view === "player") {
       if (/^#new=/.test(location.hash)) { return; }
@@ -1748,13 +1750,34 @@
     say(PLAYER ? "The referee has deleted this room." : "That campaign was deleted from the cloud, so it is kept in this browser only.", true);
   }
   function disconnect() {
-    return sendNow().then(function () { live.leave(); live = null; link = null; seats = []; keepLink(); say(""); });
+    return sendNow().then(function () { live.leave(); live = null; link = null; seats = []; keepLink(); say(""); drawHeader(); });
   }
 
   function pageLink(page) { return new URL(ROOT + page, location.href).href.replace(/#.*$/, ""); }
-  function tableLink() {
-    var room = ROOM || (link && link.table && link.room);
-    return h("a", { class: "ref-btn", href: "/osr-vtt/?" + (room ? "room=" + encodeURIComponent(room) : "book=" + SETTING + "&name=" + encodeURIComponent(brand())), target: "osr-vtt" }, "Open the table");
+  // Everybody plays with two tabs, and the button at the top of one goes to the other where it is open. osr-vtt names its tabs the
+  // same way in src/lib/tabs.ts.
+  function atTable() { return !!(link && link.table); }
+  function tableUrl() { return "/osr-vtt/?" + (link ? "room=" + encodeURIComponent(link.room) : "book=" + SETTING + "&name=" + encodeURIComponent(brand()) + "&maps=" + encodeURIComponent(mapList())); }
+  function openTable(e) {
+    if (e) { e.preventDefault(); }
+    var tab = window.open("", "table-" + SETTING), stays = false;
+    try { stays = !!tab.location.host && (link ? new URLSearchParams(tab.location.search).get("room") === link.room : !/room=/.test(tab.location.search)); } catch (x) { /* it has gone to another site */ }
+    if (!tab) { location.href = tableUrl(); return; }
+    if (!stays) { tab.location.href = tableUrl(); }
+    tab.focus();
+  }
+  function tableLink() { return h("a", { class: "ref-btn", href: tableUrl(), onclick: openTable }, "Open the table"); }
+  // The header: the way to the table, and with players there the day in place of dice and time, which go on at the table.
+  function drawHeader() {
+    var to = document.querySelector(".table-button"), dayOut = document.querySelector(".site-day"), pill = document.querySelector(".dice-pill");
+    if (!to || !dayOut) { return; }
+    var there = atTable(), offered = /^https?:$/.test(location.protocol) && (PLAYER ? there : !link || there);
+    to.hidden = !offered;
+    if (offered) { to.href = tableUrl(); to.onclick = openTable; }
+    if (pill && pill.hidden !== there) { pill.hidden = there; document.dispatchEvent(new Event("records-changed")); }
+    dayOut.hidden = !there;
+    dayOut.textContent = "Day " + store.day;
+    if (window.fitPill) { window.fitPill(); }
   }
   function brand() { return document.querySelector(".brand").textContent.trim(); }
 
@@ -1766,11 +1789,6 @@
 
   // Where the table finds the book's maps (build_site.py, build_tabletop).
   function mapList() { return new URL(ROOT + "tabletop/index.json", location.href).pathname; }
-  // A table set up with players has every map of the book, so the regions' pages hand over none.
-  function markTables() {
-    document.querySelectorAll(".map-links [data-tabletop]").forEach(function (a) { a.parentNode.hidden = !!(link && link.table); });
-  }
-
   // -- The table, on the Campaign Log: this browser's own, or one set up with the players
 
   function drawTable() {
@@ -1778,7 +1796,7 @@
     function put(on) { return live.setTable(on ? mapList() : "").catch(wrong); }
     if (link && link.table) {
       append(box, [
-        h("p", {}, "The table is set up with your players. It shares their sheets and the clock, and has every map of this book in its Maps menu."),
+        h("p", {}, "The table is set up with your players. It shares their sheets and the clock, and has every map of this book. Players join by one link: it opens their sheet, and the button at its top goes to the table."),
         h("div", { class: "ref-row" }, tableLink()),
         live ? playersLink() : null,
         live ? folded("Stop using the table with players",
@@ -1787,15 +1805,15 @@
       return box;
     }
     append(box, [
-      h("p", {}, "The table is a map with tokens, dice and fights. Use it in one of two ways."),
-      h("h3", {}, "With your players"),
-      h("p", { class: "hint" }, link ? "Your players' sheets are already shared. This adds the table: everybody sees the same map, and every map of this book is there."
-        : "Everybody sees the same map, and every map of this book is there. Your players also get their own sheets. You sign in with Google; they need no account."),
+      h("p", {}, "The table is a map with tokens, dice and fights. Every map of this book is there."),
+      link ? null : h("h3", {}, "For you alone"),
+      link ? null : h("p", { class: "hint" }, "Kept in this browser, with this browser's party and clock."),
+      link ? null : h("div", { class: "ref-row" }, tableLink()),
+      link ? null : h("h3", {}, "With your players"),
+      h("p", { class: "hint" }, link ? "Your players' sheets are already shared. This adds the table to them, by the same link."
+        : "Everybody sees the same map, and each player has their own sheet. What is on your table comes along. You sign in with Google; they need no account."),
       h("div", { class: "ref-row" }, !link ? button("Set up the table with players…", function () { drawJoin(box, true); }, "ref-btn ref-primary")
-        : live ? button("Set up the table with players", function () { put(true); }, "ref-btn ref-primary") : h("span", { class: "hint" }, "Opening “" + link.name + "” in the cloud…")),
-      h("h3", {}, "In this browser only"),
-      h("p", { class: "hint" }, (link ? "This table does not share your campaign's party and clock. " : "Only you see this table. It shares this browser's party and clock. ") + "Bring a map to it with “Open on the table” on a region's page."),
-      h("div", { class: "ref-row" }, tableLink())]);
+        : live ? button("Set up the table with players", function () { put(true); }, "ref-btn ref-primary") : h("span", { class: "hint" }, "Opening “" + link.name + "” in the cloud…"))]);
     return box;
   }
 
@@ -1826,22 +1844,34 @@
     append(box, [
       h("p", {}, h("strong", {}, link.name), " is kept in the cloud, with its sheets shared."),
       playersLink(),
-      h("p", { class: "hint" }, link.table ? "The table is set up too. Open it from the " : "To play on a shared map too, set up the table in the ", h("a", { href: ROOT + "referee.html" }, "Campaign Log"), "."),
+      h("p", { class: "hint" }, link.table ? "The same link leads them to the table." : "To play on a shared map too, set up the table in the ", link.table ? "" : h("a", { href: ROOT + "referee.html" }, "Campaign Log"), link.table ? "" : "."),
       played.length ? h("ul", { class: "ref-plain" }, played.map(function (s) {
         return h("li", { class: "ref-row" }, h("span", {}, (s.character.name || "Unnamed") + " is played by " + (s.player || "somebody")),
           tip(button("Release", function () { live.release(s.id); }), "Release", "The character can be picked again, by the same player on another device or by somebody else. Nothing on the sheet is lost."));
       })) : null,
       folded("Keep in this browser instead",
-        h("p", {}, "The characters, the clock and your records stay here as they are now. Players can no longer change them."),
-        !link.table ? null : h("p", {}, "The maps stay with the cloud copy. To have them here too, first open the table and pick “Keep a copy in this browser” from its menu."),
-        h("div", { class: "ref-row" },
-          button("Keep the cloud copy too", function () { disconnect().then(function () { drawParty(app); }); }),
-          guarded("Delete the cloud copy", "Delete its maps, tokens and journal too?", function () {
-            var room = link.room;
-            disconnect().then(function () { return cloud.deleteRoom(room); }).then(function () { notice("Deleted."); }, function (e) { notice(whatWentWrong(e)); })
-              .then(function () { drawParty(app); });
-          })))]);
+        h("p", {}, "The whole campaign comes back to this browser: the characters, the clock, your records" + (link.table ? " and the table with all that is on it" : "") + ". It leaves the cloud, and your players can no longer open it."),
+        h("div", { class: "ref-row" }, guarded("Move it to this browser", "Take it out of the cloud?", function () { bringHome(); })))]);
     return box;
+  }
+
+  // Moves the campaign out of the cloud whole. The table in the room is the table's to fetch (comeHome in its store.svelte.ts), and the
+  // room is deleted once it says that it has it.
+  function bringHome() {
+    var room = link.room;
+    function leave() {
+      disconnect().then(function () { return cloud.deleteRoom(room); }).then(function () { notice("The campaign is kept in this browser."); }, function (e) { notice(whatWentWrong(e)); })
+        .then(function () { draw(); });
+    }
+    if (!link.table) { leave(); return; }
+    var tab = window.open("/osr-vtt/?room=" + encodeURIComponent(room) + "&home=1", "table-" + SETTING);
+    if (!tab) { notice("This browser did not open the table. Allow this site to open tabs, and try again."); return; }
+    say("The table is coming back to this browser…");
+    window.addEventListener("storage", function home(e) {
+      if (e.key !== "solo-vtt:home" || !e.newValue || JSON.parse(e.newValue).room !== room) { return; }
+      window.removeEventListener("storage", home);
+      leave();
+    });
   }
 
   // Signing in, then a new room or one of the referee's own, with a table if asked.
@@ -1858,6 +1888,7 @@
 
     function choose() {
       return cloud.myRooms().then(function (rooms) {
+        rooms = rooms.filter(function (r) { return r.book === SETTING; });
         var title = brand();
         var name = h("input", { class: "ref-input", value: title, "aria-label": "Name of the campaign", maxlength: 80 });
         box.replaceChildren(
@@ -1930,7 +1961,6 @@
       return act ? h("button", { type: "button", class: "ref-card", onclick: act }, inside) : h("div", { class: "ref-card" }, inside);
     }
     app.replaceChildren(
-      link.table ? h("div", { class: "ref-row" }, tableLink()) : "",
       mine.length ? h("section", {}, h("h2", {}, "Yours"), h("div", { class: "ref-roster" }, mine.map(function (c) { return card(c, "Open the sheet", function () { location.hash = "#c=" + c.id; }); }))) : "",
       free.length ? h("section", {}, h("h2", {}, "Free to play"), h("div", { class: "ref-roster" }, free.map(function (s) {
         return card(s.character, "Play this character", function () { picked = s.id; live.claim(s.id); });
@@ -1962,8 +1992,9 @@
   redrawers.push(markLocationRows);
   markTaken();
   redrawers.push(markTaken);
-  markTables();
-  redrawers.push(markTables);
+  drawHeader();
+  redrawers.push(drawHeader);
+  window.name = "book-" + SETTING;
 
   var app = document.getElementById("referee-app"), view = app && app.getAttribute("data-view"), draw;
   if (app) {
@@ -2005,6 +2036,7 @@
   // sheets show no day, and are left as they are.
   window.refereeRecords = {
     store: function () { return store; },
+    atTable: atTable,
     burn: burn,
     save: function (dayMoved) {
       save();

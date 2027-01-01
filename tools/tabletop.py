@@ -2,7 +2,7 @@
 https://github.com/rstevenson1237/osr-vtt reads it, in src/lib/region.ts there; a change to the format is a change to both.
 
 A file holds `format`, `version`, `setting` (the setting's slug), `title`, `region`, `name`, `rating`, `die`, `scales`, `creatures` and `maps`. Each map holds an `id`
-of its own, a `name`, its finished map file (`tools/mapfile.py`) as `map`, `keys` and, for open country, `scale`: what a square of the
+of its own, a `name`, its finished map file (`tools/mapfile.py`) as `map`, with the mark of each secret way off it `hid`, `keys` and, for open country, `scale`: what a square of the
 table measures there, by MAPS.md's `scale` line.
 A key holds a `code`, a `name`, a `note` (its write-up), its place `x`, `y` in squares, and `to`: each map or location
 beyond its own map that it leads to. A key where creatures are met has them in `creatures`, each a `name` and a `count`
@@ -13,6 +13,7 @@ Its `creatures` are all the setting has: a `name`, its `ad` and `ma`, `special`,
 """
 from __future__ import annotations
 
+import copy
 import re
 
 import mapfile
@@ -79,11 +80,21 @@ def key(loc: sc.Location, at: tuple[float, float], here: set[str]) -> dict:
             "to": [code for _, code, _ in loc.exits if code not in here], **({"hidden": True} if loc.weight in UNKNOWN else {})}
 
 
-def block_map(region: sc.Region, bid: str) -> dict | None:
+def veiled(m: dict, nodes: list) -> dict:
+    """A map with the marks of its secret ways hidden: a stair or a shaft whose Connection, from either end, holds a Secret of its own."""
+    secret = {(str(n.args[0]), str(n.props["to"])) for n in nodes if n.args and "to" in n.props and any(c.name == "Secret" for c in n.children)}
+    m = copy.deepcopy(m)
+    for i in m["drawing"]:
+        if i["t"] == "symbol" and i.get("to") and ((i.get("of"), i["to"]) in secret or (i["to"], i.get("of")) in secret):
+            i["hid"] = True
+    return m
+
+
+def block_map(region: sc.Region, bid: str, nodes: list) -> dict | None:
     """A block's or floor's map."""
     if not (done := mapfile.file_of(bid)):
         return None
-    m = mapfile.held(done)
+    m = veiled(mapfile.held(done), nodes)
     at = {p["code"]: p["at"] for p in m["places"]}
     return {"id": bid, "name": m["name"], "map": m, "keys": [key(region.locations[int(c.split(".")[1])], xy, set(at)) for c, xy in at.items()]}
 
@@ -116,7 +127,7 @@ def region_file(setting: sc.Setting, code: str, passing: dict) -> dict | None:
     if code not in world.regions:
         return None
     blocks = maps.drawn_blocks(world.regions[code])
-    held = [country_map(region, blocks), *(block_map(region, bid) for bid in blocks)]
+    held = [country_map(region, blocks), *(block_map(region, bid, world.regions[code].files.get("Connections", [])) for bid in blocks)]
     held = [m for m in held if m]
     if held and held[0]["id"] == code and len(held) > 1:   # each block leads back out, by its gate where it has one
         for m in (m for m in held[1:] if m["keys"]):

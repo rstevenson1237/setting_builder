@@ -78,19 +78,19 @@ Read these rather than a description of them.
     `Setting_Schema.md`, so a table or field added there reaches both outputs unedited;
     `--check` fails a build that leaves any of it out. On the site a citation opens its entry in a box, and an inhabitant's name opens theirs. The site header's Roll button opens a
     3D dice overlay (`site_assets/dice-overlay.js`, on `dice.js`; three.js and cannon load from
-    a CDN on first use). The hourglass beside it turns the dice over to the time tracker (`site_assets/time.js`): days, watches
-    and turns by the party's region, and the Difficulty, Danger, Encounter, Events and Weather rolls. The Referee pages - the Campaign Log, the Party's character sheets, the screen that creates each character from its
+    a CDN on first use). The buttons beside it turn the dice over to the time and the timers (`site_assets/time.js`): days, watches
+    and turns by the party's region, and the Difficulty, Danger, Encounter, Events and Weather rolls. "Move the party here" on a region's page says where the party is. The Referee pages - the Campaign Log, the Party's character sheets, the screen that creates each character from its
     class playbook, the Treasure page, where treasure and keys taken from a citation on any page is
     shared out onto those sheets, the Hirelings page, where recruits and hirelings are sought, hired and paid, the marks that strike through
     lore found and creatures vanquished, and the notes at the foot of each location - are drawn by `site_assets/referee.js` and kept in the browser's
-    localStorage, where OSR VTT shares the party and the clock. The Party page can keep the campaign in the cloud instead: a room of OSR VTT's,
+    localStorage, where OSR VTT shares the party and the clock. The Table button on every page goes to OSR VTT, in a tab of its own, with every map of the book. The Party page can keep the campaign in the cloud instead: a room of OSR VTT's,
     where each player opens their own sheet (`player.html`), the table shows the same characters and clock, and the referee has the records on every device.
-    The Party page shares the sheets alone. The Campaign Log sets up the full table, where every map of the book is ready to open.
+    The Party page shares the sheets alone. The Campaign Log sets up the table too. Players join either by one link, to their sheets, and dice and time then go on at the table.
     `site_assets/osr-cloud.mjs`, built by OSR VTT (`npm run build:cloud` there) and never edited here, does the talking. `build_pdf.py` also prints each class's
     whole playbook, `class/<class>.pdf`, with headless Chrome.
   - `tabletop.py` - each region's maps, with its locations keyed, as the file [osr-vtt](https://github.com/rstevenson1237/osr-vtt)
-    opens from the region's page: `tabletop/[Code].json` on the site. On maps of towns and open country it marks the lairs, ruins, and hidden and secret
-    places, which players see once the referee shows them. `tabletop/index.json`, written by `build_site.py`, lists every map for a full table.
+    reads: `tabletop/[Code].json` on the site. It hides the mark of a secret way, and on maps of towns and open country it marks the lairs, ruins, and hidden and secret
+    places. Players see each once the referee shows it. `tabletop/index.json`, written by `build_site.py`, lists every map.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
