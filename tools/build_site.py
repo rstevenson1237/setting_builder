@@ -558,7 +558,7 @@ def build_tabletop(setting: sc.Setting, out: Path) -> None:
         if held := tabletop.region_file(setting, code, passing):
             (out / table_file(code)).parent.mkdir(exist_ok=True)
             (out / table_file(code)).write_text(json.dumps(held), encoding="utf-8")
-            listed.append({"code": code, "name": held["name"], "maps": [{"id": m["id"], "name": m["name"]} for m in held["maps"]]})
+            listed.append({"code": code, "name": held["name"], "maps": [{"id": m["id"], "name": m["name"], **({"hexes": True} if tabletop.on_hexes(m["map"]) else {})} for m in held["maps"]]})
     if listed:
         (out / table_file("index")).write_text(json.dumps({"format": "setting-tabletop-list", "setting": sc.slugify(setting.name), "regions": listed}), encoding="utf-8")
 

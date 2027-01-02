@@ -90,7 +90,7 @@ Read these rather than a description of them.
     whole playbook, `class/<class>.pdf`, with headless Chrome.
   - `tabletop.py` - each region's maps, with its locations keyed, as the file [osr-vtt](https://github.com/rstevenson1237/osr-vtt)
     reads: `tabletop/[Code].json` on the site. It hides the mark of a secret way, and on maps of towns and open country it marks the lairs, ruins, and hidden and secret
-    places. Players see each once the referee shows it. `tabletop/index.json`, written by `build_site.py`, lists every map.
+    places. Players see each once the referee shows it. `tabletop/index.json`, written by `build_site.py`, lists every map, and marks those in `hexes`.
   - `site_common.py` - the schema-driven readers and renderers shared by the two builders.
   - `metrics.py` - what the framework costs and how the corpus reads, counted. Judges
     nothing; the thresholds are the validator's.
