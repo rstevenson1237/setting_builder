@@ -107,6 +107,11 @@ def scales() -> dict:
     return {k: {"per": float(v.split()[0]), "unit": v.split()[1]} for k, v in {**square, **hexes}.items()}
 
 
+def on_hexes(m: dict) -> bool:
+    """Whether a finished map is open country drawn in hexes, as osr-vtt's `inHexes` (src/lib/geo.ts) has it."""
+    return bool(m.get("land")) and not m["land"].get("town") and bool(m.get("look", {}).get("hexes"))
+
+
 def country_map(region: sc.Region, blocks: dict) -> dict | None:
     """The whole sheet a SAFE or WILD region is on, with its locations that stand in no block: the table shows them alone, and
     opens on them. None where every location stands in a block."""
